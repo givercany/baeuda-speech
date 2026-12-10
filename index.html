@@ -24,6 +24,9 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;margin-top:12px;padding:0 16px}
 .btn:active{background:var(--accent-p)}.btn:disabled{opacity:.4}
+.btn.again{background:var(--accent);box-shadow:0 6px 16px rgba(184,92,56,.35);font-size:18px;min-height:60px}.btn.again::before{content:"🔁";margin-right:8px}.out{display:block;width:100%;background:none;border:0;color:var(--sub);font:inherit;font-size:14px;text-decoration:underline;margin-top:14px;min-height:40px;cursor:pointer}.more-cheer{text-align:center;color:var(--accent);font-weight:700;margin-top:16px}
+.row3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}.pcard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);border:2px solid var(--accent);border-radius:16px;padding:14px 16px;font:inherit;color:var(--text);cursor:pointer}.pcard b{font-size:17px}.pcard span{font-size:13px;color:var(--sub);margin-top:2px}
+.prob{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:8px;font:inherit;color:var(--text);cursor:pointer}.prob .q{display:block;font-weight:700;font-size:16px}.prob .a{display:block;color:var(--accent);font-size:14px;margin-top:4px}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn.soft{background:var(--muted);color:var(--text)}
 .link{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:12px 0;min-height:48px}
 .row{display:flex;gap:8px}.row>*{flex:1}
@@ -134,14 +137,14 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 <section class="screen" id="s-practice">
   <h1>연습실</h1>
   
-  <div class="card sos"><h3>SOS 2분</h3><p class="fix"><span class="tag">이럴 때</span> 발표·면접 5분 전, 떨림이 올라올 때</p><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="p-sos">지금 시작</button></div>
-  <div class="card sos"><h3>실전 시뮬레이션</h3><p class="fix"><span class="tag">이럴 때</span> 면접·발표·회의·대화를 미리 겪어 보고 싶을 때</p><p class="sub" style="margin-top:4px">상대가 묻고, 내가 답해요 · 압박 질문 포함</p><button class="btn" id="p-sim">장면 고르기</button></div>
-  <div class="card"><h3>상황별 단기 팩</h3><p class="fix"><span class="tag">이럴 때</span> 면접·발표·첫 모임이 코앞일 때</p><p class="sub" style="margin-top:4px">면접 7일 · 발표 D-3 · 자기소개 3일</p><button class="btn" id="p-pack">팩 고르기</button></div>
-  <div class="card"><h3>첫 문장 챌린지</h3><p class="fix"><span class="tag">이럴 때</span> 첫마디가 안 떨어질 때</p><p class="sub" style="margin-top:4px">첫 문장만 끝까지 말하기</p><button class="btn" id="p-game">게임 시작</button></div>
-  <div class="card"><h3>PREP 60·30·10</h3><p class="fix"><span class="tag">이럴 때</span> 말이 길어지고 두서없을 때</p><p class="sub" style="margin-top:4px">60초 → 30초 → 10초로 줄여 말하기</p><button class="btn" id="p-prep">게임 시작</button></div>
-  <div class="card"><h3>연기 게임</h3><p class="fix"><span class="tag">이럴 때</span> 말투가 단조롭고, 실전이 어색할 때</p><p class="sub" style="margin-top:4px">캐릭터 · 감정 주사위 · 속마음 · 상대역 장면</p><button class="btn" id="p-act">게임 고르기</button></div>
-  <div class="card"><h3>목소리 게임</h3><p class="fix"><span class="tag">이럴 때</span> 소리가 작고, 말끝이 흐리고, 빨라질 때</p><p class="sub" style="margin-top:4px">소리 계단 · 말끝 지키기 · 속도 조절</p><button class="btn" id="p-voice">게임 고르기</button></div>
-  <div class="card"><h3>1분 루틴</h3><p class="fix"><span class="tag">이럴 때</span> 바빠서 5분도 어려운 날</p><p class="sub" style="margin-top:4px">호흡 + 한 문장</p><button class="btn soft" id="p-mini">1분 시작</button></div>
+  <h3 style="margin-top:8px">실전 대비</h3>
+  <div class="row3">
+   <button class="pcard" id="p-sos"><b>🆘 SOS 2분</b><span>발표·면접 직전</span></button>
+   <button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
+   <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button>
+  </div>
+  <h3 style="margin-top:20px">무엇이 고민이에요?</h3><p class="small">누르면 왜 이 연습을 하는지 먼저 보여 줘요</p>
+  <div id="p-list"></div>
   <details class="evi"><summary>테스트 도구</summary><p class="small" style="margin-top:4px">날짜를 넘겨 연속 기록과 Day 진행을 확인해요. <span id="p-date"></span></p>
     <div class="row"><button class="btn ghost" id="p-next">다음 날로 이동</button><button class="btn ghost" id="p-skip2">이틀 건너뛰기</button></div><button class="btn ghost" id="p-rep">리포트 카드 미리보기</button></details>
 </section>
@@ -156,6 +159,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card"><h3>14일 리포트 카드</h3><p class="sub" id="g-rep-t" style="margin-top:4px"></p><button class="btn soft" id="g-rep">리포트 보기</button></div>
   <div class="card"><h3>설정</h3>
     <div class="toggle" style="margin-top:8px"><span>비교용 녹음을 내 폰에 저장</span><input type="checkbox" id="set-consent"></div>
+    <button class="btn soft" id="set-voice">상대역 목소리 바꾸기</button>
     <button class="btn soft" id="set-remind">매일 알림 받기 (달력)</button>
     <button class="btn soft" id="set-survey">설문 응답 코치에게 보내기</button>
     <button class="btn ghost" id="set-reset">모든 기록 지우기</button></div>
@@ -558,15 +562,8 @@ function renderHome(){
   $("h-streak").innerHTML=`<div class="row" style="align-items:center"><div><b style="font-size:22px">연속 ${st.n}일</b><p class="small">완료한 날 ${fullDays().size} / 14</p></div><div style="text-align:right"><span class="tag">이번 주 보호권 ${st.shieldLeft}개</span><p class="small" style="margin-top:4px">하루 빠져도 기록이 이어져요</p></div></div>`}
 $("h-start").onclick=()=>runRoutine("full");
 $("h-mini").onclick=()=>runRoutine("mini");
-$("p-mini").onclick=()=>runRoutine("mini");
-$("p-game").onclick=()=>runGame({standalone:true});
-$("p-prep").onclick=()=>runPrep({standalone:true});
-$("p-act").onclick=()=>sheet(`<h2>연기 게임</h2>`+Object.entries(ACT).map(([k,g])=>`<button class="opt" data-k="${k}"><b>${g.title}</b><br><span class="small">이럴 때 · ${FIX[k]}</span></button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
- ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{closeSheet();runActGame(b.dataset.k)})});
 $("p-rep").onclick=showReport;
 $("set-survey").onclick=showSurveyText;
-$("p-voice").onclick=()=>sheet(`<h2>목소리 게임</h2>`+Object.entries(VGAMES).map(([k,g])=>`<button class="opt" data-k="${k}"><b>${g.title}</b><br><span class="small">이럴 때 · ${FIX[k]}</span></button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
- ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{closeSheet();runVoiceGame({kind:b.dataset.k,standalone:true})})});
 
 /* ============ 연습실 ============ */
 function renderPractice(){$("p-date").textContent=`(지금 날짜: ${today()})`}
@@ -843,7 +840,7 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     const aud=recs.filter(r=>r.url).map((r,i)=>`<p class="small" style="margin-top:6px">${kind==="ends"?"녹음":g.steps[i]}</p><audio controls src="${r.url}"></audio>`).join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:ok===null?null:+ok});save();
     view(`<h2>${g.title} 결과</h2><div class="card">${body}</div>${aud?`<div class="card">${aud}</div>`:""}
-     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="vg-again">한 번 더</button><button class="btn ghost" id="vg-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
     if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true})}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
@@ -856,8 +853,25 @@ const USES={
  B:{1:"식당에서 직원을 부를 때, 큰 방 뒤쪽까지 말할 때.",2:"긴 문장 앞, 전화 첫마디 전에 숨 먼저.",3:"마스크를 쓰고 말할 때, 시끄러운 곳에서.",4:"‘~했습니다’로 끝나는 보고·발표 문장마다.",5:"단호하게 말해야 할 때, 대답과 질문을 구분할 때.",6:"숫자·날짜·이름으로 끝나는 문장.",7:"새로운 자리의 자기소개.",8:"긴 설명, 길 안내, 요리법 설명.",9:"전화번호·주소처럼 덩어리로 들어야 하는 정보.",10:"약속 시간, 가격, 마감일 같은 핵심 단어.",11:"전화 통화, 마이크 없는 큰 방.",12:"이름·회사명처럼 처음 듣는 단어.",13:"어려운 이름, 처음 읽는 원고.",14:"어디서든 크게 · 천천히 · 끝까지."},
  D:{1:"아이·부모님·고객과 대화할 때도 “어땠어요?” 하나로.",2:"처음 만난 사람과 어색할 때 상대 단어 하나 잡기.",3:"모임·소개팅처럼 주고받는 대화.",4:"가족·동료가 짜증 낼 때도 감정 단어부터.",5:"친구 고민 상담 때 해결책은 나중에.",6:"업무 지시를 받을 때 “그러니까 ○○ 맞죠?”로 확인.",7:"새 모임 자기소개 끝에 질문 하나.",8:"가족에게 집안일 부탁할 때도 ‘무엇을 · 언제 · 왜’.",9:"모임·추가 업무·판매 권유 거절.",10:"큰 결정을 바로 요구받을 때 “내일까지 답할게요”.",11:"가족·연인에게 불편한 걸 말할 때 ‘너는’ 대신 ‘나는’.",12:"아이·후배 칭찬과 지적도 행동 하나만.",13:"오래 쌓인 서운함도 ‘일 하나 + 내 마음 + 바라는 것’.",14:"처음 만난 사람과 반응 → 내 이야기 → 질문."}};
 /* ============ 연기 게임 4종 (연습실) ============ */
-function speak(t){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,""));u.lang="ko-KR";u.rate=0.95;
-  const v=speechSynthesis.getVoices().find(x=>/ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}}
+/* 상대역 목소리: 폰에 깔린 한국어 목소리 중 고르고, 말투(빠르기·높이)를 고름 */
+const TONES={natural:{n:"자연스럽게",r:1.0,p:1.0},warm:{n:"다정하게",r:0.92,p:1.12},clear:{n:"또박또박",r:0.85,p:1.0},lively:{n:"밝고 활발하게",r:1.08,p:1.08},calm:{n:"차분하고 낮게",r:0.9,p:0.88}};
+function koVoices(){try{return speechSynthesis.getVoices().filter(x=>/ko/i.test(x.lang))}catch(e){return []}}
+function speak(t,opt){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,"").replace(/○○/g,"누구"));u.lang="ko-KR";
+  const tone=TONES[(opt&&opt.tone)||S.tone||"natural"]||TONES.natural;u.rate=tone.r;u.pitch=tone.p;
+  const vs=koVoices(),want=(opt&&opt.voice)||S.voiceName;const v=vs.find(x=>x.name===want)||vs.find(x=>/premium|enhanced|향상|고품질|neural|natural/i.test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}}
+function openVoice(){
+  const vs=koVoices(),sample="안녕하세요! 혹시 여기 자리 비었나요? 저 이 동네 처음이라서요.";
+  const draw=()=>sheet(`<h2>상대역 목소리</h2><p class="sub" style="margin-top:4px">▶ 를 눌러 들어 보고, 마음에 드는 걸 고르세요.</p>
+   <h3 style="margin-top:14px">목소리</h3>${vs.length?vs.map((v,i)=>`<div class="row" style="align-items:center;margin-top:6px"><button class="opt${(S.voiceName||"")===v.name?" sel":""}" data-v="${i}" style="flex:3;margin:0">${esc(v.name.replace(/\s*\(.*?\)\s*/g," ").trim()||"목소리 "+(i+1))}${/premium|enhanced|향상|고품질|neural|natural/i.test(v.name)?' <span class="tag">고품질</span>':""}</button><button class="btn soft" data-p="${i}" style="flex:1;margin:0;min-height:48px">▶</button></div>`).join(""):`<p class="sub">이 브라우저에서는 한국어 목소리 목록을 불러오지 못했어요. 폰 기본 목소리로 읽어요.</p>`}
+   <h3 style="margin-top:16px">말투</h3><div class="chips">${Object.entries(TONES).map(([k,t])=>`<button class="chip${(S.tone||"natural")===k?" sel":""}" data-t="${k}">${t.n}</button>`).join("")}</div>
+   <div class="why" style="margin-top:14px"><b>더 자연스러운 목소리 받기 (무료)</b><p>아이폰 · 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 <b>‘향상됨’ 또는 ‘고품질’</b> 목소리를 내려받으면 여기 목록에 나타나요.</p><p>갤럭시 · 설정에서 ‘텍스트 음성 변환’ → Google 음성 엔진 → 한국어 음성 종류를 바꿔 보세요.</p></div>
+   <button class="btn" id="vc-ok">이 목소리로 할게요</button>`,()=>{
+    document.querySelectorAll("#ov-body [data-p]").forEach(b=>b.onclick=()=>speak(sample,{voice:vs[+b.dataset.p].name}));
+    document.querySelectorAll("#ov-body [data-v]").forEach(b=>b.onclick=()=>{S.voiceName=vs[+b.dataset.v].name;save();speak(sample);draw()});
+    document.querySelectorAll("#ov-body [data-t]").forEach(b=>b.onclick=()=>{S.tone=b.dataset.t;save();speak(sample);draw()});
+    $("vc-ok").onclick=closeSheet});
+  draw()}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 const pick=(a,n)=>shuffle(a.slice()).slice(0,n);
 const ACT={
  role:{title:"캐릭터 입고 말하기",goal:"같은 문장, 세 사람이 말하듯",check:"세 번이 서로 다르게 들렸다",
@@ -872,9 +886,7 @@ const ACT={
   sets:[{line:"괜찮아.",cards:["정말 괜찮아, 걱정 마","사실 서운해","더는 말하기 싫어"]},{line:"알겠어.",cards:["기꺼이 할게","내키지 않지만 할게","이제 이해됐어"]},{line:"고마워.",cards:["진심으로 감동했어","의례적으로 하는 말","미안한 마음이 섞였어"]}],
   steps(){const s=pick(this.sets,1)[0];this._line=s.line;return s.cards.map(c=>({head:"속마음: "+c,sub:"속으로 이 말을 떠올린 뒤 겉말만 소리 내요"}))}},
  scene:{title:"상대역과 장면 연기",goal:"폰이 상대역 대사를 읽어 줘요. 내 대사로 답해요",check:"진짜 대화처럼 바로 답했다",
-  scenes:[{name:"카페에서 처음 만난 사람",turns:["안녕하세요! 혹시 여기 자리 비었나요?","아, 감사해요. 여기 자주 오세요?","저는 처음인데, 추천 메뉴 있어요?"]},
-   {name:"동료의 갑작스러운 부탁",turns:["저기, 잠깐 시간 돼요?","오늘 퇴근 전까지 이 자료 좀 봐 줄 수 있어요?","정말 급해서 그래요. 안 될까요?"]},
-   {name:"오랜만에 만난 친구",turns:["야, 진짜 오랜만이다! 잘 지냈어?","요즘 뭐 하고 지내?","우리 다음 주에 밥 한번 먹을까?"]}],
+  scenes:[],
   scenePick(){return pick(this.scenes,1)[0]}}};
 function runActGame(kind){
   const g=ACT[kind];stopTimers();RUN=null;show("s-run");stage(g.title,5);
@@ -882,13 +894,14 @@ function runActGame(kind){
   if(kind==="scene"){sc=g.scenePick();steps=sc.turns.map(t=>({bubble:t}))}
   else{steps=g.steps();line=g._line||pick(g.lines,1)[0]}
   view(`<span class="tag">연기 게임</span><h2 style="margin-top:12px">${g.title}</h2>
-   ${kind==="scene"?`<div class="card"><span class="small">장면</span><p class="big" style="text-align:left">${esc(sc.name)}</p></div>`:`<div class="card"><span class="small">오늘의 대사</span><p class="big" style="text-align:left">“${esc(line)}”</p></div>`}
-   <p class="sub center">${g.goal}</p><button class="btn" id="ag-go">시작하기</button>`);
+   ${kind==="scene"?`<div class="card"><span class="small">장면 · 대화 ${steps.length}번 주고받기</span><p class="big" style="text-align:left">${esc(sc.name)}</p>${sc.story?`<p class="sub" style="margin-top:8px">${esc(sc.story)}</p>`:""}</div>`:`<div class="card"><span class="small">오늘의 대사</span><p class="big" style="text-align:left">“${esc(line)}”</p></div>`}
+   <p class="sub center">${g.goal}</p><button class="btn" id="ag-go">시작하기</button>${kind==="scene"?`<button class="out" id="ag-voice">🔊 상대역 목소리 바꾸기</button>`:""}`);
+  if(kind==="scene")$("ag-voice").onclick=openVoice;
   $("ag-go").onclick=()=>go(0);
-  function go(i){stage(g.title+" · "+(i+1)+"/"+steps.length,15+i*25);const s=steps[i];
+  function go(i){stage(g.title+" · "+(i+1)+"/"+steps.length,10+i*(85/steps.length));const s=steps[i];
     if(kind==="scene"){
       view(`<span class="tag">${i+1} / ${steps.length}</span><div class="bubble">${esc(s.bubble)}</div><button class="link" id="ag-hear">🔊 다시 듣기</button>
-       <p class="sub" style="margin-top:8px">상대역 대사에 내 말로 바로 답해요.</p><div id="ag-rec"></div>`);
+       ${i?`<p class="small" style="margin-top:8px">앞에서 한 이야기에 이어서, 내 말로 바로 답해요.</p>`:`<p class="small" style="margin-top:8px">이야기가 6번 이어져요. 완벽한 답보다 멈추지 않고 이어 가는 게 목표예요.</p>`}<div id="ag-rec"></div>`);
       speak(s.bubble);$("ag-hear").onclick=()=>speak(s.bubble);
       return recBlock($("ag-rec"),{max:20,label:"내 대사 (녹음)",onDone:r=>{recs[i]=r;i<steps.length-1?go(i+1):end()}})}
     const roll=()=>{view(`<span class="tag">${i+1} / ${steps.length}</span>
@@ -899,12 +912,12 @@ function runActGame(kind){
     view(`<span class="tag">${i+1} / ${steps.length}</span><div class="orbbox"><div class="dice" id="ag-dice">🎲</div></div><button class="btn" id="ag-roll">주사위 굴리기</button>`);
     $("ag-roll").onclick=()=>{$("ag-roll").disabled=true;$("ag-dice").classList.add("spin");setTimeout(roll,700)}}
   function end(){stage(g.title+" · 결과",100);
-    const lab=i=>kind==="scene"?"내 대사 "+(i+1):steps[i].head;
+    const lab=i=>kind==="scene"?"상대 · "+steps[i].bubble:steps[i].head;
     const aud=recs.map((r,i)=>r.url?`<p class="small" style="margin-top:8px">${esc(lab(i))}</p><audio controls src="${r.url}"></audio>`:"").join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:null});save();
     view(`<h2>나란히 들어 봐요</h2>${aud?`<div class="card">${aud}</div>`:`<p class="sub">녹음 없이 진행했어요. 소리 내어 해 본 것만으로 충분해요.</p>`}
      <label class="check"><input type="checkbox" id="ag-c">${g.check}</label>
-     `+`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="ag-again">새 대사로 다시</button><button class="btn ghost" id="ag-next">연습실로</button>`);
+     `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
     $("ag-next").onclick=()=>show("s-practice");$("ag-again").onclick=()=>runActGame(kind)}}
 /* 연기 게임: 트랙별 맞춤 대사 + 장면 12개 */
 const ACT_LINES={A:["안녕하세요, 오늘 발표를 맡은 ○○입니다.","제 이야기를 잠깐 들어 주세요.","오늘 준비한 내용은 세 가지입니다.","질문 있으시면 편하게 말씀해 주세요.","끝까지 들어 주셔서 감사합니다."],
@@ -923,17 +936,20 @@ ACT.sub.sets.push(
  {line:"잘 지냈어?",cards:["정말 반가워","조금 어색해","미안한 일이 있어서 조심스러워"]},
  {line:"괜찮아요, 천천히 하세요.",cards:["정말 여유 있어요","사실 급해요","진심으로 응원해요"]});
 ACT.sub.steps=function(){const s=pick(this.sets,1)[0];this._line=s.line;return s.cards.map(c=>({head:"속마음: "+c,sub:"속으로 떠올린 뒤 겉말만 소리 내요"}))};
-ACT.scene.scenes.forEach(s=>s.t="D");
-ACT.scene.scenes.push(
- {t:"A",name:"면접장에서",turns:["자기소개 부탁드립니다.","우리 회사에 지원한 이유는요?","마지막으로 하고 싶은 말 있나요?"]},
- {t:"A",name:"발표 직후 질문",turns:["그 수치는 어디서 나온 건가요?","다른 방법은 검토해 보셨어요?","좋은 발표 감사합니다. 한마디 더 해 주실래요?"]},
- {t:"A",name:"모임 건배사",turns:["건배사 한마디 부탁드려요!","와, 좋네요! 한 번 더 크게요!","오늘 모임 어떠셨어요?"]},
- {t:"B",name:"식당에서 주문",turns:["주문하시겠어요?","죄송한데 다시 한 번만 말씀해 주시겠어요?","음료는 뭐로 하시겠어요?"]},
- {t:"B",name:"전화 예약",turns:["네, 배우다 치과입니다.","성함이 어떻게 되세요?","몇 시로 예약해 드릴까요?"]},
- {t:"C",name:"상사의 진행 확인",turns:["그 건 어떻게 됐어요?","그래서 결론이 뭐예요?","언제까지 가능해요?"]},
- {t:"C",name:"엘리베이터 30초",turns:["요즘 무슨 일 하고 있어요?","오, 그게 왜 중요해요?","한 문장으로 요약하면요?"]},
- {t:"C",name:"친구의 추천 요청",turns:["이번 주말에 어디 갈까?","거기 왜 좋은데?","한 줄로 말하면?"]},
- {t:"D",name:"약속을 취소한 친구",turns:["미안, 오늘 못 갈 것 같아…","혹시 화났어?","다음엔 꼭 갈게."]});
+/* 장면 12개 — 이야기가 이어지는 6턴 (처음 → 이어짐 → 뜻밖의 말 → 마무리). 예시는 교육용 가상 대사 */
+ACT.scene.scenes=[
+ {t:"D",name:"카페에서 처음 만난 사람",story:"동네 카페, 자리가 꽉 찼어요. 옆 사람이 말을 걸어요.",turns:["안녕하세요! 혹시 여기 자리 비었나요?","아, 감사해요. 여기 자주 오세요?","저는 이 동네 이사 온 지 일주일 됐어요. 아직 아무것도 몰라서요.","오, 그래요? 이 근처에 밥 먹을 만한 데도 있어요?","거기 혼자 가도 괜찮을까요? 제가 아직 혼자 밥 먹는 게 좀 어색해서요.","얘기 나눠서 좋았어요. 저 혹시 다음에 또 보면 인사해도 될까요?"]},
+ {t:"D",name:"동료의 갑작스러운 부탁",story:"퇴근 30분 전. 옆자리 동료가 서류를 들고 와요.",turns:["저기, 잠깐 시간 돼요?","오늘 퇴근 전까지 이 자료 좀 봐 줄 수 있어요?","정말 급해서 그래요. 팀장님이 내일 아침에 보신대요.","전체 다는 아니어도… 앞부분만이라도 안 될까요?","아, 그럼 내일 아침 일찍은 어때요? 9시 전에?","고마워요. 다음에 제가 꼭 도울게요."]},
+ {t:"D",name:"오랜만에 만난 친구",story:"길에서 3년 만에 친구를 딱 마주쳤어요.",turns:["야, 진짜 오랜만이다! 잘 지냈어?","요즘 뭐 하고 지내?","와, 대단하다. 나는 요즘 회사 때문에 좀 지쳐 있어.","그냥… 매일 야근이고, 내가 뭐 하는지 모르겠어.","너랑 얘기하니까 좀 낫다. 우리 왜 이렇게 연락을 안 했지?","다음 주에 밥 한번 먹을까? 이번엔 진짜로."]},
+ {t:"D",name:"약속을 취소한 친구",story:"저녁 약속 한 시간 전, 친구에게 전화가 와요.",turns:["미안, 오늘 못 갈 것 같아…","갑자기 일이 생겨서. 진짜 미안해.","근데 너 이번이 세 번째라고 생각하지?","혹시 화났어? 솔직하게 말해 줘.","맞아, 내가 요즘 너한테 소홀했어.","다음 주 토요일 어때? 이번엔 내가 맛있는 거 살게."]},
+ {t:"A",name:"면접장에서",story:"면접장 문을 열고 들어왔어요. 면접관이 고개를 들어요.",turns:["어서 오세요. 앉으세요. 긴장되시죠?","자기소개 부탁드립니다.","방금 말한 경험, 거기서 본인이 직접 한 건 뭐였어요?","솔직히 우리 회사 말고 다른 데도 지원했죠?","그럼 우리 회사가 1순위인 이유를 하나만 말해 볼래요?","마지막으로 하고 싶은 말 있나요?"]},
+ {t:"A",name:"발표 직후 질문",story:"발표가 끝났어요. 박수가 멈추고 손이 하나 올라가요.",turns:["발표 잘 들었습니다. 질문 하나 해도 될까요?","아까 그 수치는 어디서 나온 건가요?","그런데 그 방법은 돈이 많이 들지 않나요?","다른 방법은 검토해 보셨어요?","그럼 저희가 내일 당장 할 수 있는 건 뭐예요?","좋은 발표 감사합니다. 마지막으로 한마디 부탁드려요."]},
+ {t:"A",name:"모임 건배사",story:"송년 모임. 사회자가 갑자기 내 이름을 불러요.",turns:["자, 오늘 건배사는 ○○님이 해 주시겠습니다!","에이, 빼지 마시고요! 한마디만요!","좋아요! 올해 가장 기억에 남는 일은 뭐였어요?","와, 멋지다. 그럼 내년엔 뭘 해 보고 싶어요?","좋아요, 그럼 그걸 담아서 건배 구호 한 번 크게!","오늘 모임 어떠셨어요? 한 줄 소감 부탁해요!"]},
+ {t:"B",name:"식당에서 주문",story:"시끄러운 점심시간 식당. 직원이 바쁘게 다가와요.",turns:["주문하시겠어요?","죄송한데 다시 한 번만 말씀해 주시겠어요? 잘 안 들려서요.","그거 지금 재료가 떨어져서요, 다른 거 괜찮으세요?","맵기는 어떻게 해 드릴까요?","음료는 뭐로 하시겠어요?","네, 확인해 드릴게요. 주문하신 거 맞으시죠?"]},
+ {t:"B",name:"전화 예약",story:"치과에 예약 전화를 걸었어요. 신호가 가고, 받았어요.",turns:["네, 배우다 치과입니다.","어떤 일로 전화 주셨어요?","성함이 어떻게 되세요? 천천히 한 번만 더 말씀해 주시겠어요?","이번 주는 목요일 오후 4시만 비어 있는데, 괜찮으세요?","혹시 연락처도 불러 주시겠어요?","네, 예약됐습니다. 혹시 다른 문의 있으세요?"]},
+ {t:"C",name:"상사의 진행 확인",story:"복도에서 팀장님과 마주쳤어요. 팀장님이 멈춰 서요.",turns:["아, 마침 잘 만났다. 그 건 어떻게 됐어요?","음… 그래서 결론이 뭐예요?","예정보다 늦어지는 이유가 뭐예요?","그럼 언제까지 가능해요?","내가 도와줄 건 있어요?","좋아요. 그럼 정리해서 한 문장으로 말해 줄래요?"]},
+ {t:"C",name:"엘리베이터 30초",story:"엘리베이터에 대표님이 함께 탔어요. 10층까지 30초.",turns:["아, ○○씨죠? 요즘 무슨 일 하고 있어요?","오, 그게 왜 중요해요?","재밌네요. 지금 제일 어려운 건 뭐예요?","내가 뭘 알아 두면 좋을까요?","한 문장으로 요약하면요?","좋네요. 다음에 회의 때 더 자세히 들려줘요."]},
+ {t:"C",name:"친구의 추천 요청",story:"친구가 주말 계획을 못 정해서 메시지 대신 전화를 했어요.",turns:["이번 주말에 어디 갈까? 너 생각나서 전화했어.","거기 왜 좋은데?","근데 거기 사람 많지 않아?","그럼 몇 시쯤 가는 게 좋아?","뭐 꼭 먹어 봐야 할 거 있어?","좋다! 한 줄로 정리해 줘. 엄마한테 말해야 돼."]}];
 ACT.scene.scenePick=function(){const own=this.scenes.filter(s=>s.t===T()),all=this.scenes;return pick(Math.random()<0.7&&own.length?own:all,1)[0]};
 
 /* ============ 14일 완주 리포트 카드 ============ */
@@ -1137,7 +1153,7 @@ function runGame({st,onEnd,standalone,type}){
     view(`<h2>도전 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${a.score} → ${b.score}<span style="font-size:22px"> / 2</span></div>
      <p class="sub">${b.score>a.score?"팁 하나로 첫 문장이 달라졌어요.":b.score===2?"두 번 모두 해냈어요. 오늘 장면에서 바로 써 보세요.":"다음엔 목적 한 단어만 먼저 정하고 시작해 보세요."}</p></div>
      ${a.rec.url&&b.rec.url?`<div class="card"><h3>나란히 듣기</h3><p class="small" style="margin-top:6px">1차</p><audio controls src="${a.rec.url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${b.rec.url}"></audio></div>`:""}
-     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="r-again">다른 장면으로 다시</button><button class="btn ghost" id="r-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="r-again">다른 장면으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
     if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show("s-practice");$("r-again").onclick=()=>runGame({standalone:true})}}
 }
 
@@ -1170,7 +1186,7 @@ function runPrep({st,onEnd,standalone}){
       if(!st)stage("결과",100);
       view(`<h2>PREP 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${sc}<span style="font-size:22px"> / 3</span></div>
         <p class="sub">${sc===3?"줄여도 핵심이 그대로예요. 실전에서 10초 버전을 꺼내 보세요.":sc>=1?"잘하고 있어요. 다음엔 10초 버전에 결론 한 문장만 남기는 데 집중해요.":"괜찮아요. 결론 한 문장을 먼저 정하고 다시 해 보면 훨씬 쉬워져요."}</p></div>
-        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="pr-again">다른 주제로 다시</button><button class="btn ghost" id="pr-next">연습실로</button>`}`);
+        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
       if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true})}}}
 }
 /* ============ 나의 성장 ============ */
@@ -1239,7 +1255,7 @@ function runSOS(){
     view(`<div class="center" style="margin-top:24px"><span class="tag">준비 완료</span><h1 style="margin-top:14px">이제 들어가요</h1>
      ${v?`<div class="card" style="text-align:left"><span class="small">첫 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(v)}</p></div>`:""}
      <p class="sub" style="margin-top:12px">시작 전에 숨 한 번 내쉬고,<br>첫 문장은 천천히.</p></div>
-     <button class="btn" id="sos-home">닫기</button><button class="btn ghost" id="sos-again">한 번 더</button>`);
+     <button class="btn again" id="sos-again">한 번 더 (2분)</button><button class="out" id="sos-home">닫기</button>`);
     $("sos-home").onclick=()=>show("s-home");$("sos-again").onclick=runSOS}}
 $("h-sos").onclick=runSOS;$("p-sos").onclick=runSOS;
 
@@ -1290,9 +1306,9 @@ function runPack(id,i){
      <div class="card">${r&&r.url?`<audio controls src="${r.url}"></audio>`:""}${a&&!a.na?`<p class="sub" style="margin-top:8px">말한 시간 ${a.span}초 · 0.6초 이상 쉰 곳 ${a.pauses}번</p>`:""}
      <label class="check"><input type="checkbox" id="pk-c1">끝까지 말했다</label><label class="check"><input type="checkbox" id="pk-c2">문장 끝에서 쉬었다</label></div>
      <div class="card"><span class="tag">실전 과제</span><p style="margin-top:8px">${esc(m.real)}</p></div>
-     <button class="btn" id="pk-list">${i<p.days.length-1?"다음 날 보기":"팩 목록"}</button><button class="link" id="pk-again">한 번 더</button>`);
+     `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
     const ps=packState(id);ps.done[i]=today();save();
-    $("pk-list").onclick=()=>{show("s-practice");openPack(id)};$("pk-again").onclick=()=>runPack(id,i)}}
+    $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show("s-practice");$("pk-again").onclick=()=>runPack(id,i)}}
 $("p-pack").onclick=openPacks;
 
 /* ============ 매일 알림 (폰 달력에 반복 일정 추가 — 서버 없음) ============ */
@@ -1314,7 +1330,7 @@ function makeICS(t){
   sheet(`<h2>달력에 넣어요</h2><p class="sub" style="margin-top:6px">아래 버튼을 누르고 <b>'추가'</b> 또는 <b>'캘린더로 열기'</b>를 골라 주세요.</p>
    <a class="btn" id="ics-a" href="${href}" download="baeuda-5min.ics" style="display:block;text-align:center;text-decoration:none;margin-top:16px">달력에 추가</a>
    <p class="small" style="margin-top:10px">끄고 싶으면 달력 앱에서 이 일정을 지우면 돼요.</p><button class="btn ghost" id="sh-x">닫기</button>`,()=>$("sh-x").onclick=closeSheet)}
-$("h-remind").onclick=openRemind;$("set-remind").onclick=openRemind;
+$("h-remind").onclick=openRemind;$("set-voice").onclick=openVoice;$("set-remind").onclick=openRemind;
 
 /* ============ 실전 시뮬레이션 (예시는 교육용 가상 질문) ============ */
 const SIMS={
@@ -1421,9 +1437,91 @@ function runSim(k){
        <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
        <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
        <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
-       `+`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="btn ghost" id="sm-out">연습실로</button>`);
+       `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
       $("sm-again").onclick=()=>{runSim(k);setTimeout(()=>$("sm-real").click(),0)};$("sm-out").onclick=()=>show("s-practice")}}}
 $("p-sim").onclick=openSims;
+
+/* ============ 고민별 맞춤 연습 (연습실) ============ */
+const PRAC=[
+ {k:"sos",prob:"떨려서 머리가 하얘져요",name:"SOS 2분",how:["숨을 들이마신 것보다 길게 내쉬기 4번","떨림에 이름 붙이고 “나는 설렌다” 말하기","첫 문장 하나만 정해서 소리 내어 2번"],
+  w:{t:"떨리면 몸은 맹수를 만난 것처럼 ‘도망갈 준비’를 해요. 숨을 길게 내쉬면 브레이크 신경이 켜지고, 떨림을 ‘설렘’이라고 부르면 같은 힘을 말하는 데 쓰게 돼요.",use:"면접 대기실, 발표 순서 기다릴 때, 중요한 전화 걸기 전.",src:"Balban 외, 2023 · Brooks, 2014"},go:()=>runSOS()},
+ {k:"first",prob:"첫마디가 안 떨어져요",name:"첫 문장 챌린지",how:["장면을 보고 첫 문장만 말하기","첫 문장에 ‘무엇을 하려는지’ 넣기","한 번 더 말하고 둘을 비교해 듣기"],
+  w:{t:"말은 첫 문장이 제일 무거워요. 기차가 출발할 때 힘이 제일 많이 드는 것과 같아요. 첫 문장을 몇 번 소리 내어 말해 두면, 떨릴 때도 입이 ‘외운 길’을 따라 먼저 움직여요.",use:"회의 첫 발언, 전화 첫마디, 모임 첫인사 — 첫 문장만 미리 정해 두기."},go:()=>runGame({standalone:true})},
+ {k:"prep",prob:"말이 길어지고 결론이 없어요",name:"60초 → 30초 → 10초 줄이기",how:["같은 이야기를 60초로 말하기","30초로 줄여 다시 말하기","10초, 한 문장으로 끝내기"],
+  w:{t:"듣는 사람 머리는 한 번에 3~4개 정도만 담을 수 있어요. 말이 길면 앞에서 한 말이 빠져나가요. 시간을 반씩 줄이면 덜 중요한 말이 저절로 떨어지고, <b>꼭 남는 한 문장(결론)</b>이 보여요.",use:"카톡 답장, 보고, 자기소개 — 쓰기 전에 ‘10초로 말하면?’ 먼저.",src:"사람이 한 번에 붙잡을 수 있는 정보는 약 4개예요 (Cowan, 2001)."},go:()=>runPrep({standalone:true})},
+ {k:"stairs",prob:"목소리가 작아요",name:"소리 계단 (멀리 보내기)",how:["1미터 앞 사람에게 말하기","3미터 앞 벽까지 보내기","10미터 앞 운동장 끝까지 보내기"],
+  w:{t:"소리는 숨이 성대를 떨게 해서 나요. 멀리 있는 사람을 떠올리면 몸이 알아서 숨을 더 쓰고 입을 더 열어요. 소리를 ‘지르는’ 게 아니라 ‘멀리 보내는’ 거예요. 공을 멀리 던질 때 팔을 크게 쓰는 것과 같아요.",use:"식당에서 직원 부를 때, 강의실 뒤까지 말할 때 — 맨 뒤 사람을 보고 말하기.",src:"사람은 듣는 사람이 멀수록 저절로 소리를 키워요 (Pelegrín-García 외, 2011)."},go:()=>runVoiceGame({kind:"stairs",standalone:true})},
+ {k:"ends",prob:"말끝이 흐려져요",name:"말끝 지키기",how:["짧은 문장 5개 준비","문장 사이 1초 쉬고 숨 채우기","마지막 글자까지 또렷하게"],
+  w:{t:"숨은 문장 끝으로 갈수록 줄어들어요. 그래서 끝 글자가 작아지기 쉬워요. 그런데 한국어는 ‘했습니다 / 했나요 / 안 했어요’처럼 <b>중요한 뜻이 끝에</b> 와요. 문장마다 숨을 다시 채우면 끝까지 힘이 남아요.",use:"보고·발표에서 ‘~입니다’로 끝나는 문장마다 끝 두 글자 또박또박."},go:()=>runVoiceGame({kind:"ends",standalone:true})},
+ {k:"pace",prob:"말이 빨라져요",name:"속도 조절",how:["같은 문장을 빠르게","보통으로","쉼표마다 한 박자 쉬며 천천히"],
+  w:{t:"긴장하면 심장이 빨라지고 말도 따라 빨라져요. 천천히 말하라고 하면 글자를 늘이기 쉬운데, 진짜 비결은 <b>쉼</b>이에요. 쉼은 듣는 사람이 방금 들은 말을 머리에 넣는 시간이에요.",use:"길 안내, 전화번호, 가격처럼 정확해야 하는 말 — 덩어리마다 한 박자."},go:()=>runVoiceGame({kind:"pace",standalone:true})},
+ {k:"pron",prob:"발음이 뭉개져요",name:"발음 게임 (잰말놀이)",how:["입 크게 “아·에·이·오·우”","끊어서 천천히 정확하게","보통 속도 → 빠르게 녹음"],
+  w:{t:"발음은 혀·입술·턱이 정확한 자리에 가야 나요. 입을 작게 열면 소리가 입 안에 갇히고, 받침에서 혀가 덜 닫히면 단어가 뭉개져요. 피아노처럼 <b>천천히 정확하게</b> 먼저 익히면 근육이 길을 외워서, 빨라져도 정확해져요.",use:"처음 듣는 이름·회사명, 숫자, 어려운 단어 — 천천히 한 번 말해 보고 시작."},go:()=>runPron()},
+ {k:"metoo",prob:"처음 보는 사람과 대화가 어려워요",name:"‘나도요!’ 찾기",how:["상대 말에서 단어 하나 잡기","나와 같은 점 찾기 (“저도 ○○ 좋아해요”)","질문 하나 붙이기 (“어디가 좋았어요?”)"],
+  w:{t:"옛날 사람에게 ‘나와 비슷한 사람’은 같은 무리, 곧 안전한 사람이라는 신호였어요. 그래서 지금도 공통점을 찾으면 마음이 빨리 열려요. 그리고 상대 말을 이어 묻는 질문은 ‘잘 듣고 있어요’라는 신호예요.",use:"모임, 소개팅, 거래처 첫 만남 — 내 이야기보다 상대 단어 하나 먼저.",src:"사람은 비슷한 점이 많은 사람을 더 좋아해요 (Byrne, 1971). 상대 말을 이어 묻는 질문을 많이 한 사람이 더 호감을 얻었어요 (Huang 외, 2017, 하버드)."},go:()=>runMetoo()},
+ {k:"dice",prob:"말투가 단조로워요",name:"감정 주사위",how:["주사위로 감정 3개 뽑기","같은 문장을 그 감정으로 말하기","세 개를 나란히 듣기"],
+  w:{t:"사람은 말의 뜻보다 <b>목소리 색깔</b>을 먼저 느껴요. 아기가 말을 몰라도 엄마 목소리로 기분을 알아채는 것처럼요. 같은 말을 여러 감정으로 해 보면 목소리 높낮이·빠르기·세기를 쓰는 폭이 넓어져요.",use:"칭찬·감사 인사를 할 때 목소리에 기쁨을 한 칸 더 싣기.",src:"사람들은 목소리만 듣고도 감정을 꽤 정확히 알아맞혔어요 (Banse·Scherer, 1996)."},go:()=>runActGame("dice")},
+ {k:"role",prob:"자리에 따라 말투를 못 바꾸겠어요",name:"캐릭터 입고 말하기",how:["역할 3개 뽑기 (앵커·친구·코치 등)","같은 대사를 역할마다 말하기","다르게 들리는지 듣기"],
+  w:{t:"‘나’로 말하면 잘해야 한다는 부담이 커요. 다른 사람이 되어 말하면 한 걸음 떨어져서 나를 보게 되고, 더 과감해져요. 배우가 무대에서 덜 떨리는 이유 중 하나예요.",use:"면접에선 ‘믿음직한 앵커’, 아이 앞에선 ‘동화 구연가’를 입고 말하기.",src:"좋아하는 캐릭터가 됐다고 상상한 아이들이 어려운 과제를 더 오래 버텼어요 (White 외, 2017)."},go:()=>runActGame("role")},
+ {k:"sub",prob:"말투 때문에 오해를 받아요",name:"속마음 연기",how:["겉말 하나 고정 (“괜찮아”)","속마음 카드 3장 뽑기","같은 말을 속마음마다 다르게"],
+  w:{t:"같은 “괜찮아”도 속마음에 따라 전혀 다르게 들려요. 상대는 단어보다 <b>속마음이 묻은 목소리</b>를 듣거든요. 내 속마음이 목소리에 어떻게 묻어나는지 알면, 오해를 줄일 수 있어요.",use:"“알겠어요”라고 답할 때 진짜 마음(동의·서운함)을 목소리와 맞추기."},go:()=>runActGame("sub")},
+ {k:"scene",prob:"상대가 말하면 바로 대답을 못 해요",name:"상대역과 장면 연기",how:["폰이 상대 대사를 읽어 줌","내 대사로 바로 답하기 (3번)","나란히 들으며 돌아보기"],
+  w:{t:"실전이 어려운 건 상대 말이 <b>예상과 다르게</b> 오기 때문이에요. 즉흥으로 주고받는 연습을 하면 ‘모르는 상황’을 견디는 힘이 커져요. 놀이터에서 넘어져 본 아이가 덜 무서워하는 것과 같아요.",use:"회의·면접에서 예상 못 한 질문 — “좋은 질문이네요” 하고 2초 쉬기.",src:"즉흥 연기 수업을 들은 사람들의 사회 불안이 줄고, 불확실함을 더 잘 견뎠어요 (Felsman 외, 2020)."},go:()=>runActGame("scene")},
+ {k:"mini",prob:"바빠서 5분도 어려워요",name:"1분 루틴",how:["호흡 2번","오늘 할 한 문장 소리 내어"],
+  w:{t:"습관은 크기보다 <b>매일 같은 시간</b>이 만들어요. 양치처럼 짧아도 매일 하면 뇌가 ‘원래 하는 일’로 저장해요.",use:"아침 커피 내리는 동안, 출근 엘리베이터 안에서.",src:"새 습관이 자동이 되기까지 평균 약 66일 걸렸고, 하루쯤 빠져도 크게 무너지지 않았어요 (Lally 외, 2010)."},go:()=>runRoutine("mini")}];
+function renderPracList(){
+  $("p-list").innerHTML=PRAC.map(x=>`<button class="prob" data-k="${x.k}"><span class="q">${esc(x.prob)}</span><span class="a">→ ${esc(x.name)}</span></button>`).join("");
+  document.querySelectorAll("#p-list .prob").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
+function openPrac(k){const x=PRAC.find(p=>p.k===k);
+  sheet(`<span class="tag">${esc(x.prob)}</span><h2 style="margin-top:10px">${esc(x.name)}</h2>${why(x.w)}
+   <div class="card"><b>이렇게 해요</b><ol style="margin:8px 0 0 20px;line-height:1.8">${x.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol></div>
+   <button class="btn" id="pc-go">지금 해 보기</button><button class="out" id="sh-x">닫기</button>`,
+   ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();x.go()}})}
+renderPracList();
+
+/* 발음 게임 (잰말놀이 — 전해 내려오는 말놀이) */
+const PRON=[{t:"간장 공장 공장장은 강 공장장이고, 된장 공장 공장장은 공 공장장이다.",cut:"간장 공장 / 공장장은 / 강 공장장이고 / 된장 공장 / 공장장은 / 공 공장장이다",tip:"‘ㅇ’ 받침마다 목 뒤가 울리게"},
+ {t:"경찰청 철창살은 외철창살이냐 쌍철창살이냐.",cut:"경찰청 / 철창살은 / 외철창살이냐 / 쌍철창살이냐",tip:"‘ㅊ’에서 혀끝을 윗니 뒤에 붙였다 떼기"},
+ {t:"내가 그린 기린 그림은 목 긴 기린 그림이고, 네가 그린 기린 그림은 목 짧은 기린 그림이다.",cut:"내가 그린 / 기린 그림은 / 목 긴 / 기린 그림이고 / 네가 그린 / 기린 그림은 / 목 짧은 / 기린 그림이다",tip:"‘ㄴ’ 받침에서 혀끝을 윗잇몸에 꼭 붙이기"},
+ {t:"저 분은 백 법학박사이고, 이 분은 박 법학박사이다.",cut:"저 분은 / 백 법학박사이고 / 이 분은 / 박 법학박사이다",tip:"‘ㅂ’ 받침에서 입술을 꼭 닫기"}];
+function runPron(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["입 풀기",0,25],["천천히",25,50],["녹음",50,100]],total:150};
+  const L=PRON[Math.floor(Math.random()*PRON.length)],recs=[];
+  stage("발음 게임 · 입 풀기",5);
+  timed({title:"입 크게 풀기",sec:15,body:`<p class="big">아 · 에 · 이 · 오 · 우</p><p class="sub" style="margin-top:10px">손가락 두 마디가 들어갈 만큼 크게.<br>모음마다 입 모양을 과장해서 3번.</p>`,onNext:slow});
+  function slow(){stage("발음 게임 · 끊어서 천천히",35);
+    timed({title:"끊어서 천천히",sec:25,btn:"정확하게 했어요",back:runPron,body:`<p class="big" style="text-align:left;line-height:1.8">${esc(L.cut).replace(/ \/ /g," <b style='color:var(--accent)'>/</b> ")}</p><p class="sub" style="margin-top:12px">/ 마다 멈추고, 한 덩어리씩 또박또박 2번.<br>포인트 · ${esc(L.tip)}</p>`,onNext:()=>rec(0)})}
+  function rec(i){stage(i?"발음 게임 · 빠르게":"발음 게임 · 보통 속도",i?80:60);
+    view(`<span class="tag">${i?"2 · 빠르게 (정확함은 그대로)":"1 · 보통 속도"}</span><div class="card"><p class="big" style="text-align:left;line-height:1.7">${esc(L.t)}</p></div><div id="pn-rec"></div>`);
+    recBlock($("pn-rec"),{max:20,label:i?"빠르게 녹음":"보통 속도 녹음",expect:L.t,back:i?()=>rec(0):slow,onDone:r=>{recs[i]=r;i?end():rec(1)}})}
+  function end(){stage("발음 게임 · 결과",100);
+    const au=recs.map((r,i)=>r&&r.url?`<p class="small" style="margin-top:${i?8:0}px">${i?"빠르게":"보통 속도"}</p><audio controls src="${r.url}"></audio>`:"").join("");
+    view(`<h2>들어 봐요</h2>${au?`<div class="card">${au}</div>`:`<p class="sub">소리 내어 해 본 것만으로도 입이 길을 익혀요.</p>`}
+     <label class="check"><input type="checkbox">받침이 다 들렸다</label><label class="check"><input type="checkbox">빨라져도 뭉개지지 않았다</label>
+     <p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
+    $("pn-again").onclick=runPron;$("pn-out").onclick=()=>show("s-practice")}}
+
+/* ‘나도요!’ 찾기 (예시는 교육용 가상 대사) */
+const METOO=[{say:"저는 주말마다 오름에 가요. 지난주엔 새별오름 다녀왔어요.",words:["주말","오름","새별오름"],ex:"오름 좋아하시는구나! 저도 걷는 거 좋아해요. 새별오름은 어땠어요?"},
+ {say:"요즘 일이 많아서 커피를 하루에 세 잔씩 마셔요.",words:["일이 많아서","커피","세 잔"],ex:"세 잔이요? 저도 커피 없으면 안 돼요. 어떤 커피 좋아하세요?"},
+ {say:"제가 강아지를 키우는데, 이름이 콩이에요.",words:["강아지","콩이"],ex:"콩이! 이름 귀엽다. 저도 동물 좋아해요. 콩이는 몇 살이에요?"},
+ {say:"어제 처음으로 혼자 영화를 봤어요.",words:["처음","혼자","영화"],ex:"혼자 영화요? 저도 해 보고 싶었어요. 혼자 보니까 어땠어요?"},
+ {say:"제주로 이사 온 지 1년 됐어요.",words:["제주","이사","1년"],ex:"1년이요? 저도 이사 와서 적응하느라 힘들었어요. 제주에서 제일 좋은 곳이 어디예요?"},
+ {say:"요즘 퇴근하고 수영을 배우고 있어요.",words:["퇴근하고","수영","배우고"],ex:"수영이요? 저도 운동 하나 배우고 싶었는데. 물 무섭지 않았어요?"}];
+function runMetoo(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["1",0,33],["2",33,66],["3",66,100]],total:150};
+  const set=pick(METOO,3),recs=[];round(0);
+  function round(i){const m=set[i];stage(`‘나도요!’ 찾기 · ${i+1}/3`,i*33+3);
+    view(`<span class="tag">처음 만난 사람 ${i+1}/3</span><div class="bubble">${esc(m.say)}</div><button class="link" id="mt-hear">🔊 다시 듣기</button>
+     <h2 style="margin-top:12px">어떤 단어를 잡을까요?</h2><div class="chips">${m.words.map(w=>`<button class="chip">${esc(w)}</button>`).join("")}</div><div id="mt-fb"></div>`);
+    speak(m.say);$("mt-hear").onclick=()=>speak(m.say);
+    document.querySelectorAll("#run .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#run .chip").forEach(x=>x.classList.toggle("sel",x===c));
+      $("mt-fb").innerHTML=`<div class="fb ok"><b>좋아요!</b><p>‘${esc(c.textContent)}’로 이어 가요. 어떤 단어든 상대가 꺼낸 말이면 정답이에요.</p></div>
+       <div class="card"><b>세 마디 공식</b><p style="margin-top:6px;line-height:1.8">① 반응 “○○요?” → ② 나도 “저도 ○○” → ③ 질문 “어땠어요?”</p><p class="sub" style="margin-top:8px">예시 · ${esc(m.ex)}</p><p class="small" style="margin-top:6px">같은 점이 없으면 “저는 안 해 봤는데, 궁금해요!”도 좋아요.</p></div><div id="mt-rec"></div>`;
+      recBlock($("mt-rec"),{max:15,label:"내 말로 답하기",onDone:r=>{recs[i]=r;i<2?round(i+1):end()}})})}
+  function end(){stage("‘나도요!’ 찾기 · 결과",100);
+    view(`<h2>세 사람과 이어졌어요</h2><div class="card">${set.map((m,i)=>`<p class="small" style="margin-top:${i?10:0}px">${esc(m.say)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}`).join("")}</div>
+     <label class="check"><input type="checkbox">상대 단어를 그대로 받아 말했다</label><label class="check"><input type="checkbox">질문으로 끝냈다</label>
+     <p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
+    $("mt-again").onclick=runMetoo;$("mt-out").onclick=()=>show("s-practice")}}
 </script>
 </body>
 </html>
