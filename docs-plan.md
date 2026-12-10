@@ -121,3 +121,7 @@
 - 후보 10개: 입문 · 말문 · 숨통 · 한마디 · 첫마디 · 말씨 · 틔움 · 말꽃 · 한숨 · 말맛
 - Claude 추천: 입문 · 숨통 · 한마디 (몸·마음·말 중 둘 이상이 한 단어에 담김)
 - 정한 뒤 키프리스에서 상표 확인 필요
+
+## 배포 (2026-12-11)
+- GitHub 저장소: github.com/givercany/baeuda-speech (공개)
+- 주소: https://givercany.github.io/baeuda-speech/ — main에 올리면 GitHub Actions가 자동 배포 (약 1분)
