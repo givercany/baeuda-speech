@@ -40,7 +40,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .toggle input{width:48px;height:28px;accent-color:var(--accent)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.overlay.on{display:flex}
-.sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:24px 16px 32px;max-width:480px;width:100%}
+.sheet{max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:24px 16px 32px;max-width:480px;width:100%}
 </style>
 
 <div class="app">
@@ -196,6 +196,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .dice{font-size:72px;line-height:1}.dice.spin{animation:spin .7s ease-out}@keyframes spin{from{transform:rotate(0) scale(.6)}to{transform:rotate(720deg) scale(1)}}
 .fix{margin-top:8px;font-size:15px;font-weight:600}
 .meter{height:10px;background:var(--muted);border-radius:99px;overflow:hidden;margin-top:12px}.meter i{display:block;height:100%;background:var(--sage);width:0;transition:width .08s}
+.why{background:#FBF4EC;border-radius:16px;padding:14px 16px;margin-top:12px;font-size:15px;line-height:1.7}.why>b{color:var(--accent)}.why p{margin-top:6px}.why .use{background:#fff;border-radius:10px;padding:8px 10px;margin-top:10px}.why .src{font-size:12px;color:var(--sub);margin-top:8px}
 .evi summary{cursor:pointer;min-height:32px}.evi{font-size:12px;color:var(--sub);margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .stat div{background:var(--muted);border-radius:14px;padding:14px}.stat b{display:block;font-size:22px}
@@ -273,9 +274,9 @@ const AFF_C={1:"오늘 너는 결론부터 한 문장 말할 거야.",2:"오늘 
 const PREP_TOPICS=["오늘 점심 메뉴 추천","주말에 한 일","내가 하는 일 설명","요즘 내 의견 하나","가 보고 싶은 여행지 추천","최근 산 물건 중 가장 만족한 것"];
 /* 목소리·발음 트랙 (예시는 교육용 가상 예시) — 매일 한 번 녹음, 어제의 나와 비교 */
 const MISSIONS_B={
- 1:{title:"3미터 앞에 보내기",focus:"loud",principle:"소리는 '누구에게' 보내는지에 따라 크기가 달라져요. 사람은 듣는 사람이 멀수록 저절로 소리를 키우는 것으로 알려져 있어요.",method:"3미터 앞에 사람이 있다고 정해요. 그 사람 가슴에 공을 던지듯 말해요.",example:"벽이나 창문 한 곳을 정하고, 그곳까지 소리가 닿게.",line:"안녕하세요. 오늘도 잘 부탁드립니다.",real:"오늘 인사할 때 상대가 2~3걸음 멀리 있다고 생각하고 말해 보세요.",success:"3미터 앞까지 소리 보내기"},
- 2:{title:"날숨 위에 소리 얹기",focus:"loud",principle:"소리는 내쉬는 숨으로 만들어져요. 숨이 부족한 채로 말하면 소리가 작아지고 목에 힘이 들어가요.",method:"코로 숨을 먼저 마셔요. 내쉬기 시작할 때 말을 얹어요.",example:"(숨 마시고) → “오늘 회의는 3시에 시작합니다.”",line:"오늘 회의는 3시에 시작합니다.",real:"오늘 첫 마디를 하기 전에 숨을 한 번 먼저 마셔 보세요.",success:"숨 먼저, 말은 나중에"},
- 3:{title:"입 크게 벌리기",focus:"loud",principle:"입이 작게 열리면 소리가 입 안에 갇혀요. 입을 더 열면 같은 힘으로도 소리가 더 밖으로 나와요.",method:"'아'를 말할 때 손가락 두 마디가 들어갈 만큼 입을 벌려요. 그 입으로 문장을 말해요.",example:"거울을 보며 “감사합니다”의 '감'에서 입이 열리는지 확인.",line:"감사합니다. 다음 주에 다시 만나요.",real:"오늘 '감사합니다'를 말할 때 입을 한 번만 크게 열어 보세요.",success:"입을 열어 소리 키우기"},
+ 1:{title:"3미터 앞에 보내기",focus:"loud",principle:"소리는 '누구에게' 보내는지에 따라 크기가 달라져요. 사람은 듣는 사람이 멀수록 저절로 소리를 키우는 것으로 알려져 있어요.",method:"3미터 앞에 사람이 있다고 정해요. 그 사람 가슴에 공을 던지듯, 소리를 '멀리' 보내요.",example:"벽이나 창문 한 곳을 정하고, 그곳까지 소리가 닿게.",line:"안녕하세요. 오늘도 잘 부탁드립니다.",real:"오늘 인사할 때 상대가 2~3걸음 멀리 있다고 생각하고 '멀리' 소리를 꺼내서 말해 보세요.",success:"3미터 앞까지 소리 보내기"},
+ 2:{title:"날숨 위에 소리 얹기",focus:"loud",principle:"소리는 내쉬는 숨으로 만들어져요. 숨이 부족한 채로 말하면 소리가 작아지고 목에 힘이 들어가요.",method:"코로 숨을 먼저 마셔요. 내쉬는 숨에 말을 얹어 '멀리' 보내요.",example:"(숨 마시고) → “오늘 회의는 3시에 시작합니다.”",line:"오늘 회의는 3시에 시작합니다.",real:"오늘 첫 마디 전에 숨을 먼저 마시고, 내쉬는 숨에 '멀리' 소리를 실어 보세요.",success:"숨 먼저, 말은 나중에"},
+ 3:{title:"입 크게 벌리기",focus:"loud",principle:"입이 작게 열리면 소리가 입 안에 갇혀요. 입을 더 열면 같은 힘으로도 소리가 더 밖으로 나와요.",method:"'아'를 말할 때 손가락 두 마디가 들어갈 만큼 입을 벌려요. 열린 입으로 소리를 '멀리' 보내요.",example:"거울을 보며 “감사합니다”의 '감'에서 입이 열리는지 확인.",line:"감사합니다. 다음 주에 다시 만나요.",real:"오늘 '감사합니다'를 말할 때 입을 한 번만 크게 열어 보세요.",success:"입을 열어 소리 키우기"},
  4:{title:"마지막 글자까지",focus:"end",principle:"한국어는 중요한 뜻이 문장 끝에 오는 경우가 많아요. 끝이 작아지면 상대는 결론을 놓쳐요.",method:"문장의 마지막 글자를 첫 글자만큼 크게 말해요.",example:"“준비됐습니다.” → '다'까지 또렷하게.",line:"자료는 내일까지 준비하겠습니다.",real:"오늘 '~습니다', '~요'의 마지막 글자를 끝까지 들리게 말해 보세요.",success:"마지막 글자까지 들리게"},
  5:{title:"끝에서 음 내리기",focus:"end",principle:"문장 끝에서 음을 내리면 '말이 끝났다'는 신호가 돼요. 끝이 올라가거나 흐려지면 확신 없이 들릴 수 있어요.",method:"마지막 단어에서 음을 한 계단 내려요. 마침표를 찍는 느낌으로 멈춰요.",example:"“이 방법이 좋겠습니다.↘” (끝에서 멈춤)",line:"이 방법이 가장 좋겠습니다.",real:"오늘 의견을 말할 때 마지막 단어에서 음을 내리고 멈춰 보세요.",success:"끝에서 음 내리고 멈추기"},
  6:{title:"끝 두 글자 또박또박",focus:"end",principle:"말끝이 흐려지는 건 숨이 먼저 떨어져서예요. 끝 두 글자를 미리 정해 두면 숨을 아껴 둘 수 있어요.",method:"문장의 끝 두 글자를 한 글자씩 떼어 말해요.",example:"“확인했습니다” → '니-다'를 또박또박.",line:"메일은 방금 확인했습니다.",real:"오늘 메시지 대신 한 번은 말로 '확인했습니다'를 또박또박 말해 보세요.",success:"끝 두 글자 또박또박"},
@@ -601,7 +602,7 @@ function motion({title,desc,phases,reps,evi,alt,onNext}){
    <p class="big" id="ph-t"></p><p class="small center" id="ph-rep"></p>
    ${alt?`<button class="btn soft" id="m-alt">${alt.label}</button>`:""}
    <div class="row"><button class="btn ghost" id="m-stop">불편하면 멈추기</button><button class="btn ghost" id="m-skip">건너뛰기</button></div>
-   ${evi?`<details class="evi"><summary>근거 보기</summary>${evi}</details>`:""}`);
+   ${evi||""}`);
   const orb=$("orb");
   function setPhase(){const p=phases[i];left=p.s;end=performance.now()+p.s*1000;
     $("ph-t").textContent=p.t;$("ph-rep").textContent=reps>1?`${rep+1} / ${reps}세트`:"";
@@ -625,16 +626,35 @@ function timed({title,body,sec,btn="다음",onNext,extra="",back}){
   timers.push(setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);$("tc").textContent=Math.max(r,0);if(r<=0){$("tc").textContent="0";stopTimers()}},200));
   $("tc-go").onclick=()=>{stopTimers();onNext()}}
 
+/* 원리 카드: 왜 그런지(뇌·몸) + 다른 상황 적용 + 연구 한 줄 — 접지 않고 바로 보여 줌 */
+function why({t,use,src}){return `<div class="why"><b>왜 그럴까요?</b><p>${t}</p>${use?`<p class="use">👉 <b>이럴 때도 써요</b> · ${use}</p>`:""}${src?`<p class="src">연구 · ${src}</p>`:""}</div>`}
+const WHY={
+ breath:{t:"떨리면 몸은 옛날 사람이 맹수를 만났을 때처럼 ‘싸우거나 도망갈 준비’를 해요. 그래서 심장이 빨라지고 숨이 짧아져요.<br>숨을 <b>길게 내쉬면</b> 몸에 ‘브레이크’ 신경이 켜져서 심장이 천천히 뛰어요. 자동차 브레이크를 살살 밟는 것과 같아요.",
+  use:"시험 전, 화가 날 때, 잠이 안 올 때도 ‘내쉬는 숨을 들이마신 숨보다 길게’.",
+  src:"하루 5분 ‘내쉬는 숨 길게’ 호흡을 한 사람들이 기분이 좋아지고 숨이 차분해졌어요 (Balban 외, 2023, 스탠퍼드). 이완 훈련을 넣은 프로그램으로 고등학생의 발표 불안이 줄었어요 (장선숙·신현균, 2010)."},
+ label:{t:"사람은 무리에서 떨어지면 살기 어려웠어요. 그래서 뇌는 지금도 ‘사람들 눈’을 큰 위험처럼 느껴요. 발표가 무서운 건 고장이 아니라 정상이에요.<br>이때 감정에 <b>이름을 붙이면</b>, 뇌의 경보기(편도체)가 조용해지고 생각하는 뇌(앞쪽 뇌)가 일을 시작해요. 우는 아이에게 “무서웠구나” 하고 말해 주면 진정되는 것과 같아요.",
+  use:"화나거나 서운할 때 속으로 “나 지금 서운하구나” 한 번.",
+  src:"감정에 이름을 붙이면 편도체 반응이 줄었어요 (Lieberman 외, 2007, UCLA 뇌 촬영). 남에게 평가받는 상황이 스트레스 호르몬을 가장 크게 올렸어요 (Dickerson·Kemeny, 2004)."},
+ excite:{t:"떨림과 설렘은 몸에서 거의 똑같이 느껴져요. 심장이 뛰고, 손에 땀이 나요. 다른 건 뇌가 붙이는 <b>이름</b>뿐이에요.<br>“불안해”라고 하면 그 힘이 몸을 움츠리게 하고, “설렌다”라고 하면 같은 힘을 말하는 데 쓰게 돼요.",
+  use:"운동 경기, 시험, 첫 출근 전에도 “나는 설렌다”.",
+  src:"발표 전 “나는 설렌다”고 말한 사람들이 더 설득력 있다는 평가를 받았어요 (Brooks, 2014, 하버드). 긴장을 ‘몸이 준비하는 신호’로 배운 사람들은 심장·혈관 반응이 더 좋았어요 (Jamieson 외, 2012)."},
+ name:{t:"친구 고민은 쉽게 풀어 주는데, 내 고민은 어렵죠? 너무 가까이서 보기 때문이에요.<br>‘나는’ 대신 <b>내 이름</b>을 부르면 한 걸음 떨어져서 친구에게 말해 주듯 나를 보게 돼요. 그리고 ‘잘한다’보다 <b>오늘 할 작은 행동</b>을 말해야 믿을 수 있어요.",
+  use:"걱정될 때 “○○아, 지금 할 일은 딱 하나야.”",
+  src:"자기 이름을 부르며 스스로 말을 건 사람들이 발표 과제에서 불안을 덜 느꼈어요 (Kross 외, 2014). 뇌파 연구에서도 감정 반응이 1초 안에 줄었어요 (Moser 외, 2017)."},
+ lip:{t:"입술을 떨며 소리를 내면 입 안에 바람 압력이 살짝 생겨요. 그 덕분에 목이 힘을 덜 쓰고도 소리가 나요. 빨대로 바람을 불 때 목이 편한 것과 같아요.",
+  use:"목이 잠긴 아침, 긴 수업·통화 전에 15초.",
+  src:"입술 떨기 같은 ‘반쯤 막힌 성도’ 운동은 목소리 훈련에서 널리 쓰여요 (Titze, 2006). 어지럽거나 불편하면 멈춰요."},
+ ground:{t:"걱정은 대부분 ‘앞으로 일어날 일’이에요. 발바닥 느낌에 집중하면 생각이 미래에서 <b>지금 여기</b>로 돌아와요.",use:"엘리베이터, 대기실, 무대 뒤에서 발바닥만 느껴 보기."}};
 const BREATH456=[{t:"코로 들이마셔요",s:4,o:"in"},{t:"편안하게 멈춰요",s:5,o:"hold"},{t:"입으로 천천히 내쉬어요",s:6,o:"out"}];
 const BREATH46=[{t:"코로 들이마셔요",s:4,o:"in"},{t:"입으로 천천히 내쉬어요",s:6,o:"out"}];
-const BREATH_EVI="날숨을 길게 하는 호흡은 몸을 진정시키는 쪽으로 돕는 것으로 알려져 있어요. 숨 멈춤이 불편하면 '숨 멈춤 없이' 버튼을 누르세요.";
+const BREATH_EVI=why(WHY.breath);
 
 function bodyStepsC(next,alt){
   stage("몸 · 1/2 호흡",8);
   motion({title:alt?"호흡 4-6":"호흡 4-5-6",desc:"원이 커지면 들이마시고, 작아지면 내쉬어요.",phases:alt?BREATH46:BREATH456,reps:2,evi:BREATH_EVI,
    alt:alt?null:{label:"숨 멈춤 없이 하기 (4-6)",go:()=>bodyStepsC(next,true)},
    onNext:()=>{stage("몸 · 2/2 그라운딩",20);
-    motion({title:"그라운딩",desc:"발바닥이 바닥에 닿는 느낌에 집중해요. 내 몸의 무게를 바닥에 맡겨요.",reps:1,
+    motion({title:"그라운딩",desc:"발바닥이 바닥에 닿는 느낌에 집중해요. 내 몸의 무게를 바닥에 맡겨요.",reps:1,evi:why(WHY.ground),
      phases:[{t:"발바닥과 바닥이 닿는 느낌",s:8,o:"mid"},{t:"숨을 내쉬며 몸을 바닥에 맡기기",s:8,o:"out"}],onNext:next})}})}
 function bodySteps(next,alt){
   const breath=alt?BREATH46:BREATH456;
@@ -648,7 +668,7 @@ function bodySteps(next,alt){
       motion({title:"어깨 호흡",desc:"어깨를 귀 쪽으로 끌어올렸다가, 내쉬며 아래로 툭 내려놓아요.",reps:2,
        phases:[{t:"마시면서 어깨 끌어올리기",s:4,o:"in"},{t:"뱉으면서 아래로 끌어내리기",s:6,o:"out"}],
        onNext:()=>{stage("몸 · 4/4 그라운딩",34);
-        motion({title:"그라운딩",desc:"발바닥이 바닥에 닿는 느낌에 집중해요. 내 몸의 무게를 바닥에 맡겨요.",reps:1,
+        motion({title:"그라운딩",desc:"발바닥이 바닥에 닿는 느낌에 집중해요. 내 몸의 무게를 바닥에 맡겨요.",reps:1,evi:why(WHY.ground),
          phases:[{t:"발바닥과 바닥이 닿는 느낌",s:10,o:"mid"},{t:"숨을 내쉬며 몸을 바닥에 맡기기",s:10,o:"out"}],onNext:next})}})}})}})}
 
 function mindSteps(st,next){
@@ -656,7 +676,7 @@ function mindSteps(st,next){
   view(`<h2>지금 내 감정에 이름 붙이기</h2><p class="sub" style="margin-top:6px">맞는 단어를 골라 속으로 말해요. “나는 지금 ○○하구나.”</p>
    <div class="chips">${EMOS.map(e=>`<button class="chip">${e}</button>`).join("")}</div>
    <div class="timer" id="mt">15</div><button class="btn" id="m-go">다음</button>
-   <details class="evi"><summary>근거 보기</summary>감정을 말로 이름 붙이면 감정 반응이 줄어드는 것으로 보고됐어요 (Lieberman 외, 2007, UCLA).</details>`);
+   ${why(WHY.label)}`);
   st.emotions=[];
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.classList.toggle("sel");const t=c.textContent;st.emotions=st.emotions.includes(t)?st.emotions.filter(x=>x!==t):[...st.emotions,t]});
   const emoSec=C?20:15;let end=performance.now()+emoSec*1000;$("mt").textContent=emoSec;timers.push(setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);$("mt").textContent=Math.max(r,0);if(r<=0)stopTimers()},200));
@@ -664,11 +684,11 @@ function mindSteps(st,next){
       const nm=esc(S.name||"나");
       timed({title:"오늘의 암시",sec:C?40:25,btn:"다음",
        body:`<p>내 이름을 불러 주며, 소리 내어 ${C?3:2}번 말해요.</p><p class="big" style="margin-top:12px">“${nm}, ${esc(AFFS()[st.day]||AFFS()[1])}”</p>`,
-       extra:`<details class="evi"><summary>근거 보기</summary>'잘한다'가 아니라 오늘 할 작은 행동을 말해요. 믿을 수 있는 문장이 힘이 돼요.<br><br>'나는' 대신 자기 이름을 부르며 말을 건 사람들이 발표 과제에서 불안을 덜 느꼈어요 (Kross 외, 2014, 미시간대).</details>`,onNext:next})}
+       extra:why(WHY.name),onNext:next})}
   $("m-go").onclick=()=>{stopTimers();if(C)return aff();stage("마음 · 설렘으로 바꿔 말하기",51);
     timed({title:"“나는 설렌다”",sec:20,btn:"다음",
      body:`<p>소리 내어 2번 말해요.</p><p class="big" style="margin-top:12px">“나는 설렌다.<br>내 몸이 준비하고 있다.”</p>`,
-     extra:`<details class="evi"><summary>근거 보기</summary>두근거림은 몸이 힘을 모으는 신호로 볼 수 있어요.<br><br>발표 전에 “나는 설렌다”고 말한 사람들이 더 설득력 있다는 평가를 받았어요 (Brooks, 2014, 하버드 경영대학원).</details>`,onNext:aff})}}
+     extra:why(WHY.excite),onNext:aff})}}
 
 function speechSteps(st,next){
   const m=MISS()[st.day]||MISS()[1],C=T()==="C",tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
@@ -690,7 +710,7 @@ function bodyStepsB(next,alt){
    alt:alt?null:{label:"숨 멈춤 없이 하기 (4-6)",go:()=>bodyStepsB(next,true)},
    onNext:()=>{stage("몸 · 2/3 입술 털기",20);
     timed({title:"입술 털기",sec:15,body:`<p>입술을 가볍게 다물고<br>숨을 내쉬며 “부르르” 떨어요.</p><p class="sub" style="margin-top:10px">잘 안 되면 두 손가락으로 양 볼을 살짝 받쳐요.</p>`,
-     extra:`<details class="evi"><summary>근거 보기</summary>입술을 떨며 소리 내는 운동은 목에 힘을 덜 주고 소리를 내도록 돕는 '반쯤 막힌 성도' 운동으로, 목소리 훈련에서 널리 쓰여요 (Titze, 2006). 어지럽거나 불편하면 멈춰요.</details>`,
+     extra:why(WHY.lip),
      onNext:()=>{stage("몸 · 3/3 혀 돌리기",26);
       timed({title:"혀 돌리기",sec:15,body:`<p>입을 다문 채<br>혀로 잇몸을 따라 둥글게 돌려요.</p><p class="big" style="margin-top:12px">오른쪽 5번 → 왼쪽 5번</p>`,onNext:next})}})}})}
 
@@ -746,7 +766,7 @@ function speechStepsB(st,next){
   first()}
 
 /* ============ 클릭 퀴즈 (맞히면 바로 "좋아요!") ============ */
-function clickQuiz({tag,bubble,q,ok,no,why,whyNo,more,onNext}){
+function clickQuiz({tag,bubble,q,ok,no,why,whyNo,more,use,src,onNext}){
   const opts=shuffle([[1,ok],[0,no]]);
   view(`<span class="tag">${tag||"먼저 골라 보기"}</span>${bubble?`<div class="bubble">${esc(bubble)}</div><button class="link" id="qz-hear">🔊 상대역 목소리로 듣기</button>`:""}<h2 style="margin-top:12px">${esc(q)}</h2>
    <div id="qz">${opts.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}</div><div id="qz-fb"></div>`);
@@ -755,7 +775,7 @@ function clickQuiz({tag,bubble,q,ok,no,why,whyNo,more,onNext}){
     if(b.disabled)return;
     if(b.dataset.r==="1"){
       document.querySelectorAll("#qz .opt").forEach(x=>{x.disabled=true;if(x!==b)x.classList.add("dim")});b.classList.add("ok");
-      $("qz-fb").innerHTML=`<div class="fb ok"><b>좋아요!</b><p>${esc(why)}</p>${more?`<details class="evi"><summary>왜 그런지 보기</summary>${more}</details>`:""}</div><button class="btn" id="qz-go">다음</button>`;
+      $("qz-fb").innerHTML=`<div class="fb ok"><b>좋아요!</b><p>${esc(why)}</p></div>${more?window.why({t:more,use,src}):""}<button class="btn" id="qz-go">다음</button>`;
       $("qz-go").onclick=onNext}
     else{b.disabled=true;b.classList.add("no");
       $("qz-fb").innerHTML=`<div class="fb no"><b>아쉬워요</b><p>${esc(whyNo)}</p><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.</p></div>`}})}
@@ -765,7 +785,7 @@ function speechStepsD(st,next){
   const m=MISS()[st.day]||MISS()[1],qz=m.quiz,recs=[];
   function quiz(){stage("말 · 골라 보기",52);
   clickQuiz({tag:"상대가 이렇게 말해요",bubble:m.say,q:"어떻게 답할까요?",ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo,
-    more:esc(m.principle)+(m.evi?"<br><br>"+esc(m.evi):""),onNext:how})}
+    more:esc(m.principle),src:m.evi?esc(m.evi):"",use:USES.D[st.day],onNext:how})}
   quiz();
   function how(){stage("말 · 공식",62);
     timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${esc(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${esc(m.example)}</p>`,onNext:practice,back:quiz})}
@@ -827,8 +847,14 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true})}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
-  if(qz)return clickQuiz({tag:m.title,q:qz.q,ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo,more:fmt(m.principle),onNext});
-  timed({title:m.title,sec,body:`<span class="tag">원리</span><p style="margin-top:8px">${fmt(m.principle)}</p>`,onNext})}
+  const use=(USES[T()]||{})[RUN&&RUN.day];
+  if(qz)return clickQuiz({tag:m.title,q:qz.q,ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo,more:fmt(m.principle),use,onNext});
+  timed({title:m.title,sec,body:`<span class="tag">원리</span><p style="margin-top:8px">${fmt(m.principle)}</p>`,extra:use?`<div class="why"><p class="use" style="margin-top:0">👉 <b>이럴 때도 써요</b> · ${use}</p></div>`:"",onNext})}
+const USES={
+ A:{1:"좋아하는 영화·장소를 말할 때도 ‘하나 + 이유 하나’면 끝까지 가요.",2:"모임 첫인사, 전화 첫마디에서도 이름 뒤 1초.",4:"발표·면접 준비도 문장 대신 단어 3개만 적어 가요.",5:"식당 주문, 택배 문의도 ‘무엇을 + 언제까지’를 한 문장에.",7:"말하다 막히면 어디서든 “다시 말씀드리면”으로 다시 시작.",8:"모임·추가 업무 거절도 ‘고마움 → 안 되는 이유 → 대안’.",10:"가족회의, 친구 약속 정할 때도 의견을 한 문장으로.",11:"가족·선생님께 상황 알릴 때도 ‘지금 상태 → 이유 → 다음 할 일’.",13:"모르는 질문을 받아도 ‘아는 것 → 확인할 것 → 언제 알려 줄지’.",14:"새 모임마다 이 30초를 꺼내 써요."},
+ C:{1:"카톡 답장, 이메일 첫 줄도 결론부터.",2:"아이에게 규칙을 설명할 때도 이유는 하나만.",4:"전화하기 전에 단어 3개만 메모해요.",5:"면접·발표 중 막히면 “음” 대신 입 다물고 1초.",7:"모임·면접 자기소개도 ‘나는 어떤 사람’ 결론 먼저.",8:"문자도 한 문장에 하나만 담으면 오해가 줄어요.",10:"수다 중 길을 잃으면 “아, 그래서 하려던 말은”.",11:"회의·통화 마지막에 “정리하면 ○○”.",13:"보고·상담에서는 상대가 제일 궁금한 것(결과·날짜·돈)부터.",14:"어떤 질문이든 결론 → 이유 → 예 → 결론."},
+ B:{1:"식당에서 직원을 부를 때, 큰 방 뒤쪽까지 말할 때.",2:"긴 문장 앞, 전화 첫마디 전에 숨 먼저.",3:"마스크를 쓰고 말할 때, 시끄러운 곳에서.",4:"‘~했습니다’로 끝나는 보고·발표 문장마다.",5:"단호하게 말해야 할 때, 대답과 질문을 구분할 때.",6:"숫자·날짜·이름으로 끝나는 문장.",7:"새로운 자리의 자기소개.",8:"긴 설명, 길 안내, 요리법 설명.",9:"전화번호·주소처럼 덩어리로 들어야 하는 정보.",10:"약속 시간, 가격, 마감일 같은 핵심 단어.",11:"전화 통화, 마이크 없는 큰 방.",12:"이름·회사명처럼 처음 듣는 단어.",13:"어려운 이름, 처음 읽는 원고.",14:"어디서든 크게 · 천천히 · 끝까지."},
+ D:{1:"아이·부모님·고객과 대화할 때도 “어땠어요?” 하나로.",2:"처음 만난 사람과 어색할 때 상대 단어 하나 잡기.",3:"모임·소개팅처럼 주고받는 대화.",4:"가족·동료가 짜증 낼 때도 감정 단어부터.",5:"친구 고민 상담 때 해결책은 나중에.",6:"업무 지시를 받을 때 “그러니까 ○○ 맞죠?”로 확인.",7:"새 모임 자기소개 끝에 질문 하나.",8:"가족에게 집안일 부탁할 때도 ‘무엇을 · 언제 · 왜’.",9:"모임·추가 업무·판매 권유 거절.",10:"큰 결정을 바로 요구받을 때 “내일까지 답할게요”.",11:"가족·연인에게 불편한 걸 말할 때 ‘너는’ 대신 ‘나는’.",12:"아이·후배 칭찬과 지적도 행동 하나만.",13:"오래 쌓인 서운함도 ‘일 하나 + 내 마음 + 바라는 것’.",14:"처음 만난 사람과 반응 → 내 이야기 → 질문."}};
 /* ============ 연기 게임 4종 (연습실) ============ */
 function speak(t){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,""));u.lang="ko-KR";u.rate=0.95;
   const v=speechSynthesis.getVoices().find(x=>/ko/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}}
@@ -1198,7 +1224,7 @@ function runSOS(){
   function mind(){stage("SOS · 마음",55);
     timed({title:"떨림에 이름 붙이기",sec:30,btn:"다음",
      body:`<p>속으로 한 번:</p><p class="big" style="margin-top:8px">“나는 지금 떨리는구나.”</p><p style="margin-top:14px">소리 내어 두 번:</p><p class="big" style="margin-top:8px">“나는 설렌다.<br>내 몸이 준비하고 있다.”</p>`,
-     extra:`<details class="evi"><summary>근거 보기</summary>감정에 이름을 붙이면 감정 반응이 줄어드는 것으로 보고됐어요 (Lieberman 외, 2007). 발표 전 “나는 설렌다”고 말한 사람들이 더 설득력 있다는 평가를 받았어요 (Brooks, 2014).</details>`,
+     extra:why({t:WHY.label.t.split("<br>")[1]+"<br>"+WHY.excite.t.split("<br>")[0],src:"Lieberman 외, 2007 · Brooks, 2014"}),
      onNext:line})}
   function line(){stage("SOS · 첫 문장",80);
     view(`<h2>첫 문장만 정해요</h2><p class="sub" style="margin-top:6px">첫 문장이 나오면 다음 문장은 따라와요.</p>
@@ -1317,6 +1343,38 @@ const SIMS={
    {q:"이거 왜 늦어진 거예요?",hint:"변명 대신 사실 한 문장 → 지금 하는 조치 → 새 일정",press:1},
    {q:"반대 의견 있는 사람 없어요? ○○씨는요?",hint:"“한 가지만 덧붙이면,” → 걱정 하나 → 대안 하나"}],
   last:{q:"좋아요. 그럼 한 문장으로 정리해 줄래요?",hint:"“정리하면, ○○을 ○○까지 하겠습니다.”",sec:20}},
+ firstmeet:{title:"첫 만남·모임",who:"처음 만난 사람",fix:"처음 만난 사람과 어색한 침묵이 무서울 때",set:"독서 모임 첫날. 옆자리 사람이 먼저 말을 걸어요.",
+  first:{q:"안녕하세요, 여기 처음 오셨어요?",hint:"“네, 처음이에요.” → 이름 → “○○님은요?” 되묻기",sec:20},
+  pool:[{q:"무슨 일 하세요?",hint:"하는 일 한 문장 → 좋아하는 점 하나 → 되묻기"},
+   {q:"이 모임은 어떻게 알고 오셨어요?",hint:"계기 한 문장 → 기대하는 것 하나"},
+   {q:"주말엔 주로 뭐 하세요?",hint:"한 가지 + 장면 하나 → “○○님은요?”"},
+   {q:"……(잠깐 말이 끊겼어요)",hint:"침묵이 와도 괜찮아요. 아까 들은 단어 하나 잡아 묻기",press:1},
+   {q:"아, 저도 그거 좋아해요! 어떤 게 제일 좋았어요?",hint:"제일 좋았던 것 하나 → 이유 하나 → 짧게"}],
+  last:{q:"다음 주에도 오세요?",hint:"“네, 올 거예요. 다음 주에 또 이야기해요.” 이름 한 번 더 부르기",sec:15}},
+ customer:{title:"고객 응대",who:"고객",fix:"화난 고객 앞에서 말이 꼬일 때",set:"매장 카운터. 고객이 영수증을 들고 다가와요.",
+  first:{q:"저기요, 어제 산 건데 이거 불량이에요.",hint:"“불편하셨겠어요.” 감정 먼저 → “확인해 드릴게요.”",sec:20},
+  pool:[{q:"아니, 이걸 왜 제가 다시 와야 돼요?",hint:"변명 대신 “다시 오시게 해서 죄송해요.” → 바로 할 일",press:1},
+   {q:"환불 돼요, 안 돼요? 그것만 말해 주세요.",hint:"결론 먼저 한 문장 → 이유 하나 → 다른 방법 하나",press:1},
+   {q:"교환하면 언제 받을 수 있어요?",hint:"날짜 하나 → 연락 방법 하나"},
+   {q:"이거 쓰는 방법 좀 다시 알려 주세요.",hint:"단계 세 개로, 천천히. “첫째, 둘째, 셋째”"},
+   {q:"지난번 직원은 된다고 했는데요?",hint:"“그렇게 들으셨군요.” → 지금 확인한 사실 → 할 수 있는 것",press:1}],
+  last:{q:"알겠어요. 그럼 그렇게 해 주세요.",hint:"할 일 다시 한 문장 정리 → “기다려 주셔서 감사합니다.”",sec:20}},
+ phone:{title:"전화 통화",who:"상대방",fix:"얼굴이 안 보이는 전화가 더 떨릴 때",set:"예약을 바꾸려고 병원에 전화를 걸었어요. 신호가 가고, 받았어요.",
+  first:{q:"네, ○○병원입니다.",hint:"인사 → 이름 → 용건 한 문장. “예약 날짜를 바꾸고 싶어서 전화드렸어요.”",sec:20},
+  pool:[{q:"성함하고 생년월일 말씀해 주세요.",hint:"또박또박, 숫자는 끊어서. 끝 글자까지"},
+   {q:"언제로 바꾸시겠어요?",hint:"원하는 날짜 하나 + 안 되면 두 번째 날짜"},
+   {q:"그날은 꽉 찼는데요.",hint:"당황 말고 “그럼 그 주에 가능한 날이 언제예요?” 되묻기",press:1},
+   {q:"네? 잘 안 들려요. 다시 말씀해 주세요.",hint:"더 크게가 아니라 더 천천히, 소리를 멀리 보내듯",press:1},
+   {q:"혹시 다른 문의 있으세요?",hint:"없으면 “아니요, 괜찮아요.” 있으면 한 문장으로"}],
+  last:{q:"네, ○일 ○시로 변경됐습니다.",hint:"날짜·시간을 따라 말해 확인 → “감사합니다.”",sec:15}},
+ negotiate:{title:"부탁·협상",who:"상사·거래처",fix:"원하는 걸 말하면 욕심처럼 보일까 망설일 때",set:"면담 시간. 상대가 “하고 싶은 말이 있다고요?” 하고 앉아요.",
+  first:{q:"하고 싶은 말이 있다고요?",hint:"원하는 것 한 문장 먼저 → 이유 하나",sec:25},
+  pool:[{q:"그건 좀 어려울 것 같은데요.",hint:"“어떤 부분이 어려우세요?” 이유를 먼저 물어요",press:1},
+   {q:"왜 지금 그 이야기를 하는 거죠?",hint:"지금인 이유 하나 → 내가 해 온 일 하나(숫자로)",press:1},
+   {q:"그럼 대신 뭘 해 줄 수 있어요?",hint:"내가 줄 수 있는 것 하나 → 언제까지"},
+   {q:"조금 생각해 보고 다음 주에 말해 줄게요.",hint:"“네, 그럼 다음 주 ○요일에 다시 여쭤봐도 될까요?” 날짜 잡기"},
+   {q:"다른 사람들도 다 참고 있어요.",hint:"남과 비교 대신 내 상황·내 기여 한 문장",press:1}],
+  last:{q:"알겠어요. 정리해서 다시 이야기해요.",hint:"오늘 합의한 것 한 문장 → 다음 단계 → 감사",sec:20}},
  daily:{title:"일상 대화·관계",who:"친구·동료",fix:"부탁·거절·서운한 말이 어려울 때",set:"점심시간, 늘 보는 동료와 마주 앉았어요.",
   first:{q:"주말에 뭐 했어요?",hint:"한 가지 → 느낌 한 마디 → “○○씨는요?” 되묻기",sec:20},
   pool:[{q:"이번 주말에 이사 좀 도와줄 수 있어요?",hint:"어려우면: 고마움 → 안 되는 이유 짧게 → 할 수 있는 것 하나"},
@@ -1336,6 +1394,7 @@ function runSim(k){
    <div class="card"><p>${esc(g.set)}</p><p class="small" style="margin-top:8px">상대: ${g.who} · 질문 4개 · 질문마다 답을 녹음해요</p></div>
    <button class="opt" id="sm-pre"><b>예습 모드</b><br><span class="small">질문을 미리 보고, 질문마다 답 힌트가 보여요</span></button>
    <button class="opt" id="sm-real"><b>실전 모드</b><br><span class="small">질문이 섞여 나오고 압박 질문이 꼭 하나 들어가요. 힌트는 없어요</span></button>
+   ${why({t:"뇌는 <b>처음 겪는 일</b>을 가장 무서워해요. 미리 여러 번 겪어 보면 ‘아는 일’이 되어 경보가 작아져요. 학교에서 소방 훈련을 미리 해 두면 진짜 불이 나도 덜 당황하는 것과 같아요.",use:"중요한 통화·면담 전에도 나올 질문을 적고 소리 내어 답해 보기.",src:"발표 상황을 가상으로 겪게 한 노출 훈련으로 여대생의 발표 불안이 줄었어요 (김헌영·김미리혜, 2017, 한국심리학회지: 건강)."})}
    <details class="evi"><summary>나올 수 있는 질문 전부 보기</summary>${all.map(t=>`· ${esc(t.q)}${t.press?" <span class='tag'>압박</span>":""}`).join("<br>")}</details>`);
   $("sm-pre").onclick=()=>start(false);$("sm-real").onclick=()=>start(true);
   function start(real){
