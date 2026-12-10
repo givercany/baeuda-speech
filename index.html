@@ -1192,6 +1192,7 @@ function runGame({st,onEnd,standalone,type}){
   const sc=pool[Math.floor(Math.random()*pool.length)];const g={date:today(),scene:sc.scene,tries:[]};
   view(`<span class="tag">첫 문장 챌린지</span><h2 style="margin-top:12px">${sc.scene}</h2>
    <div class="card"><span class="small">말할 목적</span><p style="font-weight:600;margin-top:4px">${sc.purpose}</p></div>
+   ${why({t:"듣는 사람의 뇌는 첫 문장을 듣고 ‘무슨 이야기인지’ 담을 상자를 먼저 만들어요. 첫 문장에 목적이 들어 있으면, 뒤의 말이 그 상자에 착착 들어가요. 목적이 늦게 나오면 상대는 끝까지 ‘그래서 뭐지?’ 하며 들어요. 그래서 오늘은 <b>말하고 → 팁 하나 보고 → 바로 다시</b> 해요. 방금 한 걸 곧바로 고쳐 말하면, 그 길이 몸에 더 빨리 새겨져요.",use:"전화 첫마디, 회의 첫 발언, 단톡방 첫 줄에도 “목적부터”.",src:"글의 주제를 먼저 들은 사람들이 같은 글을 훨씬 잘 이해하고 기억했어요 (Bransford·Johnson, 1972)."})}
    <button class="btn" id="g-go">도전하기</button><button class="link" id="g-other">다른 장면</button>`);
   $("g-other").onclick=()=>runGame({st,onEnd,standalone,type});
   $("g-go").onclick=()=>attempt(1);
@@ -1230,6 +1231,7 @@ function runPrep({st,onEnd,standalone}){
   view(`<span class="tag">PREP 60·30·10</span>
    <h2 style="margin-top:12px">주제: ${esc(topic)}</h2>
    <div class="card"><span class="small">PREP 구조</span><p style="margin-top:6px"><b>P</b> 결론 “○○입니다.”<br><b>R</b> 이유 “왜냐하면 ○○이기 때문이에요.”<br><b>E</b> 예시 “예를 들면 ○○.”<br><b>P</b> 다시 결론 “그래서 ○○입니다.”</p></div>
+   ${why({t:"같은 이야기를 60초 → 30초 → 10초로 줄이면, 뇌는 무엇을 버릴지 골라야 해요. 버리고 남은 게 바로 <b>핵심</b>이에요. 이유를 잔뜩 늘어놓으면 듣는 사람은 약한 이유까지 섞어 평균을 내서, 강한 이유도 약하게 들려요. 짧게 줄일수록 오히려 더 설득력 있게 들리는 이유예요.",use:"엘리베이터에서 30초 보고, 문자 한 줄 요약, 면접 마지막 한마디.",src:"강한 정보에 약한 정보를 더하면 전체 평가가 떨어지는 ‘발표자의 역설’ (Weaver 외, 2012)."})}
    <button class="btn" id="pp-go">60초부터 시작</button>${standalone?`<button class="link" id="pp-other">다른 주제</button>`:""}`);
   standalone&&($("pp-other").onclick=()=>runPrep({standalone:true}));
   $("pp-go").onclick=()=>round(0);
