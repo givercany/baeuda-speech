@@ -126,6 +126,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   </div>
   <div class="card sos"><h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button></div>
   <div class="card" id="h-streak"></div>
+  <button class="link" id="h-remind">⏰ 매일 알림 받기</button>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
 </section>
 
@@ -134,6 +135,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <h1>연습실</h1>
   
   <div class="card sos"><h3>SOS 2분</h3><p class="fix"><span class="tag">이럴 때</span> 발표·면접 5분 전, 떨림이 올라올 때</p><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="p-sos">지금 시작</button></div>
+  <div class="card sos"><h3>실전 시뮬레이션</h3><p class="fix"><span class="tag">이럴 때</span> 면접·발표·회의·대화를 미리 겪어 보고 싶을 때</p><p class="sub" style="margin-top:4px">상대가 묻고, 내가 답해요 · 압박 질문 포함</p><button class="btn" id="p-sim">장면 고르기</button></div>
   <div class="card"><h3>상황별 단기 팩</h3><p class="fix"><span class="tag">이럴 때</span> 면접·발표·첫 모임이 코앞일 때</p><p class="sub" style="margin-top:4px">면접 7일 · 발표 D-3 · 자기소개 3일</p><button class="btn" id="p-pack">팩 고르기</button></div>
   <div class="card"><h3>첫 문장 챌린지</h3><p class="fix"><span class="tag">이럴 때</span> 첫마디가 안 떨어질 때</p><p class="sub" style="margin-top:4px">첫 문장만 끝까지 말하기</p><button class="btn" id="p-game">게임 시작</button></div>
   <div class="card"><h3>PREP 60·30·10</h3><p class="fix"><span class="tag">이럴 때</span> 말이 길어지고 두서없을 때</p><p class="sub" style="margin-top:4px">60초 → 30초 → 10초로 줄여 말하기</p><button class="btn" id="p-prep">게임 시작</button></div>
@@ -154,6 +156,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card"><h3>14일 리포트 카드</h3><p class="sub" id="g-rep-t" style="margin-top:4px"></p><button class="btn soft" id="g-rep">리포트 보기</button></div>
   <div class="card"><h3>설정</h3>
     <div class="toggle" style="margin-top:8px"><span>비교용 녹음을 내 폰에 저장</span><input type="checkbox" id="set-consent"></div>
+    <button class="btn soft" id="set-remind">매일 알림 받기 (달력)</button>
     <button class="btn soft" id="set-survey">설문 응답 코치에게 보내기</button>
     <button class="btn ghost" id="set-reset">모든 기록 지우기</button></div>
 </section>
@@ -268,9 +271,9 @@ const MISSIONS_C={
  14:{title:"종합: 1분 PREP 자기소개",principle:"14일 동안 익힌 구조를 한 번에 써요. Day 1의 나와 나란히 들어 보세요.",method:"결론(저는 ○○한 사람) → 이유 → 예시 → 다시 결론, 1분 안에.",example:"저는 사람을 편하게 만드는 사람입니다. 상대 이야기를 끝까지 듣는 걸 좋아하거든요. 지난주에도… 그래서 저는 편안한 사람입니다.",formula:"결론 → 이유 → 예시 → 다시 결론 (1분)",real:"이번 주에 실제로 써 볼 장면 하나를 정해 PREP로 말해 보세요.",success:"1분 안에 PREP 네 부분 모두 말하기",max:70,intro:14}};
 const AFF_C={1:"오늘 너는 결론부터 한 문장 말할 거야.",2:"오늘 너는 이유를 하나만 골라 말할 거야.",3:"오늘 너는 줄여도 핵심을 지킬 거야.",4:"오늘 너는 단어 3개를 지도 삼아 말할 거야.",5:"생각이 필요하면 조용히 1초 쉬어도 돼.",6:"오늘 너는 10초 안에 핵심을 말할 거야.",7:"오늘 너는 나를 한 문장으로 먼저 소개할 거야.",8:"오늘 너는 한 문장에 하나만 담을 거야.",9:"오늘 너는 긴 이야기도 짧게 줄일 수 있어.",10:"이야기가 새도 괜찮아. 너는 핵심으로 돌아올 거야.",11:"오늘 너는 핵심 하나로 마무리할 거야.",12:"오늘 너는 의견 하나를 짧고 분명하게 말할 거야.",13:"오늘 너는 상대가 궁금한 것부터 말할 거야.",14:"14일을 해낸 너는 오늘 1분을 구조 있게 말할 거야."};
 const PREP_TOPICS=["오늘 점심 메뉴 추천","주말에 한 일","내가 하는 일 설명","요즘 내 의견 하나","가 보고 싶은 여행지 추천","최근 산 물건 중 가장 만족한 것"];
-/* 목소리·발음 트랙 (예시는 교육용 가상 예시) — 매일 같은 문장을 1차(평소) · 2차(방법 적용)로 녹음해 비교 */
+/* 목소리·발음 트랙 (예시는 교육용 가상 예시) — 매일 한 번 녹음, 어제의 나와 비교 */
 const MISSIONS_B={
- 1:{title:"3미터 앞에 보내기",focus:"loud",principle:"소리는 '누구에게' 보내는지에 따라 크기가 달라져요. 사람은 듣는 사람이 멀수록 저절로 소리를 키우는 것으로 알려져 있어요.",method:"3미터 앞에 사람이 있다고 정해요. 그 사람 가슴에 공을 던지듯 말해요.",example:"벽이나 창문 한 곳을 정하고, 그곳까지 소리가 닿게.",line:"안녕하세요. 오늘도 잘 부탁드립니다.",real:"오늘 인사할 때 상대가 2~3걸음 멀리 있다고 생각하고 말해 보세요.",success:"2차에서 소리 크기 키우기"},
+ 1:{title:"3미터 앞에 보내기",focus:"loud",principle:"소리는 '누구에게' 보내는지에 따라 크기가 달라져요. 사람은 듣는 사람이 멀수록 저절로 소리를 키우는 것으로 알려져 있어요.",method:"3미터 앞에 사람이 있다고 정해요. 그 사람 가슴에 공을 던지듯 말해요.",example:"벽이나 창문 한 곳을 정하고, 그곳까지 소리가 닿게.",line:"안녕하세요. 오늘도 잘 부탁드립니다.",real:"오늘 인사할 때 상대가 2~3걸음 멀리 있다고 생각하고 말해 보세요.",success:"3미터 앞까지 소리 보내기"},
  2:{title:"날숨 위에 소리 얹기",focus:"loud",principle:"소리는 내쉬는 숨으로 만들어져요. 숨이 부족한 채로 말하면 소리가 작아지고 목에 힘이 들어가요.",method:"코로 숨을 먼저 마셔요. 내쉬기 시작할 때 말을 얹어요.",example:"(숨 마시고) → “오늘 회의는 3시에 시작합니다.”",line:"오늘 회의는 3시에 시작합니다.",real:"오늘 첫 마디를 하기 전에 숨을 한 번 먼저 마셔 보세요.",success:"숨 먼저, 말은 나중에"},
  3:{title:"입 크게 벌리기",focus:"loud",principle:"입이 작게 열리면 소리가 입 안에 갇혀요. 입을 더 열면 같은 힘으로도 소리가 더 밖으로 나와요.",method:"'아'를 말할 때 손가락 두 마디가 들어갈 만큼 입을 벌려요. 그 입으로 문장을 말해요.",example:"거울을 보며 “감사합니다”의 '감'에서 입이 열리는지 확인.",line:"감사합니다. 다음 주에 다시 만나요.",real:"오늘 '감사합니다'를 말할 때 입을 한 번만 크게 열어 보세요.",success:"입을 열어 소리 키우기"},
  4:{title:"마지막 글자까지",focus:"end",principle:"한국어는 중요한 뜻이 문장 끝에 오는 경우가 많아요. 끝이 작아지면 상대는 결론을 놓쳐요.",method:"문장의 마지막 글자를 첫 글자만큼 크게 말해요.",example:"“준비됐습니다.” → '다'까지 또렷하게.",line:"자료는 내일까지 준비하겠습니다.",real:"오늘 '~습니다', '~요'의 마지막 글자를 끝까지 들리게 말해 보세요.",success:"마지막 글자까지 들리게"},
@@ -705,42 +708,42 @@ function voiceStats(r){
   if(cur.length)segs.push(cur);
   const rs=segs.filter(s=>s.length>=20).map(s=>{const m=s.reduce((a,b)=>a+b,0)/s.length,t=s.slice(-8);return (t.reduce((a,b)=>a+b,0)/t.length)/m});
   return {loud,ends:rs,end:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null}}
-function cmpBars(name,a,b,good,same,bad){
+function cmpBars(name,a,b,good,same,bad,lb=["1차","2차"]){
   if(a==null||b==null)return `<p class="small" style="margin-top:10px">${name}: 보류 (말한 구간이 짧았어요)</p>`;
   const mx=Math.max(a,b)||1,d=b/a;
   return `<div style="margin-top:14px"><b>${name}</b>
-   <div class="cmp"><span class="small">1차</span><i><b style="width:${a/mx*100}%;background:var(--sub);opacity:.45"></b></i></div>
-   <div class="cmp"><span class="small">2차</span><i><b style="width:${b/mx*100}%"></b></i></div>
+   <div class="cmp"><span class="small">${lb[0]}</span><i><b style="width:${a/mx*100}%;background:var(--sub);opacity:.45"></b></i></div>
+   <div class="cmp"><span class="small">${lb[1]}</span><i><b style="width:${b/mx*100}%"></b></i></div>
    <p class="sub" style="margin-top:4px">${d>1.1?good:d<0.9?bad:same}</p></div>`}
 
 function speechStepsB(st,next){
-  const m=MISS()[st.day]||MISS()[1],recs=[];
+  const m=MISS()[st.day]||MISS()[1];let rec=null;
   const CHK={loud:"3미터 앞까지 닿은 느낌이었다",end:"끝에서 멈추고 마침표를 찍었다",pace:"쉬기로 한 곳에서 쉬었다",clear:"입 모양이 분명했다"};
-  stage("말 · 원리",52);
-  firstStep({m,sec:20,onNext:()=>rec1()});
   function lineCard(){return `<div class="card"><span class="small">오늘의 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(m.line).replace(/ \/ /g," <b style='color:var(--accent)'>/</b> ")}</p></div>`}
-  function rec1(){stage("말 · 1차 녹음 (평소대로)",58);
-    view(`<span class="tag">1차 · 평소대로</span><h2 style="margin-top:12px">먼저 평소처럼 말해요</h2>${lineCard()}<div id="b-rec"></div>`);
-    recBlock($("b-rec"),{max:m.max||20,label:"1차 녹음",expect:m.line,back:()=>firstStep({m,sec:20,onNext:rec1}),onDone:r=>{recs[0]=r;how()}})}
-  function how(){stage("말 · 방법",66);
-    timed({title:"이렇게 바꿔요",sec:20,body:`<span class="tag">방법</span><div style="margin-top:8px">${fmt(m.method)}</div><p class="sub" style="margin-top:12px">예시<br>${esc(m.example)}</p>`,onNext:practice,back:rec1})}
-  function practice(){stage("말 · 녹음 없이 연습",74);
-     timed({title:"소리 내어 2번",sec:30,btn:"연습했어요",body:`<p>방법대로 두 번.<br>틀려도 괜찮아요.</p>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:rec2,back:how})}
-  function rec2(){stage("말 · 2차 녹음 (방법 적용)",82);
-    view(`<span class="tag">2차 · 방법 적용</span><h2 style="margin-top:12px">${esc(m.success)}</h2>${lineCard()}<div id="b-rec"></div>`);
-    recBlock($("b-rec"),{max:m.max||20,label:"2차 녹음",expect:m.line,back:practice,onDone:async r=>{recs[1]=r;st.rec=r;
+  function first(){stage("말 · 원리",52);firstStep({m,sec:20,onNext:how})}
+  function how(){stage("말 · 방법",62);
+    timed({title:"이렇게 말해요",sec:20,body:`<span class="tag">방법</span><div style="margin-top:8px">${fmt(m.method)}</div><p class="sub" style="margin-top:12px">예시<br>${esc(m.example)}</p>`,onNext:practice,back:first})}
+  function practice(){stage("말 · 녹음 없이 연습",72);
+    timed({title:"소리 내어 2번",sec:30,btn:"연습했어요",body:`<p>방법대로 두 번.<br>틀려도 괜찮아요.</p>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:record,back:how})}
+  function record(){stage("말 · 녹음",82);
+    view(`<span class="tag">오늘의 녹음</span><h2 style="margin-top:12px">${esc(m.success)}</h2>${lineCard()}<div id="b-rec"></div>`);
+    recBlock($("b-rec"),{max:m.max||20,label:"녹음 시작",expect:m.line,back:practice,onDone:async r=>{rec=r;st.rec=r;
       if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);compare()}})}
-  function compare(){stage("말 · 1차 vs 2차",90);
-    const a=voiceStats(recs[0]),b=voiceStats(recs[1]);
-    const bars=a&&b?cmpBars("소리 크기",a.loud,b.loud,"2차가 더 커졌어요.","비슷해요. 다음엔 3미터 앞을 떠올려 보세요.","2차가 조금 작았어요. 괜찮아요, 숨 먼저 마시고 다시.")
-      +cmpBars("말끝 힘",a.end,b.end,"말끝이 더 살아났어요.","비슷해요. 마지막 글자를 첫 글자만큼.","말끝이 조금 작아졌어요. 끝 두 글자만 또박또박.")
-      :`<p class="sub">${recs[1].norec?"녹음 없이 진행해서 비교는 쉬어요.":"비교 보류: 소리가 충분히 잡히지 않았어요."}</p>`;
-    const aud=recs[0].url&&recs[1].url?`<p class="small" style="margin-top:12px">1차</p><audio controls src="${recs[0].url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${recs[1].url}"></audio>`:"";
-    view(`<h2>1차 → 2차</h2><div class="card">${bars}${aud}${a&&b?`<details class="evi"><summary>측정 안내</summary>같은 폰·같은 자리에서 잰 1차와 2차를 비교한 상대값이에요. 폰이나 주변 소리에 따라 달라질 수 있어요.</details>`:""}</div>
+  function compare(){stage("말 · 어제와 비교",90);
+    const b=voiceStats(rec);
+    const prev=S.sessions.filter(x=>(x.track||"A")==="B"&&x.voice&&(x.voice.l2||x.voice.l)&&x.date!==st.date).slice(-1)[0];
+    const pl=prev?(prev.voice.l2||prev.voice.l):null,pe=prev?(prev.voice.e2||prev.voice.e):null;
+    let bars;
+    if(!b)bars=`<p class="sub">${rec.norec?"녹음 없이 진행해서 비교는 쉬어요.":"비교 보류: 소리가 충분히 잡히지 않았어요."}</p>`;
+    else if(!pl)bars=`<p class="sub">오늘이 첫 기록이에요. 내일부터 어제의 나와 비교해요.</p>`;
+    else bars=cmpBars("소리 크기",pl,b.loud,"어제보다 커졌어요.","어제와 비슷해요. 다음엔 3미터 앞을 떠올려 보세요.","어제보다 조금 작았어요. 괜찮아요, 숨 먼저 마시고.",["어제","오늘"])
+      +cmpBars("말끝 힘",pe,b.end,"말끝이 더 살아났어요.","비슷해요. 마지막 글자를 첫 글자만큼.","말끝이 조금 작아졌어요. 끝 두 글자만 또박또박.",["어제","오늘"]);
+    view(`<h2>오늘의 목소리</h2><div class="card">${rec.url?`<audio controls src="${rec.url}"></audio>`:""}${bars}${b&&pl?`<details class="evi"><summary>측정 안내</summary>같은 폰으로 잰 상대값이에요. 장소나 폰 거리가 달라지면 결과도 달라질 수 있어요.</details>`:""}</div>
      <label class="check"><input type="checkbox" id="bc1">마지막 글자까지 들렸다</label>
      <label class="check"><input type="checkbox" id="bc2">${CHK[m.focus]||CHK.loud}</label>
      <button class="btn" id="bc-go">다음</button>`);
-    $("bc-go").onclick=()=>{st.voice={l1:a&&a.loud,l2:b&&b.loud,e1:a&&a.end,e2:b&&b.end,chk:(+$("bc1").checked)+(+$("bc2").checked)};next()}}}
+    $("bc-go").onclick=()=>{st.voice={l1:pl,l2:b&&b.loud,e1:pe,e2:b&&b.end,chk:(+$("bc1").checked)+(+$("bc2").checked)};next()}}
+  first()}
 
 /* ============ 클릭 퀴즈 (맞히면 바로 "좋아요!") ============ */
 function clickQuiz({tag,bubble,q,ok,no,why,whyNo,more,onNext}){
@@ -765,19 +768,20 @@ function speechStepsD(st,next){
     more:esc(m.principle)+(m.evi?"<br><br>"+esc(m.evi):""),onNext:how})}
   quiz();
   function how(){stage("말 · 공식",62);
-    timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${esc(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${esc(m.example)}</p>`,onNext:()=>rec(0),back:quiz})}
-  function rec(n){stage(n?"말 · 다시 도전":"말 · 내 말로 답하기",n?84:72);
-    view(`<span class="tag">${n?"2차 · 다시 도전":"1차 · 내 말로"}</span><div class="bubble">${esc(m.say)}</div>
+    timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${esc(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${esc(m.example)}</p>`,onNext:practice,back:quiz})}
+  function practice(){stage("말 · 녹음 없이 연습",68);
+    timed({title:"소리 내어 2번",sec:25,btn:"연습했어요",body:`<div class="bubble">${esc(m.say)}</div><p class="sub" style="margin-top:12px">공식대로, 내 말로 두 번 답해 봐요.</p><p class="big" style="margin-top:8px;text-align:left">${esc(m.formula)}</p>`,onNext:()=>rec(0),back:how})}
+  function rec(n){stage("말 · 내 말로 답하기",80);
+    view(`<span class="tag">내 말로 답하기</span><div class="bubble">${esc(m.say)}</div>
      <p class="sub" style="margin-top:12px">${esc(m.formula)}</p><div id="d-rec"></div>`);
-    recBlock($("d-rec"),{max:m.max||25,label:n?"2차 녹음":"답하기 (녹음)",back:n?check:how,onDone:async r=>{recs[n]=r;
-      if(n===0)return check();
-      st.rec=r;if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);done()}})}
+    recBlock($("d-rec"),{max:m.max||25,label:"답하기 (녹음)",back:practice,onDone:async r=>{recs[0]=r;st.rec=r;
+      if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);check()}})}
   function check(){stage("말 · 체크",80);
     view(`<h2>스스로 체크해요</h2>${recs[0].url?`<audio controls src="${recs[0].url}"></audio>`:""}
      <label class="check"><input type="checkbox" id="dc1">${esc(m.success)}</label>
      <label class="check"><input type="checkbox" id="dc2">끝까지 말했다</label>
-     <button class="btn" id="dc-go">다시 도전하기</button>`);
-    $("dc-go").onclick=()=>{st.dcheck=(+$("dc1").checked)+(+$("dc2").checked);rec(1)}}
+     <button class="btn" id="dc-go">다음</button>`);
+    $("dc-go").onclick=()=>{st.dcheck=(+$("dc1").checked)+(+$("dc2").checked);next()}}
   function done(){stage("말 · 나란히 듣기",92);
     if(!(recs[0].url&&recs[1].url))return next();
     view(`<h2>1차 → 2차</h2><div class="card"><p class="small">1차</p><audio controls src="${recs[0].url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${recs[1].url}"></audio></div><button class="btn" id="dd-go">다음</button>`);
@@ -819,7 +823,7 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     const aud=recs.filter(r=>r.url).map((r,i)=>`<p class="small" style="margin-top:6px">${kind==="ends"?"녹음":g.steps[i]}</p><audio controls src="${r.url}"></audio>`).join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:ok===null?null:+ok});save();
     view(`<h2>${g.title} 결과</h2><div class="card">${body}</div>${aud?`<div class="card">${aud}</div>`:""}
-     <button class="btn" id="vg-next">${onEnd?"다음":"연습실로"}</button>${onEnd?"":`<button class="btn ghost" id="vg-again">한 번 더</button>`}`);
+     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="vg-again">한 번 더</button><button class="btn ghost" id="vg-next">연습실로</button>`}`);
     if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true})}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
@@ -874,7 +878,7 @@ function runActGame(kind){
     S.games.push({date:today(),scene:g.title,s1:null,s2:null});save();
     view(`<h2>나란히 들어 봐요</h2>${aud?`<div class="card">${aud}</div>`:`<p class="sub">녹음 없이 진행했어요. 소리 내어 해 본 것만으로 충분해요.</p>`}
      <label class="check"><input type="checkbox" id="ag-c">${g.check}</label>
-     <button class="btn" id="ag-next">연습실로</button><button class="btn ghost" id="ag-again">한 번 더</button>`);
+     `+`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="ag-again">새 대사로 다시</button><button class="btn ghost" id="ag-next">연습실로</button>`);
     $("ag-next").onclick=()=>show("s-practice");$("ag-again").onclick=()=>runActGame(kind)}}
 /* 연기 게임: 트랙별 맞춤 대사 + 장면 12개 */
 const ACT_LINES={A:["안녕하세요, 오늘 발표를 맡은 ○○입니다.","제 이야기를 잠깐 들어 주세요.","오늘 준비한 내용은 세 가지입니다.","질문 있으시면 편하게 말씀해 주세요.","끝까지 들어 주셔서 감사합니다."],
@@ -1107,7 +1111,7 @@ function runGame({st,onEnd,standalone,type}){
     view(`<h2>도전 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${a.score} → ${b.score}<span style="font-size:22px"> / 2</span></div>
      <p class="sub">${b.score>a.score?"팁 하나로 첫 문장이 달라졌어요.":b.score===2?"두 번 모두 해냈어요. 오늘 장면에서 바로 써 보세요.":"다음엔 목적 한 단어만 먼저 정하고 시작해 보세요."}</p></div>
      ${a.rec.url&&b.rec.url?`<div class="card"><h3>나란히 듣기</h3><p class="small" style="margin-top:6px">1차</p><audio controls src="${a.rec.url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${b.rec.url}"></audio></div>`:""}
-     <button class="btn" id="r-next">${onEnd?"다음":"연습실로"}</button>${onEnd?"":`<button class="btn ghost" id="r-again">다른 장면 도전</button>`}`);
+     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="r-again">다른 장면으로 다시</button><button class="btn ghost" id="r-next">연습실로</button>`}`);
     if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show("s-practice");$("r-again").onclick=()=>runGame({standalone:true})}}
 }
 
@@ -1140,7 +1144,7 @@ function runPrep({st,onEnd,standalone}){
       if(!st)stage("결과",100);
       view(`<h2>PREP 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${sc}<span style="font-size:22px"> / 3</span></div>
         <p class="sub">${sc===3?"줄여도 핵심이 그대로예요. 실전에서 10초 버전을 꺼내 보세요.":sc>=1?"잘하고 있어요. 다음엔 10초 버전에 결론 한 문장만 남기는 데 집중해요.":"괜찮아요. 결론 한 문장을 먼저 정하고 다시 해 보면 훨씬 쉬워져요."}</p></div>
-        <button class="btn" id="pr-next">${onEnd?"다음":"연습실로"}</button>${onEnd?"":`<button class="btn ghost" id="pr-again">다른 주제로 다시</button>`}`);
+        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="pr-again">다른 주제로 다시</button><button class="btn ghost" id="pr-next">연습실로</button>`}`);
       if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true})}}}
 }
 /* ============ 나의 성장 ============ */
@@ -1159,7 +1163,7 @@ async function renderGrowth(){
       <p class="small"><span style="color:var(--sub)">■</span> 전 &nbsp;<span style="color:var(--accent)">■</span> 후</p>`}
   const rows=S.sessions.filter(s=>(s.a||s.aNa)&&(s.track||"A")===T()),VB=T()==="B";
   const vcell=s=>{const v=s.voice;if(!v||!v.l1||!v.l2)return "보류";const d=v.l2/v.l1;return d>1.1?"↑ 커짐":d<0.9?"↓ 작아짐":"= 비슷"};
-  $("g-table").innerHTML=rows.length?`<table><tr><th>Day</th><th>말한 시간</th><th>쉬기</th><th>속도</th>${VB?"<th>크기 1→2차</th>":""}</tr>`+rows.map(s=>s.a?`<tr><td>${s.day}</td><td>${s.a.span}초</td><td>${s.a.pauses}회</td><td>${s.a.rate||"보류"}</td>${VB?`<td>${vcell(s)}</td>`:""}</tr>`:`<tr><td>${s.day}</td><td colspan="${VB?4:3}" class="small">보류 · ${esc(s.aNa)}</td></tr>`).join("")+`</table>`:`<p class="sub">녹음한 말하기 미션이 여기에 쌓여요.</p>`;
+  $("g-table").innerHTML=rows.length?`<table><tr><th>Day</th><th>말한 시간</th><th>쉬기</th><th>속도</th>${VB?"<th>크기 (전날 대비)</th>":""}</tr>`+rows.map(s=>s.a?`<tr><td>${s.day}</td><td>${s.a.span}초</td><td>${s.a.pauses}회</td><td>${s.a.rate||"보류"}</td>${VB?`<td>${vcell(s)}</td>`:""}</tr>`:`<tr><td>${s.day}</td><td colspan="${VB?4:3}" class="small">보류 · ${esc(s.aNa)}</td></tr>`).join("")+`</table>`:`<p class="sub">녹음한 말하기 미션이 여기에 쌓여요.</p>`;
   {const left=14-fullDays().size;$("g-rep-t").textContent=left>0?`${left}일 더 하면 열려요`:"14일 완주! 이미지로 저장해 나눠 보세요.";$("g-rep").style.display=left>0?"none":"";$("g-rep").onclick=showReport}
   $("set-consent").checked=S.consent;
   /* 기준 녹음 */
@@ -1209,7 +1213,7 @@ function runSOS(){
     view(`<div class="center" style="margin-top:24px"><span class="tag">준비 완료</span><h1 style="margin-top:14px">이제 들어가요</h1>
      ${v?`<div class="card" style="text-align:left"><span class="small">첫 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(v)}</p></div>`:""}
      <p class="sub" style="margin-top:12px">시작 전에 숨 한 번 내쉬고,<br>첫 문장은 천천히.</p></div>
-     <button class="btn" id="sos-home">닫기</button><button class="link" id="sos-again">한 번 더</button>`);
+     <button class="btn" id="sos-home">닫기</button><button class="btn ghost" id="sos-again">한 번 더</button>`);
     $("sos-home").onclick=()=>show("s-home");$("sos-again").onclick=runSOS}}
 $("h-sos").onclick=runSOS;$("p-sos").onclick=runSOS;
 
@@ -1264,6 +1268,103 @@ function runPack(id,i){
     const ps=packState(id);ps.done[i]=today();save();
     $("pk-list").onclick=()=>{show("s-practice");openPack(id)};$("pk-again").onclick=()=>runPack(id,i)}}
 $("p-pack").onclick=openPacks;
+
+/* ============ 매일 알림 (폰 달력에 반복 일정 추가 — 서버 없음) ============ */
+function openRemind(){
+  const T0=[["07:30","아침 7시 30분"],["12:30","점심 12시 30분"],["21:00","밤 9시"]];
+  sheet(`<h2>매일 알림 받기</h2><p class="sub" style="margin-top:6px">폰 달력에 '배우다 5분'을 매일 반복으로 넣어요.<br>정해진 시간에 달력 알림이 울려요.</p>`+
+   T0.map(([t,l])=>`<button class="opt" data-t="${t}">${l}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
+   ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>makeICS(b.dataset.t))})}
+function makeICS(t){
+  const [h,mi]=t.split(":"),d=new Date();d.setDate(d.getDate()+(d.getHours()*60+d.getMinutes()>=+h*60+ +mi?1:0));
+  const ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+  const url=location.href.split("#")[0].split("?")[0];
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//baeuda//daily//KO","BEGIN:VEVENT","UID:baeuda-daily-"+Date.now()+"@baeuda",
+   "DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z","DTSTART;TZID=Asia/Seoul:"+ymd+"T"+h+mi+"00","DURATION:PT5M",
+   "RRULE:FREQ=DAILY","SUMMARY:배우다 5분 — 말하기 전에\\, 몸부터","DESCRIPTION:오늘의 5분을 시작해요 "+url,"URL:"+url,
+   "BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:배우다 5분","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  S.remind=t;save();
+  const href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);
+  sheet(`<h2>달력에 넣어요</h2><p class="sub" style="margin-top:6px">아래 버튼을 누르고 <b>'추가'</b> 또는 <b>'캘린더로 열기'</b>를 골라 주세요.</p>
+   <a class="btn" id="ics-a" href="${href}" download="baeuda-5min.ics" style="display:block;text-align:center;text-decoration:none;margin-top:16px">달력에 추가</a>
+   <p class="small" style="margin-top:10px">끄고 싶으면 달력 앱에서 이 일정을 지우면 돼요.</p><button class="btn ghost" id="sh-x">닫기</button>`,()=>$("sh-x").onclick=closeSheet)}
+$("h-remind").onclick=openRemind;$("set-remind").onclick=openRemind;
+
+/* ============ 실전 시뮬레이션 (예시는 교육용 가상 질문) ============ */
+const SIMS={
+ interview:{title:"면접",who:"면접관",fix:"면접에서 예상 못 한 질문이 무서울 때",set:"작은 회의실. 면접관 두 명이 이력서를 보고 있어요.",
+  first:{q:"자기소개 30초 부탁드립니다.",hint:"이름 → 강점 하나 → 그걸 보여 준 경험 하나 → 지원한 일과 연결",sec:40},
+  pool:[{q:"우리 회사에 지원한 이유가 뭔가요?",hint:"회사에서 본 것 하나 → 내 경험과 이어지는 점 → 하고 싶은 일"},
+   {q:"본인의 단점은 뭐라고 생각하세요?",hint:"진짜 약점 하나 → 보완하려고 하는 행동 → 달라진 점"},
+   {q:"방금 말한 경험에서, 본인이 직접 한 일은 정확히 뭐였죠?",hint:"'우리'가 아니라 '저는'으로. 행동 하나 → 결과",press:1},
+   {q:"솔직히 다른 지원자보다 나은 점이 뭔가요?",hint:"2초 쉬고. 비교 대신 내 강점 하나 + 근거 하나",press:1},
+   {q:"이력서에 비어 있는 기간이 있는데, 그때 뭐 하셨어요?",hint:"숨기지 않고 사실 한 문장 → 그 기간에 얻은 것 하나",press:1},
+   {q:"상사가 납득하기 어려운 지시를 하면 어떻게 하겠어요?",hint:"먼저 이유를 묻는다 → 내 의견을 짧게 → 결정은 따른다"}],
+  last:{q:"마지막으로 하고 싶은 말 있으세요?",hint:"감사 한 문장 → 기억해 줬으면 하는 나의 강점 한 문장",sec:30}},
+ talk:{title:"발표 + 청중 질문",who:"사회자·청중",fix:"발표 중 질문이 들어오면 머리가 하얘질 때",set:"20명 앞. 사회자가 소개를 마치고 마이크를 건네요.",
+  first:{q:"준비되셨으면 시작해 주세요.",hint:"인사 → 이름 → 오늘의 결론 한 문장. 첫 문장 뒤 1초 쉬기",sec:30},
+  pool:[{q:"핵심만 세 가지로 말씀해 주시겠어요?",hint:"첫째 (1초) 둘째 (1초) 셋째 (1초)"},
+   {q:"그거 근거가 있나요?",hint:"“좋은 질문이에요.” → 근거 하나 → 모르면 “확인해서 알려 드릴게요”",press:1},
+   {q:"죄송한데 잘 못 들었어요. 한 번만 다시 설명해 주시겠어요?",hint:"더 천천히, 더 짧게. 결론 한 문장부터"},
+   {q:"시간이 1분 남았습니다. 정리해 주세요.",hint:"“정리하면,” → 결론 한 문장 → 감사",press:1},
+   {q:"그게 저희한테 구체적으로 어떤 도움이 되죠?",hint:"상대 입장에서 이득 하나 → 예시 하나"}],
+  last:{q:"마지막으로 한 말씀 부탁드립니다.",hint:"결론 다시 한 문장 → 감사. 마지막 글자까지",sec:25}},
+ meeting:{title:"회의·보고",who:"팀장",fix:"회의에서 갑자기 의견을 물으면 얼어붙을 때",set:"주간 회의. 팀장이 노트북을 보다가 고개를 들어요.",
+  first:{q:"○○씨는 어떻게 생각해요?",hint:"“제 생각은 ○○입니다.” → 이유 하나",sec:25},
+  pool:[{q:"지금 진행 상황 짧게 보고해 줄래요?",hint:"상태 → 근거 → 다음 행동, 세 문장"},
+   {q:"그거 언제까지 돼요?",hint:"날짜 하나 → 조건이 있으면 조건 하나"},
+   {q:"그 방법 말고 다른 건 없어요?",hint:"“두 가지가 있어요.” → 하나씩 짧게 → 내가 추천하는 것",press:1},
+   {q:"이거 왜 늦어진 거예요?",hint:"변명 대신 사실 한 문장 → 지금 하는 조치 → 새 일정",press:1},
+   {q:"반대 의견 있는 사람 없어요? ○○씨는요?",hint:"“한 가지만 덧붙이면,” → 걱정 하나 → 대안 하나"}],
+  last:{q:"좋아요. 그럼 한 문장으로 정리해 줄래요?",hint:"“정리하면, ○○을 ○○까지 하겠습니다.”",sec:20}},
+ daily:{title:"일상 대화·관계",who:"친구·동료",fix:"부탁·거절·서운한 말이 어려울 때",set:"점심시간, 늘 보는 동료와 마주 앉았어요.",
+  first:{q:"주말에 뭐 했어요?",hint:"한 가지 → 느낌 한 마디 → “○○씨는요?” 되묻기",sec:20},
+  pool:[{q:"이번 주말에 이사 좀 도와줄 수 있어요?",hint:"어려우면: 고마움 → 안 되는 이유 짧게 → 할 수 있는 것 하나"},
+   {q:"요즘 연락이 좀 뜸하더라.",hint:"상대 마음 먼저 → “서운했겠다” → 내 상황 한 문장"},
+   {q:"이거 오늘까지 대신 좀 해 줄 수 있어요?",hint:"바로 답하지 말고 → 내 일정 확인 → 가능한 만큼만"},
+   {q:"아까 회의 때 그렇게 말한 거, 좀 서운했어요.",hint:"변명 전에 “그랬구나, 말해 줘서 고마워요.” → 내 뜻 한 문장",press:1},
+   {q:"그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?",hint:"결론 먼저 → 장면 하나 → 짧게 끝내기"}],
+  last:{q:"다음에 밥 한번 먹어요.",hint:"말로 끝내지 않기: “좋아요, 다음 주 수요일 어때요?”",sec:15}}};
+function openSims(){
+  sheet(`<h2>실전 시뮬레이션</h2><p class="sub" style="margin-top:4px">상대가 말하면, 내가 답해요. 질문 4개 · 약 4분</p>`+Object.entries(SIMS).map(([k,g])=>`<button class="opt" data-k="${k}"><b>${g.title}</b><br><span class="small">이럴 때 · ${g.fix}</span></button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
+   ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{closeSheet();runSim(b.dataset.k)})})}
+function runSim(k){
+  const g=SIMS[k];stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,15],["실전",15,90],["돌아보기",90,100]],total:240};
+  stage("실전 시뮬레이션 · "+g.title,3);
+  const all=[g.first,...g.pool,g.last];
+  view(`<span class="tag">실전 시뮬레이션</span><h2 style="margin-top:12px">${g.title}</h2>
+   <div class="card"><p>${esc(g.set)}</p><p class="small" style="margin-top:8px">상대: ${g.who} · 질문 4개 · 질문마다 답을 녹음해요</p></div>
+   <button class="opt" id="sm-pre"><b>예습 모드</b><br><span class="small">질문을 미리 보고, 질문마다 답 힌트가 보여요</span></button>
+   <button class="opt" id="sm-real"><b>실전 모드</b><br><span class="small">질문이 섞여 나오고 압박 질문이 꼭 하나 들어가요. 힌트는 없어요</span></button>
+   <details class="evi"><summary>나올 수 있는 질문 전부 보기</summary>${all.map(t=>`· ${esc(t.q)}${t.press?" <span class='tag'>압박</span>":""}`).join("<br>")}</details>`);
+  $("sm-pre").onclick=()=>start(false);$("sm-real").onclick=()=>start(true);
+  function start(real){
+    let mid;
+    if(real){const pr=shuffle(g.pool.filter(t=>t.press)),rest=shuffle(g.pool.filter(t=>!t.press));mid=shuffle([pr[0],rest[0]])}
+    else mid=g.pool.slice(0,2);
+    const turns=[g.first,...mid,g.last],recs=[];
+    if(!real){stage("예습 · 질문 미리 보기",10);
+      view(`<h2>오늘 받을 질문</h2><div class="card" style="line-height:1.9">${turns.map((t,i)=>`<b>${i+1}.</b> ${esc(t.q)}`).join("<br>")}</div><p class="sub">미리 알면 덜 떨려요. 마음속으로 첫 문장만 정해 두세요.</p><button class="btn" id="sm-go">시작</button>`);
+      $("sm-go").onclick=breath}else breath();
+    function breath(){stage("준비 · 숨 한 번",12);
+      motion({title:"숨 한 번 길게",desc:"들어가기 전, 숨 한 번만 길게 내쉬어요.",phases:BREATH46,reps:1,onNext:()=>turn(0)})}
+    function turn(i){const t=turns[i];stage(`실전 · ${i+1}/${turns.length}`,15+i/turns.length*75);
+      view(`<span class="tag">${g.who} ${i+1}/${turns.length}${t.press?" · 압박 질문":""}</span><div class="bubble">${esc(t.q)}</div><button class="link" id="sm-hear">🔊 다시 듣기</button>
+       ${real?"":`<div class="card"><span class="small">답 힌트</span><p style="margin-top:6px">${esc(t.hint)}</p></div>`}
+       ${real?`<p class="sub" style="margin-top:8px">막히면 “잠시 생각해 보겠습니다” 하고 2초 쉬어도 돼요.</p>`:""}<div id="sm-rec"></div>`);
+      speak(t.q);$("sm-hear").onclick=()=>speak(t.q);
+      recBlock($("sm-rec"),{max:t.sec||40,label:"답하기",onDone:r=>{recs[i]=r;i<turns.length-1?turn(i+1):end()}})}
+    function end(){stage("돌아보기",100);try{speechSynthesis.cancel()}catch(e){}
+      S.sims=S.sims||{};S.sims[k]=(S.sims[k]||0)+1;save();
+      view(`<span class="tag">${g.title} 완료</span><h2 style="margin-top:12px">끝까지 해냈어요</h2>
+       <div class="card">${turns.map((t,i)=>`<p class="small" style="margin-top:${i?12:0}px">${i+1}. ${esc(t.q)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}${real?`<p class="small" style="color:var(--accent);margin-top:2px">힌트 · ${esc(t.hint)}</p>`:""}`).join("")}</div>
+       <h3>스스로 체크</h3>
+       <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
+       <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
+       <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
+       `+`<p class="small center" style="margin-top:14px">한 번 더 하면, 더 익숙해져요.</p><button class="btn" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="btn ghost" id="sm-out">연습실로</button>`);
+      $("sm-again").onclick=()=>{runSim(k);setTimeout(()=>$("sm-real").click(),0)};$("sm-out").onclick=()=>show("s-practice")}}}
+$("p-sim").onclick=openSims;
 </script>
 </body>
 </html>
