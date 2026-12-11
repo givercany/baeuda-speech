@@ -1472,17 +1472,25 @@ const USES={
  D:{1:"아이·부모님·고객과 대화할 때도 “어땠어요?” 하나로.",2:"처음 만난 사람과 어색할 때 상대 단어 하나 잡기.",3:"모임·소개팅처럼 주고받는 대화.",4:"가족·동료가 짜증 낼 때도 감정 단어부터.",5:"친구 고민 상담 때 해결책은 나중에.",6:"업무 지시를 받을 때 “그러니까 ○○ 맞죠?”로 확인.",7:"새 모임 자기소개 끝에 질문 하나.",8:"가족에게 집안일 부탁할 때도 ‘무엇을 · 언제 · 왜’.",9:"모임·추가 업무·판매 권유 거절.",10:"큰 결정을 바로 요구받을 때 “내일까지 답할게요”.",11:"가족·연인에게 불편한 걸 말할 때 ‘너는’ 대신 ‘나는’.",12:"아이·후배 칭찬과 지적도 행동 하나만.",13:"오래 쌓인 서운함도 ‘일 하나 + 내 마음 + 바라는 것’.",14:"처음 만난 사람과 반응 → 내 이야기 → 질문."}};
 /* ============ 연기 게임 4종 (연습실) ============ */
 /* 상대역 목소리: 폰에 깔린 한국어 목소리 중 고르고, 말투(빠르기·높이)를 고름 */
-const TONES={natural:{n:"자연스럽게",r:1.0,p:1.0},warm:{n:"다정하게",r:0.92,p:1.12},clear:{n:"또박또박",r:0.85,p:1.0},lively:{n:"밝고 활발하게",r:1.08,p:1.08},calm:{n:"차분하고 낮게",r:0.9,p:0.88}};
+const TONES={natural:{n:"자연스럽게",r:0.95,p:1.0},warm:{n:"다정하게",r:0.92,p:1.12},clear:{n:"또박또박",r:0.85,p:1.0},lively:{n:"밝고 활발하게",r:1.08,p:1.08},calm:{n:"차분하고 낮게",r:0.9,p:0.88}};
 function koVoices(){try{return speechSynthesis.getVoices().filter(x=>/ko/i.test(x.lang))}catch(e){return []}}
-function speak(t,opt){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,"").replace(/○○/g,"누구"));u.lang="ko-KR";
-  const tone=TONES[(opt&&opt.tone)||S.tone||"natural"]||TONES.natural;u.rate=tone.r;u.pitch=tone.p;
-  const vs=koVoices(),want=(opt&&opt.voice)||S.voiceName;const v=vs.find(x=>x.name===want)||vs.find(x=>/premium|enhanced|향상|고품질|neural|natural/i.test(x.name))||vs[0];if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}}
+const HQ_RE=/premium|enhanced|향상|고품질|프리미엄|neural|natural|online|google|siri/i;
+function hasHQ(){return koVoices().some(v=>HQ_RE.test(v.name))}
+/* 끊어 읽기: 문장·쉼표 단위로 나눠 차례로 읽으면 숨 쉬듯 쉼이 생겨 덜 기계적으로 들려요 (긴 문장이 중간에 끊기는 브라우저 문제도 막음) */
+function speechChunks(t){const out=[];t.split(/(?<=[.?!…~])\s+/).forEach(sn=>{if(sn.length<=28)return out.push(sn);let cur="";sn.split(/(?<=,)\s*/).forEach(c=>{if((cur+c).length>28&&cur){out.push(cur);cur=c}else cur+=(cur?" ":"")+c});cur&&out.push(cur)});return out.filter(x=>x.trim())}
+function speak(t,opt){try{if(!window.speechSynthesis)return false;speechSynthesis.cancel();
+  const tone=TONES[(opt&&opt.tone)||S.tone||"natural"]||TONES.natural;
+  const vs=koVoices(),want=(opt&&opt.voice)||S.voiceName;const v=vs.find(x=>x.name===want)||vs.find(x=>HQ_RE.test(x.name))||vs[0];
+  const clean=t.replace(/\([^)]*\)/g,"").replace(/○○/g,"누구").replace(/[“”"‘’]/g,"").replace(/\s+/g," ").trim();
+  speechChunks(clean).forEach((c,i,a)=>{const u=new SpeechSynthesisUtterance(c);u.lang="ko-KR";if(v)u.voice=v;
+    u.rate=tone.r*(i===0?0.97:1);u.pitch=tone.p*(/\?$/.test(c)?1.03:1);speechSynthesis.speak(u)});
+  return true}catch(e){return false}}
 function openVoice(){
   const vs=koVoices(),sample="안녕하세요! 혹시 여기 자리 비었나요? 저 이 동네 처음이라서요.";
   const draw=()=>sheet(`<h2>상대역 목소리</h2><p class="sub" style="margin-top:4px">▶ 를 눌러 들어 보고, 마음에 드는 걸 고르세요.</p>
-   <h3 style="margin-top:14px">목소리</h3>${vs.length?vs.map((v,i)=>`<div class="row" style="align-items:center;margin-top:6px"><button class="opt${(S.voiceName||"")===v.name?" sel":""}" data-v="${i}" style="flex:3;margin:0">${esc(v.name.replace(/\s*\(.*?\)\s*/g," ").trim()||"목소리 "+(i+1))}${/premium|enhanced|향상|고품질|neural|natural/i.test(v.name)?' <span class="tag">고품질</span>':""}</button><button class="btn soft" data-p="${i}" style="flex:1;margin:0;min-height:48px">▶</button></div>`).join(""):`<p class="sub">이 브라우저에서는 한국어 목소리 목록을 불러오지 못했어요. 폰 기본 목소리로 읽어요.</p>`}
+   <h3 style="margin-top:14px">목소리</h3>${vs.length?vs.map((v,i)=>`<div class="row" style="align-items:center;margin-top:6px"><button class="opt${(S.voiceName||"")===v.name?" sel":""}" data-v="${i}" style="flex:3;margin:0">${esc(v.name.replace(/\s*\(.*?\)\s*/g," ").trim()||"목소리 "+(i+1))}${HQ_RE.test(v.name)?' <span class="tag">고품질</span>':""}</button><button class="btn soft" data-p="${i}" style="flex:1;margin:0;min-height:48px">▶</button></div>`).join(""):`<p class="sub">이 브라우저에서는 한국어 목소리 목록을 불러오지 못했어요. 폰 기본 목소리로 읽어요.</p>`}
    <h3 style="margin-top:16px">말투</h3><div class="chips">${Object.entries(TONES).map(([k,t])=>`<button class="chip${(S.tone||"natural")===k?" sel":""}" data-t="${k}">${t.n}</button>`).join("")}</div>
-   <div class="why" style="margin-top:14px"><b>더 자연스러운 목소리 받기 (무료)</b><p>아이폰 · 설정 → 손쉬운 사용 → 읽기 및 말하기 → 음성 → 한국어에서 <b>‘향상됨’ 또는 ‘고품질’</b> 목소리를 내려받으면 여기 목록에 나타나요.</p><p>갤럭시 · 설정에서 ‘텍스트 음성 변환’ → Google 음성 엔진 → 한국어 음성 종류를 바꿔 보세요.</p></div>
+   <div class="why" style="margin-top:14px"><b>더 자연스러운 목소리 받기 (무료)</b><p>아이폰 · 설정 → 손쉬운 사용 → 콘텐츠 말하기(옛 iOS는 ‘읽기 및 말하기’) → 음성 → 한국어에서 <b>‘향상됨’ 또는 ‘고품질’</b> 목소리를 내려받으면 여기 목록에 나타나요.</p><p>갤럭시 · 설정에서 ‘텍스트 음성 변환’ → Google 음성 엔진 → 한국어 음성 종류를 바꿔 보세요.</p></div>
    <button class="btn" id="vc-ok">이 목소리로 할게요</button>`,()=>{
     document.querySelectorAll("#ov-body [data-p]").forEach(b=>b.onclick=()=>speak(sample,{voice:vs[+b.dataset.p].name}));
     document.querySelectorAll("#ov-body [data-v]").forEach(b=>b.onclick=()=>{S.voiceName=vs[+b.dataset.v].name;save();speak(sample);draw()});
@@ -2196,12 +2204,13 @@ function runSim(k){if(!CHAIN)setPreq("s_"+k,false);
    <div class="card"><p>${esc(g.set)}</p><p class="small" style="margin-top:8px">상대: ${g.who} · 질문 4개 · 질문마다 답을 녹음해요</p></div>
    <p class="small" style="margin-top:14px">상대 난이도</p><div class="chips" id="sm-lv">${SIM_LV.map(([v,n])=>`<button class="chip${(S.simLv||"mid")===v?" sel":""}" data-v="${v}">${n}</button>`).join("")}</div>
    <p class="small" id="sm-lvd" style="margin-top:6px">${SIM_LVD[S.simLv||"mid"]}</p>
+   ${hasHQ()?"":`<button class="link" id="sm-hq">🔊 상대 목소리가 어색하면 → 더 자연스러운 목소리 받기</button>`}
    <button class="opt" id="sm-pre"><b>예습 모드</b><br><span class="small">질문을 미리 보고, 질문마다 답 힌트가 보여요</span></button>
    <button class="opt" id="sm-real"><b>실전 모드</b><br><span class="small">질문이 섞여 나오고 압박 질문이 꼭 하나 들어가요. 힌트는 없어요</span></button>
    ${why({t:"뇌는 <b>처음 겪는 일</b>을 가장 무서워해요. 미리 여러 번 겪어 보면 ‘아는 일’이 되어 경보가 작아져요. 학교에서 소방 훈련을 미리 해 두면 진짜 불이 나도 덜 당황하는 것과 같아요.",use:"중요한 통화·면담 전에도 나올 질문을 적고 소리 내어 답해 보기.",src:"발표 상황을 가상으로 겪게 한 노출 훈련으로 여대생의 발표 불안이 줄었어요 (김헌영·김미리혜, 2017, 한국심리학회지: 건강)."})}
    <details class="evi"><summary>나올 수 있는 질문 전부 보기</summary>${all.map(t=>`· ${esc(t.q)}${t.press?" <span class='tag'>압박</span>":""}`).join("<br>")}</details>`);
   document.querySelectorAll("#sm-lv .chip").forEach(b=>b.onclick=()=>{S.simLv=b.dataset.v;save();document.querySelectorAll("#sm-lv .chip").forEach(x=>x.classList.toggle("sel",x===b));$("sm-lvd").textContent=SIM_LVD[b.dataset.v]});
-  $("sm-pre").onclick=()=>start(false);$("sm-real").onclick=()=>start(true);
+  $("sm-hq")&&($("sm-hq").onclick=openVoice);$("sm-pre").onclick=()=>start(false);$("sm-real").onclick=()=>start(true);
   function start(real){
     let mid;
     if(real){const pr=shuffle(g.pool.filter(t=>t.press)),rest=shuffle(g.pool.filter(t=>!t.press));mid=shuffle([pr[0],rest[0]])}
