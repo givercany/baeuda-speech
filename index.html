@@ -158,12 +158,18 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
    <button class="pcard" id="p-sos"><b>🆘 SOS 2분</b><span>발표·면접 직전</span></button>
    <button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
    <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button>
+  </div>
+  <button class="btn soft" id="p-more" style="margin-top:20px">더 많은 연습 보기 ▾</button>
+  <div id="p-morebox" style="display:none">
+  <h3 style="margin-top:20px">다음 단계</h3>
+  <div class="row3">
    <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드 · 기버</span></button>
    <button class="pcard" id="p-lib"><b>🕊 해방 단계</b><span>4주 실전 챌린지</span></button>
   </div>
   <h3 style="margin-top:20px">하나씩 골라 하기</h3><p class="small">누르면 왜 이 연습을 하는지 먼저 보여 줘요</p>
   <div id="p-list"></div>
-  <details class="evi"><summary>테스트 도구</summary><p class="small" style="margin-top:4px">날짜를 넘겨 연속 기록과 Day 진행을 확인해요. <span id="p-date"></span></p>
+  </div>
+  <details class="evi" id="p-test" style="display:none"><summary>테스트 도구</summary><p class="small" style="margin-top:4px">날짜를 넘겨 연속 기록과 Day 진행을 확인해요. <span id="p-date"></span></p>
     <div class="row"><button class="btn ghost" id="p-next">다음 날로 이동</button><button class="btn ghost" id="p-skip2">이틀 건너뛰기</button></div><button class="btn ghost" id="p-rep">리포트 카드 미리보기</button></details>
 </section>
 
@@ -171,6 +177,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 <section class="screen" id="s-growth">
   <h1>나의 성장</h1>
   <div class="card" id="g-sum"></div>
+  <div class="card" id="g-prog"></div>
   <div class="card"><h3>긴장도 변화 (루틴 전 → 후)</h3><p class="small">10점이 가장 긴장한 상태</p><div id="g-chart" style="margin-top:12px"></div></div>
   <div class="card"><h3>말하기 기록</h3><div id="g-table" style="margin-top:8px"></div></div>
   <div class="card"><h3>같은 자기소개, 나란히 듣기</h3><p class="small">Day 1 · 7 · 14</p><div id="g-base" style="margin-top:8px"></div></div>
@@ -1932,18 +1939,35 @@ function runPrep({st,onEnd,standalone}){
       if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true});chainEnd()}}}
 }
 /* ============ 나의 성장 ============ */
+function renderProg(){const el=$("g-prog");if(!el)return;
+  const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+  const scenes=(S.sceneLog||[]).slice(-4);const cur=myScene();if(cur)scenes.push(cur);
+  const bar=(lab,n,col)=>`<div class="cmp"><span style="width:36px;font-size:13px">${lab}</span><i><b style="width:${n*10}%;background:${col}"></b></i><span style="width:24px;text-align:right;font-weight:700">${n}</span></div>`;
+  let h=`<h3>실력 변화 한눈에</h3>`;
+  if(scenes.length){h+=`<p class="small" style="margin-top:4px">내 상황 자신감 · 처음 → 지금</p>`+scenes.map(m=>{const sc=MY_SCENES.find(x=>x.k===m.k)||{icon:"🎯",n:"내 상황"},f=m.conf[0].n,l=m.conf[m.conf.length-1].n;
+    return `<div style="margin-top:12px"><b style="font-size:15px">${sc.icon} ${esc(sc.n)}</b> <span class="tag">${m.done?"해결 ✓":"진행 중"}</span>${bar("처음",f,"var(--line)")}${bar("지금",l,"var(--accent)")}</div>`}).join("")}
+  else h+=`<div class="card" style="margin-top:10px;background:var(--muted)"><p class="sub">🎯 내 상황을 등록하면, 처음 자신감과 지금 자신감이 여기에 나란히 쌓여요.</p><button class="btn soft" id="gp-my">내 상황 등록하기</button></div>`;
+  const rs=S.sessions.filter(x=>x.a&&x.a.span);
+  if(rs.length>=2){const f=rs[0].a.span,l=rs[rs.length-1].a.span;h+=`<p class="small" style="margin-top:16px">끝까지 말한 시간 · 첫 녹음 → 최근 녹음</p><div class="hero" style="font-size:40px">${f}초 → ${l}초</div>`}
+  const real=(S.realTasks||[]).filter(t=>t.result==="done").length+(S.lib?S.lib.weeks.reduce((a,w)=>a+((w&&w.logs)||[]).length,0):0)+((S.sceneLog||[]).concat(cur?[cur]:[])).reduce((a,m)=>a+m.real.length,0);
+  h+=`<p class="small" style="margin-top:16px">쌓인 연습</p><div class="stat">
+   <div><span class="small">코스 완주</span><b>${sum(S.courses)}회</b></div><div><span class="small">게임 도전</span><b>${S.games.length}회</b></div>
+   <div><span class="small">실전 시뮬레이션</span><b>${sum(S.sims)}회</b></div><div><span class="small">SOS 2분</span><b>${S.sosN||0}회</b></div>
+   <div><span class="small">원리 퀴즈 푼 연습</span><b>${sum(S.qSeen)}번</b></div><div><span class="small">실전에서 써 본 횟수</span><b>${real}번</b></div></div>`;
+  el.innerHTML=h;const g=$("gp-my");if(g)g.onclick=()=>startMy()}
 async function renderGrowth(){
   const si=streakInfo(),full=S.sessions.filter(s=>s.mode==="full");
   const drops=S.sessions.filter(s=>s.tBefore!=null&&s.tAfter!=null).map(s=>s.tBefore-s.tAfter);
   const avg=drops.length?(drops.reduce((a,b)=>a+b,0)/drops.length).toFixed(1):"-";
   $("g-sum").innerHTML=`<div class="stat"><div><span class="small">연속 기록</span><b>${si.n}일</b></div><div><span class="small">완료한 날</span><b>${fullDays().size} / 14</b></div>
-    <div><span class="small">루틴 후 긴장 변화 (평균)</span><b>${avg==="-"?"-":(avg>0?"-":"+")+Math.abs(avg)+"점"}</b></div><div><span class="small">게임 도전</span><b>${S.games.length}회</b></div></div>
+    <div><span class="small">루틴 후 긴장 변화 (평균)</span><b>${avg==="-"?"-":(avg>0?"-":"+")+Math.abs(avg)+"점"}</b></div><div><span class="small">해결한 내 상황</span><b>${S.solved||0}개</b></div></div>
     <p class="small" style="margin-top:10px">추천 출발점: ${TRACKS[S.track]||"-"}</p>`;
+  renderProg();
   const list=S.sessions.slice(-14);
   if(!list.length)$("g-chart").innerHTML=`<p class="sub">첫 루틴을 마치면 여기에 쌓여요.</p>`;
   else{const w=34,h=120,W=list.length*w+10;
     $("g-chart").innerHTML=`<svg viewBox="0 0 ${W} ${h+28}" width="100%" style="max-height:180px" role="img" aria-label="날짜별 루틴 전후 긴장도">`+list.map((s,i)=>{const x=i*w+8,b=s.tBefore/10*h,a=s.tAfter/10*h;
-      return `<rect x="${x}" y="${h-b}" width="12" height="${b}" rx="3" style="fill:var(--line)"/><rect x="${x+13}" y="${h-a}" width="12" height="${a}" rx="3" style="fill:var(--accent)"/><text x="${x+12}" y="${h+18}" font-size="10" text-anchor="middle" style="fill:var(--sub)">${s.mode==="mini"?"1분":"D"+s.day}</text>`}).join("")+`</svg>
+      return `<rect x="${x}" y="${h-b}" width="12" height="${b}" rx="3" style="fill:var(--line)"/><rect x="${x+13}" y="${h-a}" width="12" height="${a}" rx="3" style="fill:var(--accent)"/><text x="${x+12}" y="${h+18}" font-size="12" text-anchor="middle" style="fill:var(--sub)">${s.mode==="mini"?"1분":"D"+s.day}</text>`}).join("")+`</svg>
       <p class="small"><span style="color:var(--sub)">■</span> 전 &nbsp;<span style="color:var(--accent)">■</span> 후</p>`}
   const rows=S.sessions.filter(s=>(s.a||s.aNa)&&(s.track||"A")===T()),VB=T()==="B";
   const vcell=s=>{const v=s.voice;if(!v||!v.l1||!v.l2)return "보류";const d=v.l2/v.l1;return d>1.1?"↑ 커짐":d<0.9?"↓ 작아짐":"= 비슷"};
@@ -2471,6 +2495,10 @@ function renderMyCard(){const el=$("h-my");if(!el)return;const m=myScene();
   $("hm-rx").onclick=runRx;$("hm-real").onclick=realDone;$("hm-new").onclick=startMy}
 
 renderCourses();
+(function(){const b=$("p-more"),x=$("p-morebox");if(!b)return;
+  const set=o=>{x.style.display=o?"":"none";b.textContent=o?"접기 ▴":"더 많은 연습 보기 ▾"};set(!!S.pmore);
+  b.onclick=()=>{S.pmore=!S.pmore;save();set(S.pmore)};
+  if(location.protocol==="file:"||/[?&]test\b/.test(location.search))$("p-test").style.display=""})();
 
 /* 발음 게임 (잰말놀이 — 전해 내려오는 말놀이) */
 const PRON=[{t:"간장 공장 공장장은 강 공장장이고, 된장 공장 공장장은 공 공장장이다.",cut:"간장 공장 / 공장장은 / 강 공장장이고 / 된장 공장 / 공장장은 / 공 공장장이다",tip:"‘ㅇ’ 받침마다 목 뒤가 울리게"},
