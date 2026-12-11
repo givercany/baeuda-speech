@@ -212,6 +212,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .center{text-align:left}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{min-height:48px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.lstep{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font:inherit;font-size:12px;cursor:pointer}.lstep b{font-size:12px;font-weight:700;word-break:keep-all}.lstep span{font-size:18px}.lstep.open{color:var(--text)}.lstep.sel{border-color:var(--accent);background:var(--accent);color:#fff}.lstep:disabled{opacity:.5;cursor:default}.lw{color:var(--accent);background:#FBEDE6;padding:1px 6px;border-radius:6px}.lb{display:inline-block;min-width:64px;border-bottom:2px solid var(--accent);margin:0 2px}
 .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -245,6 +246,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 4px;b
 <div class="overlay" id="ov"><div class="sheet" id="ov-body"></div></div>
 
 <script>
+var CTX=null;
 /* ============ 데이터 ============ */
 const TRACKS={A:"떨림·긴장",B:"목소리·발음",C:"두서없음·구조",D:"대화·관계",E:"강화 · 발표·강의",F:"강화 · 리더 목소리",G:"강화 · 대화 리드",H:"강화 · 기버"};
 const QUIZ=[
@@ -775,7 +777,7 @@ function fmt(t){
 /* ============ 화면 전환 ============ */
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function show(id){if(["s-home","s-practice","s-growth"].includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(["s-home","s-practice","s-growth"].includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+function show(id){if(["s-home","s-practice","s-growth"].includes(id))CTX=null;if(["s-home","s-practice","s-growth"].includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(["s-home","s-practice","s-growth"].includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=["s-home","s-practice","s-growth"].includes(id);
   $("tabs").classList.toggle("on",tabbed);
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
@@ -1885,11 +1887,11 @@ function finishRoutine(st){
   $("d-next").onclick=()=>{const go=()=>needSurvey(st)&&!already?runSurvey(st.day,s2):s2();if(st.mode==="full"&&st.day===1&&!already&&!S.baseline&&!S.baseSkip){renderBaseline(go);show("s-baseline")}else go()}}
 
 /* ============ 첫 문장 챌린지 ============ */
-function runGame({st,onEnd,standalone,type}){
+function runGameF({st,onEnd,standalone,type,item}){
   if(standalone){stopTimers();RUN=null;show("s-run");stage("첫 문장 챌린지",5)}
   type=type||(st&&MISS()[st.day]&&MISS()[st.day].game);
   const pool=SCENES.filter(x=>!type||x.type===type);
-  const sc=pool[Math.floor(Math.random()*pool.length)];const g={date:today(),scene:sc.scene,tries:[]};
+  const sc=item?{scene:esc(item.q),purpose:item.purpose,example:item.parts[0][1]}:pool[Math.floor(Math.random()*pool.length)];const g={date:today(),scene:sc.scene,tries:[]};
   view(`<span class="tag">첫 문장 챌린지</span><h2 style="margin-top:12px">${sc.scene}</h2>
    <div class="card"><span class="small">말할 목적</span><p style="font-weight:600;margin-top:4px">${sc.purpose}</p></div>
    ${why({t:"듣는 사람의 뇌는 첫 문장을 듣고 ‘무슨 이야기인지’ 담을 상자를 먼저 만들어요. 첫 문장에 목적이 들어 있으면, 뒤의 말이 그 상자에 착착 들어가요. 목적이 늦게 나오면 상대는 끝까지 ‘그래서 뭐지?’ 하며 들어요. 그래서 오늘은 <b>말하고 → 팁 하나 보고 → 바로 다시</b> 해요. 방금 한 걸 곧바로 고쳐 말하면, 그 길이 몸에 더 빨리 새겨져요.",use:"전화 첫마디, 회의 첫 발언, 단톡방 첫 줄에도 “목적부터”.",src:"글의 주제를 먼저 들은 사람들이 같은 글을 훨씬 잘 이해하고 기억했어요 (Bransford·Johnson, 1972)."})}
@@ -1923,21 +1925,21 @@ function runGame({st,onEnd,standalone,type}){
 
 
 /* ============ PREP 60·30·10 ============ */
-function runPrep({st,onEnd,standalone}){
+function runPrepF({st,onEnd,standalone,item}){
   if(standalone){stopTimers();RUN=null;show("s-run");stage("PREP 60·30·10",5)}
-  const topic=(st&&MISS()[st.day]&&MISS()[st.day].topic)||PREP_TOPICS[Math.floor(Math.random()*PREP_TOPICS.length)];
+  const topic=item?item.q:(st&&MISS()[st.day]&&MISS()[st.day].topic)||PREP_TOPICS[Math.floor(Math.random()*PREP_TOPICS.length)];
   const R=[{sec:60,hint:"결론 → 이유 → 예시 → 다시 결론, 네 부분을 다 말해요."},{sec:30,hint:"예시를 줄이고, 결론과 이유만 남겨요."},{sec:10,hint:"결론 한 문장만! 나머지는 버려도 돼요."}];
   const recs=[];
   view(`<span class="tag">PREP 60·30·10</span>
    <h2 style="margin-top:12px">주제: ${esc(topic)}</h2>
-   <div class="card"><span class="small">PREP 구조</span><p style="margin-top:6px"><b>P</b> 결론 “○○입니다.”<br><b>R</b> 이유 “왜냐하면 ○○이기 때문이에요.”<br><b>E</b> 예시 “예를 들면 ○○.”<br><b>P</b> 다시 결론 “그래서 ○○입니다.”</p></div>
+   <div class="card"><span class="small">PREP 구조</span><p style="margin-top:6px"><b>P</b> 결론 “○○입니다.”<br><b>R</b> 이유 “왜냐하면 ○○이기 때문이에요.”<br><b>E</b> 예시 “예를 들면 ○○.”<br><b>P</b> 다시 결론 “그래서 ○○입니다.”</p></div>${item?`<div class="card"><span class="small">이렇게 말할 수 있어요</span><p style="margin-top:6px;line-height:1.8">${item.parts.map(p=>`<span class="tag">${p[0]}</span> ${esc(p[1])}`).join("<br>")}</p></div>`:""}
    ${why({t:"같은 이야기를 60초 → 30초 → 10초로 줄이면, 뇌는 무엇을 버릴지 골라야 해요. 버리고 남은 게 바로 <b>핵심</b>이에요. 이유를 잔뜩 늘어놓으면 듣는 사람은 약한 이유까지 섞어 평균을 내서, 강한 이유도 약하게 들려요. 짧게 줄일수록 오히려 더 설득력 있게 들리는 이유예요.",use:"엘리베이터에서 30초 보고, 문자 한 줄 요약, 면접 마지막 한마디.",src:"강한 정보에 약한 정보를 더하면 전체 평가가 떨어지는 ‘발표자의 역설’ (Weaver 외, 2012)."})}
    <button class="btn" id="pp-go">60초부터 시작</button>${standalone?`<button class="link" id="pp-other">다른 주제</button>`:""}`);
   standalone&&($("pp-other").onclick=()=>runPrep({standalone:true}));
   $("pp-go").onclick=()=>round(0);
   function round(i){
     if(!st)stage(R[i].sec+"초 버전",20+i*25);else stage("말 · PREP "+R[i].sec+"초",56+i*10);
-    view(`<span class="tag">${i+1} / 3 · ${R[i].sec}초 버전</span><h2 style="margin-top:12px">${esc(topic)}</h2><div class="card"><p>${R[i].hint}</p></div><div id="pp-rec"></div>`);
+    view(`<span class="tag">${i+1} / 3 · ${R[i].sec}초 버전</span><h2 style="margin-top:12px">${esc(topic)}</h2><div class="card"><p>${R[i].hint}</p></div>${item&&i===0?`<div class="card" style="background:var(--muted);line-height:1.9">${item.parts.map(p=>`<span class="tag">${p[0]}</span> ${fillTpl(p[2],p[3])}`).join("<br>")}</div>`:""}<div id="pp-rec"></div>`);
     recBlock($("pp-rec"),{max:R[i].sec,label:R[i].sec+"초 말하기",onDone:r=>{recs[i]=r;if(i<2)round(i+1);else check()}})}
   function check(){
     if(!st)stage("체크",85);
@@ -2278,7 +2280,7 @@ function openPrac(k){const x=PRAC.find(p=>p.k===k);
   sheet(`<span class="tag">${esc(x.prob)}</span><h2 style="margin-top:10px">${esc(x.name)}</h2>${why(x.w)}
    <div class="card"><b>이렇게 해요</b><ol style="margin:8px 0 0 20px;line-height:1.8">${x.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ol></div>
    <button class="btn" id="pc-go">지금 해 보기</button><button class="out" id="sh-x">닫기</button>`,
-   ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();CHAIN=null;setPreq("g_"+x.k,true);x.go()}})}
+   ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();CHAIN=null;CTX=null;setPreq("g_"+x.k,true);x.go()}})}
 renderPracList();
 /* 고민 탭 → 연습 3개 자동 연결 코스 */
 /* ============ 연습실 고민 세분화 (서원 지시: 큰 묶음 4개 → 세부 고민 16개) ============
@@ -2404,7 +2406,7 @@ function renderCourses(){const G=S.cgroup||"";
   document.querySelectorAll("#p-course .grp").forEach(b=>b.onclick=()=>{S.cgroup=S.cgroup===b.dataset.g?"":b.dataset.g;save();renderCourses();const x=document.querySelector("#p-course .subs");x&&x.scrollIntoView({behavior:"smooth",block:"nearest"})});
   document.querySelectorAll("#p-course .subchip").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
   document.querySelector('#p-course .ctab.my').onclick=()=>myScene()?showRx(false):startMy()}
-function runCourse(k){const c=COURSES.find(x=>x.k===k);stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
+function runCourse(k){const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myScene()||{}).k||null:COURSE_CTX[k]||null;stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
   stage(c.name+" 코스",2);
   view(`<span class="tag">${c.icon} ${esc(c.name)} 코스</span><h2 style="margin-top:12px">오늘의 목표</h2><p class="big" style="margin-top:6px">${esc(c.goal)}</p>
    <p class="sub" style="margin-top:12px">${c.steps.map((s,i)=>`${i+1}. ${esc(stepName(s))}`).join("<br>")}</p><p class="small" style="margin-top:8px">약 ${c.min}분 · 하나가 끝나면 다음 연습이 바로 이어져요</p>
@@ -2687,8 +2689,8 @@ function runTopics(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["답�
     $("tt-again").onclick=runTopics;$("tt-out").onclick=()=>show("s-practice");chainEnd()}}
 
 /* ④ 무엇 → 그래서 → 이제 */
-function runWsn(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,30],["답하기",30,80],["돌아보기",80,100]],total:120};
-  const it=WSN_Q[Math.floor(Math.random()*WSN_Q.length)];let take=1;stage("무엇 · 그래서 · 이제",5);
+function runWsnF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,30],["답하기",30,80],["돌아보기",80,100]],total:120};
+  let take=1;stage("무엇 · 그래서 · 이제",5);
   view(`<span class="tag">${esc(it.who)}의 갑작스러운 질문</span><div class="bubble">${esc(it.q)}</div><button class="link" id="ws-hear">🔊 다시 듣기</button>
    <div class="card"><b>세 칸만 채워요</b><p style="margin-top:8px;line-height:1.9"><span class="tag">무엇</span> 사실 한 문장<br><span class="tag">그래서</span> 왜 중요한지<br><span class="tag">이제</span> 다음에 할 일</p></div>
    <p class="sub">틀려도 괜찮아요. 영화의 NG 컷처럼, 다시 찍으면 돼요.</p><button class="btn" id="ws-go">답하러 가기</button>`);
@@ -2699,28 +2701,28 @@ function runWsn(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비"
   function end(r){stage("무엇 · 그래서 · 이제 · 돌아보기",100);S.games.push({kind:"wsn",date:today()});save();
     view(`<h2>${take}번째 촬영 끝</h2>${r&&r.url?`<div class="card"><audio controls src="${r.url}"></audio></div>`:""}
      <label class="check"><input type="checkbox">무엇: 사실을 한 문장으로 말했다</label><label class="check"><input type="checkbox">그래서: 왜 중요한지 말했다</label><label class="check"><input type="checkbox">이제: 다음 할 일로 끝냈다</label>
-     <div class="card"><span class="small">이렇게도 말할 수 있어요</span><p style="margin-top:6px;line-height:1.8">${it.ex.map(esc).join("<br>")}</p></div>
+     <div class="card"><span class="small">이렇게도 말할 수 있어요</span><p style="margin-top:6px;line-height:1.8">${it.parts.map(p=>`<span class="tag">${p[0]}</span> ${esc(p[1])}`).join("<br>")}</p></div>
      ${why({t:"갑자기 질문을 받으면 뇌는 ‘무엇을 말할지’와 ‘어떤 순서로 말할지’를 동시에 고민해요. 순서를 미리 정해 두면 한 가지만 고민하면 돼서 머리가 가벼워져요. 실수를 NG 컷으로 보면 실패가 아니라 다시 찍을 기회가 돼요.",use:"보고, 면접 마지막 질문, 오랜만에 만난 사람의 근황 질문."})}
      ${keyCard(KEYG.wsn)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ws-again">🎬 한 번 더 찍기</button><button class="out" id="ws-new">새 질문</button><button class="out" id="ws-out">연습실로</button>`);
-    $("ws-again").onclick=()=>{take++;rec()};$("ws-new").onclick=runWsn;$("ws-out").onclick=()=>show("s-practice");chainEnd()}}
+    $("ws-again").onclick=()=>{take++;rec()};$("ws-new").onclick=()=>runWsn();$("ws-out").onclick=()=>show("s-practice");chainEnd()}}
 
 /* ⑤ 사건 → 행동 → 이득 */
-function runMagic(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,35],["말하기",35,85],["돌아보기",85,100]],total:180};
-  const it=MG_SIT[Math.floor(Math.random()*MG_SIT.length)];stage("사건 · 행동 · 이득",5);
-  view(`<span class="tag">부탁·제안 공식</span><h2 style="margin-top:12px">${esc(it.s)}</h2>
+function runMagicF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,35],["말하기",35,85],["돌아보기",85,100]],total:180};
+  stage("사건 · 행동 · 이득",5);
+  view(`<span class="tag">부탁·제안 공식</span><h2 style="margin-top:12px">${esc(it.q)}</h2>
    <div class="card"><p style="line-height:1.9"><span class="tag">사건</span> 내가 겪은 짧은 일 하나 (2문장 안)<br><span class="tag">행동</span> 상대에게 바라는 것 하나<br><span class="tag">이득</span> 상대가 얻는 것 하나</p></div>
-   <div class="card"><span class="small">예시</span><p style="margin-top:6px;line-height:1.8">${it.ex.map(esc).join("<br>")}</p></div>
+   <div class="card"><span class="small">예시</span><p style="margin-top:6px;line-height:1.8">${it.parts.map(p=>`<span class="tag">${p[0]}</span> ${esc(p[1])}`).join("<br>")}</p></div>
    <button class="btn" id="mg-go">내 말로 준비하기 (20초)</button>`);
   $("mg-go").onclick=()=>timed({title:"속으로 세 칸 정하기",sec:20,btn:"준비 끝",body:`<p class="big">사건 → 행동 → 이득</p><p class="sub" style="margin-top:10px">이득은 ‘내가’가 아니라 ‘상대가’ 얻는 것으로.</p>`,onNext:rec});
   function rec(){stage("사건 · 행동 · 이득 · 말하기",55);
-    view(`<span class="tag">${esc(it.s)}</span><p class="big" style="margin-top:10px">사건 → 행동 → 이득</p><div id="mg-rec"></div>`);
+    view(`<span class="tag">${esc(it.q)}</span><p class="big" style="margin-top:10px">사건 → 행동 → 이득</p><div id="mg-rec"></div>`);
     recBlock($("mg-rec"),{max:90,label:"말하기",onDone:r=>end(r)})}
   function end(r){stage("사건 · 행동 · 이득 · 돌아보기",100);S.games.push({kind:"magic",date:today()});save();
     view(`<h2>부탁을 끝까지 말했어요</h2>${r&&r.url?`<div class="card"><audio controls src="${r.url}"></audio></div>`:""}
      <label class="check"><input type="checkbox">사건이 짧고 구체적이었다</label><label class="check"><input type="checkbox">바라는 행동은 하나였다</label><label class="check"><input type="checkbox">상대가 얻는 이득으로 끝냈다</label>
      ${why({t:"사람의 뇌는 설명보다 이야기에 먼저 귀를 열어요. 짧은 사건으로 상황을 그려 주고, 할 일 하나와 상대의 이득으로 끝내면 ‘해 주면 나도 좋다’는 판단이 빨라져요. 주는 사람의 자리에서 말하는 거예요.",use:"업무 부탁, 가족에게 역할 나누기, 손님에게 안내하기."})}
      ${keyCard(KEYG.magic)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mg-again">다른 상황으로 다시</button><button class="out" id="mg-out">연습실로</button>`);
-    $("mg-again").onclick=runMagic;$("mg-out").onclick=()=>show("s-practice");chainEnd()}}
+    $("mg-again").onclick=()=>runMagic();$("mg-out").onclick=()=>show("s-practice");chainEnd()}}
 Object.assign(KEYG,{
  analog:"완벽한 말보다 먼저 나온 말이 대화를 연다.",
  detour:"흔들리면 숨 한 번, 그리고 내 결론으로 돌아온다.",
@@ -2747,6 +2749,145 @@ COURSES.forEach(c=>{
  if(c.k==="fast"){c.sub="쉼표 한 박자 → 즉석 질문";c.steps=[{warm:"calm"},{p:"pace"},{p:"topics"}]}
 });
 
+
+/* ============ v3.6 상황 맞춤 + 쉬운 단계부터 (서원 지시) ============
+   ① 연습 내용은 지금 고른 상황(CTX)과 정확히 맞아야 한다 ② 처음 하는 사람도 할 수 있게 예시·빈칸 ③ 클릭 → 단어 → 읽기 → 빈칸 → 내 말로
+   부분 형식: [이름, 예시 문장, 빈칸 틀(○○), 빈칸에 들어갈 단어들] */
+const COURSE_CTX={pres:"talk",interview:"interview",meeting:"meeting",intro:"firstmeet",first:"firstmeet",couple:"daily",family:"daily",cowork:"negotiate"};
+const CTX_NAME={talk:"발표",interview:"면접",meeting:"회의·보고",firstmeet:"처음 만나는 자리",negotiate:"부탁·거절",daily:"가족·연인",customer:"고객 응대",phone:"전화 통화",gen:"일상"};
+const LV_STEPS=[["👆","클릭","순서를 눌러 맞춰요"],["🔤","단어","빈칸 단어만 소리 내요"],["📖","읽기","예시 문장을 소리 내어 읽어요"],["✏️","빈칸","빈칸을 내 이야기로 채워 말해요"],["🗣","내 말로","예시 없이 내 말로 해요"]];
+const LAD={
+first:[
+ {c:"interview",q:"면접관이 “자기소개 부탁드립니다”라고 해요.",purpose:"나를 한 문장으로 기억시키기",bad:"아, 네… 저는 그냥 평범하게 살아온 사람인데요…",parts:[["첫 문장","안녕하세요, 고객 불만을 단골로 바꿔 온 지원자 김배우입니다.","안녕하세요, ○○ 해 온 지원자 ○○입니다.",["고객 불만을 단골로 바꿔","김배우"]]]},
+ {c:"interview",q:"면접 마지막, “하고 싶은 말 있나요?”",purpose:"입사 후 할 일을 약속하기",bad:"아… 딱히 없습니다. 감사합니다.",parts:[["첫 문장","기회를 주시면 첫 달 안에 고객 응대 안내서부터 정리하겠습니다.","기회를 주시면 ○○ 안에 ○○부터 하겠습니다.",["첫 달","고객 응대 안내서 정리"]]]},
+ {c:"talk",q:"발표를 시작할 차례예요. 모두 나를 봐요.",purpose:"오늘 얻을 것 하나를 먼저 알리기",bad:"음… 제가 준비를 많이 못 해서요…",parts:[["첫 문장","오늘 딱 하나만 가져가세요. 답이 빠르면 고객이 남습니다.","오늘 딱 하나만 가져가세요. ○○.",["답이 빠르면 고객이 남습니다"]]]},
+ {c:"talk",q:"발표가 끝나고 청중이 손을 들어 질문해요.",purpose:"결론부터 답하기",bad:"어… 그게… 잘 모르겠는데요…",parts:[["첫 문장","좋은 질문입니다. 결론부터 말씀드리면, 가능합니다.","좋은 질문입니다. 결론부터 말씀드리면, ○○.",["가능합니다"]]]},
+ {c:"meeting",q:"팀 회의. 내가 새 일정안을 제안할 차례예요.",purpose:"새 일정안을 제안한다",bad:"저기… 다들 바쁘신 건 아는데요…",parts:[["첫 문장","오늘은 다음 달 일정 변경안을 제안드리겠습니다.","오늘은 ○○을 제안드리겠습니다.",["다음 달 일정 변경안"]]]},
+ {c:"meeting",q:"팀장님께 진행 상황 보고를 시작해요.",purpose:"현재 상태를 먼저 알린다",bad:"어제 자료를 찾다가 파일이 안 열려서요…",parts:[["첫 문장","A 프로젝트는 지금 80% 진행됐고, 금요일에 끝납니다.","○○는 지금 ○○ 진행됐고, ○○에 끝납니다.",["A 프로젝트","80%","금요일"]]]},
+ {c:"firstmeet",q:"처음 간 독서 모임. 첫 인사를 해야 해요.",purpose:"나를 소개하고 반가움을 전한다",bad:"아… 저는 그냥… 구경 왔어요.",parts:[["첫 문장","안녕하세요, 처음 온 김배우입니다. 함께하게 돼서 반가워요.","안녕하세요, 처음 온 ○○입니다. ○○.",["김배우","함께하게 돼서 반가워요"]]]},
+ {c:"firstmeet",q:"학부모 모임. 돌아가며 한마디씩 해요.",purpose:"나를 소개한다",bad:"저는… 별로 할 말이 없는데…",parts:[["첫 문장","안녕하세요, 지민이 엄마 김배우입니다. 1년 동안 잘 부탁드려요.","안녕하세요, ○○ 엄마(아빠) ○○입니다. ○○.",["지민이","김배우","1년 동안 잘 부탁드려요"]]]},
+ {c:"negotiate",q:"동료가 오늘 밤 회식에 꼭 오라고 해요. 가기 어려워요.",purpose:"부담 없이 거절한다",bad:"아… 그게… 가고는 싶은데 요즘 좀…",parts:[["첫 문장","오늘은 어렵습니다. 다음 회식엔 꼭 갈게요.","오늘은 어렵습니다. ○○.",["다음 회식엔 꼭 갈게요"]]]},
+ {c:"negotiate",q:"옆자리 동료에게 자료를 부탁해야 해요.",purpose:"부탁을 첫 문장에 담기",bad:"혹시… 많이 바쁘시죠?",parts:[["첫 문장","내일 회의 자료를 오늘 3시까지 보내 줄 수 있어요?","○○를 ○○까지 보내 줄 수 있어요?",["내일 회의 자료","오늘 3시"]]]},
+ {c:"daily",q:"퇴근한 가족에게 서운했던 마음을 꺼내고 싶어요.",purpose:"비난 없이 대화를 시작한다",bad:"됐어, 말 안 할래.",parts:[["첫 문장","나 오늘 좀 서운했어. 잠깐 이야기할 수 있어?","나 오늘 좀 ○○. 잠깐 이야기할 수 있어?",["서운했어"]]]},
+ {c:"daily",q:"연인에게 주말 계획을 제안하고 싶어요.",purpose:"원하는 것을 분명히 말한다",bad:"주말에 뭐 할지 모르겠네…",parts:[["첫 문장","이번 주말에 우리 둘이 바다 보러 갈래?","이번 주말에 우리 둘이 ○○ 갈래?",["바다 보러"]]]},
+ {c:"customer",q:"가게에 손님이 들어왔어요.",purpose:"반갑게 맞고 추천 하나 건네기",bad:"…네.",parts:[["첫 문장","어서 오세요! 오늘은 귤 에이드가 제일 맛있어요.","어서 오세요! 오늘은 ○○가 제일 ○○.",["귤 에이드","맛있어요"]]]},
+ {c:"customer",q:"손님이 음료가 잘못 나왔다고 해요.",purpose:"사과하고 바로 해결하기",bad:"그건 제가 만든 게 아닌데요.",parts:[["첫 문장","불편을 드려 죄송합니다. 바로 새로 만들어 드릴게요.","불편을 드려 죄송합니다. 바로 ○○.",["새로 만들어 드릴게요"]]]},
+ {c:"phone",q:"병원에 예약을 바꾸려고 전화를 걸었어요.",purpose:"이름과 용건을 첫 문장에",bad:"저기요… 그… 예약이요…",parts:[["첫 문장","안녕하세요, 예약 변경 때문에 전화드린 김배우입니다.","안녕하세요, ○○ 때문에 전화드린 ○○입니다.",["예약 변경","김배우"]]]},
+ {c:"phone",q:"모르는 번호로 업무 전화가 왔어요.",purpose:"내 이름을 밝히고 용건을 묻기",bad:"…여보세요?",parts:[["첫 문장","네, 김배우입니다. 어떤 일로 연락 주셨어요?","네, ○○입니다. 어떤 일로 연락 주셨어요?",["김배우"]]]}],
+prep:[
+ {c:"gen",key:"점심",q:"오늘 점심 메뉴 추천",parts:[["결론","오늘 점심은 김치찌개를 추천해요.","오늘 점심은 ○○를 추천해요.",["김치찌개"]],["이유","따뜻한 국물이 오후 졸음을 깨워 주거든요.","○○ 때문이에요.",["따뜻한 국물이 졸음을 깨워 주기"]],["예시","지난주에 먹은 날엔 오후 회의에 집중이 잘 됐어요.","지난번에 ○○.",["먹은 날엔 오후에 집중이 잘 됐어요"]],["다시 결론","그래서 오늘 점심은 김치찌개예요.","그래서 오늘 점심은 ○○예요.",["김치찌개"]]]},
+ {c:"gen",key:"주말",q:"주말에 한 일",parts:[["결론","주말에 오름에 다녀왔어요.","주말에 ○○.",["오름에 다녀왔어요"]],["이유","일주일 동안 쌓인 생각을 비우고 싶었거든요.","○○ 싶었거든요.",["생각을 비우고"]],["예시","정상에서 바람을 맞으니까 머리가 맑아졌어요.","○○에서 ○○.",["정상","머리가 맑아졌어요"]],["다시 결론","그래서 이번 주는 가벼운 마음으로 시작해요.","그래서 ○○.",["가벼운 마음으로 시작해요"]]]},
+ {c:"gen",key:"하는 일",q:"내가 하는 일 설명",parts:[["결론","저는 카페에서 커피를 만드는 일을 해요.","저는 ○○에서 ○○ 일을 해요.",["카페","커피를 만드는"]],["이유","손님이 기분 좋게 하루를 시작하게 돕는 일이라서 좋아해요.","○○ 일이라서 좋아해요.",["손님의 하루를 기분 좋게 여는"]],["예시","단골손님은 “늘 마시던 걸로”라고만 해도 돼요.","예를 들면, ○○.",["단골손님은 한마디로 주문해요"]],["다시 결론","그래서 저는 커피로 좋은 아침을 만드는 사람이에요.","그래서 저는 ○○ 사람이에요.",["커피로 좋은 아침을 만드는"]]]},
+ {c:"gen",key:"의견",q:"요즘 내 의견 하나",parts:[["결론","저는 아침 산책이 최고의 습관이라고 생각해요.","저는 ○○이 최고의 습관이라고 생각해요.",["아침 산책"]],["이유","걷기만 해도 하루 기분이 달라지거든요.","○○ 달라지거든요.",["하루 기분이"]],["예시","산책한 날은 짜증이 덜 나요.","○○ 날은 ○○.",["산책한","짜증이 덜 나요"]],["다시 결론","그래서 아침 산책을 추천해요.","그래서 ○○을 추천해요.",["아침 산책"]]]},
+ {c:"gen",key:"여행",q:"가 보고 싶은 여행지 추천",parts:[["결론","가을엔 경주를 추천해요.","○○엔 ○○를 추천해요.",["가을","경주"]],["이유","걷기만 해도 역사 공부가 되거든요.","○○ 되거든요.",["걷기만 해도 역사 공부가"]],["예시","밤에 동궁과 월지에 가면 물에 비친 불빛이 정말 예뻐요.","○○에 가면 ○○.",["동궁과 월지","불빛이 예뻐요"]],["다시 결론","그래서 이번 가을엔 경주예요.","그래서 ○○.",["이번 가을엔 경주예요"]]]},
+ {c:"interview",q:"“우리 회사에 지원한 이유가 뭔가요?”",parts:[["결론","고객 경험을 바꾸는 일을 하고 싶어서 지원했습니다.","○○ 일을 하고 싶어서 지원했습니다.",["고객 경험을 바꾸는"]],["이유","이 회사는 고객 의견을 가장 빨리 제품에 반영하기 때문입니다.","이 회사는 ○○ 때문입니다.",["고객 의견을 빨리 반영하기"]],["예시","지난 직장에서 고객 불만 30건을 정리해 안내문을 바꿨고, 문의가 절반으로 줄었습니다.","지난 경험에서 ○○, 그 결과 ○○.",["불만 30건을 정리해 안내문을 바꿨고","문의가 절반으로 줄었습니다"]],["다시 결론","그래서 이곳에서 고객 경험을 바꾸고 싶습니다.","그래서 이곳에서 ○○ 싶습니다.",["고객 경험을 바꾸고"]]]},
+ {c:"interview",q:"“본인의 장점은 무엇인가요?”",parts:[["결론","제 장점은 끝까지 마무리하는 힘입니다.","제 장점은 ○○입니다.",["끝까지 마무리하는 힘"]],["이유","맡은 일은 작은 것까지 확인해야 마음이 놓이기 때문입니다.","○○ 때문입니다.",["작은 것까지 확인해야 마음이 놓이기"]],["예시","행사 준비 때 마지막 날 밤까지 명단을 세 번 확인해 실수 없이 끝냈습니다.","○○ 때 ○○.",["행사 준비","명단을 세 번 확인해 실수 없이 끝냈습니다"]],["다시 결론","그래서 맡겨 주시면 끝까지 책임지겠습니다.","그래서 ○○.",["맡겨 주시면 끝까지 책임지겠습니다"]]]},
+ {c:"talk",q:"발표: 이번 분기 우리 팀이 가장 잘한 일",parts:[["결론","이번 분기 가장 잘한 일은 고객 답변 시간을 줄인 것입니다.","이번 분기 가장 잘한 일은 ○○입니다.",["고객 답변 시간을 줄인 것"]],["이유","답이 빠르면 고객이 떠나지 않기 때문입니다.","○○ 때문입니다.",["답이 빠르면 고객이 떠나지 않기"]],["예시","하루 걸리던 답변이 3시간으로 줄었고, 다시 산 고객이 늘었습니다.","○○, 그래서 ○○.",["하루 걸리던 답변이 3시간으로 줄었고","다시 산 고객이 늘었습니다"]],["다시 결론","그래서 다음 분기에도 답변 속도를 지키겠습니다.","그래서 다음에도 ○○.",["답변 속도를 지키겠습니다"]]]},
+ {c:"meeting",q:"회의: 마감을 미루자는 안에 대한 내 의견",parts:[["결론","저는 마감을 일주일 미루는 안에 찬성합니다.","저는 ○○ 안에 ○○합니다.",["마감을 일주일 미루는","찬성"]],["이유","검토 시간이 부족하면 실수가 늘기 때문입니다.","○○ 때문입니다.",["검토 시간이 부족하면 실수가 늘기"]],["예시","지난번에도 급하게 낸 자료에서 숫자 오류가 두 군데 나왔습니다.","지난번에도 ○○.",["숫자 오류가 두 군데 나왔습니다"]],["다시 결론","그래서 일주일 미루고 꼼꼼히 확인하면 좋겠습니다.","그래서 ○○ 좋겠습니다.",["일주일 미루고 꼼꼼히 확인하면"]]]},
+ {c:"firstmeet",q:"모임에서 나를 소개하기",parts:[["결론","저는 주말마다 오름을 걷는 김배우입니다.","저는 ○○ ○○입니다.",["주말마다 오름을 걷는","김배우"]],["이유","걷다 보면 머리가 맑아져서 일주일을 버틸 힘이 생기거든요.","○○ 힘이 생기거든요.",["걷다 보면 머리가 맑아져서"]],["예시","지난주엔 새별오름에서 해 지는 걸 봤어요.","지난주엔 ○○.",["새별오름에서 해 지는 걸 봤어요"]],["다시 결론","그래서 같이 걸을 분이 있으면 언제든 불러 주세요.","그래서 ○○ 불러 주세요.",["같이 걸을 분이 있으면 언제든"]]]},
+ {c:"negotiate",q:"팀장님께 교육 참가를 요청하기",parts:[["결론","다음 달 데이터 교육에 참가하고 싶습니다.","○○에 참가하고 싶습니다.",["다음 달 데이터 교육"]],["이유","팀 보고서 작업 시간을 크게 줄일 수 있기 때문입니다.","○○ 때문입니다.",["보고서 작업 시간을 줄일 수 있기"]],["예시","지난달 보고서는 데이터 정리에만 사흘이 걸렸습니다.","지난번에 ○○.",["데이터 정리에만 사흘이 걸렸습니다"]],["다시 결론","그래서 교육에 보내 주시면 팀 보고가 빨라질 거예요.","그래서 ○○ 빨라질 거예요.",["교육에 보내 주시면 팀 보고가"]]]},
+ {c:"daily",q:"가족에게 주말 계획 제안하기",parts:[["결론","이번 주말엔 다 같이 공원에 가자.","이번 주말엔 ○○ 가자.",["다 같이 공원에"]],["이유","요즘 다들 바빠서 함께 이야기할 시간이 없었잖아.","요즘 ○○.",["함께 이야기할 시간이 없었잖아"]],["예시","지난번 공원 갔을 때 아이가 제일 많이 웃었어.","지난번 ○○.",["공원 갔을 때 아이가 제일 많이 웃었어"]],["다시 결론","그래서 이번 주말엔 공원 어때?","그래서 이번 주말엔 ○○ 어때?",["공원"]]]},
+ {c:"customer",q:"손님에게 메뉴 하나 추천하기",parts:[["결론","오늘은 귤 에이드를 추천드려요.","오늘은 ○○를 추천드려요.",["귤 에이드"]],["이유","지금이 귤이 가장 달 때라서요.","○○라서요.",["지금이 귤이 가장 달 때"]],["예시","어제 드신 손님들도 진짜 귤 맛이 난다고 하셨어요.","○○도 ○○ 하셨어요.",["어제 드신 손님들","진짜 귤 맛이 난다고"]],["다시 결론","그래서 오늘 한 잔이라면 귤 에이드예요.","그래서 오늘은 ○○예요.",["귤 에이드"]]]},
+ {c:"phone",q:"전화로 예약 날짜 바꾸기",parts:[["결론","내일 3시 예약을 금요일로 바꾸고 싶어서 전화드렸어요.","○○ 예약을 ○○로 바꾸고 싶어서 전화드렸어요.",["내일 3시","금요일"]],["이유","내일 갑자기 출장이 잡혔거든요.","○○ 잡혔거든요.",["갑자기 출장이"]],["예시","금요일은 오후 2시부터 5시까지 아무 때나 괜찮아요.","○○는 ○○ 괜찮아요.",["금요일","오후 2시부터 5시까지"]],["다시 결론","그래서 금요일 오후로 바꿔 주시면 감사하겠습니다.","그래서 ○○로 바꿔 주시면 감사하겠습니다.",["금요일 오후"]]]}],
+wsn:[
+ {c:"meeting",who:"팀장",q:"이번 프로젝트, 어떻게 돼 가요?",parts:[["무엇","지금 80% 끝났어요.","지금 ○○ 끝났어요.",["80%"]],["그래서","금요일 발표 일정은 맞출 수 있어요.","그래서 ○○ 맞출 수 있어요.",["금요일 발표 일정은"]],["이제","남은 자료 검토를 오늘 오후에 부탁드려도 될까요?","이제 ○○ 부탁드려도 될까요?",["남은 자료 검토를 오늘 오후에"]]]},
+ {c:"meeting",who:"대표님",q:"이번 주말 행사 어땠어요?",parts:[["무엇","참여자가 예상보다 30명 많았어요.","○○ 예상보다 ○○ 많았어요.",["참여자가","30명"]],["그래서","다음엔 자리를 더 준비해야 해요.","그래서 다음엔 ○○ 해요.",["자리를 더 준비해야"]],["이제","다음 행사 신청은 정원을 정해 받겠습니다.","이제 ○○ 하겠습니다.",["정원을 정해 신청을 받도록"]]]},
+ {c:"interview",who:"면접관",q:"마지막으로 하고 싶은 말 있나요?",parts:[["무엇","저는 맡은 일을 끝까지 마무리하는 사람입니다.","저는 ○○ 사람입니다.",["맡은 일을 끝까지 마무리하는"]],["그래서","입사 첫 달부터 팀에 바로 보탬이 될 수 있습니다.","그래서 ○○ 될 수 있습니다.",["첫 달부터 팀에 바로 보탬이"]],["이제","기회를 주시면 결과로 보여 드리겠습니다.","기회를 주시면 ○○ 보여 드리겠습니다.",["결과로"]]]},
+ {c:"interview",who:"면접관",q:"지난 경험에서 가장 크게 배운 점은요?",parts:[["무엇","고객 불만 전화를 한 달 동안 직접 받았습니다.","○○ 직접 ○○.",["고객 불만 전화를 한 달 동안","받았습니다"]],["그래서","불만 뒤에는 대부분 안내 부족이 있다는 걸 배웠습니다.","그래서 ○○ 배웠습니다.",["불만 뒤에는 안내 부족이 있다는 걸"]],["이제","입사하면 안내문부터 고객 눈높이로 다시 쓰겠습니다.","입사하면 ○○ 하겠습니다.",["안내문부터 고객 눈높이로 다시 쓰겠다고"]]]},
+ {c:"talk",who:"청중",q:"그래서 이게 우리한테 무슨 의미죠?",parts:[["무엇","답변 시간이 하루에서 3시간으로 줄었습니다.","○○가 ○○로 줄었습니다.",["답변 시간","3시간"]],["그래서","고객이 기다리다 떠나는 일이 줄어듭니다.","그래서 ○○ 줄어듭니다.",["고객이 떠나는 일이"]],["이제","다음 달부터 모든 팀이 같은 방식을 쓰겠습니다.","이제 ○○ 쓰겠습니다.",["모든 팀이 같은 방식을"]]]},
+ {c:"firstmeet",who:"오랜만에 만난 친구",q:"요즘 어떻게 지내?",parts:[["무엇","요즘 아침마다 5분씩 말하기 연습해.","요즘 ○○ 해.",["아침마다 5분씩 말하기 연습"]],["그래서","회의에서 덜 떨리더라.","그래서 ○○.",["덜 떨리더라"]],["이제","너도 같이 해 볼래?","너도 ○○?",["같이 해 볼래"]]]},
+ {c:"negotiate",who:"동료",q:"이번 일, 같이 맡아 줄 수 있어요?",parts:[["무엇","이번 주는 보고서 마감이 두 개 있어요.","이번 주는 ○○ 있어요.",["보고서 마감이 두 개"]],["그래서","지금 맡으면 둘 다 늦어질 수 있어요.","그래서 ○○ 수 있어요.",["둘 다 늦어질"]],["이제","다음 주 월요일부터는 같이 할 수 있어요.","○○부터는 같이 할 수 있어요.",["다음 주 월요일"]]]},
+ {c:"daily",who:"가족",q:"요즘 왜 이렇게 바빠?",parts:[["무엇","이번 달에 큰 일이 하나 몰렸어.","이번 달에 ○○.",["큰 일이 하나 몰렸어"]],["그래서","그래서 저녁에 같이 있는 시간이 줄었지.","그래서 ○○ 줄었지.",["같이 있는 시간이"]],["이제","이번 주 토요일은 온종일 같이 있을게.","이번 주 ○○ 같이 있을게.",["토요일은 온종일"]]]},
+ {c:"customer",who:"손님",q:"이거 언제 도착해요?",parts:[["무엇","주문하신 상품은 오늘 오후에 출발했어요.","주문하신 상품은 ○○ 출발했어요.",["오늘 오후에"]],["그래서","내일 저녁 전에 받으실 수 있어요.","그래서 ○○ 받으실 수 있어요.",["내일 저녁 전에"]],["이제","출발 알림 문자를 지금 바로 보내 드릴게요.","지금 바로 ○○ 보내 드릴게요.",["출발 알림 문자를"]]]},
+ {c:"phone",who:"전화 상대",q:"무슨 일로 전화 주셨어요?",parts:[["무엇","어제 받은 견적서에 금액이 두 번 들어가 있어요.","어제 받은 ○○에 ○○.",["견적서","금액이 두 번 들어가 있어요"]],["그래서","그래서 합계가 실제보다 높게 나와요.","그래서 ○○ 나와요.",["합계가 높게"]],["이제","고친 견적서를 오늘 다시 보내 주실 수 있을까요?","○○ 보내 주실 수 있을까요?",["고친 견적서를 오늘 다시"]]]}],
+magic:[
+ {c:"negotiate",q:"동료에게: 회의 자료를 하루 전에 보내 달라고",parts:[["사건","지난주 회의 때 자료를 처음 보느라 질문을 하나도 못 했어요.","지난번에 ○○ 못 했어요.",["자료를 처음 보느라 질문을"]],["행동","다음부터 회의 하루 전에 자료를 보내 주실 수 있을까요?","다음부터 ○○ 주실 수 있을까요?",["하루 전에 자료를 보내"]],["이득","그러면 제가 미리 읽고 와서 회의가 30분 짧아질 거예요.","그러면 ○○ 거예요.",["회의가 30분 짧아질"]]]},
+ {c:"negotiate",q:"팀장님에게: 교육에 참가하게 해 달라고",parts:[["사건","지난달 보고서를 쓰다가 데이터 정리에만 사흘이 걸렸어요.","지난번에 ○○ 걸렸어요.",["데이터 정리에만 사흘이"]],["행동","다음 달 데이터 교육에 참가하게 해 주세요.","○○ 해 주세요.",["다음 달 교육에 참가하게"]],["이득","그러면 팀 보고서를 하루 만에 끝낼 수 있어요.","그러면 ○○ 수 있어요.",["팀 보고서를 하루 만에 끝낼"]]]},
+ {c:"meeting",q:"회의에서: 보고 형식을 바꾸자고",parts:[["사건","지난주 보고서를 읽는 데만 회의 시간 절반이 들었어요.","지난주 ○○ 들었어요.",["보고서를 읽는 데만 절반이"]],["행동","보고는 한 장 요약으로 바꿔 주세요.","○○로 바꿔 주세요.",["보고는 한 장 요약으"]],["이득","그러면 남는 시간에 결정을 바로 내릴 수 있어요.","그러면 ○○ 수 있어요.",["결정을 바로 내릴"]]]},
+ {c:"daily",q:"가족에게: 저녁 설거지를 나눠 하자고",parts:[["사건","어제 설거지하고 나니 밤 11시라 아이 숙제를 못 봐 줬어.","어제 ○○ 못 했어.",["설거지하고 나니 숙제를 봐 주지"]],["행동","월·수·금은 당신이 설거지 맡아 줄래?","○○ 맡아 줄래?",["월·수·금은 설거지"]],["이득","그러면 당신도 나랑 같이 저녁에 쉴 시간이 생겨.","그러면 ○○ 생겨.",["같이 쉴 시간이"]]]},
+ {c:"daily",q:"친구에게: 약속 시간을 지켜 달라고",parts:[["사건","지난번에 40분 기다리다가 영화 앞부분을 놓쳤어.","지난번에 ○○.",["기다리다가 영화 앞부분을 놓쳤어"]],["행동","다음엔 늦을 것 같으면 30분 전에 알려 줄래?","다음엔 ○○ 알려 줄래?",["늦을 것 같으면 30분 전에"]],["이득","그러면 나도 맞춰 나가니까 우리 둘 다 기다릴 일이 없어.","그러면 ○○.",["우리 둘 다 기다릴 일이 없어"]]]},
+ {c:"customer",q:"손님에게: 예약 시간을 지켜 달라고",parts:[["사건","지난주에 늦게 오신 분 때문에 다음 손님이 20분을 기다리셨어요.","지난번에 ○○.",["다음 손님이 20분을 기다리셨어요"]],["행동","예약 10분 전까지 도착해 주실 수 있을까요?","○○ 주실 수 있을까요?",["10분 전까지 도착해"]],["이득","그러면 준비된 시간을 온전히 다 쓰실 수 있어요.","그러면 ○○ 수 있어요.",["시간을 온전히 다 쓰실"]]]},
+ {c:"phone",q:"전화로: 배송 날짜를 바꿔 달라고",parts:[["사건","목요일엔 집에 아무도 없어서 지난번 택배가 반송됐어요.","○○ 반송됐어요.",["목요일엔 집이 비어서 택배가"]],["행동","이번 배송은 금요일로 바꿔 주실 수 있을까요?","이번 배송은 ○○ 주실 수 있을까요?",["금요일로 바꿔"]],["이득","그러면 한 번에 받아서 다시 보내실 일이 없어요.","그러면 ○○ 없어요.",["다시 보내실 일이"]]]},
+ {c:"talk",q:"청중에게: 설문에 참여해 달라고",parts:[["사건","지난 발표 뒤 받은 의견 덕분에 오늘 자료를 반으로 줄였어요.","지난번 ○○ 덕분에 ○○.",["의견","자료를 반으로 줄였어요"]],["행동","나가시기 전에 1분 설문 하나만 남겨 주세요.","○○ 남겨 주세요.",["나가시기 전에 1분 설문 하나만"]],["이득","그러면 다음 시간엔 여러분이 궁금한 것만 골라 준비할게요.","그러면 ○○ 준비할게요.",["궁금한 것만 골라"]]]}]};
+const CTX_LINES={interview:["안녕하세요, 지원자 ○○입니다.","결론부터 말씀드리겠습니다.","그 경험에서 가장 크게 배운 건 책임감입니다.","기회를 주시면 결과로 보여 드리겠습니다."],
+ talk:["오늘 딱 하나만 가져가세요.","여러분, 잠깐 주목해 주세요.","좋은 질문입니다.","끝까지 들어 주셔서 감사합니다."],
+ meeting:["결론부터 말씀드리면, 가능합니다.","지금 80% 진행됐습니다.","제 의견은 하나입니다.","금요일까지 마무리하겠습니다."],
+ firstmeet:["안녕하세요, 처음 왔어요. 반가워요.","저도 그거 정말 좋아해요!","어떻게 오시게 됐어요?","다음에 또 봬요."],
+ negotiate:["이것 좀 부탁해도 될까요?","오늘은 어렵습니다.","대신 이건 할 수 있어요.","도와줘서 정말 고마워요."],
+ daily:["오늘 하루 어땠어?","나 그때 좀 서운했어.","고마워, 진짜로.","우리 이번 주말에 뭐 할까?"],
+ customer:["어서 오세요!","불편을 드려 죄송합니다.","바로 확인해 드릴게요.","또 오세요, 감사합니다."],
+ phone:["네, ○○입니다.","예약 때문에 전화드렸어요.","다시 한 번 말씀해 주시겠어요?","네, 그럼 금요일에 뵙겠습니다."]};
+const SCENE_CTX={"카페에서 처음 만난 사람":"firstmeet","동료의 갑작스러운 부탁":"negotiate","오랜만에 만난 친구":"firstmeet","약속을 취소한 친구":"daily","면접장에서":"interview","발표 직후 질문":"talk","모임 건배사":"talk","식당에서 주문":"customer","전화 예약":"phone","상사의 진행 확인":"meeting","엘리베이터 30초":"meeting","친구의 추천 요청":"daily"};
+ACT.scene.scenes.forEach(s=>s.c=SCENE_CTX[s.name]);
+(()=>{const sp=ACT.scene.scenePick;ACT.scene.scenePick=function(){const own=CTX&&this.scenes.filter(s=>s.c===CTX);return own&&own.length?pick(own,1)[0]:sp.call(this)}})();
+["role","dice"].forEach(k=>{const f=ACT[k].steps;ACT[k].steps=function(){const r=f.call(this);if(CTX&&CTX_LINES[CTX])this._line=pick(CTX_LINES[CTX],1)[0];return r}});
+
+function ladPick(game,o){o=o||{};const all=LAD[game];let ctx=o.ctx!==undefined?o.ctx:CTX;let L=[];
+  if(o.key)L=all.filter(x=>x.key&&o.key.includes(x.key));
+  if(!L.length&&ctx)L=all.filter(x=>x.c===ctx);
+  if(!L.length)L=all.filter(x=>x.c==="gen");
+  if(!L.length)L=all;
+  const not=L.filter(x=>x!==o.not);return pick(not.length?not:L,1)[0]}
+const LAD_GAME={first:{t:"첫 문장 챌린지",key:"first"},prep:{t:"PREP 결론·이유·예시·결론",key:"prep"},wsn:{t:"무엇 → 그래서 → 이제",key:"wsn"},magic:{t:"사건 → 행동 → 이득",key:"magic"}};
+function fillTpl(tpl,words,mode){let i=0;return esc(tpl).replace(/○○/g,()=>{const w=words[i++]||"";return mode==="word"?`<b class="lw">${esc(w)}</b>`:`<span class="lb">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`})}
+/* 단계 사다리: 1 클릭 → 2 단어 → 3 읽기 → 4 빈칸 → 5 내 말로 */
+function runLadder(game,o){o=o||{};const G=LAD_GAME[game];S.lv=S.lv||{};
+  const it=o.item||ladPick(game,o),P=it.parts,top=S.lv[game]||1;
+  let lv=Math.min(o.lv||top,5);if(o.st&&lv<2)lv=2;
+  if(!o.st){stopTimers();RUN=null;show("s-run")}
+  if(!o.st)STAGE_SET=null;const tag=(CTX&&CTX_NAME[CTX]?CTX_NAME[CTX]+" · ":"")+G.t;
+  stage(G.t+" · "+lv+"단계",5);
+  view(`<span class="tag">${esc(tag)}</span><h2 style="margin-top:12px">${esc(it.q)}</h2>${it.who?`<p class="sub" style="margin-top:4px">${esc(it.who)}가 물어봐요</p>`:""}${it.purpose?`<p class="sub" style="margin-top:4px">목적 · ${esc(it.purpose)}</p>`:""}
+   <h3 style="margin-top:16px">오늘 단계</h3><div class="ladder">${LV_STEPS.map(([ic,n,d],i)=>`<button class="lstep${i+1===lv?" sel":""}${i+1<=top?" open":""}" data-l="${i+1}" ${i+1>top?"disabled":""}><span>${i+1>top?"🔒":ic}</span><b>${i+1}. ${n}</b></button>`).join("")}</div>
+   <div class="card"><b id="ld-name">${lv}단계 · ${LV_STEPS[lv-1][1]}</b><p class="sub" id="ld-desc" style="margin-top:4px">${LV_STEPS[lv-1][2]}</p></div>
+   <p class="small">한 단계를 끝내면 다음 단계가 열려요. 쉬운 단계부터 차근차근.</p>
+   <button class="btn" id="ld-go">${lv}단계 시작</button>${o.st?"":`<button class="link" id="ld-other">다른 상황</button>`}`);
+  document.querySelectorAll(".lstep.open").forEach(b=>b.onclick=()=>{lv=+b.dataset.l;document.querySelectorAll(".lstep").forEach(x=>x.classList.toggle("sel",x===b));$("ld-name").textContent=`${lv}단계 · ${LV_STEPS[lv-1][1]}`;$("ld-desc").textContent=LV_STEPS[lv-1][2];$("ld-go").textContent=lv+"단계 시작"});
+  if($("ld-other"))$("ld-other").onclick=()=>runLadder(game,Object.assign({},o,{item:ladPick(game,{not:it,ctx:o.ctx,key:o.key}),lv}));
+  $("ld-go").onclick=()=>{if(lv>=5)return o.final(it);[l1,l2,l3,l4][lv-1]()};
+  const head=(n)=>`<span class="tag">${lv}단계 · ${LV_STEPS[lv-1][1]}</span><h2 style="margin-top:12px">${esc(it.q)}</h2>`;
+  function l1(){stage(G.t+" · 1단계 클릭",40);
+    if(P.length===1){const opts=shuffle([[P[0][1],1],[it.bad,0]]);
+      view(`${head()}<p class="sub" style="margin-top:6px">더 좋은 첫 문장을 눌러요.</p>${opts.map(([t,ok])=>`<button class="opt" data-ok="${ok}">${esc(t)}</button>`).join("")}<div id="ld-fb"></div>`);
+      document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(b.dataset.ok==="1"){b.classList.add("sel");lockGroup(b);$("ld-fb").innerHTML=`<div class="card"><b>맞아요!</b><p style="margin-top:6px">목적이 첫 문장에 바로 있어서, 듣는 사람이 무슨 이야기인지 바로 알아요.</p></div>`;setTimeout(()=>done(),900)}else{b.disabled=true;$("ld-fb").innerHTML=`<div class="card"><b>아쉬워요</b><p style="margin-top:6px">이 문장은 목적이 안 보여요. 다른 쪽을 골라 보세요.</p></div>`}});return}
+    const order=shuffle(P.map((p,i)=>i));let k=0;
+    view(`${head()}<p class="sub" style="margin-top:6px">${P.map(p=>p[0]).join(" → ")} 순서대로 눌러요.</p><div id="ld-done" class="card" style="min-height:56px"></div>${order.map(i=>`<button class="opt" data-i="${i}">${esc(P[i][1])}</button>`).join("")}<div id="ld-fb"></div>`);
+    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+      if(i===k){b.style.display="none";$("ld-done").innerHTML+=`<p style="margin-top:${k?6:0}px"><span class="tag">${P[i][0]}</span> ${esc(P[i][1])}</p>`;$("ld-fb").innerHTML="";k++;if(k===P.length)setTimeout(()=>done(),700)}
+      else $("ld-fb").innerHTML=`<div class="card"><b>아쉬워요</b><p style="margin-top:6px">지금은 <b>${P[k][0]}</b> 차례예요.</p></div>`})}
+  function l2(){stage(G.t+" · 2단계 단어",50);
+    view(`${head()}<p class="sub" style="margin-top:6px">진한 단어만 소리 내어 말해요. 문장은 눈으로만 봐요.</p><div class="card" style="line-height:2">${P.map(p=>`<p><span class="tag">${p[0]}</span> ${fillTpl(p[2],p[3],"word")}</p>`).join("")}</div><div id="ld-rec"></div>`);
+    recBlock($("ld-rec"),{max:10+P.length*4,label:"단어 말하기",onDone:r=>done(r)})}
+  function l3(){stage(G.t+" · 3단계 읽기",60);
+    view(`${head()}<p class="sub" style="margin-top:6px">예시 문장을 또박또박 소리 내어 읽어요. 쉼표에서 한 박자 쉬어요.</p><div class="card" style="line-height:1.9">${P.map(p=>`<p><span class="tag">${p[0]}</span> ${esc(p[1])}</p>`).join("")}</div><div id="ld-rec"></div>`);
+    recBlock($("ld-rec"),{max:8+P.length*8,label:"읽기",onDone:r=>done(r)})}
+  function l4(){stage(G.t+" · 4단계 빈칸",70);
+    view(`${head()}<p class="sub" style="margin-top:6px">빈칸을 <b>내 이야기</b>로 채워 말해요. 막히면 아래 예시 단어를 써도 돼요.</p><div class="card" style="line-height:2.1">${P.map(p=>`<p><span class="tag">${p[0]}</span> ${fillTpl(p[2],p[3])}</p>`).join("")}</div>
+     <div class="card" style="background:var(--muted)"><span class="small">막히면 이 단어로</span><p style="margin-top:4px">${P.map(p=>p[3].map(esc).join(" · ")).join(" / ")}</p></div><div id="ld-rec"></div>`);
+    recBlock($("ld-rec"),{max:15+P.length*10,label:"내 말로 채우기",onDone:r=>done(r)})}
+  let fin=false;
+  function done(r){if(fin)return;fin=true;const a=r&&!r.norec?analyze(r):null;if(lv>=top&&lv<5)S.lv[game]=lv+1;S.games.push({kind:"lad_"+game,lv,date:today()});save();
+    if(o.st){o.st.rec=r||{norec:true};stage(G.t+" · 끝",100)}else stage(G.t+" · "+lv+"단계 끝",100);
+    const nx=Math.min(lv+1,5);
+    view(`<span class="tag">${lv}단계 통과</span><h2 style="margin-top:12px">${["",P.length===1?"좋은 첫 문장을 골라냈어요!":"순서를 몸에 익혔어요!","핵심 단어가 입에 붙었어요!","문장 전체가 입에 붙었어요!","내 이야기로 채웠어요!"][lv]}</h2>
+     ${a&&!a.na?`<p class="sub" style="margin-top:6px">🎙 ${a.span}초 동안 끝까지 말했어요.</p>`:""}
+     ${r&&r.url?`<div class="card"><audio controls src="${r.url}"></audio></div>`:""}
+     <div class="card"><b>다음 단계 · ${nx}. ${LV_STEPS[nx-1][1]}</b><p class="sub" style="margin-top:4px">${LV_STEPS[nx-1][2]}</p></div>
+     ${why({t:"뇌는 쉬운 것부터 한 칸씩 올라갈 때 가장 잘 배워요. 먼저 순서를 눈으로 익히고, 단어 → 문장 → 내 말로 가면 매 단계가 ‘조금만 어려운’ 상태가 돼요. 그때 실력이 가장 빨리 늘고, 성공 경험이 쌓여 다음 단계도 하고 싶어져요.",use:"새 발표·면접 답변을 준비할 때도 ‘틀 → 예시 읽기 → 내 말’ 순서로."})}
+     ${keyCard(KEYG["lad_"+game])}
+     ${o.st?`<button class="btn" id="ld-next">다음</button>`:`<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ld-up">${lv<5?nx+"단계로 ▶":"한 번 더"}</button><button class="out" id="ld-same">같은 단계 한 번 더</button><button class="out" id="ld-out">연습실로</button>`}`);
+    if(o.st){$("ld-next").onclick=o.onEnd;return}
+    $("ld-up").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv:nx}));$("ld-same").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv}));$("ld-out").onclick=()=>show("s-practice");chainEnd()}}
+Object.assign(KEYG,{lad_first:"첫 문장에 목적을 넣으면, 뒤의 말이 길을 잃지 않는다.",lad_prep:"결론 → 이유 → 예시 → 결론, 틀이 있으면 말이 흔들리지 않는다.",lad_wsn:"무엇 → 그래서 → 이제, 세 칸이면 갑작스러운 질문도 정리된다.",lad_magic:"부탁은 내 사정이 아니라 상대의 이득으로 끝낸다."});
+
+const TYPE_CTX={intro:"firstmeet",ask:"negotiate",meet:"meeting"};
+function runGame(o){o=o||{};const type=o.type||(o.st&&MISS()[o.st.day]&&MISS()[o.st.day].game);
+  const ctx=type&&TYPE_CTX[type]?TYPE_CTX[type]:(o.st&&!CTX?"firstmeet":undefined);
+  runLadder("first",{st:o.st,onEnd:o.onEnd,ctx,final:it=>runGameF(Object.assign({},o,{item:it,standalone:!o.st}))})}
+function runPrep(o){o=o||{};const key=o.st&&MISS()[o.st.day]&&MISS()[o.st.day].topic;
+  runLadder("prep",{st:o.st,onEnd:o.onEnd,key,ctx:o.st?"gen":undefined,final:it=>runPrepF(Object.assign({},o,{item:it,standalone:!o.st}))})}
+function runWsn(){runLadder("wsn",{final:it=>runWsnF(it)})}
+function runMagic(){runLadder("magic",{final:it=>runMagicF(it)})}
 QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
 </script>
 </body>
