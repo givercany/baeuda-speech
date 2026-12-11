@@ -142,8 +142,9 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
     <button class="btn" id="h-start" style="margin-top:12px">오늘의 5분 시작</button>
   </div>
   <div class="card" id="h-lib" style="display:none"></div>
+  <div class="card sos" id="h-soscard"></div>
+  <div class="card" id="h-next" style="display:none"></div>
   <div class="card" id="h-my"></div>
-  <div class="card sos"><h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button></div>
   <div class="card" id="h-streak"></div>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
 </section>
@@ -597,6 +598,8 @@ function recCheer(r){if(!r)return;
 /* 같은 연습을 오늘 몇 번째 하는지 → '한 번 더' 문구를 바꿔 줌 */
 let LASTN=1;
 function countTry(t){if(!t)return;const d=today();if(!S.tryLog||S.tryLog.d!==d)S.tryLog={d,c:{}};LASTN=S.tryLog.c[t]=(S.tryLog.c[t]||0)+1;save()}
+function setNext(k,t){S.next={d:today(),k,t};save()}
+function nextP(t){const c=t.replace(/[^가-힣]+$/,"").slice(-1),j=c&&(c.charCodeAt(0)-44032)%28?"을":"를";return `<p class="sub" style="margin-top:10px">📅 내일은 <b>${esc(t)}</b>${j} 이어서 해요.</p>`}
 function moreCheer(){return LASTN>=3?`오늘 ${LASTN}번째! 이렇게 쌓은 반복이 진짜 실력이 돼요 🔥`:LASTN===2?"벌써 2번째! 처음보다 쉬웠죠? 한 번 더 하면 몸에 붙어요 💪":"좋아요! 한 번 더 하면 오늘 배운 게 몸에 붙어요 💪"}
 function keyOf(t,d){return (KEYL[t]||{})[d]||""}
 function keyCard(t){countTry(t);return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
@@ -909,7 +912,17 @@ function renderHome(){
   $("h-benefit").textContent=dt?"내일도 같은 시간에 만나요.":"오늘의 말하기: "+(MISS()[d]||MISS()[1]).title;
   drawLen();
   if(S.lib){const w=libWeek(),wk=S.lib.weeks[w-1];$("h-lib").style.display="";$("h-lib").innerHTML=`<span class="tag">🕊 해방 · ${w}주차</span><h3 style="margin-top:8px">${wk&&wk.scene?"이번 주 실전: "+esc(wk.scene):"이번 주 실전 상황을 골라요"}</h3><button class="btn soft" id="h-libgo" style="margin-top:10px">${wk&&wk.logs&&wk.logs.length?"기록 보기":"준비 · 회고하러 가기"}</button>`;$("h-libgo").onclick=openLib}else $("h-lib").style.display="none";
-  setTimeout(renderMyCard,0);
+  setTimeout(renderMyCard,0);setTimeout(renderHomeX,0);}
+function renderHomeX(){const st=streakInfo();
+  {const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
+   $("h-soscard").innerHTML=sc?`<h3>곧 ${sc.icon} ${esc(sc.n)} 실전이에요?</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 내 처방 한 줄 30초</p><button class="btn" id="h-sos">실전 직전 2분</button>`
+    :`<h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button>`;
+   $("h-sos").onclick=runSOS}
+  {const n=S.next,el=$("h-next");let go=null;
+   if(n&&n.d<today()){const [t,k]=n.k.split(":");
+     if(t==="course"&&COURSES.some(x=>x.k===k&&!x.hidden))go=()=>runCourse(k);else if(t==="sim")go=()=>runSim(k)}
+   el.style.display=go?"":"none";
+   if(go){el.innerHTML=`<span class="tag">어제 이어서</span><h3 style="margin-top:8px">${esc(n.t)}</h3><p class="sub" style="margin-top:4px">어제 한 연습을 한 번 더 하면 몸에 붙어요.</p><button class="btn soft" id="h-nextgo">이어서 하기</button>`;$("h-nextgo").onclick=go}}
   $("h-streak").innerHTML=`<b style="font-size:22px">연속 ${st.n}일</b><p class="small">완료한 날 ${fullDays().size} / 14</p><p class="small" style="margin-top:8px"><span class="tag">보호권 ${st.shieldLeft}개</span> 이번 주에 하루 빠져도 기록이 이어져요</p>`}
 const LEN_DESC={1:"바쁜 날 · 숨 쉬고 한 문장",5:"몸 · 마음 · 말 기본 루틴",10:"5분 루틴 + 몸 풀기 1분 + 같은 문장 3번 고치기",20:"10분 구성 + 내 고민 맞춤 게임 + 실전 시뮬레이션"};
 function drawLen(){const L=S.len||5,dt=doneToday();
@@ -2021,9 +2034,10 @@ function runSOS(){
     view(`<div class="center" style="margin-top:24px"><span class="tag">준비 완료</span><h1 style="margin-top:14px">이제 들어가요</h1>
      ${v?`<div class="card" style="text-align:left"><span class="small">첫 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(v)}</p></div>`:""}
      <p class="sub" style="margin-top:12px">시작 전에 숨 한 번 내쉬고,<br>첫 문장은 천천히.</p></div>
+     ${(()=>{const m=myScene();if(!m)return "";const C=MY_CAUSE[m.order[m.rxi]];return `<div class="card"><span class="small">🎯 내 처방 한 줄</span><p class="big" style="margin-top:8px">${C.e} ${esc(C.goal)}</p><p class="sub" style="margin-top:8px">이 한 줄만 쥐고 들어가요.<br>끝나면 홈에서 ‘실전 끝났어요’를 눌러 주세요.</p></div>`})()}
      ${keyCard(KEYG.sos)}<button class="btn again" id="sos-again">한 번 더 (2분)</button><button class="out" id="sos-home">닫기</button>`);
     $("sos-home").onclick=()=>show("s-home");$("sos-again").onclick=runSOS;chainEnd()}}
-$("h-sos").onclick=runSOS;$("p-sos").onclick=runSOS;
+$("p-sos").onclick=runSOS;
 
 /* ============ 상황별 단기 팩 (예시는 교육용 가상 예시) ============ */
 const PACKS={
@@ -2203,7 +2217,7 @@ function runSim(k){if(!CHAIN)setPreq("s_"+k,false);
        <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
        <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
        <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
-       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
+       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p>${CHAIN?"":(setNext("sim:"+k,g.title+" 시뮬레이션"),nextP(g.title+" 시뮬레이션"))}<button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
       $("sm-again").onclick=()=>{runSim(k);setTimeout(()=>$("sm-real").click(),0)};$("sm-out").onclick=()=>show("s-practice");chainEnd()}}}
 $("p-sim").onclick=openSims;
 
@@ -2382,7 +2396,7 @@ function runCourse(k){const c=COURSES.find(x=>x.k===k);stopTimers();CHAIN=null;R
     if(c.onDone)return c.onDone();
     view(`<p class="big" style="font-size:44px">🎉</p><h2>${esc(c.name)} 코스 완료!</h2>
      <p class="sub" style="margin-top:8px">연습 ${c.steps.length}개를 이어서 끝냈어요.<br>이 코스를 ${S.courses[k]}번 했어요.</p>
-     ${keyCard(KEYG["course_"+k]||COURSE_KEYS[k])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
+     ${keyCard(KEYG["course_"+k]||COURSE_KEYS[k])}<p class="more-cheer">${moreCheer()}</p>${(setNext("course:"+k,c.name+" 코스"),nextP(c.name+" 코스"))}<button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
     $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show("s-practice")}}
 /* ============ 내 상황 해결하기 (서원 지시: 니즈를 정확히 → 분명한 해결책 → 해결됐는지 확인) ============
    ① 상황 등록(무엇·언제·누구 앞·원하는 모습) ② 원인 진단(몸·마음·말 중 막힌 곳) ③ 처방 1개 + 대안 2개
@@ -2458,7 +2472,7 @@ function rxDone(){const m=myScene();if(!m)return show("s-home");STAGE_SET={secs:
     view(`${keyCard(KEYG["rx_"+c])}<h2>${n>before?`자신감 ${before} → ${n}! 올라갔어요 👏`:n===before?`자신감 ${before} → ${n}, 그대로예요`:`자신감 ${before} → ${n}`}</h2>
      <p class="sub" style="margin-top:8px">${n>before?"연습한 만큼 몸이 길을 알아요.":"괜찮아요. 연습 직후엔 오히려 더 잘 보이는 법이에요. 한 번 더 하면 달라져요."}</p>
      <div class="card"><b>실전이 끝나면</b><p class="sub" style="margin-top:6px">홈의 🎯 카드에서 ‘실전 끝났어요’를 눌러 주세요. 문제가 얼마나 풀렸는지 확인하고, 안 풀렸으면 처방을 바꿔 드려요.</p></div>
-     <p class="more-cheer">${moreCheer()}</p><button class="btn again" id="rx-again">처방 한 번 더</button><button class="out" id="rx-home">홈으로</button>`);
+     <p class="more-cheer">${moreCheer()}</p>${nextP("내 처방 한 번 더 (실전 전까지 하루 한 번)")}<button class="btn again" id="rx-again">처방 한 번 더</button><button class="out" id="rx-home">홈으로</button>`);
     $("rx-again").onclick=runRx;$("rx-home").onclick=()=>show("s-home")})}
 function realDone(){const m=myScene();if(!m)return;stopTimers();CHAIN=null;RUN=null;show("s-run");STAGE_SET={secs:[["돌아보기",0,100]],total:30};stage("실전 확인",30);
   const sc=MY_SCENES.find(s=>s.k===m.k);
