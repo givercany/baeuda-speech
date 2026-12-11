@@ -19,7 +19,7 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .lenpick{display:flex;gap:8px;margin-top:8px}.lenpick button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #e3d3c3;background:#fffaf3;font:inherit;font-weight:700;color:#6b4a3a}
 .lenpick button.sel{background:#b85c38;border-color:#b85c38;color:#fff}
 .keyline{background:#fff;border:2px solid var(--accent,#b85c38);border-radius:18px;padding:16px 18px;margin:12px 0;text-align:left}.keyline p{font-size:19px;font-weight:700;line-height:1.5;margin-top:10px;word-break:keep-all}.keyline p.small{font-size:13px;font-weight:400;margin-top:8px;color:var(--sub,#7a6a60)}
-#cheer{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);width:calc(100% - 32px);max-width:420px;background:#EEF3EC;border:1.5px solid var(--sage);color:var(--text);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.5;box-shadow:0 6px 20px rgba(59,42,33,.12);z-index:60;transition:transform .35s ease;pointer-events:none;word-break:keep-all}#cheer.on{transform:translate(-50%,0)}#cheer b{color:#3f5e3b;margin-right:4px}
+#cheer{position:fixed;left:50%;bottom:96px;transform:translate(-50%,24px);opacity:0;width:calc(100% - 32px);max-width:420px;background:#EEF3EC;border:1.5px solid var(--sage);color:var(--text);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.5;box-shadow:0 6px 20px rgba(59,42,33,.12);z-index:60;transition:transform .35s ease,opacity .35s ease;pointer-events:none;word-break:keep-all}#cheer.on{transform:translate(-50%,0);opacity:1}#cheer b{color:#3f5e3b;margin-right:4px}
 .ctab.my{border:2px solid var(--accent);background:#fff;color:var(--accent);grid-column:1/-1}.ctab.my b,.ctab.my span{color:var(--accent)}
 .ctab.grp.on{outline:3px solid var(--text);outline-offset:2px}.subs{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.subs>p{grid-column:1/-1;margin:0 0 2px}.subchip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer;color:var(--text)}.subchip b{display:block;font-size:15px}.subchip span{display:block;font-size:12px;color:var(--sub);margin-top:3px;line-height:1.4}
 </style>
@@ -90,7 +90,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   </div>
   <div class="card" style="line-height:1.8">
     <p class="small">먼저 편하게 알아볼게요</p>
-    <p style="margin-top:6px">짧은 상황 8개를 보고 나와 비슷한 것을 고르면, 나에게 맞는 연습을 찾아 드려요. <b>1분이면 돼요.</b></p>
+    <p style="margin-top:6px">걱정되는 상황 하나를 고르고 짧은 질문 5개에 답하면, 막힌 곳과 나에게 맞는 14일 연습을 찾아 드려요. <b>1분이면 돼요.</b></p>
   </div>
   <button class="btn" id="hl-go">편하게 시작할게요</button>
 </section>
@@ -107,14 +107,14 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 
 <!-- 출발점 녹음 -->
 <section class="screen" id="s-baseline">
-  <span class="tag">출발점 찾기 · 마지막</span>
+  <span class="tag">Day 1 · 마지막 하나</span>
   <h2 style="margin-top:12px">30초 자기소개를 녹음해요</h2>
   <p class="sub" style="margin-top:8px">잘할 필요는 없어요. 14일 뒤의 나와 비교할 첫 기록이에요.</p>
   <div class="card">
     <div class="toggle"><span><b>비교용으로 내 폰에 저장</b><br><span class="small">끄면 지금만 듣고 사라져요. 서버로는 보내지 않아요.</span></span><input type="checkbox" id="consent-base"></div>
   </div>
   <div id="base-rec"></div>
-  <button class="link" id="base-skip">녹음 없이 넘어가기</button>
+  <button class="btn ghost" id="base-skip">녹음 없이 넘어가기</button>
 </section>
 
 <!-- 결과 -->
@@ -125,7 +125,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card" id="r-lines"></div>
   <div class="card" id="r-notice" style="display:none"></div>
   <button class="btn" id="r-go">Day 1 시작하기</button>
-  <button class="link" id="r-change">다른 출발점 고르기</button>
+  <button class="btn ghost" id="r-change">다른 출발점 고르기</button>
   <p class="small">이 결과는 진단이 아니라 연습을 시작할 출발점 추천이에요.</p>
 </section>
 
@@ -585,6 +585,7 @@ const KEYG={
    원칙: 끝낸 '그 단계'를 짚어 칭찬(과정 칭찬) + 그게 몸·마음·말에 무슨 일을 했는지 한 줄 */
 let cheerN=0;
 function cheer(t,ms){let c=$("cheer");if(!c){c=document.createElement("div");c.id="cheer";document.body.appendChild(c)}
+  {const b=$("actbar");const h=b&&b.offsetHeight&&$("s-run").classList.contains("on")?b.offsetHeight:(document.querySelector("#tabs")||{}).offsetHeight||0;c.style.bottom=(h+10)+"px"}
   c.innerHTML=t;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");clearTimeout(cheer.tm);cheer.tm=setTimeout(()=>c.classList.remove("on"),ms||2600)}
 const OPENERS=["좋아요!","잘했어요!","바로 그거예요!","멋져요!","훌륭해요!"];
 const STEP_CHEERS=[[/호흡|숨/,"숨이 길어질수록 심장이 천천히 뛰어요."],[/기지개|어깨/,"어깨가 내려가면 목소리가 편해져요."],[/발바닥/,"발이 바닥을 잡으면 마음도 지금 여기로 와요."],[/입술|혀|입 풀기/,"입이 풀리면 발음이 또렷해져요."],[/감정/,"감정에 이름을 붙이면 긴장이 한 칸 내려가요."],[/설렘/,"떨림을 설렘으로 바꿨어요. 같은 힘, 다른 이름이에요."],[/암시/,"오늘 할 행동을 정했어요. 정한 사람이 실제로 더 많이 해요."],[/원리/,"이유를 알면 몸이 덜 긴장해요."],[/방법|공식/,"방법을 손에 쥐었어요. 이제 입으로 옮겨요."],[/연습|고치기|첫 문장/,"소리 내어 한 번 할 때마다 입이 길을 기억해요."],[/몸 풀기/,"몸이 풀렸어요. 이제 말이 따라올 차례예요."],[/마음/,"마음이 정리되면 말이 덜 흔들려요."]];
@@ -774,7 +775,7 @@ function fmt(t){
 /* ============ 화면 전환 ============ */
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function show(id){if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(["s-home","s-practice","s-growth"].includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+function show(id){if(["s-home","s-practice","s-growth"].includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(["s-home","s-practice","s-growth"].includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=["s-home","s-practice","s-growth"].includes(id);
   $("tabs").classList.toggle("on",tabbed);
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
@@ -868,7 +869,7 @@ $("b-login").onclick=()=>{const n=$("in-name").value.trim(),c=$("in-code").value
   if(!ACCESS_CODES.includes(c)){$("code-err").style.display="block";$("in-code").focus();return}
   $("code-err").style.display="none";S.name=n;S.code=c;save();
   if(S.track)show("s-home");else{$("hl-name").textContent=`${n}님, 반가워요`;show("s-hello")}};
-$("hl-go").onclick=()=>{qi=0;S.answers=[];renderQ();show("s-quiz")};
+$("hl-go").onclick=()=>startMy(true);
 
 /* ============ 출발점 찾기 ============ */
 let qi=0,qOrder=QUIZ.map(()=>shuffle(["A","B","C","D"]));
@@ -880,12 +881,14 @@ function renderQ(){const q=QUIZ[qi];$("q-count").textContent=(qi+1)+" / 8";$("q-
     b.classList.add("sel");setTimeout(()=>{if(qi<7){qi++;renderQ()}else{renderBaseline();show("s-baseline")}},180)})}
 $("q-back").onclick=()=>{if(qi>0){qi--;renderQ()}};
 
-function renderBaseline(){$("consent-base").checked=S.consent;
+let BASE_AFTER=null;
+function renderBaseline(after){BASE_AFTER=after||null;$("consent-base").checked=S.consent;
   recBlock($("base-rec"),{max:30,label:"30초 녹음 시작",onDone:async r=>{
     S.consent=$("consent-base").checked;
     if(!r.norec){const a=analyze(r);S.baseline={date:today(),a};if(S.consent)await IDB.put("intro-1",r.blob)}
-    save();showResult()}})}
-$("base-skip").onclick=()=>{S.consent=$("consent-base").checked;save();showResult()};
+    save();baseDone()}})}
+function baseDone(){const f=BASE_AFTER;BASE_AFTER=null;if(f){show("s-run");f()}else showResult()}
+$("base-skip").onclick=()=>{S.consent=$("consent-base").checked;S.baseSkip=1;save();baseDone()};
 
 function score(){const c={A:0,B:0,C:0,D:0};S.answers.forEach(k=>k&&c[k]++);const max=Math.max(...Object.values(c));
   const top=["A","B","C","D"].filter(k=>c[k]===max);return {c,track:top.includes("A")?"A":top[0]}}
@@ -1879,7 +1882,7 @@ function finishRoutine(st){
    <p class="sub center">내일: ${tomorrow}</p>
    <button class="btn" id="d-home">오늘 화면으로</button>`);
   $("d-home").onclick=()=>{RUN=null;show("s-home")}};
-  $("d-next").onclick=()=>needSurvey(st)&&!already?runSurvey(st.day,s2):s2()}
+  $("d-next").onclick=()=>{const go=()=>needSurvey(st)&&!already?runSurvey(st.day,s2):s2();if(st.mode==="full"&&st.day===1&&!already&&!S.baseline&&!S.baseSkip){renderBaseline(go);show("s-baseline")}else go()}}
 
 /* ============ 첫 문장 챌린지 ============ */
 function runGame({st,onEnd,standalone,type}){
@@ -2426,30 +2429,49 @@ function askScale(title,sub,cb){view(`<h2>${title}</h2><p class="sub" style="mar
   let once=false;document.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");setTimeout(()=>cb(+b.dataset.n),200)})}
 function myScene(){return S.myScene&&!S.myScene.done?S.myScene:null}
 function myStage(l,p){stage(l,p);$("run-left").textContent=p>=100?"":p>=40?"질문에 답할수록 처방이 정확해져요.":"상황이 구체적일수록 해결책도 구체적이에요."}
-function startMy(){stopTimers();CHAIN=null;RUN=null;show("s-run");STAGE_SET={secs:[["상황",0,40],["원인",40,85],["처방",85,100]],total:90};
-  const d={};pick();
+function startMy(onb){onb=onb===true;stopTimers();CHAIN=null;RUN=null;show("s-run");STAGE_SET={secs:[["상황",0,40],["원인",40,85],["처방",85,100]],total:90};
+  const d={ans:[]};pick();
   function opts(arr,id){return arr.map((x,i)=>`<button class="opt" data-i="${i}">${x}</button>`).join("")}
   function bind(cb){let once=false;document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");setTimeout(()=>cb(+b.dataset.i),180)})}
   function pick(){myStage("내 상황 · 무엇",5);
     view(`<span class="tag">🎯 내 상황 해결하기</span><h2 style="margin-top:12px">어떤 상황이 걱정돼요?</h2><p class="sub" style="margin-top:6px">하나만 골라요. 가장 가까운 걸로요.</p>${opts(MY_SCENES.map(s=>s.icon+" "+s.n))}`);
-    bind(i=>{d.k=MY_SCENES[i].k;when()})}
-  function when(){myStage("내 상황 · 언제",15);
-    view(`<h2>그 상황은 언제예요?</h2>${opts(MY_WHEN)}<button class="link" id="my-b">← 이전</button>`);$("my-b").onclick=pick;bind(i=>{d.when=MY_WHEN[i];who()})}
-  function who(){myStage("내 상황 · 누구 앞",25);
-    view(`<h2>누구 앞에서 말해요?</h2>${opts(MY_WHO)}<button class="link" id="my-b">← 이전</button>`);$("my-b").onclick=when;bind(i=>{d.who=MY_WHO[i];want()})}
-  function want(){myStage("내 상황 · 원하는 모습",35);
-    view(`<h2>그 상황에서 어떤 내가 되고 싶어요?</h2>${opts(MY_WANT)}<button class="link" id="my-b">← 이전</button>`);$("my-b").onclick=who;bind(i=>{d.want=MY_WANT[i];conf0()})}
+    bind(i=>{d.k=MY_SCENES[i].k;conf0()})}
   function conf0(){myStage("내 상황 · 지금 자신감",40);
     askScale("지금 그 상황, 얼마나 자신 있어요?","1 전혀 없음 · 10 아주 자신 있음. 나중에 얼마나 늘었는지 비교해요.",n=>{d.conf=[{date:today(),n,kind:"시작"}];dx(0,{b:0,m:0,s:0})})}
   function dx(i,sc){if(i>=MY_DX.length)return result(sc);const q=MY_DX[i];myStage(`원인 찾기 ${i+1}/${MY_DX.length}`,45+i*8);
     const ks=shuffle(["b","m","s"]);
     view(`<span class="tag">원인 찾기 ${i+1} / ${MY_DX.length}</span><h2 style="margin-top:12px">${q.q}</h2>${ks.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}`);
-    let once=false;document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");sc[b.dataset.k]++;setTimeout(()=>dx(i+1,sc),180)})}
+    let once=false;document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");sc[b.dataset.k]++;d.ans[i]=b.dataset.k;setTimeout(()=>dx(i+1,sc),180)})}
   function result(sc){const order=["b","m","s"].sort((x,y)=>sc[y]-sc[x]);/* 같으면 몸 → 마음 → 말 (몸부터 안정화) */
     const sc0=MY_SCENES.find(s=>s.k===d.k);
-    S.myScene={id:Date.now(),k:d.k,when:d.when,who:d.who,want:d.want,score:sc,order,rxi:0,conf:d.conf,real:[],date:today(),done:false};save();
-    showRx(true)}}
+    S.myScene={id:Date.now(),k:d.k,score:sc,order,rxi:0,conf:d.conf,real:[],date:today(),done:false};
+    if(onb){S.track=dxTrack(d.k,order[0],d.ans);S.picked=null;save();return onbResult()}
+    save();showRx(true)}}
+/* 진단 하나로 (v3.4): 상황 + 원인 5문항 → 14일 트랙 자동 추천 */
+const REL_SCENES=["firstmeet","negotiate","daily","customer"];
+function dxTrack(k,top,ans){return REL_SCENES.includes(k)?"D":top==="s"?"C":top==="b"&&ans[1]==="b"?"B":"A"}
+const DX_WHY={A:"몸과 마음의 긴장부터 풀면 말이 따라와요.",B:"긴장하면 목소리가 작아지는 반응이 있어요. 소리부터 멀리 보내요.",C:"말의 순서가 막혀 있어요. 결론 먼저 말하는 길부터 만들어요.",D:"사람과 주고받는 상황이에요. 대화를 이어 가는 공식부터 익혀요."};
+function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUSE[m.order[0]],k=S.track;
+  STAGE_SET={secs:[["상황",0,40],["원인",40,85],["결과",85,100]],total:90};stage("막힌 곳 찾기 · 결과",100);
+  view(`<span class="tag">${sc.icon} ${esc(sc.n)} · 결과</span>
+   <h2 style="margin-top:12px">막힌 곳을 찾았어요</h2>
+   <div class="card"><p class="small">가장 막힌 곳</p><p class="big" style="margin-top:6px">${C.e} ${C.n}</p><p style="margin-top:10px;line-height:1.7">${fmt(C.t)}</p></div>
+   <div class="card"><span class="tag">나에게 맞는 14일</span><p class="big" style="margin-top:10px">${TRACKS[k]}</p><p class="sub" style="margin-top:8px">${DX_WHY[k]}</p>
+    ${LINES[k].map(([a,b])=>`<p style="margin-top:8px"><span class="tag">${a}</span> ${esc(b)}</p>`).join("")}</div>
+   <p class="small" style="margin-top:12px">${esc(sc.n)} 상황 처방은 홈의 🎯 카드에서 언제든 시작해요.</p>
+   <button class="btn" id="ob-go">Day 1 시작하기</button><button class="btn ghost" id="ob-ch">다른 14일 고르기</button>`);
+  $("ob-go").onclick=()=>show("s-home");
+  $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
+    ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
+/* 언제·누구 앞·원하는 모습: 처방 시작 때 묻기 */
+function askDetail(m,cb){const st=[["언제예요?","when",MY_WHEN],["누구 앞에서 말해요?","who",MY_WHO],["그 상황에서 어떤 내가 되고 싶어요?","want",MY_WANT]];
+  STAGE_SET={secs:[["상황",0,100]],total:30};
+  const ask=i=>{if(i>=st.length){save();return cb()}const [q,f,arr]=st[i];myStage(`처방 전 · ${i+1}/3`,(i+1)*30);
+    view(`<span class="tag">처방 맞추기 ${i+1} / 3</span><h2 style="margin-top:12px">${q}</h2>${arr.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}`);
+    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");m[f]=arr[+b.dataset.i];setTimeout(()=>ask(i+1),180)})};
+  ask(0)}
 function showRx(first){const m=myScene();if(!m)return startMy();show("s-run");
+  if(!m.when||!m.who||!m.want)return askDetail(m,()=>showRx(first));
   const sc=MY_SCENES.find(s=>s.k===m.k),c=m.order[m.rxi],C=MY_CAUSE[c],rx=myRx(c,sc);
   STAGE_SET={secs:[["상황",0,40],["원인",40,85],["처방",85,100]],total:90};myStage(first?"내 처방":"내 처방 · 바꾼 처방",100);
   const alts=m.order.filter((x,i)=>i!==m.rxi).map(x=>MY_CAUSE[x]);
@@ -2462,7 +2484,7 @@ function showRx(first){const m=myScene();if(!m)return startMy();show("s-run");
    <p class="small">이 처방으로 안 풀리면 다음 처방: ${alts.map(a=>a.e+" "+a.n).join(" → ")}</p>
    <button class="btn" id="rx-go">처방 연습 시작</button><button class="out" id="rx-later">나중에 할게요</button>`);
   $("rx-go").onclick=runRx;$("rx-later").onclick=()=>show("s-home")}
-function runRx(){const m=myScene();if(!m)return;const sc=MY_SCENES.find(s=>s.k===m.k),c=m.order[m.rxi],C=MY_CAUSE[c];
+function runRx(){const m=myScene();if(!m)return;if(!m.when||!m.who||!m.want){show("s-run");return askDetail(m,runRx)}const sc=MY_SCENES.find(s=>s.k===m.k),c=m.order[m.rxi],C=MY_CAUSE[c];
   const st0=myRx(c,sc),i=COURSES.findIndex(x=>x.k==="my"),obj={k:"my",icon:"🎯",name:"내 상황 처방",sub:"",min:9,goal:C.goal,steps:st0[0].p==="sos"?st0:[{warm:"calm"}].concat(st0),hidden:1,preq:"x_"+c,onDone:rxDone};
   if(i>=0)COURSES[i]=obj;else COURSES.push(obj);runCourse("my")}
 function rxDone(){const m=myScene();if(!m)return show("s-home");STAGE_SET={secs:[["처방 연습",0,100]],total:10};stage("처방 연습 · 끝",100);
@@ -2504,7 +2526,7 @@ function realDone(){const m=myScene();if(!m)return;stopTimers();CHAIN=null;RUN=n
 function renderMyCard(){const el=$("h-my");if(!el)return;const m=myScene();
   if(!m){el.innerHTML=`<span class="tag">🎯 내 상황 해결하기</span><h3 style="margin-top:8px">걱정되는 상황이 있나요?</h3><p class="sub" style="margin-top:4px">상황을 고르고 질문 5개에 답하면, 막힌 곳에 맞는 처방을 드려요.${S.solved?` 지금까지 푼 상황 ${S.solved}개.`:""}</p><button class="btn soft" id="hm-go">내 상황 등록하기</button>`;$("hm-go").onclick=startMy;return}
   const sc=MY_SCENES.find(s=>s.k===m.k),C=MY_CAUSE[m.order[m.rxi]],cf=m.conf.map(x=>x.n);
-  el.innerHTML=`<span class="tag">🎯 내 상황 · ${esc(sc.n)} · ${esc(m.when)}</span><h3 style="margin-top:8px">처방: ${C.e} ${esc(C.goal)}</h3><p class="small" style="margin-top:4px">자신감 ${cf.join(" → ")}</p>
+  el.innerHTML=`<span class="tag">🎯 내 상황 · ${esc(sc.n)}${m.when?" · "+esc(m.when):""}</span><h3 style="margin-top:8px">처방: ${C.e} ${esc(C.goal)}</h3><p class="small" style="margin-top:4px">자신감 ${cf.join(" → ")}</p>
    <button class="btn soft" id="hm-rx">처방 연습</button><button class="btn soft" id="hm-real">실전 끝났어요</button><button class="link" id="hm-new" style="display:block;margin-top:6px">다른 상황으로 바꾸기</button>`;
   $("hm-rx").onclick=runRx;$("hm-real").onclick=realDone;$("hm-new").onclick=startMy}
 
