@@ -54,7 +54,7 @@ input,textarea,button{font-family:inherit}
 <p style="font-size:15px;color:#3E342D;margin:0"><b style="color:#A94B27">매달 선착순 3명</b> · 체험 수업 상담 무료 (6만 원 상당)<br><span style="font-size:14px;color:#6E6056">상담만 받아도 괜찮아요 · 등록은 직접 결정하세요</span></p>
 </div>
 <div style="flex:1 1 340px;min-width:0">
-<div data-picture-slot style="width:100%;aspect-ratio:4 / 5;border-radius:24px;background:#E9DCCB;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">수업 중 코칭 장면<br>(수강생과 마주한 모습)</div>
+<img loading="lazy" src="img/hero-mc.jpg" alt="수업 중 마이크를 들고 코칭하는 서원 코치" style="width:100%;aspect-ratio:4 / 5;border-radius:24px;background:#E9DCCB;;object-fit:cover;object-position:center 30%;display:block">
 </div>
 </section>
 
@@ -78,7 +78,8 @@ input,textarea,button{font-family:inherit}
 <div style="font-size:14px;color:#F0B48F;font-weight:700;margin-bottom:8px">나의 출발점</div>
 <div style="font-family:'Noto Serif KR',serif;font-size:30px;font-weight:700;margin-bottom:12px"><span id="resTitle"></span></div>
 <p style="font-size:17px;line-height:1.75;color:#D9CBBB;margin:0 0 24px"><span id="resDesc"></span></p>
-<a href="#apply" class="btn btn-main">이 결과로 무료 상담 신청</a>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="#apply" class="btn btn-main">이 결과로 무료 상담 신청</a><button type="button" id="copyBtn" class="btn" style="background:transparent;color:#F6F0E7;border:1.5px solid #F6F0E7;cursor:pointer">결과 복사하기</button></div>
+<p style="font-size:14px;color:#D9CBBB;margin:14px 0 0">결과를 복사해 신청서 고민 칸에 붙여 넣으면 상담이 더 빨라져요.</p>
 </div></div>
 <p id="left" style="font-size:15px;color:#6E6056;margin:20px 0 0"></p>
 </section>
@@ -154,7 +155,7 @@ input,textarea,button{font-family:inherit}
 
 <section style="background:#F6F0E7">
 <div class="sec">
-<p class="kicker">수강생의 변화</p>
+<p class="kicker">수강생의 변화 · 수업 현장</p>
 <h2 class="h2">먼저 다녀간 분들의 이야기</h2>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:32px 0">
 <div class="card"><div style="font-size:13px;font-weight:700;color:#6E6056;margin-bottom:6px">수강 전</div><p style="font-size:16px;line-height:1.7;margin:0 0 16px;color:#5A4D44">"[수강 전 고민 한 줄]"</p><div style="font-size:13px;font-weight:700;color:#A94B27;margin-bottom:6px">수강 후</div><p style="font-family:'Noto Serif KR',serif;font-size:18px;line-height:1.7;margin:0 0 20px">"[달라진 장면 한 줄]"</p><div style="font-size:14px;color:#6E6056">[이름 이니셜] · [직장인 / 발표]</div></div>
@@ -162,26 +163,29 @@ input,textarea,button{font-family:inherit}
 <div class="card"><div style="font-size:13px;font-weight:700;color:#6E6056;margin-bottom:6px">수강 전</div><p style="font-size:16px;line-height:1.7;margin:0 0 16px;color:#5A4D44">"[수강 전 고민 한 줄]"</p><div style="font-size:13px;font-weight:700;color:#A94B27;margin-bottom:6px">수강 후</div><p style="font-family:'Noto Serif KR',serif;font-size:18px;line-height:1.7;margin:0 0 20px">"[달라진 장면 한 줄]"</p><div style="font-size:14px;color:#6E6056">[이름 이니셜] · [학부모]</div></div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-<div data-picture-slot style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">수업 사진 1</div>
-<div data-picture-slot style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">수업 사진 2</div>
-<div data-picture-slot style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">수업 영상 캡처</div>
+<img loading="lazy" src="img/class-circle.jpg" alt="배우다스피치 수업실에서 몸 풀기 훈련" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;;object-fit:cover;object-position:center;display:block">
+<img loading="lazy" src="img/class-studio.jpg" alt="그룹 클래스 몸·마음·말 훈련 현장" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;;object-fit:cover;object-position:center;display:block">
+<img loading="lazy" src="img/class-pair.jpg" alt="짝을 지어 대화 연습하는 수강생들" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;background:#E2D3C0;;object-fit:cover;object-position:center;display:block">
 </div>
 </div>
 </section>
 
 <section class="sec" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
-<div style="flex:1 1 300px;min-width:0"><div data-picture-slot style="width:100%;aspect-ratio:1 / 1;border-radius:24px;background:#E9DCCB;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">서원 코치 프로필 사진</div></div>
+<div style="flex:1 1 300px;min-width:0"><img loading="lazy" src="img/profile.jpg" alt="스피치 디렉터 서원 (현모양처) 프로필" style="width:100%;aspect-ratio:1 / 1;border-radius:24px;background:#E9DCCB;;object-fit:cover;object-position:center 25%;display:block"></div>
 <div style="flex:999 1 440px;min-width:0">
-<p class="kicker">코치 소개</p>
-<h2 class="h2">스피치 디렉터 서원</h2>
-<p class="lead" style="margin-bottom:24px">무대에서 몸으로 긴장을 다뤄 온 배우·무용가이자 MC입니다.<br>떨리는 마음을 이론이 아니라 몸으로 먼저 풀어 드립니다.</p>
+<p class="kicker">코치 소개 · 스피치 디렉터 서원</p>
+<h2 class="h2">현장에서 검증받은 사람에게<br>배우세요</h2>
+<p class="lead" style="margin-bottom:24px">결혼식·돌잔치·기업 행사·축제 무대에서 매번 실전으로 말하는 행사 MC '현모양처'입니다. 무대에서 몸으로 긴장을 다뤄 온 배우·무용가이기도 합니다.<br>떨리는 마음을 이론이 아니라 몸으로 먼저 풀어 드립니다.</p>
 <div style="border-radius:20px;background:#EFE5D7;padding:24px 28px;margin-bottom:24px"><p style="font-family:'Noto Serif KR',serif;font-size:19px;line-height:1.75;margin:0 0 8px">"무대에서 수없이 떨어 봤기 때문에 압니다. 떨림은 고칠 대상이 아니라, 다룰 수 있는 몸의 신호라는 걸요. 말이 편해지면 원하는 삶이 가까워집니다."</p><div style="font-size:14px;color:#6E6056">— 서원</div></div>
-<p style="font-size:16px;line-height:1.9;margin:0;color:#3E342D">· 제주 배우다스피치 대표 · 커뮤니케이션 코치<br>· 무용 20년 · 공연 18년 · 강의 12년<br>· 행사·웨딩 MC '현모양처'<br>· ICT 지원 80시간 성인 교육과정 퍼실리테이터 (제주)<br>· 제주패스파인더 멘토링 강의<br>· [그 밖의 출강 기관]</p>
+<p style="font-size:16px;line-height:1.9;margin:0;color:#3E342D">· 제주 배우다스피치 대표 · 커뮤니케이션 코치<br>· 무용 20년 · 공연 18년 · 강의 12년<br>· 행사·웨딩 MC '현모양처'<br>· ICT 지원 80시간 성인 교육과정 퍼실리테이터 (제주)<br>· 제주패스파인더 멘토링 강의<br>· 2026 제주청 성과관리 소통 워크숍<br>· 2026 제주 소통협력주간 (제주소통협력센터)<br>· 수성구 '최고의 강연' 초청 강사</p>
 </div>
-<div style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-<div data-picture-slot style="width:100%;aspect-ratio:3 / 2;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">무대 공연 사진</div>
-<div data-picture-slot style="width:100%;aspect-ratio:3 / 2;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">무용 사진</div>
-<div data-picture-slot style="width:100%;aspect-ratio:3 / 2;border-radius:16px;background:#E2D3C0;display:flex;align-items:center;justify-content:center;color:#6E6056;font-size:15px">MC 진행 사진</div>
+<div style="flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+<figure style="margin:0"><img loading="lazy" src="img/jeju-office-workshop.jpg" alt="2026 제주청 성과관리 소통 워크숍" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">2026 제주청 성과관리 소통 워크숍</figcaption></figure>
+<figure style="margin:0"><img loading="lazy" src="img/jeju-sotong.jpg" alt="2026 제주 소통협력주간 · 제주소통협력센터" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">2026 제주 소통협력주간 · 제주소통협력센터</figcaption></figure>
+<figure style="margin:0"><img loading="lazy" src="img/cs-workshop-2.jpg" alt="기업 CS본부 워크숍 진행" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">기업 CS본부 워크숍 진행</figcaption></figure>
+<figure style="margin:0"><img loading="lazy" src="img/suseong-lecture.jpg" alt="수성구 '최고의 강연' 초청 강사" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">수성구 '최고의 강연' 초청 강사</figcaption></figure>
+<figure style="margin:0"><img loading="lazy" src="img/kindness-lecture.jpg" alt="기관 강연 '남에게 먼저 친절하지 마세요'" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">기관 강연 '남에게 먼저 친절하지 마세요'</figcaption></figure>
+<figure style="margin:0"><img loading="lazy" src="img/cs-workshop-1.jpg" alt="기업 워크숍 MC · 참여형 진행" style="width:100%;aspect-ratio:4 / 3;border-radius:16px;object-fit:cover;display:block"><figcaption style="font-size:14px;color:#5A4D44;margin-top:8px;line-height:1.5">기업 워크숍 MC · 참여형 진행</figcaption></figure>
 </div>
 </section>
 
@@ -214,7 +218,7 @@ input,textarea,button{font-family:inherit}
 <div class="card"><p style="font-size:18px;font-weight:700;margin:0 0 8px">청소년 자신감 발표</p><p style="font-size:15px;line-height:1.7;color:#5A4D44;margin:0">놀이처럼 몸을 풀고, 끝까지 말해 보는 경험</p></div>
 </div>
 <div class="card" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
-<p style="font-size:15px;line-height:1.9;margin:0;color:#3E342D;flex:1 1 420px"><b style="color:#2B2420">함께한 곳</b><br>· ICT 지원 성인 교육과정 80시간 퍼실리테이터 (제주)<br>· 제주패스파인더 멘토링 강의<br>· L.E.A.P 런케이션 팀빌딩 세션<br>· 요양·돌봄 기관 친절 교육<br>· [그 밖의 기관]</p>
+<p style="font-size:15px;line-height:1.9;margin:0;color:#3E342D;flex:1 1 420px"><b style="color:#2B2420">함께한 곳</b><br>· ICT 지원 성인 교육과정 80시간 퍼실리테이터 (제주)<br>· 제주패스파인더 멘토링 강의<br>· L.E.A.P 런케이션 팀빌딩 세션<br>· 요양·돌봄 기관 친절 교육<br>· 2026 제주청 성과관리 소통 워크숍<br>· 2026 제주 소통협력주간 (제주소통협력센터)<br>· 수성구 '최고의 강연' · 기업 CS본부 워크숍</p>
 <a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-sub">출장 강의 문의</a>
 </div>
 </section>
@@ -338,6 +342,7 @@ function drawQs() {
 document.getElementById('personas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; drawPersonas(); });
 document.getElementById('qs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ans[+b.dataset.q] = +b.dataset.o; drawQs(); });
 drawPersonas(); drawQs();
+document.getElementById('copyBtn').addEventListener('click', (e) => { const t = '[1분 자가체크] ' + document.getElementById('resTitle').textContent + ' — ' + document.getElementById('resDesc').textContent; navigator.clipboard.writeText(t).then(() => { e.target.textContent = '복사됐어요'; }).catch(() => {}); });
 </script>
 </body>
 </html>
