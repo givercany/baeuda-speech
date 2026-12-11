@@ -121,7 +121,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 
 <!-- 오늘 -->
 <section class="screen" id="s-home">
-  <p class="sub" id="h-hello"></p>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p class="sub" id="h-hello" style="margin:0"></p><button id="h-remind" style="flex:none;border:1px solid #e3d3c3;background:#fffaf3;color:#b85c38;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700">⏰ 매일 알림</button></div>
   <div class="card" style="text-align:center;padding:28px 20px">
     <span class="tag" id="h-day">Day 1 / 14</span>
     <h1 style="margin-top:14px" id="h-title">오늘의 5분</h1>
@@ -134,7 +134,6 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card" id="h-lib" style="display:none"></div>
   <div class="card sos"><h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button></div>
   <div class="card" id="h-streak"></div>
-  <button class="link" id="h-remind">⏰ 매일 알림 받기</button>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
 </section>
 
