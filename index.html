@@ -131,6 +131,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
     <p class="sub" id="h-lendesc" style="margin-top:8px"></p>
     <button class="btn" id="h-start" style="margin-top:12px">오늘의 5분 시작</button>
   </div>
+  <div class="card" id="h-lib" style="display:none"></div>
   <div class="card sos"><h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button></div>
   <div class="card" id="h-streak"></div>
   <button class="link" id="h-remind">⏰ 매일 알림 받기</button>
@@ -147,6 +148,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
    <button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
    <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button>
    <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드</span></button>
+   <button class="pcard" id="p-lib"><b>🕊 해방 단계</b><span>4주 실전 챌린지</span></button>
   </div>
   <h3 style="margin-top:20px">무엇이 고민이에요?</h3><p class="small">누르면 왜 이 연습을 하는지 먼저 보여 줘요</p>
   <div id="p-list"></div>
@@ -753,6 +755,7 @@ function renderHome(){
   
   $("h-benefit").textContent=dt?"내일도 같은 시간에 만나요.":"오늘의 말하기: "+(MISS()[d]||MISS()[1]).title;
   drawLen();
+  if(S.lib){const w=libWeek(),wk=S.lib.weeks[w-1];$("h-lib").style.display="";$("h-lib").innerHTML=`<span class="tag">🕊 해방 · ${w}주차</span><h3 style="margin-top:8px">${wk&&wk.scene?"이번 주 실전: "+esc(wk.scene):"이번 주 실전 장면을 골라요"}</h3><button class="btn soft" id="h-libgo" style="margin-top:10px">${wk&&wk.logs&&wk.logs.length?"기록 보기":"준비 · 회고하러 가기"}</button>`;$("h-libgo").onclick=openLib}else $("h-lib").style.display="none";
   $("h-streak").innerHTML=`<div class="row" style="align-items:center"><div><b style="font-size:22px">연속 ${st.n}일</b><p class="small">완료한 날 ${fullDays().size} / 14</p></div><div style="text-align:right"><span class="tag">이번 주 보호권 ${st.shieldLeft}개</span><p class="small" style="margin-top:4px">하루 빠져도 기록이 이어져요</p></div></div>`}
 const LEN_DESC={1:"바쁜 날 · 숨 쉬고 한 문장",5:"몸 · 마음 · 말 기본 루틴",10:"5분 루틴 + 몸 풀기 1분 + 같은 문장 3번 고치기",20:"10분 구성 + 내 고민 맞춤 게임 + 실전 시뮬레이션"};
 function drawLen(){const L=S.len||5,dt=doneToday();
@@ -1175,9 +1178,9 @@ async function showReport(){
    <div class="card center"><span class="small">실전 과제</span><div class="hero" style="font-size:40px">${r.tried}<span style="font-size:20px"> / ${r.total}번 해 봤어요</span></div></div>
    ${aud?`<div class="card"><h3>자기소개 나란히 듣기</h3>${aud}</div>`:""}
    <div class="card"><h3>14일 뒤 나에게 한 문장</h3><textarea id="rp-note" rows="2" maxlength="60" placeholder="예: 떨려도 끝까지 말하는 사람이 됐다" style="width:100%;margin-top:8px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)">${esc(r.note)}</textarea></div>
-   ${eUnlocked()&&!STRONG[S.track]?`<button class="btn again" id="rp-e">🎤 다음 단계 · 강화 시작하기</button>`:""}<button class="btn" id="rp-img">이미지로 저장</button><button class="btn ghost" id="rp-home">닫기</button><div id="rp-out"></div>`);
+   ${STRONG[S.track]&&strongDone()&&!S.lib?`<button class="btn again" id="rp-lib">🕊 다음 단계 · 해방 4주 실전</button>`:""}${eUnlocked()&&!STRONG[S.track]?`<button class="btn again" id="rp-e">🎤 다음 단계 · 강화 시작하기</button>`:""}<button class="btn" id="rp-img">이미지로 저장</button><button class="btn ghost" id="rp-home">닫기</button><div id="rp-out"></div>`);
   $("rp-note").oninput=e=>{S.notes=S.notes||{};S.notes[r.tr]=e.target.value;save()};
-  $("rp-home").onclick=()=>show("s-growth");if($("rp-e"))$("rp-e").onclick=openStrong;
+  $("rp-home").onclick=()=>show("s-growth");if($("rp-e"))$("rp-e").onclick=openStrong;if($("rp-lib"))$("rp-lib").onclick=openLib;
   $("rp-img").onclick=async()=>{const url=await reportImage(reportData());
     $("rp-out").innerHTML=`<img src="${url}" alt="14일 리포트 카드" style="width:100%;border-radius:16px;margin-top:16px"><a class="btn soft" id="rp-dl" href="${url}" download="baeuda-14days.png">파일로 내려받기</a><p class="small center" style="margin-top:6px">안 되면 이미지를 길게 눌러 저장하세요.</p>`;
     try{const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
@@ -1318,6 +1321,77 @@ function openEPreview(k){k=k||"E";const ST=STRONG[k],MM=ST.M(),un=eUnlocked(),cu
    if($("ep-start"))$("ep-start").onclick=()=>{if(!STRONG[S.track])S.prevTrack=S.track;S.track=k;save();closeSheet();renderHome();show("s-home");toast("강화 단계 · "+ST.name+" Day 1")};
    $("ep-try").onclick=()=>{closeSheet();stopTimers();RUN=null;PREV=k;show("s-run");STAGE_SET={secs:[["맛보기",0,100]],total:120};
      speechSteps({day:1,date:today()},()=>{PREV=null;view(`<h2>맛보기 끝!</h2><p class="sub" style="margin-top:8px">강화 단계에서는 이렇게 매일 하나씩, ${ST.desc}을 익혀요.</p><button class="btn" id="ep-out">연습실로</button>`);$("ep-out").onclick=()=>show("s-practice")})}})}
+
+
+/* ============ 해방 단계 · 4주 실전 챌린지 ============ */
+const LIB_SCENES=["발표·강의","회의·보고","면접","모임·첫 만남","부탁·협상","전화 통화","고객 응대","가족·연인과 대화"];
+const LIB_CHECKS=["첫 문장을 끝까지 말했다","연습한 기술을 하나 이상 썼다","떨려도 도망가지 않고 끝까지 있었다"];
+function strongDone(){return ["E","F","G"].some(k=>new Set(S.sessions.filter(x=>x.mode==="full"&&x.track===k).map(x=>x.date)).size>=14)}
+function libWeek(){if(!S.lib)return 0;let d=0,t=S.lib.start;while(t<today()&&d<60){t=addDays(t,1);d++}return Math.min(4,Math.floor(d/7)+1)}
+function libDone(){return S.lib&&S.lib.weeks.filter(w=>w&&w.logs&&w.logs.length).length>=4}
+function openLib(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["해방",0,100]],total:0};stage("해방 · 4주 실전",0);$("run-left").textContent="";
+  if(!S.lib){const un=strongDone();
+    view(`<span class="tag">해방 단계</span><h1 style="margin-top:12px">4주 실전 챌린지</h1>
+     <div class="card"><p class="big" style="text-align:left">연습실 밖, 진짜 장면에서 써 볼 차례예요.</p>
+     <p style="margin-top:12px;line-height:1.8">매주 실제 장면 하나를 직접 골라요.<br>① 준비 · 장면 직전 SOS 2분<br>② 실전 · 진짜 장면에서 말하기<br>③ 회고 · 끝나고 30초 회고 녹음<br>주말에는 1주차 회고와 나란히 들어요.</p></div>
+     ${why({t:"연습실에서 익힌 기술은 진짜 장면에서 한 번 써 봐야 ‘내 것’이 돼요. 그리고 끝난 뒤 ‘잘된 것 하나, 바꿀 것 하나’를 돌아보면, 같은 경험을 해도 실력이 더 많이 늘어요. 경험은 돌아볼 때 배움이 되거든요.",use:"실전이 끝난 날 밤, 3줄 일기로도 돌아보기.",src:"하루 15분 동안 그날 배운 것을 돌아본 직원들이 그렇지 않은 직원들보다 성과가 더 올랐어요 (Di Stefano 외, 2014)."})}
+     ${un?`<button class="btn" id="lb-start">해방 단계 시작하기</button>`:`<p class="sub center">강화 단계 트랙 하나를 14일 완주하면 열려요.</p><button class="btn soft" id="lb-try">30초 회고 맛보기</button>`}
+     <button class="out" id="lb-out">연습실로</button>`);
+    $("lb-out").onclick=()=>show("s-practice");
+    if($("lb-start"))$("lb-start").onclick=()=>{S.lib={start:today(),weeks:[]};save();openLib()};
+    if($("lb-try"))$("lb-try").onclick=()=>reflect(null);
+    return}
+  const w=libWeek(),wk=S.lib.weeks[w-1]||(S.lib.weeks[w-1]={scene:null,logs:[]});save();
+  if(!wk.scene)return pickScene(w);
+  const logs=wk.logs||[];
+  view(`<span class="tag">해방 · ${w}주차 / 4</span><h1 style="margin-top:12px">이번 주 실전: ${esc(wk.scene)}</h1>
+   <div class="row" style="margin-top:12px">${[1,2,3,4].map(i=>{const x=S.lib.weeks[i-1];return `<div class="card center" style="flex:1;padding:10px 4px;margin:0;${i===w?"border-color:#b85c38":""}"><span class="small">${i}주</span><p style="font-weight:700;margin-top:4px">${x&&x.logs&&x.logs.length?"✓":i===w?"지금":"·"}</p></div>`}).join("")}</div>
+   <button class="opt" id="lb-prep"><b>① 준비 · SOS 2분</b><br><span class="small">장면 들어가기 직전에</span></button>
+   <button class="btn" id="lb-ref">② 실전 끝났어요 → ③ 30초 회고</button>
+   ${logs.length?`<div class="card"><h3>이번 주 기록 ${logs.length}번</h3>${logs.map(l=>`<p class="small" style="margin-top:6px">${l.date} · 긴장 ${l.tAfter??"-"} · 체크 ${l.checks}/3${l.up?" · 녹음 올림":""}</p>`).join("")}</div>`:""}
+   ${w>1||logs.length?`<button class="opt" id="lb-cmp"><b>1주차와 나란히 듣기</b></button>`:""}
+   <button class="link" id="lb-scene">이번 주 장면 바꾸기</button>${libDone()?`<p class="sub center">🕊 4주 실전 완주! 이제 연습은 매일, 실전은 매주 이어 가요.</p>`:""}
+   <button class="out" id="lb-out">연습실로</button>`);
+  $("lb-prep").onclick=()=>runSOS();$("lb-ref").onclick=()=>reflect(w);$("lb-scene").onclick=()=>pickScene(w);$("lb-out").onclick=()=>show("s-practice");
+  if($("lb-cmp"))$("lb-cmp").onclick=libCompare}
+function pickScene(w){
+  view(`<span class="tag">해방 · ${w}주차</span><h2 style="margin-top:12px">이번 주에 실제로 말할 장면은?</h2><p class="sub" style="margin-top:6px">이번 주 안에 진짜로 있을 장면을 골라요. 작아도 괜찮아요.</p>
+   <div class="chips">${LIB_SCENES.map(x=>`<button class="chip">${x}</button>`).join("")}</div>
+   <input id="lb-own" placeholder="직접 쓰기 (예: 토요일 동창 모임 건배사)" style="width:100%;margin-top:12px;min-height:52px;border-radius:14px;border:1px solid #e3d3c3;padding:0 14px;font:inherit">
+   <button class="btn" id="lb-ok">이 장면으로 할게요</button>`);
+  let pick="";document.querySelectorAll("#run .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#run .chip").forEach(x=>x.classList.toggle("sel",x===c));pick=c.textContent;$("lb-own").value=""});
+  $("lb-ok").onclick=()=>{const v=$("lb-own").value.trim()||pick;if(!v)return;S.lib.weeks[w-1]=S.lib.weeks[w-1]||{logs:[]};S.lib.weeks[w-1].scene=v.slice(0,40);save();openLib()}}
+function reflect(w){const log={date:today()};
+  tensionAsk("장면 직전, 긴장도는 몇 점이었나요?",a=>{log.tBefore=a;tensionAsk("지금 긴장도는요?",b=>{log.tAfter=b;
+    view(`<h2>스스로 체크해요</h2>${LIB_CHECKS.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}<button class="btn" id="lb-c">다음</button>`);
+    $("lb-c").onclick=()=>{log.checks=[...document.querySelectorAll("#run .check input")].filter(x=>x.checked).length;
+      view(`<span class="tag">30초 회고</span><h2 style="margin-top:12px">방금 어땠는지 말로 남겨요</h2>
+       <div class="card"><p class="big" style="text-align:left">① 잘된 것 하나<br>② 다음에 바꿀 것 하나</p><p class="sub" style="margin-top:8px">예: 첫 문장은 끝까지 했어요. 다음엔 질문 뒤에 3초 기다릴 거예요.</p></div><div id="lb-rec"></div>`);
+      recBlock($("lb-rec"),{max:30,label:"30초 회고 녹음",onDone:async r=>{
+        if(w&&!r.norec&&S.consent){log.rec="lib-"+w+"-"+Date.now();await IDB.put(log.rec,r.blob)}
+        if(!w){view(`<h2>맛보기 끝!</h2><p class="sub" style="margin-top:8px">해방 단계에서는 진짜 장면이 끝날 때마다 이렇게 30초로 돌아봐요.</p>${r.url?`<audio controls src="${r.url}"></audio>`:""}<button class="btn" id="lb-x">연습실로</button>`);$("lb-x").onclick=()=>show("s-practice");return}
+        upload(w,log)}})}})})}
+function upload(w,log){
+  view(`<h2>실제 장면 녹음이 있나요? (선택)</h2><p class="sub" style="margin-top:6px">회의·발표를 폰으로 녹음했다면 올려서 다시 들을 수 있어요. <b>이 폰에만</b> 저장되고, 어디에도 보내지 않아요. 다른 사람 목소리가 들어 있다면 그 사람에게 녹음해도 되는지 먼저 물어봐 주세요.</p>
+   <label class="check"><input type="checkbox" id="lb-agree">이 폰에만 저장하는 것에 동의해요</label>
+   <input type="file" id="lb-file" accept="audio/*,video/*" style="margin-top:12px;width:100%" disabled>
+   <div id="lb-play"></div><button class="btn" id="lb-save">저장하고 마치기</button><button class="link" id="lb-skip">녹음 없이 마치기</button>`);
+  $("lb-agree").onchange=e=>$("lb-file").disabled=!e.target.checked;
+  let file=null;$("lb-file").onchange=e=>{file=e.target.files[0]||null;if(file&&file.size>60*1024*1024){file=null;$("lb-play").innerHTML=`<p class="sub">60MB보다 큰 파일은 올릴 수 없어요.</p>`;return}
+    if(file)$("lb-play").innerHTML=/^video/.test(file.type)?`<video controls playsinline src="${URL.createObjectURL(file)}" style="width:100%;border-radius:14px;margin-top:10px"></video>`:`<audio controls src="${URL.createObjectURL(file)}"></audio>`};
+  const fin=async up=>{if(up&&file){log.up="libup-"+w+"-"+Date.now();await IDB.put(log.up,file)}
+    S.lib.weeks[w-1].logs.push(log);save();
+    view(`<h1 style="margin-top:12px">${w}주차 실전 기록 완료</h1><div class="card center"><span class="small">긴장도</span><div class="hero">${log.tBefore} → ${log.tAfter}</div><p class="sub">체크 ${log.checks} / 3</p></div>
+     <p class="sub">진짜 장면에서 해낸 한 번이 연습 열 번만큼 값져요.</p><button class="btn" id="lb-back">해방 단계로</button>`);$("lb-back").onclick=openLib};
+  $("lb-save").onclick=()=>fin(true);$("lb-skip").onclick=()=>fin(false)}
+async function libCompare(){const all=S.lib.weeks.flatMap((w,i)=>(w&&w.logs||[]).map(l=>({...l,w:i+1})));
+  const first=all.find(l=>l.rec),last=[...all].reverse().find(l=>l.rec);
+  const a=first?await IDB.get(first.rec):null,b=last&&last!==first?await IDB.get(last.rec):null;
+  const ups=await Promise.all(all.filter(l=>l.up).map(async l=>({l,blob:await IDB.get(l.up)})));
+  view(`<h2>처음과 지금</h2>${a?`<div class="card"><p class="small">${first.w}주차 회고 · ${first.date}</p><audio controls src="${URL.createObjectURL(a)}"></audio>${b?`<p class="small" style="margin-top:10px">${last.w}주차 회고 · ${last.date}</p><audio controls src="${URL.createObjectURL(b)}"></audio>`:`<p class="sub" style="margin-top:8px">다음 회고가 쌓이면 나란히 들을 수 있어요.</p>`}</div>`:`<p class="sub">저장된 회고 녹음이 없어요. (녹음 저장에 동의해야 보관돼요)</p>`}
+   <div class="card"><h3>긴장도 변화</h3>${all.map(l=>`<p class="small" style="margin-top:4px">${l.w}주차 ${l.date} · ${l.tBefore} → ${l.tAfter}</p>`).join("")||`<p class="sub">아직 기록이 없어요.</p>`}</div>
+   ${ups.filter(x=>x.blob).length?`<div class="card"><h3>올린 실제 장면</h3>${ups.filter(x=>x.blob).map(({l,blob})=>`<p class="small" style="margin-top:6px">${l.w}주차 · ${l.date}</p>${/^video/.test(blob.type)?`<video controls playsinline src="${URL.createObjectURL(blob)}" style="width:100%;border-radius:14px"></video>`:`<audio controls src="${URL.createObjectURL(blob)}"></audio>`}`).join("")}</div>`:""}
+   <button class="btn" id="lb-back">해방 단계로</button>`);$("lb-back").onclick=openLib}
 
 /* 10·20분 추가 구성 */
 let CHAIN=null;
@@ -1592,7 +1666,7 @@ function runPack(id,i){
      `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
     const ps=packState(id);ps.done[i]=today();save();
     $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show("s-practice");$("pk-again").onclick=()=>runPack(id,i)}}
-$("p-pack").onclick=openPacks;$("p-e").onclick=openStrong;
+$("p-pack").onclick=openPacks;$("p-e").onclick=openStrong;$("p-lib").onclick=openLib;
 
 /* ============ 매일 알림 (폰 달력에 반복 일정 추가 — 서버 없음) ============ */
 function openRemind(){
