@@ -18,6 +18,7 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .lenpick{display:flex;gap:8px;margin-top:8px}.lenpick button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #e3d3c3;background:#fffaf3;font:inherit;font-weight:700;color:#6b4a3a}
 .lenpick button.sel{background:#b85c38;border-color:#b85c38;color:#fff}
+.keyline{background:#fff;border:2px solid var(--accent,#b85c38);border-radius:18px;padding:16px 18px;margin:12px 0;text-align:left}.keyline p{font-size:19px;font-weight:700;line-height:1.5;margin-top:10px;word-break:keep-all}.keyline p.small{font-size:13px;font-weight:400;margin-top:8px;color:var(--sub,#7a6a60)}
 </style>
 </head>
 <body>
@@ -153,7 +154,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
    <button class="pcard" id="p-sos"><b>🆘 SOS 2분</b><span>발표·면접 직전</span></button>
    <button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
    <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button>
-   <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드</span></button>
+   <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드 · 기버</span></button>
    <button class="pcard" id="p-lib"><b>🕊 해방 단계</b><span>4주 실전 챌린지</span></button>
   </div>
   <h3 style="margin-top:20px">하나씩 골라 하기</h3><p class="small">누르면 왜 이 연습을 하는지 먼저 보여 줘요</p>
@@ -233,7 +234,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 4px;b
 
 <script>
 /* ============ 데이터 ============ */
-const TRACKS={A:"떨림·긴장",B:"목소리·발음",C:"두서없음·구조",D:"대화·관계",E:"강화 · 발표·강의",F:"강화 · 리더 목소리",G:"강화 · 대화 리드"};
+const TRACKS={A:"떨림·긴장",B:"목소리·발음",C:"두서없음·구조",D:"대화·관계",E:"강화 · 발표·강의",F:"강화 · 리더 목소리",G:"강화 · 대화 리드",H:"강화 · 기버"};
 const QUIZ=[
  {s:'회의 중 갑자기 "○○씨는 어떻게 생각해요?"라는 질문을 받으면',o:{A:"머릿속이 하얘지고 심장이 빨라진다",B:"목소리가 작아지고 말끝이 흐려진다",C:"말이 길어지는데 결론이 안 나온다",D:"분위기를 살피느라 하고 싶은 말을 삼킨다"}},
  {s:"처음 가는 모임에서 내 자기소개 차례가 다가오면",o:{A:"앞사람이 말할 때부터 손에 땀이 난다",B:'막상 말하면 "네? 다시요?"를 듣는다',C:"이름 말고 무슨 말을 할지 정리가 안 된다",D:"다른 사람들이 나를 어떻게 볼지가 신경 쓰인다"}},
@@ -526,7 +527,121 @@ const MISSIONS_G={
   method:"분위기 한마디 → 이름 부르기 → 깊어지는 질문 → 공통점 → 조용한 사람 끌어들이기 → 기분 좋은 마무리.",example:"다들 처음이라 어색하시죠? 저도 그래요. 지은 님부터 여쭤봐도 될까요? …",formula:"분위기 → 이름 → 질문 → 공통점 → 모두 끌어들이기 → 마무리",real:"이번 주에 모임 하나를 정해서 대화를 이끌어 보세요.",success:"3분 동안 대화를 이끌기",max:190,intro:"G14",cmp:"G7",
   quiz:{ok:"다들 처음이라 어색하시죠? 저도 그래요. 이름부터 돌아가면서 말해 볼까요?",no:"(아무도 말을 안 해서 휴대폰을 본다)",why:"솔직한 한마디로 열고, 모두가 말할 차례를 만들었어요.",whyNo:"모두가 기다리는 순간이 이끌 기회예요."}}};
 const AFF_G={1:"오늘 너는 상대 이름을 두 번 불러 줄 거야.",2:"오늘 너는 한 칸 더 깊게 물을 거야.",3:"오늘 너는 끝말을 되받고 기다릴 거야.",4:"오늘 너는 공통점 하나를 찾을 거야.",5:"오늘 너는 구체적으로 칭찬할 거야.",6:"오늘 너는 상대 단어 하나를 잡을 거야.",7:"오늘 너는 2분 동안 대화를 이끌 거야.",8:"오늘 너는 조용한 사람에게 문을 열어 줄 거야.",9:"오늘 너는 상대 말로 다리를 놓을 거야.",10:"오늘 너는 분위기를 가볍게 열 거야.",11:"오늘 너는 양쪽 말을 다 들어 줄 거야.",12:"오늘 너는 모임 속으로 들어가 볼 거야.",13:"오늘 너는 따뜻하게 마무리할 거야.",14:"14일을 해낸 너는 오늘 모임을 이끌 거야."};
-const STRONG={E:{e:"🎤",name:"발표·강의",desc:"청중을 끌고 가는 힘",M:()=>MISSIONS_E},F:{e:"🦁",name:"리더 목소리",desc:"무게감 있는 소리, 흔들리지 않는 답",M:()=>MISSIONS_F},G:{e:"🤝",name:"대화 리드",desc:"질문으로 이끌고 분위기를 여는 힘",M:()=>MISSIONS_G}};
+/* ============ 연습 끝 '오늘의 핵심 한 줄' (서원 지시: 모든 연습에 적용) ============ */
+const KEYL={
+ A:{1:"좋아하는 것 하나 + 이유 하나면, 끝까지 말할 수 있다.",2:"이름 뒤 1초 쉼이 상대 머리에 내 이름을 남긴다.",3:"첫 문장에 목적을 넣으면, 뒤의 말이 길을 잃지 않는다.",4:"외우지 말고 단어 3개만 쥐고 말한다.",5:"원하는 것은 한 문장에 담아 분명하게 부탁한다.",6:"부탁은 첫 문장에 ‘무엇을’부터 말한다.",7:"막히면 멈추고 “핵심은…”으로 다시 시작하면 된다.",8:"거절은 짧고 분명하게, 원하면 대안 하나.",9:"마음은 따뜻하게, 답은 분명하게.",10:"회의에서는 첫 문장에 내 의견 하나.",11:"보고는 상태부터, 그다음 다음 할 일.",12:"회의 첫마디는 결론, 설명은 그다음.",13:"모르면 아는 것과 확인할 것을 나누고 답할 때를 약속한다.",14:"숨 먼저, 이름 뒤 1초, 단어 3개로 끝까지."},
+ B:{1:"크게가 아니라 멀리 보내면 소리가 커진다.",2:"숨을 먼저 마시고, 내쉬는 숨 위에 말을 얹는다.",3:"거리만 바꿔도 목에 힘주지 않고 소리가 커진다.",4:"한국어는 끝에 뜻이 있다. 마지막 글자까지 들리게.",5:"말끝을 내리면 확신이 들린다.",6:"끝 두 글자를 또박또박, 숨을 남겨 둔다.",7:"숨 먼저 · 멀리 · 마지막 글자까지.",8:"쉼표에서 한 박자 쉬면 속도는 저절로 줄어든다.",9:"뜻이 끝나는 곳에서 끊어 말한다.",10:"전부 천천히가 아니라, 중요한 단어만 천천히.",11:"입을 크게 열면 소리가 또렷해진다.",12:"받침을 살리면 말이 또렷해진다.",13:"정확하게 먼저, 빠르기는 그다음.",14:"숨 먼저 → 멀리 → 핵심 단어 천천히 → 끝까지."},
+ C:{1:"결론을 첫 문장에.",2:"이유는 가장 강한 하나면 충분하다.",3:"줄일수록 핵심이 보인다.",4:"말하기 전에 단어 3개로 지도를 그린다.",5:"‘음, 어’ 대신 조용히 1초 쉬면 차분해 보인다.",6:"짧게 줄여 말할수록 듣는 사람이 기억한다.",7:"자기소개 첫 문장은 ‘나는 어떤 사람’.",8:"한 문장에 한 메시지.",9:"60초를 10초로 줄이면, 남는 게 내 핵심이다.",10:"새도 괜찮다. “다시 핵심으로 돌아가면”이 있으면.",11:"마지막 문장이 가장 오래 남는다. 핵심으로 끝낸다.",12:"내 의견도 결론 → 이유 → 예시 → 결론.",13:"상대가 제일 궁금한 것부터 답한다.",14:"결론으로 열고, 결론으로 닫는다."},
+ D:{1:"“어땠어요?”가 대화를 연다.",2:"상대 단어 하나를 잡아 되물으면 상대가 주인공이 된다.",3:"내 이야기는 짧게, 끝은 질문으로.",4:"해결보다 감정 이름이 먼저다.",5:"먼저 충분히 듣고, 해결은 상대가 원할 때.",6:"“그러니까 ~라는 거지?”가 ‘잘 들었어’의 증거다.",7:"자기소개 끝에 질문 하나면 대화가 된다.",8:"부탁은 무엇을 · 언제까지 · 왜.",9:"공감 → 거절 → 대안.",10:"바로 답하지 말고, 언제 답할지 약속한다.",11:"비난 대신 사실 → 내 느낌 → 바람.",12:"피드백은 행동 하나만.",13:"서운함은 ‘언제’와 ‘다음엔 이렇게’로 꺼낸다.",14:"답하고, 질문으로 공을 돌려준다."},
+ E:{1:"발표 첫 30초는 질문 하나로 연다.",2:"하나만 주면 하나는 가져간다. 핵심은 처음과 끝에.",3:"상황 → 문제 → 전환 → 결과, 이야기는 기억에 남는다.",4:"숫자는 눈에 보이는 물건으로 바꾼다.",5:"질문하고 3초 기다리면 청중이 참여한다.",6:"줄일수록 강의의 뼈대가 보인다.",7:"질문 → 핵심 → 이야기 → 핵심.",8:"한 문장에 한 구역, 마침표에서 시선을 옮긴다.",9:"손이 말을 그리면 귀와 눈으로 두 번 들어간다.",10:"핵심 단어 앞에서 멈추고, 크게, 느리게.",11:"질문은 다시 말하고 → 짧게 답하고 → 확인한다.",12:"청중 질문은 공격이 아니라 참여다.",13:"끝은 청중이 할 행동 하나로.",14:"질문으로 열고, 핵심으로 잇고, 행동으로 닫는다."},
+ F:{1:"억지로 누르지 말고 내 편한 낮은 음으로.",2:"말끝을 내리고 입을 닫으면 무게가 생긴다.",3:"두 문장이면 충분하다. 결론과 이유.",4:"‘것 같아요’를 빼면 내 말이 된다.",5:"한 박자 느리면 여유가 들린다.",6:"브리핑은 줄일수록 단단해진다.",7:"결론 → 이유 → 다음 행동.",8:"넓게 서면 숨이 깊어지고 소리가 선다.",9:"말하고 2초 침묵, 그게 무게다.",10:"압박 질문엔 인정 → 입장 → 근거.",11:"지시는 누가 · 무엇을 · 언제까지.",12:"흔들리는 질문일수록 짧고 낮게 답한다.",13:"나쁜 소식은 먼저, 짧게, 대안과 함께.",14:"낮은 음, 내린 말끝, 2초 침묵."},
+ G:{1:"이름을 부르는 것이 가장 쉬운 선물이다.",2:"무엇 → 어떻게 → 어떤 의미, 한 칸씩 깊게 묻는다.",3:"끝말을 되받고 기다리면 상대가 더 말한다.",4:"공통점 하나 + 질문 하나가 ‘우리’를 만든다.",5:"칭찬은 행동 + 덕분에 생긴 일.",6:"상대 단어 하나만 잡으면 대화는 이어진다.",7:"이름 → 질문 → 되받기 → 공통점 → 칭찬.",8:"이끄는 사람은 말 많은 사람이 아니라 모두를 들어오게 하는 사람이다.",9:"상대의 말로 다리를 놓아 화제를 바꾼다.",10:"모두가 느끼는 걸 솔직하게 한마디, 남은 놀리지 않는다.",11:"양쪽을 요약하고 같은 목표를 찾는다.",12:"첫 만남은 내가 먼저 질문을 건넨다.",13:"끝이 따뜻하면 대화 전체가 따뜻하게 남는다.",14:"분위기를 열고, 모두에게 차례를 준다."},
+ H:{1:"먼저 주는 사람이 판을 연다.",2:"본 것을 말해 주는 게 마음을 읽는 첫걸음이다.",3:"주기 전에 묻는다. “지금 제일 필요한 게 뭐야?”",4:"칭찬 뒤에 부탁을 붙이지 않는다.",5:"감사는 생각보다 크다. 이유를 담아 먼저 전한다.",6:"말 뒤의 바람을 찾아 먼저 답한다.",7:"인사도, 관심도, 도움도 내가 먼저.",8:"바라는 순간 주도권은 상대에게 간다. 조건 없이 준다.",9:"묻는 것에 하나 더 얹어 준다.",10:"내 손이 비어도, 사람을 이어 줄 수 있다.",11:"나를 지켜야 오래 줄 수 있다. “대신 이건 돼요.”",12:"부탁도 상대에게 좋은 점부터 말한다.",13:"준 기쁨에 머물면 행복의 열쇠는 내 손에 있다.",14:"받는 사람이 아니라 주는 사람의 자리에 선다."}};
+const KEYG={
+ sos:"숨을 길게 내쉬면 몸이 먼저 내려앉고, 말이 따라온다.",
+ first:"첫 문장에 목적을 넣으면, 뒤의 말이 길을 잃지 않는다.",
+ prep:"60초를 10초로 줄이면 남는 것이 내 핵심이다.",
+ stairs:"크게가 아니라 멀리 보내면 소리가 커진다.",
+ ends:"마지막 글자까지 들려야 말이 끝난다.",
+ pace:"빠르기는 쉼으로 조절한다.",
+ pron:"천천히 정확하게 먼저, 빠르기는 그다음.",
+ metoo:"반응 → 나도 → 질문, 세 마디면 대화가 이어진다.",
+ dice:"같은 말도 감정을 바꾸면 다른 말이 된다.",
+ sub:"겉말이 같아도 속마음이 목소리를 바꾼다.",
+ role:"다른 사람이 되어 말하면 내 긴장도 한 걸음 물러난다.",
+ scene:"상대 말을 끝까지 듣고, 한 박자 뒤에 답한다.",
+ sim_interview:"답은 결론 먼저, 모르면 “잠시 생각해 보겠습니다.”",
+ sim_talk:"청중 질문은 다시 말하고, 짧게 답하고, 확인한다.",
+ sim_meeting:"회의에서는 첫 문장에 의견 하나.",
+ sim_firstmeet:"첫 만남은 내가 먼저 묻고, 상대 단어를 잡는다.",
+ sim_customer:"불만 뒤의 바람을 먼저 알아주고, 바로 할 수 있는 것부터.",
+ sim_phone:"전화는 첫 문장에 누구 · 왜, 끝에 다시 한 번 정리.",
+ sim_negotiate:"원하는 것은 상대에게 좋은 점과 함께 분명하게.",
+ sim_daily:"듣고, 감정을 받아 주고, 질문으로 돌려준다.",
+ pack_interview:["자기소개는 강점 하나를 장면 하나로.","지원 동기는 ‘그들’에서 시작해 ‘나’로 잇는다.","강점은 형용사가 아니라 장면으로.","약점은 노력과 변화까지 함께 말한다.","모르면 2초 생각하고 결론부터.","갈등 답은 내가 먼저 한 행동이 핵심이다.","마지막 한마디는 ‘나를 기억할 한 단어’로."],
+ pack_talk:["발표 첫 문장은 인사 + 오늘 할 말 하나.","핵심 문장 뒤에 1초, 그게 강조다.","끝 문장은 핵심을 다시, 그리고 감사."],
+ pack_intro:["이름 뒤 1초, 그리고 하는 일.","‘요즘 한 가지’가 나를 사람으로 보이게 한다.","끝은 하고 싶은 것 + 인사로 닫는다."],
+ course_stage:"몸 먼저 풀고, 첫 문장만 정하면 무대가 덜 무섭다.",
+ course_interview:"숨 → 결론 먼저 → 짧게. 면접은 이 세 가지면 된다.",
+ course_talk:"상대 단어를 잡고, 질문으로 공을 돌려준다.",
+ course_meeting:"회의에서는 결론부터, 짧게.",
+ course_voice:"멀리 보내고, 끝까지, 또박또박.",
+ course_tone:"감정과 속마음이 바뀌면 같은 말도 달라진다.",
+ lib:"잘된 것 하나, 바꿀 것 하나. 30초 돌아보기가 다음 장면을 바꾼다."};
+function keyOf(t,d){return (KEYL[t]||{})[d]||""}
+function keyCard(t){return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
+/* ============ 강화 단계 · 기버 14일 (배우다스피치 핵심 이론) ============ */
+const MISSIONS_H={
+ 1:{title:"받기 전에 먼저 주기",say:"(처음 온 모임, 아무도 먼저 인사하지 않아요)",principle:"먼저 인사하는 사람이 그 자리의 분위기를 정해요.\n누가 먼저 말 걸어 주길 기다리면, 내 기분은 상대 손에 넘어가요.\n먼저 주면 판을 여는 사람이 내가 돼요.",evi:"오래 성공하는 사람 중에는 먼저 돕는 ‘주는 사람(기버)’이 많았어요 (Grant, 2013).",
+  method:"상대보다 먼저 세 가지를 해요. ① 눈 맞추기 ② “안녕하세요, ○○예요.” ③ 따뜻한 한마디.",example:"안녕하세요! 저 서원이에요. 오늘 처음 오셨어요?",formula:"눈 맞추기 → “안녕하세요, ○○예요.” → 따뜻한 한마디",real:"오늘 만나는 첫 사람에게 내가 먼저 이름을 말하며 인사해 보세요.",success:"상대보다 먼저 인사하기",max:30,intro:"H1",
+  quiz:{ok:"안녕하세요! 저 서원이에요. 처음 오셨어요?",no:"(누가 먼저 말 걸어 주길 기다린다)",why:"먼저 열면 분위기를 내가 정해요.",whyNo:"기다리는 동안 내 기분은 상대에게 달려 있어요."}},
+ 2:{title:"마음 읽기 ① 본 것 말해 주기",say:"(동료가 한숨을 쉬며 자리에 앉아요)",principle:"사람은 말보다 몸으로 먼저 마음을 보여요. 한숨, 처진 어깨, 바쁜 손.\n본 것을 판단 없이 말해 주면 상대는 ‘나를 봐 주는구나’를 느껴요.\n내 몸이 편해야 상대 몸이 보여요. 그래서 호흡부터 해요.",
+  method:"본 것 하나 + “~해 보여요” + 내가 줄 수 있는 것 하나. “왜 그래?”라고 묻지 않아요.",example:"오늘 좀 지쳐 보여요. 커피 한잔 가져다줄까요?",formula:"“○○해 보여요.” + 줄 수 있는 것 하나",real:"오늘 한 사람의 표정이나 몸을 보고, 본 것을 한 문장으로 말해 주세요.",success:"본 것 + 줄 것 하나 말하기",max:20,
+  quiz:{ok:"오늘 좀 지쳐 보여요. 커피 가져다줄까요?",no:"왜 한숨 쉬어요? 무슨 일 있어요?",why:"본 것을 말하고 먼저 도울 것을 내밀었어요.",whyNo:"‘왜’는 따지는 말처럼 들릴 수 있어요."}},
+ 3:{title:"마음 읽기 ② 원하는 것 묻기",say:"(친구) 나 요즘 이직 준비 중이야.",principle:"내가 주고 싶은 것과 상대가 원하는 것은 다를 때가 많아요.\n그래서 기버는 주기 전에 먼저 물어요.\n“뭐가 제일 필요해?” 한 질문이 헛수고를 막아요.",evi:"질문을 많이 하는 사람, 특히 상대 말에 이어 묻는 사람이 더 호감을 얻었어요 (Huang 외, 2017).",
+  method:"상대 말을 받아요 → “지금 제일 필요한 게 뭐야?” → 끝까지 들어요 → 내가 줄 수 있는 것 하나.",example:"이직 준비 중이구나. 지금 제일 필요한 게 뭐야? … 이력서면 내가 한번 봐 줄게.",formula:"받기 → “제일 필요한 게 뭐야?” → 듣기 → 줄 수 있는 것 하나",real:"오늘 한 사람에게 “요즘 제일 필요한 게 뭐예요?”라고 묻고 끝까지 들어 보세요.",success:"묻고, 끝까지 듣고, 하나 주기",max:30,
+  quiz:{ok:"이직 준비 중이구나! 지금 제일 필요한 게 뭐야?",no:"이직은 무조건 연봉 보고 해야 돼. 내가 알려 줄게.",why:"상대가 원하는 걸 먼저 알아야 제대로 줄 수 있어요.",whyNo:"묻지 않고 주는 조언은 상대에게 필요 없을 수도 있어요."}},
+ 4:{title:"구체적인 칭찬 먼저",say:"(후배가 처음으로 회의 자료를 만들어 왔어요)",principle:"칭찬은 돈이 들지 않는 가장 쉬운 선물이에요.\n그런데 사람들은 칭찬이 상대를 얼마나 기쁘게 하는지 작게 생각해서 아껴요.\n바라는 것 없이 먼저 칭찬하면, 관계의 첫걸음은 내가 내딛어요.",evi:"칭찬하는 사람은 받는 사람이 얼마나 기분 좋을지를 실제보다 낮게 예상했어요 (Boothby·Bohns, 2021).",
+  method:"본 것 하나 + 그 덕분에 좋았던 점. 칭찬 뒤에 부탁이나 지적을 붙이지 않아요.",example:"첫 장 그래프 덕분에 한눈에 들어왔어요. 고생 많았어요.",formula:"“○○ 덕분에 ○○했어요.” (뒤에 부탁 붙이지 않기)",real:"오늘 한 사람에게 부탁 없이 구체적인 칭찬 하나를 건네 보세요.",success:"행동 + 좋았던 점, 부탁 없이",max:20,
+  quiz:{ok:"첫 장 그래프 덕분에 한눈에 들어왔어요.",no:"잘했네. 근데 다음엔 좀 더 빨리 줘.",why:"무엇이 좋았는지 담겨 있고, 바라는 게 없어요.",whyNo:"칭찬 뒤에 바람을 붙이면 칭찬이 지워져요."}},
+ 5:{title:"고마움 먼저 전하기",say:"(오랫동안 연락 못 한 선생님께 메시지를 써요)",principle:"고맙다는 말은 받는 사람을 생각보다 훨씬 기쁘게 해요.\n그런데 우리는 ‘어색할까 봐’ 미뤄요.\n이유를 담은 감사 한 줄은 오래 남는 선물이에요.",evi:"감사 편지를 쓴 사람들은 받는 사람이 얼마나 기뻐할지를 실제보다 낮게 예상했어요 (Kumar·Epley, 2018).",
+  method:"고마운 일 하나(구체적으로) + 그 덕분에 달라진 나 + 안부.",example:"선생님, 그때 제 발표를 끝까지 들어 주셔서 지금 강사가 됐어요. 늘 건강하세요.",formula:"고마운 일 → 덕분에 달라진 나 → 안부",real:"오늘 고마운 사람 한 명에게 이유를 담은 메시지를 보내 보세요.",success:"이유가 담긴 감사 한 번",max:30,
+  quiz:{ok:"그때 끝까지 들어 주셔서 지금 강사가 됐어요. 감사합니다.",no:"그동안 감사했습니다. 잘 지내시죠?",why:"무엇이 고마웠는지 담겨 있어 진심이 전해져요.",whyNo:"좋은 말이지만, 무엇이 고마운지가 빠졌어요."}},
+ 6:{title:"게임 · 숨은 바람 찾기",say:"(동료) 이번 주 일이 너무 많아요…",principle:"사람의 말 뒤에는 ‘진짜 바람’이 숨어 있어요.\n“일이 많아요” 뒤에는 ‘알아줬으면’이나 ‘도와줬으면’이 있어요.\n숨은 바람을 맞히면 짧은 한마디로도 큰 도움이 돼요.",
+  method:"① 상대 말 듣기 ② 숨은 바람 하나 짐작하기 ③ 그 바람에 맞는 한마디 먼저 주기.",example:"이번 주 정말 많네요. 제가 자료 정리 하나 맡을까요?",formula:"들은 말 → 숨은 바람 → 먼저 주는 한마디",real:"오늘 누군가의 불평 뒤에 숨은 바람을 하나 찾아 먼저 답해 보세요.",success:"숨은 바람 3개 맞히고 한마디 녹음",max:20,
+  quiz:{ok:"정말 많네요. 제가 자료 정리 하나 맡을까요?",no:"다들 바빠요. 저도 많아요.",why:"숨은 바람(도와줬으면)에 먼저 답했어요.",whyNo:"내 이야기로 돌리면 상대 마음은 그대로 남아요."}},
+ 7:{title:"복습: 먼저 주는 1분 대화",say:"(행사장) 안녕하세요, 여기 처음 오셨어요?",principle:"배운 것을 직접 꺼내 쓸 때 가장 오래 남아요.\n먼저 인사 → 본 것 말해 주기 → 원하는 것 묻기 → 칭찬·고마움. 6일 동안 익힌 걸 한 번에 써요.",evi:"다시 읽기보다 떠올려 꺼내 쓰기가 일주일 뒤 기억을 더 높였어요 (Roediger·Karpicke, 2006).",
+  method:"상대 대사를 떠올리며 1분 동안 혼자 대화해요. 먼저 주는 말을 세 번 넣어요.",example:"네, 처음이에요! 저 서원이에요. 짐이 많아 보이네요, 하나 들어 드릴까요? 오늘 여기 온 이유가 뭐예요?",formula:"먼저 인사 → 본 것 → 원하는 것 묻기 → 칭찬·고마움",real:"오늘 한 사람과 이 순서로 대화해 보세요.",success:"먼저 주는 말 세 번 넣기",max:70,intro:"H7",cmp:"H1",
+  quiz:{ok:"네, 처음이에요! 저 서원이에요. 짐 하나 들어 드릴까요?",no:"네.",why:"답하고, 이름과 도움을 먼저 내밀었어요.",whyNo:"답만 하면 상대가 다음 말을 찾아야 해요."}},
+ 8:{title:"조건 없이 주기",say:"(친구) 이번 주말에 이사하는데 좀 도와줄 수 있어?",principle:"“도와줄게, 대신 다음에 너도…” 하는 순간, 내 기분은 상대가 갚느냐에 달려요.\n바라지 않고 주면 내 행복의 열쇠는 내 손에 있어요.\n주는 건 거래가 아니라 내가 고른 행동이에요.",evi:"남을 위해 돈을 쓴 사람이 자기를 위해 쓴 사람보다 더 행복해졌어요 (Dunn 외, 2008).",
+  method:"줄 것과 때만 말해요. “대신”, “다음에 너도”는 빼요. 끝은 상대를 향한 한마디.",example:"토요일 오전에 갈게. 박스도 챙겨 갈게.",formula:"줄 것 + 언제 + 상대를 향한 한마디 (“대신” 빼기)",real:"오늘 무언가를 줄 때 “대신”을 빼고 말해 보세요.",success:"조건 없이 주는 말 하기",max:20,
+  quiz:{ok:"토요일 오전에 갈게. 박스도 챙겨 갈게.",no:"알았어, 대신 다음 달에 너도 나 도와줘.",why:"조건이 없으니 내 마음이 가벼워요.",whyNo:"조건을 거는 순간 내 기분이 상대의 답에 달려요."}},
+ 9:{title:"아는 것 먼저 나누기",say:"(새로 온 동료) 여기 점심은 어디서 먹어요?",principle:"내가 쉽게 아는 것이 남에게는 큰 도움일 때가 많아요.\n묻는 것만 답하지 않고, 상대가 아직 모르는 것 하나를 더 얹어 줘요.\n정보를 먼저 나누는 사람에게 사람이 모여요.",
+  method:"묻는 것에 답하기 + “참, ○○도 알면 좋아요.” 한 가지 더.",example:"2층 식당이 빨라요. 참, 금요일은 일찍 닫으니까 11시 반에 가세요.",formula:"답 + “참, ○○도 알면 좋아요.”",real:"오늘 누가 물어보면 답 하나에 도움 되는 정보 하나를 더 얹어 보세요.",success:"답 + 하나 더 얹기",max:20,
+  quiz:{ok:"2층 식당이요. 참, 금요일은 일찍 닫아요.",no:"그냥 아무 데나 가요.",why:"상대가 아직 모르는 것까지 먼저 줬어요.",whyNo:"답이 짧으면 상대는 또 물어봐야 해요."}},
+ 10:{title:"사람을 이어 주기",say:"(지인) 요즘 홈페이지 만들어 줄 사람을 찾고 있어요.",principle:"사람과 사람을 이어 주는 건 큰 선물이에요. 내 손에 아무것도 없어도 줄 수 있어요.\n이어 줄 때는 두 사람 모두에게 좋은 이유를 말해요.\n5분이면 되는 작은 도움이 관계를 넓혀요.",evi:"5분 안에 할 수 있는 작은 도움(소개 등)을 꾸준히 한 사람이 넓은 관계를 만든 사례가 소개돼요 (Grant, 2013).",
+  method:"“○○ 님 아세요?” + 그 사람이 잘하는 것 + 두 사람에게 좋은 점 + 연결 방법.",example:"제 친구 민수가 홈페이지를 잘 만들어요. 두 분 다 제주라 만나기도 쉬워요. 연락처 전해 드릴까요?",formula:"누구 → 잘하는 것 → 둘에게 좋은 점 → “연결해 드릴까요?”",real:"이번 주에 서로 도움이 될 두 사람을 한 번 이어 주세요.",success:"네 칸으로 소개하기",max:30,
+  quiz:{ok:"제 친구가 홈페이지를 잘 만들어요. 연락처 전해 드릴까요?",no:"그거 요즘 비싸요. 잘 알아보세요.",why:"필요한 사람을 이어 줬어요. 둘 다 얻어요.",whyNo:"걱정만 말하면 상대는 그대로예요."}},
+ 11:{title:"나를 지키는 기버",say:"(동료) 이번 주말에 제 일 좀 대신해 줄 수 있어요?",principle:"다 주기만 하면 몸도 마음도 지쳐요. 지친 기버는 오래 못 줘요.\n오래 주는 사람은 줄 수 있는 것과 없는 것을 나눠요.\n“못 해” 대신 “이건 돼”로 말하면 거절도 선물이 돼요.\n대답하기 전에 어깨를 한 번 툭 내려놓으면 ‘예’가 저절로 튀어나오지 않아요.",evi:"오래 성공하는 기버는 남을 돕되 자기 몫도 지켰어요 (Grant·Rebele, 2017).",
+  method:"어깨 툭 → 안 되는 것 짧게 → 되는 것 하나 → 따뜻한 마무리.",example:"주말은 어려워요. 대신 금요일 오후에 1시간 같이 정리해요.",formula:"“○○은 어려워요.” → “대신 ○○은 돼요.”",real:"오늘 무리한 부탁이 오면 ‘대신 이건 돼요’로 답해 보세요.",success:"안 되는 것 + 되는 것 하나",max:20,
+  quiz:{ok:"주말은 어려워요. 대신 금요일에 1시간 같이 해요.",no:"아… 네… 할게요. (속으로 한숨)",why:"나를 지키면서도 줄 수 있는 걸 줬어요.",whyNo:"억지로 주면 마음에 원망이 쌓여요."}},
+ 12:{game:"sim",sim:"negotiate",title:"게임 · 실전 시뮬레이션 (부탁·협상)",real:"오늘 부탁할 일이 있다면 상대에게 좋은 점부터 말해 보세요.",success:"질문 4개에 끝까지 답하기"},
+ 13:{title:"주고 난 뒤 내 마음 보기",say:"(오늘 누군가에게 무언가를 줬어요. 지금 내 마음은?)",principle:"줄 때 마음이 따뜻해지는 건 뇌가 주는 보상이에요. 어느 나라 사람에게서나 비슷하게 나타나요.\n그 느낌을 말로 붙잡으면 다음에 또 주고 싶어져요.\n반대로 서운함이 올라오면 ‘내가 바랐구나’를 알아차리는 신호예요.",evi:"여러 나라에서, 남을 위해 쓴 기억을 떠올린 사람들이 더 행복해졌어요 (Aknin 외, 2013).",
+  method:"30초 녹음. ① 오늘 준 것 하나 ② 그때 몸의 느낌 ③ 바란 게 있었는지.",example:"오늘 동료 자료를 정리해 줬어요. 가슴이 따뜻했어요. 고맙다는 말을 바랐는데, 없어도 괜찮았어요.",formula:"준 것 → 몸의 느낌 → 바란 것이 있었나?",real:"오늘 잠들기 전, 준 것 하나와 그때 기분을 떠올려 보세요.",success:"세 칸으로 30초 말하기",max:30,
+  quiz:{ok:"오늘 동료를 도왔고, 가슴이 따뜻했어요.",no:"도와줬는데 고맙다는 말도 없네. 다신 안 해.",why:"준 기쁨에 집중하면 내 행복이 내 손에 있어요.",whyNo:"바라는 순간 기분이 상대에게 넘어가요."}},
+ 14:{title:"종합: 기버 3분 대화",say:"(모임에서 처음 만난 사람 셋과 이야기해요)",principle:"14일 동안 익힌 걸 한 번에 꺼내 써요.\nDay 7의 나와 나란히 들으면 달라진 게 귀로 확인돼요.",evi:"다시 읽기보다 떠올려 꺼내 쓰기가 일주일 뒤 기억을 더 높였어요 (Roediger·Karpicke, 2006).",
+  method:"먼저 인사 → 본 것 말해 주기 → 원하는 것 묻기 → 아는 것·사람 이어 주기 → 고마움으로 마무리.",example:"안녕하세요, 서원이에요! 다들 오는 길 추우셨죠? 요즘 하시는 일에서 제일 필요한 게 뭐예요? … 그거라면 제 친구를 소개해 드릴게요. 오늘 이야기 나눠 주셔서 고마워요.",formula:"먼저 인사 → 본 것 → 원하는 것 묻기 → 나누기·이어 주기 → 고마움",real:"이번 주 모임 하나를 정해서 먼저 주는 사람으로 대화해 보세요.",success:"3분 동안 먼저 주는 말 다섯 번",max:190,intro:"H14",cmp:"H7",
+  quiz:{ok:"안녕하세요, 서원이에요! 요즘 제일 필요한 게 뭐예요?",no:"(누가 먼저 말 걸어 주길 기다린다)",why:"먼저 열고, 상대가 원하는 것부터 물었어요.",whyNo:"기다리면 주도권이 상대에게 가요."}}};
+const AFF_H={1:"오늘 너는 먼저 인사할 거야.",2:"오늘 너는 본 것을 말해 줄 거야.",3:"오늘 너는 주기 전에 먼저 물을 거야.",4:"오늘 너는 바라지 않고 칭찬할 거야.",5:"오늘 너는 고마움을 먼저 전할 거야.",6:"오늘 너는 말 뒤의 바람을 찾을 거야.",7:"오늘 너는 1분 동안 먼저 줄 거야.",8:"오늘 너는 ‘대신’ 없이 줄 거야.",9:"오늘 너는 아는 것 하나를 더 얹을 거야.",10:"오늘 너는 두 사람을 이어 줄 거야.",11:"오늘 너는 너를 지키면서 줄 거야.",12:"오늘 너는 상대에게 좋은 점부터 말할 거야.",13:"오늘 너는 준 기쁨을 붙잡을 거야.",14:"14일을 해낸 너는 오늘 먼저 주는 사람이야."};
+const USES_H={1:"출근 첫 인사, 엘리베이터, 학부모 모임에서 먼저.",2:"가족이 말없이 들어올 때, 고객 표정이 굳었을 때.",3:"연인·자녀·팀원에게 선물이나 조언 전에.",4:"가족, 가게 직원, 수업 듣는 사람에게.",5:"부모님, 옛 동료, 오늘 도와준 사람에게.",6:"아이의 투정, 고객 불만, 연인의 서운함 뒤에서.",7:"행사장, 네트워킹, 새 모임 첫 1분.",8:"가족 일, 친구 부탁, 동료 도움.",9:"새로 온 사람, 처음 온 손님, 후배에게.",10:"일 찾는 지인, 사람 찾는 대표, 비슷한 고민을 가진 두 친구.",11:"무리한 야근 부탁, 끝없는 집안일, 거절하기 힘든 친구.",12:"연봉 협상, 거래처 부탁, 가족에게 부탁할 때.",13:"하루 끝 일기, 봉사 뒤, 선물을 준 뒤.",14:"동호회, 워크숍, 강의 첫 10분."};
+const QZ_MORE_H={
+ 1:[["먼저 인사하면 좋은 이유는?","분위기를 내가 열고, 내 기분을 내가 정해서","상대에게 잘 보이려고","먼저 주는 사람이 판을 열어요.","잘 보이려는 게 아니라 주도권을 내 손에 두는 거예요."],
+    ["","안녕하세요! 저 ○○예요. 오늘 처음 뵙네요.","(고개만 살짝 끄덕인다)","이름과 인사를 먼저 줬어요.","끄덕임만으로는 대화가 열리지 않아요.","(새 동료가 옆자리에 앉아요)"]],
+ 2:[["본 것을 그대로 말해 주면 좋은 이유는?","상대가 ‘나를 봐 주는구나’를 느껴서","상대의 잘못을 알려 주려고","판단 없이 본 것만 말하면 마음이 열려요.","지적이 아니라 관심이에요."],
+    ["","오늘 목소리가 좀 가라앉아 보여요. 따뜻한 차 드릴까요?","목소리가 왜 그래요?","본 것 + 줄 것 하나.","‘왜’는 따지는 말처럼 들려요.","(고객이 굳은 얼굴로 들어와요)"]],
+ 3:[["주기 전에 먼저 묻는 이유는?","내가 주고 싶은 것과 상대가 원하는 것이 다를 수 있어서","묻는 척하면 예의 있어 보여서","원하는 걸 알아야 헛수고가 없어요.","예의보다 정확하게 주기 위해서예요."],
+    ["","생일인데 요즘 제일 갖고 싶은 게 뭐야?","(묻지 않고 내가 좋아하는 걸 산다)","원하는 걸 먼저 물었어요.","내 취향 선물은 상대에게 필요 없을 수도 있어요.","(아이 생일이 다가와요)"]],
+ 4:[["칭찬 뒤에 부탁을 붙이면 안 되는 이유는?","칭찬이 부탁을 위한 미끼처럼 들려서","칭찬이 너무 길어져서","바라는 게 붙으면 선물이 거래가 돼요.","길이가 아니라 바람이 문제예요."],
+    ["","오늘 손님한테 웃으면서 설명해 줘서 분위기가 좋았어요.","수고했어요. 내일도 일찍 와요.","행동 + 좋았던 점, 바람 없이.","끝에 부탁이 붙으면 칭찬이 묻혀요.","(가게 직원이 마감 정리를 해요)"]],
+ 5:[["감사를 미루면 안 되는 이유는?","받는 사람은 생각보다 훨씬 기뻐하는데, 우리가 그걸 작게 봐서","감사는 꼭 해야 하는 의무라서","감사의 힘을 우리가 낮게 봐요. 그래서 먼저 해요.","의무가 아니라 선물이에요."],
+    ["","엄마, 어제 반찬 덕분에 이번 주 내내 든든했어요. 고마워요.","엄마, 고마워.","무엇이 고마운지 담겼어요.","짧은 말도 좋지만 이유가 있으면 오래 남아요.","(엄마가 반찬을 보내 줬어요)"]],
+ 6:[["","혹시 오늘 고생 많았던 거 알아줬으면 하는 거예요?","그럼 그냥 그만둬요.","숨은 바람: ‘알아줬으면’. 그걸 먼저 줬어요.","해결책보다 마음을 먼저 알아줘야 해요.","(연인) 오늘 상사한테 또 혼났어…"],
+    ["","기다리게 해서 죄송해요. 지금 바로 확인해 드릴게요.","저희도 바빠서 어쩔 수 없어요.","숨은 바람: ‘빨리 해결’. 사과 + 바로 행동.","변명하면 불만이 더 커져요.","(고객) 30분째 기다리고 있는데요."]],
+ 7:[["복습 때 먼저 주는 말을 세 번 넣는 이유는?","직접 꺼내 써야 몸에 남아서","말을 많이 하려고","꺼내 쓰면 기억이 단단해져요.","많이가 아니라 먼저예요."],
+    ["","반가워요! 저 ○○예요. 여기 커피 맛있는데 하나 드릴까요?","네, 저도 처음이에요.","이름 + 줄 것을 먼저 내밀었어요.","답만 하면 대화가 멈춰요.","(행사장) 저 여기 처음이에요."]],
+ 8:[["‘대신’을 빼야 하는 이유는?","조건을 걸면 내 기분이 상대의 답에 달려서","‘대신’이 어려운 단어라서","바라지 않아야 주도권이 내게 남아요.","단어가 아니라 조건이 문제예요."],
+    ["","이번엔 내가 살게. 맛있게 먹자.","이번엔 내가 살게. 다음엔 네가 사.","조건 없이 줬어요.","‘다음엔 네가’가 붙으면 계산서가 남아요.","(친구와 밥 먹고 계산할 때)"]],
+ 9:[["정보를 하나 더 얹어 주면 좋은 이유는?","상대가 또 묻지 않아도 되고, 시간을 아껴 줘서","내가 많이 안다고 보여 주려고","상대의 수고를 미리 덜어 줘요.","자랑이 아니라 배려예요."],
+    ["","3번 버스 타시면 돼요. 참, 10분마다 오니까 시간표 안 보셔도 돼요.","3번이요.","답 + 도움 되는 하나 더.","답이 짧으면 상대는 다시 찾아봐야 해요.","(관광객) 시청 가려면 몇 번 버스 타요?"]],
+ 10:[["소개할 때 두 사람 모두에게 좋은 점을 말하는 이유는?","둘 다 만날 이유가 생겨서","소개하는 내가 돋보이려고","양쪽 다 얻어야 연결이 이어져요.","돋보이려는 게 아니라 다리가 되는 거예요."],
+    ["","제 지인이 사진을 잘 찍어요. 마침 일을 찾고 있어서 두 분께 다 좋을 거예요.","사진은 직접 찍는 게 제일 싸요.","필요한 두 사람을 이어 줬어요.","내 의견만 말하면 연결이 안 생겨요.","(지인) 가게 사진 찍어 줄 사람 있을까요?"]],
+ 11:[["기버도 거절해야 하는 이유는?","지치면 오래 줄 수 없어서","남을 덜 도우려고","나를 지켜야 계속 줄 수 있어요.","덜 주려는 게 아니라 오래 주려는 거예요."],
+    ["","오늘은 쉬어야 해서 어려워. 대신 내일 전화로 30분 얘기 들어 줄게.","아… 그래 갈게… (지친 채로)","안 되는 것 + 되는 것 하나.","지친 채로 가면 마음도 지쳐요.","(밤 11시, 친구) 지금 잠깐 나올 수 있어?"]],
+ 13:[["주고 나서 서운함이 올라오면?","‘내가 바랐구나’를 알아차리는 신호로 쓴다","다시는 주지 않기로 한다","서운함은 바람을 알려 주는 알람이에요.","멈추기보다 바람을 내려놓는 연습이에요."],
+    ["","도와줄 수 있어서 좋았어. 오늘 나 꽤 괜찮았네.","내가 해 준 게 얼만데, 연락도 없네.","준 기쁨에 머물렀어요.","갚기를 기다리면 기분이 상대 손에 있어요.","(도와준 친구가 아직 연락이 없어요)"]],
+ 14:[["기버 대화의 순서로 맞는 것은?","먼저 인사 → 본 것 → 원하는 것 묻기 → 나누기 → 고마움","내 소개 → 내 자랑 → 부탁 → 인사","주는 말로 열고 주는 말로 닫아요.","내 이야기부터 하면 받는 사람의 자리예요."],
+    ["","오늘 이야기 나눠 주셔서 고마워요. 말씀하신 책은 제가 링크 보내 드릴게요.","그럼 다음에 저 좀 도와주세요.","고마움 + 먼저 줄 것으로 마무리.","끝에 바람을 남기면 받는 사람으로 끝나요.","(모임이 끝나 가요)"]]};
+const STRONG={E:{e:"🎤",name:"발표·강의",desc:"청중을 끌고 가는 힘",M:()=>MISSIONS_E},F:{e:"🦁",name:"리더 목소리",desc:"무게감 있는 소리, 흔들리지 않는 답",M:()=>MISSIONS_F},G:{e:"🤝",name:"대화 리드",desc:"질문으로 이끌고 분위기를 여는 힘",M:()=>MISSIONS_G},H:{e:"🎁",name:"기버",desc:"먼저 주는 사람이 주도권을 갖는다",M:()=>MISSIONS_H}};
 function eUnlocked(){return ["A","B","C","D"].some(k=>new Set(S.sessions.filter(x=>x.mode==="full"&&(x.track||"A")===k).map(x=>x.date)).size>=14)}
 
 /* 클릭 퀴즈: 원리를 읽는 대신 눌러서 익히기 (떨림·목소리·구조) */
@@ -573,9 +688,9 @@ Object.entries(QZ_C).forEach(([d,q])=>MISSIONS_C[d]&&(MISSIONS_C[d].quiz=q));
 MISSIONS_B[3]={game:"stairs",title:"소리 계단",real:"오늘 인사할 때 평소보다 한 걸음 멀리 보내듯 말해 보세요.",success:"막대를 계단처럼 올리기"};
 AFF_B[3]="오늘 너는 거리만 바꿔서 소리를 키울 거야.";
 MISSIONS_B[11].method="입을 손가락 두 마디만큼 열어요. 아·에·이·오·우를 크게 5번 말한 뒤, 그 입 모양 그대로 문장을 말해요.";
-let PREV=null;function T(){if(PREV)return PREV;return ["B","C","D","E","F","G"].includes(S.track)?S.track:"A"}
-function MISS(){return {A:MISSIONS,B:MISSIONS_B,C:MISSIONS_C,D:MISSIONS_D,E:MISSIONS_E,F:MISSIONS_F,G:MISSIONS_G}[T()]}
-function AFFS(){return {A:AFF,B:AFF_B,C:AFF_C,D:AFF_D,E:AFF_E,F:AFF_F,G:AFF_G}[T()]}
+let PREV=null;function T(){if(PREV)return PREV;return ["B","C","D","E","F","G","H"].includes(S.track)?S.track:"A"}
+function MISS(){return {A:MISSIONS,B:MISSIONS_B,C:MISSIONS_C,D:MISSIONS_D,E:MISSIONS_E,F:MISSIONS_F,G:MISSIONS_G,H:MISSIONS_H}[T()]}
+function AFFS(){return {A:AFF,B:AFF_B,C:AFF_C,D:AFF_D,E:AFF_E,F:AFF_F,G:AFF_G,H:AFF_H}[T()]}
 const SCENES=[
  {type:"meet",scene:"팀 회의. 내가 새 일정안을 제안할 차례예요.",purpose:"새 일정안을 제안한다",example:"오늘은 다음 달 일정 변경안을 제안드리겠습니다."},
  {type:"intro",scene:"처음 간 독서 모임. 첫 인사를 해야 해요.",purpose:"나를 소개하고 반가움을 전한다",example:"안녕하세요, 처음 온 ○○입니다. 함께하게 돼서 반가워요."},
@@ -819,6 +934,7 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
     outs.forEach(o=>inn.appendChild(o));
     bar.innerHTML="";bar.appendChild(inn)}
   [...run.querySelectorAll(".why")].filter(w=>!inBar(w)).forEach(w=>run.insertBefore(w,bar));
+  const kl=run.querySelector(".keyline");if(kl&&run.firstElementChild!==kl)run.insertBefore(kl,run.firstElementChild);
   if(bar!==run.lastElementChild)run.appendChild(bar);
   run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16:0)+"px";
   if(!tidyObs)tidyObs=new MutationObserver(()=>tidyRun());
@@ -927,7 +1043,7 @@ function mindSteps(st,next){
      extra:why(WHY.excite),onNext:aff})}}
 
 function speechSteps(st,next){
-  const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
+  const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G","H"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
   const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="sub" style="margin-top:10px">예시<br>${esc(m.example)}</p>`:""}</div>`;
   function first(){stage("말 · 원리",tm.s[0]);firstStep({m,sec:tm.p,onNext:how})}
   function how(){stage("말 · 방법",tm.s[1]);
@@ -1274,7 +1390,7 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     const aud=recs.filter(r=>r.url).map((r,i)=>`<p class="small" style="margin-top:6px">${kind==="ends"?"녹음":g.steps[i]}</p><audio controls src="${r.url}"></audio>`).join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:ok===null?null:+ok});save();
     view(`<h2>${g.title} 결과</h2><div class="card">${body}</div>${aud?`<div class="card">${aud}</div>`:""}
-     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`${keyCard(KEYG[kind])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
     if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true});chainEnd()}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
@@ -1354,7 +1470,7 @@ function runActGame(kind){
     S.games.push({date:today(),scene:g.title,s1:null,s2:null});save();
     view(`<h2>나란히 들어 봐요</h2>${aud?`<div class="card">${aud}</div>`:`<p class="sub">녹음 없이 진행했어요. 소리 내어 해 본 것만으로 충분해요.</p>`}
      <label class="check"><input type="checkbox" id="ag-c">${g.check}</label>
-     `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
+     `+`${keyCard(KEYG[kind])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
     $("ag-next").onclick=()=>show("s-practice");$("ag-again").onclick=()=>runActGame(kind);chainEnd()}}
 /* 연기 게임: 트랙별 맞춤 대사 + 장면 12개 */
 const ACT_LINES={A:["안녕하세요, 오늘 발표를 맡은 ○○입니다.","제 이야기를 잠깐 들어 주세요.","오늘 준비한 내용은 세 가지입니다.","질문 있으시면 편하게 말씀해 주세요.","끝까지 들어 주셔서 감사합니다."],
@@ -1549,13 +1665,13 @@ function openEPreview(k){k=k||"E";const ST=STRONG[k],MM=ST.M(),un=eUnlocked(),cu
    <button class="btn soft" id="ep-try">Day 1 맛보기 (2분)</button><button class="link" id="ep-list">← 다른 강화 트랙 보기</button>`,()=>{$("ep-list").onclick=openStrong;
    if($("ep-start"))$("ep-start").onclick=()=>{if(!STRONG[S.track])S.prevTrack=S.track;S.track=k;save();closeSheet();renderHome();show("s-home");toast("강화 단계 · "+ST.name+" Day 1")};
    $("ep-try").onclick=()=>{closeSheet();stopTimers();RUN=null;PREV=k;show("s-run");STAGE_SET={secs:[["맛보기",0,100]],total:120};
-     speechSteps({day:1,date:today()},()=>{PREV=null;view(`<h2>맛보기 끝!</h2><p class="sub" style="margin-top:8px">강화 단계에서는 이렇게 매일 하나씩, ${ST.desc}을 익혀요.</p><button class="btn" id="ep-out">연습실로</button>`);$("ep-out").onclick=()=>show("s-practice")})}})}
+     speechSteps({day:1,date:today()},()=>{const kk=keyOf(T(),1);PREV=null;view(`<h2>맛보기 끝!</h2>${keyCard(kk)}<p class="sub" style="margin-top:8px">강화 단계에서는 이렇게 매일 하나씩, ${ST.desc}을 익혀요.</p><button class="btn" id="ep-out">연습실로</button>`);$("ep-out").onclick=()=>show("s-practice")})}})}
 
 
 /* ============ 해방 단계 · 4주 실전 챌린지 ============ */
 const LIB_SCENES=["발표·강의","회의·보고","면접","모임·첫 만남","부탁·협상","전화 통화","고객 응대","가족·연인과 대화"];
 const LIB_CHECKS=["첫 문장을 끝까지 말했다","연습한 기술을 하나 이상 썼다","떨려도 도망가지 않고 끝까지 있었다"];
-function strongDone(){return ["E","F","G"].some(k=>new Set(S.sessions.filter(x=>x.mode==="full"&&x.track===k).map(x=>x.date)).size>=14)}
+function strongDone(){return ["E","F","G","H"].some(k=>new Set(S.sessions.filter(x=>x.mode==="full"&&x.track===k).map(x=>x.date)).size>=14)}
 function libWeek(){if(!S.lib)return 0;let d=0,t=S.lib.start;while(t<today()&&d<60){t=addDays(t,1);d++}return Math.min(4,Math.floor(d/7)+1)}
 function libDone(){return S.lib&&S.lib.weeks.filter(w=>w&&w.logs&&w.logs.length).length>=4}
 function openLib(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["해방",0,100]],total:0};stage("해방 · 4주 실전",0);$("run-left").textContent="";
@@ -1598,7 +1714,7 @@ function reflect(w){const log={date:today()};
        <div class="card"><p class="big" style="text-align:left">① 잘된 것 하나<br>② 다음에 바꿀 것 하나</p><p class="sub" style="margin-top:8px">예: 첫 문장은 끝까지 했어요. 다음엔 질문 뒤에 3초 기다릴 거예요.</p></div><div id="lb-rec"></div>`);
       recBlock($("lb-rec"),{max:30,label:"30초 회고 녹음",onDone:async r=>{
         if(w&&!r.norec&&S.consent){log.rec="lib-"+w+"-"+Date.now();await IDB.put(log.rec,r.blob)}
-        if(!w){view(`<h2>맛보기 끝!</h2><p class="sub" style="margin-top:8px">해방 단계에서는 진짜 장면이 끝날 때마다 이렇게 30초로 돌아봐요.</p>${r.url?`<audio controls src="${r.url}"></audio>`:""}<button class="btn" id="lb-x">연습실로</button>`);$("lb-x").onclick=()=>show("s-practice");return}
+        if(!w){view(`<h2>맛보기 끝!</h2>${keyCard(KEYG.lib)}<p class="sub" style="margin-top:8px">해방 단계에서는 진짜 장면이 끝날 때마다 이렇게 30초로 돌아봐요.</p>${r.url?`<audio controls src="${r.url}"></audio>`:""}<button class="btn" id="lb-x">연습실로</button>`);$("lb-x").onclick=()=>show("s-practice");return}
         upload(w,log)}})}})})}
 function upload(w,log){
   view(`<h2>실제 장면 녹음이 있나요? (선택)</h2><p class="sub" style="margin-top:6px">회의·발표를 폰으로 녹음했다면 올려서 다시 들을 수 있어요. <b>이 폰에만</b> 저장되고, 어디에도 보내지 않아요. 다른 사람 목소리가 들어 있다면 그 사람에게 녹음해도 되는지 먼저 물어봐 주세요.</p>
@@ -1610,7 +1726,7 @@ function upload(w,log){
     if(file)$("lb-play").innerHTML=/^video/.test(file.type)?`<video controls playsinline src="${URL.createObjectURL(file)}" style="width:100%;border-radius:14px;margin-top:10px"></video>`:`<audio controls src="${URL.createObjectURL(file)}"></audio>`};
   const fin=async up=>{if(up&&file){log.up="libup-"+w+"-"+Date.now();await IDB.put(log.up,file)}
     S.lib.weeks[w-1].logs.push(log);save();
-    view(`<h1 style="margin-top:12px">${w}주차 실전 기록 완료</h1><div class="card center"><span class="small">긴장도</span><div class="hero">${log.tBefore} → ${log.tAfter}</div><p class="sub">체크 ${log.checks} / 3</p></div>
+    view(`<h1 style="margin-top:12px">${w}주차 실전 기록 완료</h1>${keyCard(KEYG.lib)}<div class="card center"><span class="small">긴장도</span><div class="hero">${log.tBefore} → ${log.tAfter}</div><p class="sub">체크 ${log.checks} / 3</p></div>
      <p class="sub">진짜 장면에서 해낸 한 번이 연습 열 번만큼 값져요.</p><button class="btn" id="lb-back">해방 단계로</button>`);$("lb-back").onclick=openLib};
   $("lb-save").onclick=()=>fin(true);$("lb-skip").onclick=()=>fin(false)}
 async function libCompare(){const all=S.lib.weeks.flatMap((w,i)=>(w&&w.logs||[]).map(l=>({...l,w:i+1})));
@@ -1655,7 +1771,7 @@ function extraGame(next){const t=T(),m=MISS()[RUN?RUN.day:currentDay()]||{};
   if(t==="C"||t==="E"||t==="F"){stage("맞춤 게임 · PREP",5);return runPrep({st:dummy,onEnd:next})}
   if(t==="B"){stage("맞춤 게임",5);return runVoiceGame({kind:m.focus==="end"?"ends":m.focus==="pace"?"pace":"stairs",st:dummy,onEnd:next})}
   CHAIN=next;runMetoo()}
-function extraSim(next){CHAIN=next;runSim({A:"interview",B:"talk",C:"meeting",D:"firstmeet",E:"talk",F:"interview",G:"firstmeet"}[T()]||"daily")}
+function extraSim(next){CHAIN=next;runSim({A:"interview",B:"talk",C:"meeting",D:"firstmeet",E:"talk",F:"interview",G:"firstmeet",H:"negotiate"}[T()]||"daily")}
 
 /* 시작 길잡이: 오늘 무엇을, 어떤 순서로, 무엇을 해내면 성공인지 한 화면에 */
 function guide(st,next){
@@ -1693,7 +1809,7 @@ function finishRoutine(st){
   else if(rec.aNa)stats=`<p class="sub">측정 보류: ${esc(rec.aNa)}</p>`;
   const audio=st.rec&&st.rec.url?`<audio controls src="${st.rec.url}"></audio>`:"";
   const tomorrow=nd>=14&&doneToday()&&fullDays().size>=14?"14일 완주! 나의 성장 탭에서 리포트 카드를 열어 보세요.":`Day ${Math.min(14,fullDays().size+1)}: ${(MISS()[Math.min(14,fullDays().size+1)]||{}).title}`;
-  view(`<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
+  view(`${keyCard(keyOf(T(),st.day))}<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
    <div class="card center"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>
    <p class="sub">${diff>0?`${diff}점 내려갔어요. 몸이 먼저 풀리면 말이 따라와요.`:diff===0?"그대로예요. 긴장이 있어도 끝까지 해낸 게 오늘의 연습이에요.":"조금 올랐어요. 말하기 직후엔 자연스러운 일이에요. 끝까지 한 것 자체가 기록이에요."}</p></div>
    ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
@@ -1738,7 +1854,7 @@ function runGame({st,onEnd,standalone,type}){
     view(`<h2>도전 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${a.score} → ${b.score}<span style="font-size:22px"> / 2</span></div>
      <p class="sub">${b.score>a.score?"팁 하나로 첫 문장이 달라졌어요.":b.score===2?"두 번 모두 해냈어요. 오늘 장면에서 바로 써 보세요.":"다음엔 목적 한 단어만 먼저 정하고 시작해 보세요."}</p></div>
      ${a.rec.url&&b.rec.url?`<div class="card"><h3>나란히 듣기</h3><p class="small" style="margin-top:6px">1차</p><audio controls src="${a.rec.url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${b.rec.url}"></audio></div>`:""}
-     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="r-again">다른 장면으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`${keyCard(KEYG.first)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="r-again">다른 장면으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
     if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show("s-practice");$("r-again").onclick=()=>runGame({standalone:true});chainEnd()}}
 }
 
@@ -1772,7 +1888,7 @@ function runPrep({st,onEnd,standalone}){
       if(!st)stage("결과",100);
       view(`<h2>PREP 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${sc}<span style="font-size:22px"> / 3</span></div>
         <p class="sub">${sc===3?"줄여도 핵심이 그대로예요. 실전에서 10초 버전을 꺼내 보세요.":sc>=1?"잘하고 있어요. 다음엔 10초 버전에 결론 한 문장만 남기는 데 집중해요.":"괜찮아요. 결론 한 문장을 먼저 정하고 다시 해 보면 훨씬 쉬워져요."}</p></div>
-        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
+        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`${keyCard(KEYG.prep)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
       if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true});chainEnd()}}}
 }
 /* ============ 나의 성장 ============ */
@@ -1841,7 +1957,7 @@ function runSOS(){
     view(`<div class="center" style="margin-top:24px"><span class="tag">준비 완료</span><h1 style="margin-top:14px">이제 들어가요</h1>
      ${v?`<div class="card" style="text-align:left"><span class="small">첫 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(v)}</p></div>`:""}
      <p class="sub" style="margin-top:12px">시작 전에 숨 한 번 내쉬고,<br>첫 문장은 천천히.</p></div>
-     <button class="btn again" id="sos-again">한 번 더 (2분)</button><button class="out" id="sos-home">닫기</button>`);
+     ${keyCard(KEYG.sos)}<button class="btn again" id="sos-again">한 번 더 (2분)</button><button class="out" id="sos-home">닫기</button>`);
     $("sos-home").onclick=()=>show("s-home");$("sos-again").onclick=runSOS;chainEnd()}}
 $("h-sos").onclick=runSOS;$("p-sos").onclick=runSOS;
 
@@ -1892,7 +2008,7 @@ function runPack(id,i){
      <div class="card">${r&&r.url?`<audio controls src="${r.url}"></audio>`:""}${a&&!a.na?`<p class="sub" style="margin-top:8px">말한 시간 ${a.span}초 · 0.6초 이상 쉰 곳 ${a.pauses}번</p>`:""}
      <label class="check"><input type="checkbox" id="pk-c1">끝까지 말했다</label><label class="check"><input type="checkbox" id="pk-c2">문장 끝에서 쉬었다</label></div>
      <div class="card"><span class="tag">실전 과제</span><p style="margin-top:8px">${esc(m.real)}</p></div>
-     `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
+     `+`${keyCard((KEYG["pack_"+id]||[])[i])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
     const ps=packState(id);ps.done[i]=today();save();
     $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show("s-practice");$("pk-again").onclick=()=>runPack(id,i)}}
 $("p-pack").onclick=openPacks;$("p-e").onclick=openStrong;$("p-lib").onclick=openLib;
@@ -2023,7 +2139,7 @@ function runSim(k){
        <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
        <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
        <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
-       `+`<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
+       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
       $("sm-again").onclick=()=>{runSim(k);setTimeout(()=>$("sm-real").click(),0)};$("sm-out").onclick=()=>show("s-practice");chainEnd()}}}
 $("p-sim").onclick=openSims;
 
@@ -2089,7 +2205,7 @@ function runCourse(k){const c=COURSES.find(x=>x.k===k);stopTimers();CHAIN=null;R
     S.courses=S.courses||{};S.courses[k]=(S.courses[k]||0)+1;save();
     view(`<p class="big" style="font-size:44px">🎉</p><h2>${esc(c.name)} 코스 완료!</h2>
      <p class="sub" style="margin-top:8px">연습 ${c.steps.length}개를 이어서 끝냈어요.<br>이 코스를 ${S.courses[k]}번 했어요.</p>
-     <p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
+     ${keyCard(KEYG["course_"+k])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
     $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show("s-practice")}}
 renderCourses();
 
@@ -2111,7 +2227,7 @@ function runPron(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["입 �
     const au=recs.map((r,i)=>r&&r.url?`<p class="small" style="margin-top:${i?8:0}px">${i?"빠르게":"보통 속도"}</p><audio controls src="${r.url}"></audio>`:"").join("");
     view(`<h2>들어 봐요</h2>${au?`<div class="card">${au}</div>`:`<p class="sub">소리 내어 해 본 것만으로도 입이 길을 익혀요.</p>`}
      <label class="check"><input type="checkbox">받침이 다 들렸다</label><label class="check"><input type="checkbox">빨라져도 뭉개지지 않았다</label>
-     <p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
+     ${keyCard(KEYG.pron)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
     $("pn-again").onclick=runPron;$("pn-out").onclick=()=>show("s-practice");chainEnd()}}
 
 /* ‘나도요!’ 찾기 (예시는 교육용 가상 대사) */
@@ -2134,8 +2250,9 @@ function runMetoo(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["1",0,
   function end(){stage("‘나도요!’ 찾기 · 결과",100);
     view(`<h2>세 사람과 이어졌어요</h2><div class="card">${set.map((m,i)=>`<p class="small" style="margin-top:${i?10:0}px">${esc(m.say)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}`).join("")}</div>
      <label class="check"><input type="checkbox">상대 단어를 그대로 받아 말했다</label><label class="check"><input type="checkbox">질문으로 끝냈다</label>
-     <p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
+     ${keyCard(KEYG.metoo)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
     $("mt-again").onclick=runMetoo;$("mt-out").onclick=()=>show("s-practice");chainEnd()}}
+QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
 </script>
 </body>
 </html>
