@@ -19,6 +19,7 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .lenpick{display:flex;gap:8px;margin-top:8px}.lenpick button{flex:1;min-height:48px;border-radius:14px;border:1.5px solid #e3d3c3;background:#fffaf3;font:inherit;font-weight:700;color:#6b4a3a}
 .lenpick button.sel{background:#b85c38;border-color:#b85c38;color:#fff}
 .keyline{background:#fff;border:2px solid var(--accent,#b85c38);border-radius:18px;padding:16px 18px;margin:12px 0;text-align:left}.keyline p{font-size:19px;font-weight:700;line-height:1.5;margin-top:10px;word-break:keep-all}.keyline p.small{font-size:13px;font-weight:400;margin-top:8px;color:var(--sub,#7a6a60)}
+#cheer{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);width:calc(100% - 32px);max-width:420px;background:#EEF3EC;border:1.5px solid var(--sage);color:var(--text);border-radius:16px;padding:12px 16px;font-size:15px;line-height:1.5;box-shadow:0 6px 20px rgba(59,42,33,.12);z-index:60;transition:transform .35s ease;pointer-events:none;word-break:keep-all}#cheer.on{transform:translate(-50%,0)}#cheer b{color:#3f5e3b;margin-right:4px}
 </style>
 </head>
 <body>
@@ -568,8 +569,26 @@ const KEYG={
  course_voice:"멀리 보내고, 끝까지, 또박또박.",
  course_tone:"감정과 속마음이 바뀌면 같은 말도 달라진다.",
  lib:"잘된 것 하나, 바꿀 것 하나. 30초 돌아보기가 다음 장면을 바꾼다."};
+/* ============ 중간 피드백 (서원 지시: 중간중간 구체적인 칭찬으로 계속하고 싶게) ============
+   원칙: 끝낸 '그 단계'를 짚어 칭찬(과정 칭찬) + 그게 몸·마음·말에 무슨 일을 했는지 한 줄 */
+let cheerN=0;
+function cheer(t,ms){let c=$("cheer");if(!c){c=document.createElement("div");c.id="cheer";document.body.appendChild(c)}
+  c.innerHTML=t;c.classList.remove("on");void c.offsetWidth;c.classList.add("on");clearTimeout(cheer.tm);cheer.tm=setTimeout(()=>c.classList.remove("on"),ms||2600)}
+const OPENERS=["좋아요!","잘했어요!","바로 그거예요!","멋져요!","훌륭해요!"];
+const STEP_CHEERS=[[/호흡|숨/,"숨이 길어질수록 심장이 천천히 뛰어요."],[/기지개|어깨/,"어깨가 내려가면 목소리가 편해져요."],[/발바닥/,"발이 바닥을 잡으면 마음도 지금 여기로 와요."],[/입술|혀|입 풀기/,"입이 풀리면 발음이 또렷해져요."],[/감정/,"감정에 이름을 붙이면 긴장이 한 칸 내려가요."],[/설렘/,"떨림을 설렘으로 바꿨어요. 같은 힘, 다른 이름이에요."],[/암시/,"오늘 할 행동을 정했어요. 정한 사람이 실제로 더 많이 해요."],[/원리/,"이유를 알면 몸이 덜 긴장해요."],[/방법|공식/,"방법을 손에 쥐었어요. 이제 입으로 옮겨요."],[/연습|고치기|첫 문장/,"소리 내어 한 번 할 때마다 입이 길을 기억해요."],[/몸 풀기/,"몸이 풀렸어요. 이제 말이 따라올 차례예요."],[/마음/,"마음이 정리되면 말이 덜 흔들려요."]];
+function stepCheer(L){const o=OPENERS[cheerN++%OPENERS.length],hit=STEP_CHEERS.find(([re])=>re.test(L||""));
+  cheer(`<b>${o}</b> ${hit?hit[1]:"한 단계 끝. 이 속도 그대로 가요."}`)}
+function recCheer(r){if(!r)return;
+  if(r.norec){cheer(`<b>🎙 소리 내어 말했어요!</b> 입 밖으로 낸 말이 실력이 돼요.`,3200);return}
+  const a=analyze(r);
+  if(a.na){cheer(`<b>🎙 녹음 끝!</b> 다음엔 끝까지 조금 더 길게 말해 봐요.`,3200);return}
+  cheer(`<b>🎙 ${a.span}초 동안 끝까지 말했어요!</b> `+(a.pauses>=1?`중간에 ${a.pauses}번 쉬어서 차분하고 단단하게 들려요.`:`다음엔 쉼표에서 한 박자 쉬어 보세요. 더 단단하게 들려요.`),3800)}
+/* 같은 연습을 오늘 몇 번째 하는지 → '한 번 더' 문구를 바꿔 줌 */
+let LASTN=1;
+function countTry(t){if(!t)return;const d=today();if(!S.tryLog||S.tryLog.d!==d)S.tryLog={d,c:{}};LASTN=S.tryLog.c[t]=(S.tryLog.c[t]||0)+1;save()}
+function moreCheer(){return LASTN>=3?`오늘 ${LASTN}번째! 이렇게 쌓은 반복이 진짜 실력이 돼요 🔥`:LASTN===2?"벌써 2번째! 처음보다 쉬웠죠? 한 번 더 하면 몸에 붙어요 💪":"좋아요! 한 번 더 하면 오늘 배운 게 몸에 붙어요 💪"}
 function keyOf(t,d){return (KEYL[t]||{})[d]||""}
-function keyCard(t){return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
+function keyCard(t){countTry(t);return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
 /* ============ 강화 단계 · 기버 14일 (배우다스피치 핵심 이론) ============ */
 const MISSIONS_H={
  1:{title:"받기 전에 먼저 주기",say:"(처음 온 모임, 아무도 먼저 인사하지 않아요)",principle:"먼저 인사하는 사람이 그 자리의 분위기를 정해요.\n누가 먼저 말 걸어 주길 기다리면, 내 기분은 상대 손에 넘어가요.\n먼저 주면 판을 여는 사람이 내가 돼요.",evi:"오래 성공하는 사람 중에는 먼저 돕는 ‘주는 사람(기버)’이 많았어요 (Grant, 2013).",
@@ -821,10 +840,10 @@ function recBlock(el,{max=60,label="녹음 시작",onDone,expect,back}){
     if(c.err){
       const why=c.err==="denied"?"마이크 권한이 거절됐어요.":"이 화면에서는 녹음이 막혀 있어요.";
       el.innerHTML=`<div class="card"><p><b>${why}</b></p><p class="sub" style="margin-top:6px">대신 소리 내어 말해 보세요. 말한 뒤 아래 버튼을 눌러 주세요.</p><button class="btn rb-said">소리 내어 말했어요</button></div>`;
-      q(".rb-said").onclick=()=>onDone({norec:true,why:c.err});return}
+      q(".rb-said").onclick=()=>{recCheer({norec:true});onDone({norec:true,why:c.err})};return}
     ctl=c;go.textContent="녹음 끝내기";q(".rb-msg").innerHTML='<span class="rec-dot"></span>녹음 중';
     tick=setInterval(()=>{if(!ctl)return;const s=ctl.elapsed()/1000;q(".rb-t").textContent=fmt(s);q(".rb-m").style.width=Math.min(100,ctl.level()*600)+"%";if(s>=max)finish()},100)};
-  async function finish(){if(busy||!ctl)return;busy=true;clearInterval(tick);go.disabled=true;q(".rb-msg").textContent="정리하는 중…";const r=await ctl.stop();activeRec=null;ctl=null;busy=false;onDone(r)}
+  async function finish(){if(busy||!ctl)return;busy=true;clearInterval(tick);go.disabled=true;q(".rb-msg").textContent="정리하는 중…";const r=await ctl.stop();activeRec=null;ctl=null;busy=false;recCheer(r);onDone(r)}
 }
 
 /* ============ 로그인 ============ */
@@ -948,7 +967,7 @@ function tensionAsk(title,cb){view(`<h2>${title}</h2><p class="sub" style="margi
 
 /* 호흡/동작 단계: phases=[{t:텍스트,s:초,o:'in'|'hold'|'out'|'mid'}] × reps */
 function motion({title,desc,phases,reps,evi,alt,onNext}){
-  let i=0,rep=0,left=0,end=0;
+  let i=0,rep=0,left=0,end=0;const L0=$("run-stage").textContent;
   view(`<h2>${title}</h2><p class="sub" style="margin-top:6px">${desc}</p>
    <div class="orbbox"><div class="orb" id="orb"><span id="orb-n"></span></div></div>
    <p class="big" id="ph-t"></p><p class="small center" id="ph-rep"></p>
@@ -960,10 +979,10 @@ function motion({title,desc,phases,reps,evi,alt,onNext}){
     $("ph-t").textContent=p.t;$("ph-rep").textContent=reps>1?`${rep+1} / ${reps}세트`:"";
     orb.style.transition=`transform ${p.o==="hold"?0.2:p.s}s ease-in-out`;
     orb.style.transform=p.o==="in"?"scale(1)":p.o==="out"?"scale(.55)":p.o==="hold"?orb.style.transform:"scale(.78)"}
-  function done(){stopTimers();onNext()}
+  function done(nat){stopTimers();if(nat===true)stepCheer(L0);onNext()}
   setPhase();
   timers.push(setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);$("orb-n").textContent=Math.max(r,0);
-    if(performance.now()>=end){i++;if(i>=phases.length){i=0;rep++;if(rep>=reps)return done()}setPhase()}},100));
+    if(performance.now()>=end){i++;if(i>=phases.length){i=0;rep++;if(rep>=reps)return done(true)}setPhase()}},100));
   $("m-skip").onclick=done;
   $("m-stop").onclick=()=>{stopTimers();view(`<h2>잠시 쉬어요</h2><p class="sub" style="margin-top:8px">숨을 참지 말고 평소처럼 편하게 쉬세요. 어지럽거나 불편하면 오늘은 여기서 멈춰도 괜찮아요.</p>
      ${alt?`<button class="btn" id="r-alt">${alt.label}로 계속</button>`:""}<button class="btn ghost" id="r-next">이 단계 건너뛰고 계속</button>`);
@@ -976,7 +995,8 @@ function timed({title,body,sec,btn="다음",onNext,extra="",back}){
   view(`<h2>${title}</h2><div class="card">${body}</div>${extra}<div class="timer" id="tc">${sec}</div><button class="btn" id="tc-go">${btn}</button>${back?'<button class="link" id="tc-back">← 이전 단계</button>':""}`);
   if(back)$("tc-back").onclick=()=>{stopTimers();back()};
   timers.push(setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);$("tc").textContent=Math.max(r,0);if(r<=0){$("tc").textContent="0";stopTimers()}},200));
-  $("tc-go").onclick=()=>{stopTimers();onNext()}}
+  const L0=$("run-stage").textContent;
+  $("tc-go").onclick=()=>{stopTimers();if(end-performance.now()<=sec*500)stepCheer(L0);onNext()}}
 
 /* 원리 카드: 왜 그런지(뇌·몸) + 다른 상황 적용 + 연구 한 줄 — 접지 않고 바로 보여 줌 */
 function why({t,use,src}){return `<div class="why"><b>왜 그럴까요?</b><p>${t}</p>${use?`<p class="use">👉 <b>이럴 때도 써요</b> · ${use}</p>`:""}</div>`}
@@ -1298,7 +1318,7 @@ function quizItems(first,day,trk){const extra=((QZ_MORE[trk||T()]||{})[day])||[]
   return [first,...extra.map(([q,ok,no,why,whyNo,say],i)=>{const sp=say?sayParts(say,q):{bubble:"",q};return {tag:i?"다른 상황에서":"왜 그럴까요?",bubble:sp.bubble,q:sp.q,ok,no,why,whyNo}})]}
 function clickQuiz(o){
   const items=o.items||[{tag:o.tag,bubble:o.bubble,q:o.q,ok:o.ok,no:o.no,why:o.why,whyNo:o.whyNo}],N=items.length;
-  let queue=items.map((x,i)=>i),pos=0,review=false;const missed=new Set(),done=new Set();
+  let queue=items.map((x,i)=>i),pos=0,review=false;let qs=0;const missed=new Set(),done=new Set();
   const dots=()=>N>1?`<div class="qdots">${items.map((x,i)=>`<i class="${done.has(i)?(missed.has(i)?"re":"on"):(i===queue[pos]&&pos<queue.length?"now":"")}"></i>`).join("")}</div>`:"";
   function ask(){const k=queue[pos],it=items[k],opts=shuffle([[1,it.ok],[0,it.no]]);let wrong=false;
     const head=N>1?(review?"🔁 한 번 더 · 복습":`문제 ${k+1} / ${N}`):"";
@@ -1311,7 +1331,7 @@ function clickQuiz(o){
         document.querySelectorAll("#qz .opt").forEach(x=>{x.disabled=true;if(x!==b)x.classList.add("dim")});b.classList.add("ok");
         if(review&&!wrong)missed.delete(k);done.add(k);
         const last=pos===queue.length-1&&(review||![...missed].length);
-        $("qz-fb").innerHTML=`<div class="fb ok"><b>${wrong?"맞아요!":"좋아요!"}</b><p>${esc(it.why)}</p></div><button class="btn" id="qz-go">${N===1?"다음":last?"결과 보기":"다음 문제"}</button>`;
+        $("qz-fb").innerHTML=`<div class="fb ok"><b>${wrong?(qs=0,"맞아요! 다시 골라 찾아냈어요."):(++qs>=2?qs+"문제 연속 정답! 🔥":"좋아요!")}</b><p>${esc(it.why)}</p></div><button class="btn" id="qz-go">${N===1?"다음":last?"결과 보기":"다음 문제"}</button>`;
         $("qz-go").onclick=()=>{pos++;
           if(pos<queue.length)return ask();
           if(!review&&missed.size){review=true;queue=shuffle([...missed]);pos=0;return ask()}
@@ -1390,7 +1410,7 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     const aud=recs.filter(r=>r.url).map((r,i)=>`<p class="small" style="margin-top:6px">${kind==="ends"?"녹음":g.steps[i]}</p><audio controls src="${r.url}"></audio>`).join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:ok===null?null:+ok});save();
     view(`<h2>${g.title} 결과</h2><div class="card">${body}</div>${aud?`<div class="card">${aud}</div>`:""}
-     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`${keyCard(KEYG[kind])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
     if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true});chainEnd()}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
@@ -1470,7 +1490,7 @@ function runActGame(kind){
     S.games.push({date:today(),scene:g.title,s1:null,s2:null});save();
     view(`<h2>나란히 들어 봐요</h2>${aud?`<div class="card">${aud}</div>`:`<p class="sub">녹음 없이 진행했어요. 소리 내어 해 본 것만으로 충분해요.</p>`}
      <label class="check"><input type="checkbox" id="ag-c">${g.check}</label>
-     `+`${keyCard(KEYG[kind])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
+     `+`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
     $("ag-next").onclick=()=>show("s-practice");$("ag-again").onclick=()=>runActGame(kind);chainEnd()}}
 /* 연기 게임: 트랙별 맞춤 대사 + 장면 12개 */
 const ACT_LINES={A:["안녕하세요, 오늘 발표를 맡은 ○○입니다.","제 이야기를 잠깐 들어 주세요.","오늘 준비한 내용은 세 가지입니다.","질문 있으시면 편하게 말씀해 주세요.","끝까지 들어 주셔서 감사합니다."],
@@ -1854,7 +1874,7 @@ function runGame({st,onEnd,standalone,type}){
     view(`<h2>도전 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${a.score} → ${b.score}<span style="font-size:22px"> / 2</span></div>
      <p class="sub">${b.score>a.score?"팁 하나로 첫 문장이 달라졌어요.":b.score===2?"두 번 모두 해냈어요. 오늘 장면에서 바로 써 보세요.":"다음엔 목적 한 단어만 먼저 정하고 시작해 보세요."}</p></div>
      ${a.rec.url&&b.rec.url?`<div class="card"><h3>나란히 듣기</h3><p class="small" style="margin-top:6px">1차</p><audio controls src="${a.rec.url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${b.rec.url}"></audio></div>`:""}
-     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`${keyCard(KEYG.first)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="r-again">다른 장면으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
+     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`${keyCard(KEYG.first)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="r-again">다른 장면으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
     if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show("s-practice");$("r-again").onclick=()=>runGame({standalone:true});chainEnd()}}
 }
 
@@ -1888,7 +1908,7 @@ function runPrep({st,onEnd,standalone}){
       if(!st)stage("결과",100);
       view(`<h2>PREP 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${sc}<span style="font-size:22px"> / 3</span></div>
         <p class="sub">${sc===3?"줄여도 핵심이 그대로예요. 실전에서 10초 버전을 꺼내 보세요.":sc>=1?"잘하고 있어요. 다음엔 10초 버전에 결론 한 문장만 남기는 데 집중해요.":"괜찮아요. 결론 한 문장을 먼저 정하고 다시 해 보면 훨씬 쉬워져요."}</p></div>
-        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`${keyCard(KEYG.prep)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
+        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`${keyCard(KEYG.prep)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
       if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true});chainEnd()}}}
 }
 /* ============ 나의 성장 ============ */
@@ -2008,7 +2028,7 @@ function runPack(id,i){
      <div class="card">${r&&r.url?`<audio controls src="${r.url}"></audio>`:""}${a&&!a.na?`<p class="sub" style="margin-top:8px">말한 시간 ${a.span}초 · 0.6초 이상 쉰 곳 ${a.pauses}번</p>`:""}
      <label class="check"><input type="checkbox" id="pk-c1">끝까지 말했다</label><label class="check"><input type="checkbox" id="pk-c2">문장 끝에서 쉬었다</label></div>
      <div class="card"><span class="tag">실전 과제</span><p style="margin-top:8px">${esc(m.real)}</p></div>
-     `+`${keyCard((KEYG["pack_"+id]||[])[i])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
+     `+`${keyCard((KEYG["pack_"+id]||[])[i])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
     const ps=packState(id);ps.done[i]=today();save();
     $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show("s-practice");$("pk-again").onclick=()=>runPack(id,i)}}
 $("p-pack").onclick=openPacks;$("p-e").onclick=openStrong;$("p-lib").onclick=openLib;
@@ -2139,7 +2159,7 @@ function runSim(k){
        <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
        <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
        <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
-       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
+       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"이제 실전 모드로"}</button><button class="out" id="sm-out">연습실로</button>`);
       $("sm-again").onclick=()=>{runSim(k);setTimeout(()=>$("sm-real").click(),0)};$("sm-out").onclick=()=>show("s-practice");chainEnd()}}}
 $("p-sim").onclick=openSims;
 
@@ -2205,7 +2225,7 @@ function runCourse(k){const c=COURSES.find(x=>x.k===k);stopTimers();CHAIN=null;R
     S.courses=S.courses||{};S.courses[k]=(S.courses[k]||0)+1;save();
     view(`<p class="big" style="font-size:44px">🎉</p><h2>${esc(c.name)} 코스 완료!</h2>
      <p class="sub" style="margin-top:8px">연습 ${c.steps.length}개를 이어서 끝냈어요.<br>이 코스를 ${S.courses[k]}번 했어요.</p>
-     ${keyCard(KEYG["course_"+k])}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
+     ${keyCard(KEYG["course_"+k])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
     $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show("s-practice")}}
 renderCourses();
 
@@ -2227,7 +2247,7 @@ function runPron(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["입 �
     const au=recs.map((r,i)=>r&&r.url?`<p class="small" style="margin-top:${i?8:0}px">${i?"빠르게":"보통 속도"}</p><audio controls src="${r.url}"></audio>`:"").join("");
     view(`<h2>들어 봐요</h2>${au?`<div class="card">${au}</div>`:`<p class="sub">소리 내어 해 본 것만으로도 입이 길을 익혀요.</p>`}
      <label class="check"><input type="checkbox">받침이 다 들렸다</label><label class="check"><input type="checkbox">빨라져도 뭉개지지 않았다</label>
-     ${keyCard(KEYG.pron)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
+     ${keyCard(KEYG.pron)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
     $("pn-again").onclick=runPron;$("pn-out").onclick=()=>show("s-practice");chainEnd()}}
 
 /* ‘나도요!’ 찾기 (예시는 교육용 가상 대사) */
@@ -2250,7 +2270,7 @@ function runMetoo(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["1",0,
   function end(){stage("‘나도요!’ 찾기 · 결과",100);
     view(`<h2>세 사람과 이어졌어요</h2><div class="card">${set.map((m,i)=>`<p class="small" style="margin-top:${i?10:0}px">${esc(m.say)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}`).join("")}</div>
      <label class="check"><input type="checkbox">상대 단어를 그대로 받아 말했다</label><label class="check"><input type="checkbox">질문으로 끝냈다</label>
-     ${keyCard(KEYG.metoo)}<p class="more-cheer">한 번 더 하면, 더 익숙해져요 💪</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
+     ${keyCard(KEYG.metoo)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
     $("mt-again").onclick=runMetoo;$("mt-out").onclick=()=>show("s-practice");chainEnd()}}
 QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
 </script>
