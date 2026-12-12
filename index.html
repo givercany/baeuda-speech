@@ -1253,6 +1253,10 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
+/* v5.6 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+(()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
+ LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
+ LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
 var DA={
 134:"긴장하면 뇌의 편도체가 위험 신호를 보내고, 교감신경이 호흡 근육을 목·가슴 쪽 보조 근육 위주로 바꿔요. 그래서 숨이 짧고 빨라져요. 빨리 쉬면 이산화탄소가 너무 빠져나가 어지럽거나 손끝이 저릴 수 있어요. 이때 날숨을 들숨보다 길게 하면 부교감신경(브레이크 신경)이 켜져 심박이 내려가요. 4초 들이쉬고 6초 내쉬는 호흡을 몇 번만 해도 몸이 ‘안전하다’고 읽기 시작해요.",
 135:"손바닥과 발바닥의 땀샘은 더위가 아니라 감정에 반응해요. 긴장하면 교감신경이 아세틸콜린이라는 물질로 이 땀샘을 켜요. 진화적으로는 도망치거나 물건을 잡을 때 미끄러지지 않게 하려는 장치로 해석돼요. 그래서 막으려고 애쓸수록 신경 쓰이고 더 나요. 손수건을 쥐고, 시작 전에 손을 한 번 털어 주고, ‘땀나네’ 하고 인정하면 주의가 땀에서 말로 옮겨 가요.",
@@ -1949,8 +1953,8 @@ function renderHome(){
   drawLen();
   if(S.lib){const w=libWeek(),wk=S.lib.weeks[w-1];$("h-lib").style.display="";$("h-lib").innerHTML=`<span class="tag">🕊 해방 · ${w}주차</span><h3 style="margin-top:8px">${wk&&wk.scene?"이번 주 실전: "+esc(wk.scene):"이번 주 실전 상황을 골라요"}</h3><button class="btn soft" id="h-libgo" style="margin-top:10px">${wk&&wk.logs&&wk.logs.length?"기록 보기":"준비 · 회고하러 가기"}</button>`;$("h-libgo").onclick=openLib}else $("h-lib").style.display="none";
   setTimeout(renderMyCard,0);setTimeout(renderHomeX,0);}
-const Q_SC={talk:["stage","tense","esteem"],interview:["work","logic","tense"],meeting:["work","logic","stage"],firstmeet:["talk","tense","love"],negotiate:["work","esteem","talk"],daily:["talk","love","mind"],customer:["work","talk","voice"],phone:["tense","pron","voice"]};
-const Q_TR={A:["tense","esteem","phon"],B:["logic","stage","mind"],C:["voice","phon","pron"],D:["talk","esteem","love"]};
+const Q_SC={talk:["stage","tense","mind"],interview:["interview","logic","tense"],meeting:["work","logic","stage"],firstmeet:["talk","tense","love"],negotiate:["work","mind","talk"],daily:["talk","love","mind"],customer:["work","talk","voice"],phone:["tense","pron","voice"]};
+const Q_TR={A:["tense","mind","voice"],B:["logic","stage","mind"],C:["voice","pron"],D:["talk","mind","love"]};
 function todayQ(){S.libRead=S.libRead||[];const m=myScene(),cats=(m&&Q_SC[m.k])||Q_TR[T()]||Q_TR.A,seed=Math.floor(Date.now()/864e5)+(S.offset||0);
   const pool=LIB.map((x,i)=>i).filter(i=>cats.includes(LIB[i][0])&&!S.libRead.includes(i));
   const all=LIB.map((x,i)=>i).filter(i=>!S.libRead.includes(i));const use=pool.length?pool:all;return use.length?use[seed%use.length]:-1}
@@ -4046,7 +4050,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.5 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.6 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
