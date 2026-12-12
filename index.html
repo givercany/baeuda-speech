@@ -7,7 +7,7 @@
 <title>배우다스피치 데일리 훈련</title>
 <meta name="claude:search" content="말하기 긴장을 줄이는 매일 5분 훈련 모바일 웹앱. 8문항으로 출발점을 찾고, 몸 2분·마음 1분·말 2분 루틴과 첫 문장 챌린지 게임을 한 뒤 긴장도 전후 변화와 말하기 기록을 확인한다. 베이지·테라코타 톤의 따뜻한 화면. 스피치 트레이닝, 발표 불안 연습 앱.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
-<style>
+<style>#h-q[data-hide="1"]{display:none!important}
 /* 설계: 한 화면 한 목적 · 큰 주요 버튼 하나 · 베이지/테라코타 */
 :root{--bg:#F5EEE4;--surface:#FFFAF3;--muted:#EFE4D6;--text:#3B2A21;--sub:#7B665A;--line:#E6D8C8;--accent:#B85C38;--accent-p:#9A4A2C;--sage:#6E8B6A;--warn:#A23B2A}
 *{box-sizing:border-box;margin:0}
@@ -141,20 +141,18 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
     <div class="lenpick" id="h-len"><button data-l="1">1분</button><button data-l="5">5분</button><button data-l="10">10분</button><button data-l="20">20분</button></div>
     <p class="sub" id="h-lendesc" style="margin-top:8px"></p>
     <button class="btn" id="h-start" style="margin-top:12px">오늘의 5분 시작</button>
+    <p class="small" id="h-streak" style="margin-top:14px"></p>
   </div>
-  <div class="card" id="h-lib" style="display:none"></div>
-  <div class="card sos" id="h-soscard"></div>
-  <div class="card" id="h-next" style="display:none"></div>
-  <div class="card" id="h-q" style="display:none"></div>
-  <div class="card" id="h-rev" style="display:none"></div>
   <div class="card" id="h-my"></div>
-  <div class="card" id="h-streak"></div>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
 </section>
 
 <!-- 연습실 -->
 <section class="screen" id="s-practice">
   <h1>연습실</h1>
+  <div class="card" id="h-lib" style="display:none"></div>
+  <div class="card sos" id="h-soscard" style="display:none"></div>
+  <div class="card" id="h-next" style="display:none"></div>
   <h3 style="margin-top:8px">어떤 게 고민이에요?</h3><p class="small">묶음을 누르고, 내 상황을 골라요. 몸 풀기 → 원리 퀴즈 → 연습이 자동으로 이어져요</p>
   <div class="ctabs" id="p-course"></div>
   <h3 style="margin-top:20px">실전 대비</h3>
@@ -182,6 +180,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 <section class="screen" id="s-lib">
   <h1>도서관</h1>
   <p class="small" id="lib-sub">궁금한 걸 검색하거나, 아래 분류를 눌러요</p>
+  <div class="card" id="h-q" style="display:none"></div>
   <input type="text" id="lib-q" placeholder="예: 떨림, 목소리, 발음, 면접" autocomplete="off">
   <div id="lib-body"></div>
 </section>
@@ -1255,7 +1254,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v5.7 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v5.8 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1791,7 +1790,7 @@ function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Bool
 const IMP={};[0,2,4,5,10,11,12,13,18,20,27,28,29,37,49,53,59,60,64,70,71,73,77,80,81,85,90,91,92,95,97,100,109,112,138,157,204,243].forEach(i=>IMP[i]=3);[1,3,6,7,8,9,14,15,17,19,21,22,23,24,25,30,31,32,33,34,35,38,39,40,42,43,45,46,47,48,50,51,52,54,55,56,61,62,63,65,67,68,72,74,75,76,78,82,83,84,86,87,88,89,93,94,96,98,101,102,103,104,105,106,107,108,110,111,113,114,118,126,127,134,136,137,140,141,146,149,150,155,156,160,161,162,171,172,177,183,185,186,188,189,193,200,201,202,203,205,206,207,208,216,218,219,242,245,247,249,256,257,277,278,284,285,289].forEach(i=>{if(!IMP[i])IMP[i]=2});
 function impTag(i){const n=IMP[i]||1;return n===3?`<span class="imp imp3">⭐⭐⭐ 가장 많이 힘들어해요</span>`:n===2?`<span class="imp imp2">⭐⭐ 자주 물어봐요</span>`:""}
 function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${t?t+"<br>":""}${esc(x[1])}</button>`}
-function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
+function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
   const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
@@ -1964,17 +1963,17 @@ function renderHomeQ(){const el=$("h-q"),i=todayQ();if(i<0){el.style.display="no
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
   el.style.display="";el.innerHTML=`<span class="tag">📚 오늘의 한 질문</span><h3 style="margin-top:8px;line-height:1.45">${esc(LIB[i][1])}</h3><p class="sub" style="margin-top:4px">${sc?esc(sc.n)+" 준비에 도움이 돼요. ":""}1분이면 읽어요.</p><button class="btn soft" id="h-qgo" style="margin-top:8px">답 보러 가기</button>`;
   $("h-qgo").onclick=()=>{S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.cat="";LIBV.open=i;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}}
-function renderHomeX(){const st=streakInfo();renderHomeQ();renderHomeRev();setTimeout(entryRev,500);
+function renderHomeX(){const st=streakInfo();renderHomeQ();setTimeout(entryRev,500);
   {const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
    $("h-soscard").innerHTML=sc?`<h3>곧 ${sc.icon} ${esc(sc.n)} 실전이에요?</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 내 처방 한 줄 30초</p><button class="btn" id="h-sos">실전 직전 2분</button>`
     :`<h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button>`;
-   $("h-sos").onclick=runSOS}
+   $("h-sos").onclick=runSOS;$("h-soscard").style.display=sc?"":"none"}
   {const n=S.next,el=$("h-next");let go=null;
    if(n&&n.d<today()){const [t,k]=n.k.split(":");
      if(t==="course"&&COURSES.some(x=>x.k===k&&!x.hidden))go=()=>runCourse(k);else if(t==="sim")go=()=>runSim(k)}
    el.style.display=go?"":"none";
    if(go){el.innerHTML=`<span class="tag">어제 이어서</span><h3 style="margin-top:8px">${esc(n.t)}</h3><p class="sub" style="margin-top:4px">어제 한 연습을 한 번 더 하면 몸에 붙어요.</p><button class="btn soft" id="h-nextgo">이어서 하기</button>`;$("h-nextgo").onclick=go}}
-  $("h-streak").innerHTML=`<b style="font-size:22px">연속 ${st.n}일</b><p class="small">완료한 날 ${fullDays().size} / 14</p><p class="small" style="margin-top:8px"><span class="tag">보호권 ${st.shieldLeft}개</span> 이번 주에 하루 빠져도 기록이 이어져요</p>`}
+  $("h-streak").innerHTML=`🔥 <b>연속 ${st.n}일</b> · 완료한 날 ${fullDays().size} / 14`}
 const LEN_DESC={1:"바쁜 날 · 숨 쉬고 한 문장",5:"몸 · 마음 · 말 기본 루틴",10:"5분 루틴 + 몸 풀기 1분 + 같은 문장 3번 고치기",20:"10분 구성 + 내 고민 맞춤 게임 + 실전 시뮬레이션"};
 function drawLen(){const L=S.len||5,dt=doneToday();
   document.querySelectorAll("#h-len button").forEach(b=>{b.classList.toggle("sel",+b.dataset.l===L);b.onclick=()=>{S.len=+b.dataset.l;save();drawLen()}});
@@ -2919,6 +2918,13 @@ function realCheck(next){
    ${[["done","해 봤어요"],["nochance","기회가 없었어요"],["skip","안 했어요"]].map(([k,l])=>`<button class="opt" data-k="${k}">${l}</button>`).join("")}`);
   document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{t.result=b.dataset.k;save();next()})}
 
+/* 끝 화면 제안: 하루 하나, 날마다 돌아가며 */
+function daySug(){const L=[],qi=todayQ();
+  if(qi>=0)L.push({t:esc(LIB[qi][1]),s:"도서관에서 1분이면 읽어요.",b:"답 보러 가기",go:()=>{S.libRead=S.libRead||[];if(!S.libRead.includes(qi))S.libRead.push(qi);save();LIBV.cat="";LIBV.open=qi;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}});
+  L.push({t:"발표·면접 직전이라면 SOS 2분",s:"몸 1분 · 마음 30초 · 첫 문장 30초",b:"SOS 2분 해 보기",go:runSOS});
+  if(revPick("",2).length)L.push({t:"지난번에 배운 원리, 기억나요?",s:"클릭 2문제 · 약 20초",b:"복습하기",go:()=>revQuiz(revPick("",2),"홈")});
+  if(!myScene())L.push({t:"걱정되는 상황이 있나요?",s:"상황을 고르고 질문 5개에 답하면 막힌 곳에 맞는 처방을 드려요.",b:"내 상황 등록하기",go:startMy});
+  return L[Math.floor(Date.now()/864e5)%L.length]}
 function finishRoutine(st){
   stopTimers();const already=st.mode==="full"&&doneToday();
   const a=st.rec&&!st.rec.norec?analyze(st.rec):null;
@@ -2938,10 +2944,13 @@ function finishRoutine(st){
    <p class="sub">${diff>0?`${diff}점 내려갔어요. 몸이 먼저 풀리면 말이 따라와요.`:diff===0?"그대로예요. 긴장이 있어도 끝까지 해낸 게 오늘의 연습이에요.":"조금 올랐어요. 말하기 직후엔 자연스러운 일이에요. 끝까지 한 것 자체가 기록이에요."}</p></div>
    ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
    <button class="btn" id="d-next">다음</button>`);
+  const sg=daySug();
   const s2=()=>{view(`<div class="card center"><div class="hero">연속 ${si.n}일</div><p class="small">이번 주 보호권 ${si.shieldLeft}개</p></div>
    ${st.mode==="full"?`<div class="card"><span class="tag">오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
    <p class="sub center">내일: ${tomorrow}</p>
+   ${sg?`<div class="card" style="margin-top:12px"><span class="tag">💡 다음으로 이거 어때요?</span><h3 style="margin-top:8px">${sg.t}</h3><p class="sub" style="margin-top:4px">${sg.s}</p><button class="btn soft" id="d-sg">${sg.b}</button></div>`:""}
    <button class="btn" id="d-home">오늘 화면으로</button>`);
+  if(sg)$("d-sg").onclick=()=>{RUN=null;sg.go()};
   $("d-home").onclick=()=>{RUN=null;show("s-home")}};
   $("d-next").onclick=()=>{const go=()=>needSurvey(st)&&!already?runSurvey(st.day,s2):s2();if(st.mode==="full"&&st.day===1&&!already&&!S.baseline&&!S.baseSkip){renderBaseline(go);show("s-baseline")}else go()}}
 
@@ -4052,7 +4061,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.7 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.8 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
