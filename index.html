@@ -144,6 +144,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card" id="h-lib" style="display:none"></div>
   <div class="card sos" id="h-soscard"></div>
   <div class="card" id="h-next" style="display:none"></div>
+  <div class="card" id="h-q" style="display:none"></div>
   <div class="card" id="h-my"></div>
   <div class="card" id="h-streak"></div>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
@@ -1305,7 +1306,16 @@ function renderHome(){
   drawLen();
   if(S.lib){const w=libWeek(),wk=S.lib.weeks[w-1];$("h-lib").style.display="";$("h-lib").innerHTML=`<span class="tag">🕊 해방 · ${w}주차</span><h3 style="margin-top:8px">${wk&&wk.scene?"이번 주 실전: "+esc(wk.scene):"이번 주 실전 상황을 골라요"}</h3><button class="btn soft" id="h-libgo" style="margin-top:10px">${wk&&wk.logs&&wk.logs.length?"기록 보기":"준비 · 회고하러 가기"}</button>`;$("h-libgo").onclick=openLib}else $("h-lib").style.display="none";
   setTimeout(renderMyCard,0);setTimeout(renderHomeX,0);}
-function renderHomeX(){const st=streakInfo();
+const Q_SC={talk:["stage","tense","esteem"],interview:["work","logic","tense"],meeting:["work","logic","stage"],firstmeet:["talk","tense","love"],negotiate:["work","esteem","talk"],daily:["talk","love","mind"],customer:["work","talk","voice"],phone:["tense","pron","voice"]};
+const Q_TR={A:["tense","esteem","phon"],B:["logic","stage","mind"],C:["voice","phon","pron"],D:["talk","esteem","love"]};
+function todayQ(){S.libRead=S.libRead||[];const m=myScene(),cats=(m&&Q_SC[m.k])||Q_TR[T()]||Q_TR.A,seed=Math.floor(Date.now()/864e5)+(S.offset||0);
+  const pool=LIB.map((x,i)=>i).filter(i=>cats.includes(LIB[i][0])&&!S.libRead.includes(i));
+  const all=LIB.map((x,i)=>i).filter(i=>!S.libRead.includes(i));const use=pool.length?pool:all;return use.length?use[seed%use.length]:-1}
+function renderHomeQ(){const el=$("h-q"),i=todayQ();if(i<0){el.style.display="none";return}
+  const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
+  el.style.display="";el.innerHTML=`<span class="tag">📚 오늘의 한 질문</span><h3 style="margin-top:8px;line-height:1.45">${esc(LIB[i][1])}</h3><p class="sub" style="margin-top:4px">${sc?esc(sc.n)+" 준비에 도움이 돼요. ":""}1분이면 읽어요.</p><button class="btn soft" id="h-qgo" style="margin-top:8px">답 보러 가기</button>`;
+  $("h-qgo").onclick=()=>{S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.cat="";LIBV.open=i;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}}
+function renderHomeX(){const st=streakInfo();renderHomeQ();
   {const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
    $("h-soscard").innerHTML=sc?`<h3>곧 ${sc.icon} ${esc(sc.n)} 실전이에요?</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 내 처방 한 줄 30초</p><button class="btn" id="h-sos">실전 직전 2분</button>`
     :`<h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button>`;
