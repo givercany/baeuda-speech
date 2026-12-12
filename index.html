@@ -617,7 +617,7 @@ function setNext(k,t){S.next={d:today(),k,t};save()}
 function nextP(t){const c=t.replace(/[^가-힣]+$/,"").slice(-1),j=c&&(c.charCodeAt(0)-44032)%28?"을":"를";return `<p class="sub" style="margin-top:10px">📅 내일은 <b>${esc(t)}</b>${j} 이어서 해요.</p>`}
 function moreCheer(){return LASTN>=3?`오늘 ${LASTN}번째! 이렇게 쌓은 반복이 진짜 실력이 돼요 🔥`:LASTN===2?"벌써 2번째! 처음보다 쉬웠죠? 한 번 더 하면 몸에 붙어요 💪":"좋아요! 한 번 더 하면 오늘 배운 게 몸에 붙어요 💪"}
 function keyOf(t,d){return (KEYL[t]||{})[d]||""}
-function keyCard(t){countTry(t);return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
+function keyCard(t){try{if(t&&S){S.keyHist=S.keyHist||[];if(!S.keyHist.includes(t)){S.keyHist.push(t);if(S.keyHist.length>20)S.keyHist.shift();save()}}}catch(e){}countTry(t);return t?`<div class="keyline"><span class="tag">📌 오늘의 핵심 한 줄</span><p>${esc(t)}</p><p class="small">이 한 줄만 기억하고, 오늘 한 번 써 보세요.</p></div>`:""}
 /* ============ 강화 단계 · 기버 14일 (배우다스피치 핵심 이론) ============ */
 const MISSIONS_H={
  1:{title:"받기 전에 먼저 주기",say:"(처음 온 모임, 아무도 먼저 인사하지 않아요)",principle:"먼저 인사하는 사람이 그 자리의 분위기를 정해요.\n누가 먼저 말 걸어 주길 기다리면, 내 기분은 상대 손에 넘어가요.\n먼저 주면 판을 여는 사람이 내가 돼요.",evi:"오래 성공하는 사람 중에는 먼저 돕는 ‘주는 사람(기버)’이 많았어요 (Grant, 2013).",
@@ -1958,7 +1958,7 @@ function renderHomeQ(){const el=$("h-q"),i=todayQ();if(i<0){el.style.display="no
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
   el.style.display="";el.innerHTML=`<span class="tag">📚 오늘의 한 질문</span><h3 style="margin-top:8px;line-height:1.45">${esc(LIB[i][1])}</h3><p class="sub" style="margin-top:4px">${sc?esc(sc.n)+" 준비에 도움이 돼요. ":""}1분이면 읽어요.</p><button class="btn soft" id="h-qgo" style="margin-top:8px">답 보러 가기</button>`;
   $("h-qgo").onclick=()=>{S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.cat="";LIBV.open=i;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}}
-function renderHomeX(){const st=streakInfo();renderHomeQ();renderHomeRev();
+function renderHomeX(){const st=streakInfo();renderHomeQ();renderHomeRev();setTimeout(entryRev,500);
   {const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
    $("h-soscard").innerHTML=sc?`<h3>곧 ${sc.icon} ${esc(sc.n)} 실전이에요?</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 내 처방 한 줄 30초</p><button class="btn" id="h-sos">실전 직전 2분</button>`
     :`<h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button>`;
@@ -3448,6 +3448,27 @@ function revQuiz(picks,label){const items=picks.map(x=>PREQ_POOL[x.e.k][x.e.i]),
           $("rv-n").onclick=()=>{k++;if(k<N)ask();else{closeSheet();if(label==="홈")renderHomeRev()}}}
         else{streak=0;b.disabled=true;$("rv-fb").innerHTML=`<div class="fb no"><b>다시 떠올려 봐요</b><p>${esc(it[4])}</p><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.</p></div>`}})})}
   ask()}
+/* 입장하자마자 지난 시간 복습: 핵심 한 줄 빈칸 채우기 3문제 (클릭) */
+function allKeys(){const o=[];(function w(x){if(typeof x==="string"){if(x.length>6)o.push(x)}else if(x&&typeof x==="object")Object.values(x).forEach(w)})([KEYL,KEYG,COURSE_KEYS]);return[...new Set(o)]}
+function keySplit(t){const m=t.match(/^(.*[,，]\s*)(.+)$/);if(m&&m[2].length>=3)return{head:m[1],tail:m[2]};const a=t.split(" ");if(a.length>=3)return{head:a.slice(0,-2).join(" ")+" ",tail:a.slice(-2).join(" ")};return null}
+function keyHistFill(){if(S.keyHist&&S.keyHist.length)return;const o=[];try{const n=Math.max(1,Math.min(14,Object.keys(S.days||{}).length||1));for(let d=1;d<=n;d++){const k=keyOf(T(),d);if(k)o.push(k)}Object.keys(S.courses||{}).forEach(k=>{if(COURSE_KEYS[k])o.push(COURSE_KEYS[k])})}catch(e){}S.keyHist=[...new Set(o)].slice(-20)}
+function entryItems(){keyHistFill();const pool=allKeys();let src=shuffle((S.keyHist||[]).slice(-8)).filter(t=>keySplit(t)).slice(0,3);if(src.length<3){for(let d=1;d<=5&&src.length<3;d++){const k=keyOf(T(),d);if(k&&keySplit(k)&&!src.includes(k))src.push(k)}}
+  return src.map(t=>{const s=keySplit(t);let d=pool.filter(x=>x!==t).map(keySplit).filter(x=>x&&x.tail!==s.tail).map(x=>x.tail);d=[...new Set(d)].sort((a,b)=>Math.abs(a.length-s.tail.length)-Math.abs(b.length-s.tail.length)).slice(0,6);d=shuffle(d).slice(0,2);
+    return{t,head:s.head,tail:s.tail,opts:shuffle([[1,s.tail],...d.map(x=>[0,x])])}}).filter(q=>q.opts.length>=2)}
+const PRAISE=["잘했어요! 👏 정확하게 기억하고 있어요","맞아요! 👍 기억이 또렷해요","좋아요! 🎉 이 한 줄이 몸에 붙고 있어요"];
+function entryRev(){if(!S||!S.name||!S.track||$("ov").classList.contains("on")||S.entryDay===today())return;
+  const items=entryItems();if(!items.length)return;let k=0,first=0,tried=false;const N=items.length;
+  function ask(){const q=items[k];tried=false;
+    sheet(`<span class="tag">🔁 지난 시간 복습 · ${k+1} / ${N}</span><div class="qdots">${items.map((x,i)=>`<i class="${i<k?"on":i===k?"now":""}"></i>`).join("")}</div>
+     <p class="small" style="margin-top:10px">빈칸에 들어갈 말을 골라요</p><h2 id="en-s" style="margin-top:6px;line-height:1.5">${esc(q.head)}<span id="en-b" style="display:inline-block;min-width:3.5em;border-bottom:3px solid var(--terra,#C8643C);text-align:center;color:var(--terra,#C8643C)">＿＿＿</span></h2>
+     ${q.opts.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="en-fb"></div><button class="out" id="en-skip">건너뛰기</button>`,()=>{
+      $("en-skip").onclick=closeSheet;
+      document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{
+        if(b.dataset.r==="1"){if(!tried)first++;document.querySelectorAll("#ov-body .opt").forEach(x=>x.disabled=true);b.classList.add("sel");$("en-skip").style.display="none";$("en-b").textContent=q.tail;$("en-b").style.borderBottom="0";
+          $("en-fb").innerHTML=`<div class="fb ok"><b>${PRAISE[k%PRAISE.length]}</b></div><button class="btn" id="en-n">${k<N-1?"다음 문제":"복습 끝! 오늘 시작하기"}</button>`;
+          $("en-n").onclick=()=>{k++;if(k<N)ask();else{S.entryDay=today();save();closeSheet();cheer(`<b>${first===N?N+"문제 모두 한 번에! 🔥":N+"문제 중 "+first+"개 한 번에 맞혔어요!"}</b> 기억하고 있어요.`)}}}
+        else{tried=true;b.disabled=true;$("en-fb").innerHTML=`<div class="fb no"><b>아쉬워요</b><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.</p></div>`}})})}
+  ask()}
 function renderHomeRev(){const el=$("h-rev");if(!el)return;const p=revPick("",2);
   if(!p.length){el.style.display="none";return}
   el.style.display="";el.innerHTML=`<span class="tag">🔁 지난번 복습</span><h3 style="margin-top:8px">지난번에 배운 원리, 기억나요?</h3><p class="sub" style="margin-top:4px">클릭 ${p.length}문제 · 약 20초</p><button class="btn soft" id="h-revgo" style="margin-top:8px">복습하기</button>`;
@@ -4025,7 +4046,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.3 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.4 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
