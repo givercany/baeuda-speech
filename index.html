@@ -235,7 +235,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .cmp{display:flex;align-items:center;gap:10px;margin-top:6px}.cmp span{width:28px}.cmp i{flex:1;height:14px;background:var(--muted);border-radius:99px;overflow:hidden}.cmp i b{display:block;height:100%;background:var(--accent);border-radius:99px}
 .bubble{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:14px 16px;margin-top:12px;font-size:17px;font-weight:600;max-width:90%}
 .opt.ok{border-color:var(--sage);background:#EEF3EC}.opt.no{border-color:var(--warn);opacity:.55}.opt.dim{opacity:.4}
-.qdots{display:flex;gap:6px;justify-content:center}.qdots i{width:34px;height:8px;border-radius:99px;background:var(--line)}.qdots i.now{background:#E4C3B0}.qdots i.on{background:var(--sage)}.qdots i.re{background:#D9A441}
+.qdots{display:flex;gap:6px;justify-content:center}.qdots i{width:34px;height:8px;border-radius:99px;background:var(--line)}.qdots i.now{background:#E4C3B0}.sheet .qdots{justify-content:flex-start;margin-top:12px}.sheet .qdots+*{margin-top:14px}.qdots i.on{background:var(--sage)}.qdots i.re{background:#D9A441}
 .fb{border-radius:16px;padding:14px 16px;margin-top:12px}.fb.ok{background:#EEF3EC;color:#2F4A2C}.fb.no{background:#F8E7E2;color:#7A2E21}.fb b{font-size:18px}.fb p{margin-top:4px}
 .dice{font-size:72px;line-height:1}.dice.spin{animation:spin .7s ease-out}@keyframes spin{from{transform:rotate(0) scale(.6)}to{transform:rotate(720deg) scale(1)}}
 .fix{margin-top:8px;font-size:15px;font-weight:600}
@@ -4046,7 +4046,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.4 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.5 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
