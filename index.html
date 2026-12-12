@@ -1495,8 +1495,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:17px;line-height:1.6">${esc(x[2])}</p></div>
-     <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요?</span><p style="margin-top:6px;line-height:1.8">${esc(x[3])}</p></div>
-     <div class="card" style="margin-top:10px;background:#F4EFE6"><span class="small">🔬 과학적 근거</span><p style="margin-top:6px;line-height:1.85;font-size:15.5px;color:#2B211C;white-space:pre-line">${esc(LIB_D[LIBV.open]||"")}</p></div>
+     <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요?</span><p style="margin-top:6px;line-height:1.85;font-size:16px;color:#2B211C">${esc(x[3])}</p><p style="margin-top:12px;padding-top:12px;border-top:1px dashed #D9CBB8;line-height:1.85;font-size:15.5px;color:#2B211C;white-space:pre-line">${esc(LIB_D[LIBV.open]||"")}</p></div>
      ${exBox(x[4].split("|").map((h,n)=>`${n+1}. ${esc(h)}`).join("<br>"),"이렇게 해 보세요",1)}
      <p class="guide">👇 바로 연습해 보려면 오른쪽 버튼, 목록으로 돌아가려면 왼쪽 버튼을 눌러요.</p>
      ${libGoal(t)}${REVIEW?libRevCard(LIBV.open):""}
@@ -3704,7 +3703,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v4.7 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v4.8 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
