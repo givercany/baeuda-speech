@@ -1254,7 +1254,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v7.5 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v7.6 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1790,7 +1790,8 @@ function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Bool
     if(ok)out.push([sc,i])});return out.sort((a,b)=>b[0]-a[0]).map(a=>a[1])}
 const IMP={};[0,2,4,5,10,11,12,13,18,20,27,28,29,37,49,53,59,60,64,70,71,73,77,80,81,85,90,91,92,95,97,100,109,112,138,157,204,243].forEach(i=>IMP[i]=3);[1,3,6,7,8,9,14,15,17,19,21,22,23,24,25,30,31,32,33,34,35,38,39,40,42,43,45,46,47,48,50,51,52,54,55,56,61,62,63,65,67,68,72,74,75,76,78,82,83,84,86,87,88,89,93,94,96,98,101,102,103,104,105,106,107,108,110,111,113,114,118,126,127,134,136,137,140,141,146,149,150,155,156,160,161,162,171,172,177,183,185,186,188,189,193,200,201,202,203,205,206,207,208,216,218,219,242,245,247,249,256,257,277,278,284,285,289].forEach(i=>{if(!IMP[i])IMP[i]=2});
 function wSec(t){return t.split("\n\n").map(p=>{if(p.startsWith("■ ")){const a=p.slice(2).split("\n");return `<div style="margin-top:18px;font-weight:700;font-size:15px;color:#A8482A">${esc(a[0])}</div><p style="margin-top:6px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(a.slice(1).join("\n"))}</p>`}if(p.startsWith("▶ "))return `<div class="ex" style="margin-top:6px;font-weight:700">${esc(p.slice(2))}</div>`;const m=p.match(/^【(.+?)】([\s\S]*)$/);
-  if(!m)return `<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(p).replace(/ (전|후)\)/g,"\n$1)")}</p>`;
+  if(!m){const k=p.search(/(^|\s)전\)/);if(k>=0){const pre=p.slice(0,k).trim(),r=p.slice(k).trim(),h=r.search(/\s후\)/),b=h>=0?r.slice(0,h).trim():r,a=h>=0?r.slice(h).trim():"";return (pre?`<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C">${esc(pre)}</p>`:"")+`<div style="margin-top:12px;background:#F2E9DE;border-radius:14px;padding:14px 16px;line-height:1.85;font-size:16px;color:#2B211C">${esc(b)}</div>`+(a?`<div style="margin-top:8px;background:#F8E8DE;border-radius:14px;padding:14px 16px;line-height:1.85;font-size:16px;font-weight:800;color:#2B211C">${esc(a)}</div>`:"")}}
+  return `<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(p)}</p>`;
   return `<div style="margin-top:14px"><span class="tag">${esc(m[1])}</span>${m[1]==="예시"?`<div class="ex" style="margin-top:8px;white-space:pre-line">${esc(m[2]).replace(/ 후\)/g,"\n후)")}</div>`:`<p style="margin-top:8px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(m[2])}</p>`}</div>`}).join("")}
 function impTag(i){const n=IMP[i]||1;return n===3?`<span class="imp imp3">⭐⭐⭐ 가장 많이 힘들어해요</span>`:n===2?`<span class="imp imp2">⭐⭐ 자주 물어봐요</span>`:""}
 function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${t?t+"<br>":""}${esc(x[1])}</button>`}
@@ -3600,7 +3601,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v7.5): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v7.6): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4091,7 +4092,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v7.5 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v7.6 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
