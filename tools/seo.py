@@ -1,0 +1,156 @@
+"""홈페이지 검색 노출(SEO) 정보를 만들어 넣는 도구.
+
+build_home.py가 끝에 apply()를 부릅니다. 직접 실행도 됩니다.
+  python3 tools/seo.py          # home/index.html 에 SEO 정보 다시 넣기 + sitemap 갱신
+
+바꾸는 곳은 tools/seo_config.json 한 군데입니다.
+  site_url            : 홈페이지 주소 (나중에 내 도메인을 연결하면 여기만 바꾸세요)
+  naver_verification  : 네이버 서치어드바이저 소유확인 코드(content 값)
+  google_verification : 구글 서치콘솔 소유확인 코드(content 값)
+  naver_analytics_id  : 네이버 애널리틱스 사이트 ID
+"""
+import json, re, html, datetime, os, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG = json.load(open(os.path.join(ROOT, 'tools', 'seo_config.json'), encoding='utf-8'))
+
+TITLE = '제주 스피치 학원 배우다스피치 | 면접 스피치·발표 불안·말하기 1:1 수업'
+DESC = ('제주시 연삼로 배우다 스피치 스튜디오. 면접 스피치·발표 불안·말하기를 몸·마음·말 3단계로 코칭합니다. '
+        '첫 수업 후 불만족 시 100% 환불, 매달 선착순 3명 무료 체험 상담.')
+KEYWORDS = ('제주 스피치 학원, 제주도 스피치 학원, 제주 면접 스피치, 제주 면접 컨설팅, 제주 발표 불안, '
+            '제주 말하기 수업, 제주 1:1 스피치, 제주 소통 강의, 제주 웅변학원, 배우다스피치, 배우다 스피치 스튜디오')
+OG_TITLE = '제주 스피치 학원 배우다스피치 — 말하기 전에, 몸부터'
+OG_DESC = '몸·마음·말 3단계로 떨림을 줄이고 원하는 삶에 가까워지는 제주 스피치 코칭. 매달 선착순 3명 무료 체험 상담.'
+PLACE = 'https://m.place.naver.com/place/2004998477'
+
+
+def esc(t):
+    return html.escape(t, quote=True)
+
+
+def faq_from_body(h):
+    out = []
+    for m in re.finditer(r'<details class="qa"><summary>(.*?)</summary><p>(.*?)</p></details>', h, re.S):
+        q = re.sub(r'<[^>]+>', '', m.group(1)).strip()
+        q = re.sub(r'^Q', '', q).strip()
+        a = re.sub(r'<br\s*/?>', ' ', m.group(2))
+        a = re.sub(r'<[^>]+>', '', a)
+        a = html.unescape(re.sub(r'\s+', ' ', a)).strip()
+        out.append({'@type': 'Question', 'name': html.unescape(q),
+                    'acceptedAnswer': {'@type': 'Answer', 'text': a}})
+    return out
+
+
+def offers():
+    def o(name, price, desc):
+        return {'@type': 'Offer', 'priceCurrency': 'KRW', 'price': str(price), 'description': desc,
+                'itemOffered': {'@type': 'Service', 'name': name}}
+    return [
+        o('1:1 맞춤 개인 레슨 1시간', 100000, '부가세 10% 별도'),
+        o('1:1 맞춤 개인 레슨 4시간', 380000, '평생 이용권 포함 · 부가세 10% 별도'),
+        o('1:1 맞춤 개인 레슨 10시간', 900000, '3단계 완주 과정 · 부가세 10% 별도'),
+        o('그룹 클래스 5주 과정', 500000, '개강 2주 전 신청 시 5% 할인(47.5만 원) · 부가세 10% 별도'),
+    ]
+
+
+def jsonld(h):
+    url = CFG['site_url']
+    img = url + 'img/og.jpg'
+    graph = [
+        {
+            '@type': ['LocalBusiness', 'EducationalOrganization'],
+            '@id': url + '#org',
+            'name': '배우다스피치',
+            'alternateName': ['배우다 스피치 스튜디오', '제주 배우다스피치'],
+            'description': '제주 스피치 학원. 면접 스피치·발표 불안·말하기·소통을 몸·마음·말 3단계로 코칭합니다.',
+            'url': url,
+            'image': img,
+            'address': {'@type': 'PostalAddress', 'streetAddress': '연삼로 379 지하 1층',
+                        'addressLocality': '제주시', 'addressRegion': '제주특별자치도', 'addressCountry': 'KR'},
+            'areaServed': [{'@type': 'AdministrativeArea', 'name': '제주특별자치도'}],
+            'founder': {'@type': 'Person', 'name': '서원', 'alternateName': '현모양처', 'jobTitle': '스피치 디렉터'},
+            'knowsAbout': ['면접 스피치', '발표 불안', '말하기', '소통', '몸·마음·말 코칭'],
+            'sameAs': [PLACE],
+            'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': '수업 과정과 수강료', 'itemListElement': offers()},
+        },
+        {'@type': 'WebSite', '@id': url + '#website', 'url': url, 'name': '제주 스피치 학원 배우다스피치',
+         'inLanguage': 'ko-KR', 'publisher': {'@id': url + '#org'}},
+        {'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': TITLE, 'description': DESC,
+         'inLanguage': 'ko-KR', 'isPartOf': {'@id': url + '#website'}, 'about': {'@id': url + '#org'},
+         'primaryImageOfPage': {'@type': 'ImageObject', 'url': img}},
+    ]
+    faq = faq_from_body(h)
+    if faq:
+        graph.append({'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': faq})
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
+
+
+def head_block(h):
+    url = CFG['site_url']
+    img = url + 'img/og.jpg'
+    L = [
+        f'<title>{esc(TITLE)}</title>',
+        f'<meta name="description" content="{esc(DESC)}">',
+        f'<meta name="keywords" content="{esc(KEYWORDS)}">',
+        '<meta name="robots" content="index,follow,max-image-preview:large">',
+        f'<link rel="canonical" href="{url}">',
+        '<meta name="geo.region" content="KR-49">',
+        '<meta name="geo.placename" content="제주시">',
+        '<meta property="og:locale" content="ko_KR">',
+        '<meta property="og:site_name" content="배우다스피치">',
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:title" content="{esc(OG_TITLE)}">',
+        f'<meta property="og:description" content="{esc(OG_DESC)}">',
+        f'<meta property="og:url" content="{url}">',
+        f'<meta property="og:image" content="{img}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="제주 스피치 학원 배우다스피치 수업 모습">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{esc(OG_TITLE)}">',
+        f'<meta name="twitter:description" content="{esc(OG_DESC)}">',
+        f'<meta name="twitter:image" content="{img}">',
+    ]
+    if CFG.get('naver_verification'):
+        L.append(f'<meta name="naver-site-verification" content="{esc(CFG["naver_verification"])}">')
+    if CFG.get('google_verification'):
+        L.append(f'<meta name="google-site-verification" content="{esc(CFG["google_verification"])}">')
+    L.append('<script type="application/ld+json">' + jsonld(h) + '</script>')
+    if CFG.get('naver_analytics_id'):
+        L.append('<script src="//wcs.naver.net/wcslog.js"></script>')
+        L.append('<script>if(!wcs_add)var wcs_add={};wcs_add["wa"]="%s";if(window.wcs){wcs_do();}</script>' % CFG['naver_analytics_id'])
+    return '\n'.join(L) + '\n'
+
+
+def apply(h):
+    # 1) head 안의 검색 정보 구간을 새로 만든다 (viewport 다음 ~ 첫 preconnect 앞)
+    a = h.index('<meta name="viewport"')
+    a = h.index('>', a) + 1
+    b = h.index('<link rel="preconnect"')
+    h = h[:a] + '\n' + head_block(h) + h[b:]
+    # 2) 폰트 서버 미리 연결 (속도)
+    if 'fonts.gstatic.com' not in h:
+        h = h.replace('<link rel="preconnect" href="https://fonts.googleapis.com">',
+                      '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>', 1)
+    # 3) 본문을 <main>으로 감싼다 (검색엔진이 본문 영역을 알 수 있게)
+    if '<main' not in h:
+        h = h.replace('</header>\n', '</header>\n<main id="main">\n', 1)
+        h = h.replace('<footer', '</main>\n<footer', 1)
+    return h
+
+
+def write_sitemap():
+    today = datetime.date.today().isoformat()
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           f'  <url><loc>{CFG["site_url"]}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+           '</urlset>\n')
+    open(os.path.join(ROOT, 'home', 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
+
+
+if __name__ == '__main__':
+    p = os.path.join(ROOT, 'home', 'index.html')
+    h = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(apply(h))
+    write_sitemap()
+    print('seo applied')

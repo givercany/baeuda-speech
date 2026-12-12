@@ -34,3 +34,6 @@ script=old[old.index('<script>'):old.rindex('</script>')+9]
 if 'copyBtn' not in script: script=script.replace('drawPersonas(); drawQs();',"drawPersonas(); drawQs();\ndocument.getElementById('copyBtn').addEventListener('click', (e) => { const t = '[1분 자가체크] ' + document.getElementById('resTitle').textContent + ' — ' + document.getElementById('resDesc').textContent; navigator.clipboard.writeText(t).then(() => { e.target.textContent = '복사됐어요'; }).catch(() => {}); });")
 out=head+helm.strip()+'\n<style>html{scroll-behavior:smooth}[data-picture-slot]{overflow:hidden}</style>\n</head>\n<body>\n'+body.strip()+'\n'+script+'\n</body>\n</html>\n'
 open('home/index.html','w').write(out)
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath('tools/build_home.py')))
+import seo
+_h=seo.apply(open('home/index.html').read()); open('home/index.html','w').write(_h); seo.write_sitemap()
