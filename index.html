@@ -1254,7 +1254,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v5.9 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v6.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -2946,7 +2946,7 @@ function finishRoutine(st){
    ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
    <button class="btn" id="d-next">다음</button>`);
   const sg=daySug();
-  const s2=()=>{view(`<div class="card center"><div class="hero">연속 ${si.n}일</div><p class="small">이번 주 보호권 ${si.shieldLeft}개</p></div>
+  const s2=()=>{view(`<div class="card center"><div class="hero">연속 ${si.n}일</div><p class="small">이번 주 보호권 ${si.shieldLeft}개</p></div>${S.promise&&S.promise.date?`<div class="card"><span class="tag">🤝 나와의 약속</span><p class="big" style="margin-top:8px;text-align:left">${promiseKept()}번째 약속을 지켰어요</p><p class="sub" style="margin-top:4px;text-align:left">${esc(S.promise.want)} — 그 모습에 한 걸음 가까워졌어요.</p></div>`:""}
    ${st.mode==="full"?`<div class="card"><span class="tag">오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
    <p class="sub center">내일: ${tomorrow}</p>
    ${sg?`<div class="card" style="margin-top:12px"><span class="tag">💡 다음으로 이거 어때요?</span><h3 style="margin-top:8px">${sg.t}</h3><p class="sub" style="margin-top:4px">${sg.s}</p><button class="btn soft" id="d-sg">${sg.b}</button></div>`:""}
@@ -3593,9 +3593,35 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
     ${LINES[k].map(([a,b])=>`<p style="margin-top:8px"><span class="tag">${a}</span> ${esc(b)}</p>`).join("")}</div>
    <p class="small" style="margin-top:12px">${esc(sc.n)} 상황 처방은 홈의 🎯 카드에서 언제든 시작해요.</p>
    <button class="btn" id="ob-go">Day 1 시작하기</button><button class="btn ghost" id="ob-ch">다른 14일 고르기</button>`);
-  $("ob-go").onclick=()=>show("s-home");
+  $("ob-go").onclick=()=>{if(S.promise&&S.promise.date)show("s-home");else startPromise()};
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
+
+/* 나와의 약속 (v6.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
+const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
+const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
+function startPromise(){const P=S.promise&&!S.promise.done?S.promise:(S.promise={});
+  STAGE_SET={secs:[["모습",0,30],["약속",30,90],["확인",90,100]],total:60};
+  const set=(f,v)=>{P[f]=v;save()};
+  const w1=()=>{stage("나와의 약속 · 1/5",15);$("run-left").textContent="먼저, 되고 싶은 모습을 정해요.";
+    view(`<span class="tag">나와의 약속 1 / 5</span><h2 style="margin-top:12px">말하기 연습으로 어떤 사람이 되고 싶어요?</h2>${PR_WANT.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}<button class="opt" id="pr-own">✏️ 내 말로 쓸래요</button>`);
+    document.querySelectorAll("#run .opt[data-i]").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");set("want",PR_WANT[+b.dataset.i]);setTimeout(w2,180)});
+    $("pr-own").onclick=()=>{view(`<span class="tag">나와의 약속 1 / 5</span><h2 style="margin-top:12px">되고 싶은 모습을 한 줄로 써 주세요</h2><textarea id="pr-t" rows="2" maxlength="40" placeholder="예: 회의에서 먼저 손드는 사람" style="width:100%;margin-top:8px;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"></textarea><button class="btn" id="pr-ok">이 모습으로 정할게요</button>`);
+      $("pr-ok").onclick=()=>{const t=$("pr-t").value.trim().replace(/\s+/g," ");if(!t){toast("한 줄만 써 주세요.");return}set("want",t);w2()}}};
+  const w2=()=>{stage("나와의 약속 · 2/5",35);$("run-left").textContent="왜 약속이 자신감이 될까요?";
+    view(`<span class="tag">나와의 약속 2 / 5</span><h2 style="margin-top:12px">왜 약속이 자신감이 될까요?</h2>${PR_WHY.map(([e,t,d])=>`<div class="card" style="margin-top:10px"><p class="big" style="text-align:left">${e} ${t}</p><p class="sub" style="margin-top:6px;text-align:left">${d}</p></div>`).join("")}<button class="btn" id="pr-go">약속 정하러 가기</button>`);
+    $("pr-go").onclick=w3};
+  const pick=(n,pct,title,arr,f,next,sub)=>{stage(`나와의 약속 · ${n}/5`,pct);view(`<span class="tag">나와의 약속 ${n} / 5</span><h2 style="margin-top:12px">${title}</h2>${arr.map((x,j)=>`<button class="opt" data-i="${j}">${esc(Array.isArray(x)?x[0]:x)}${Array.isArray(x)?`<span class="small" style="display:block;margin-top:2px">${esc(x[1])}</span>`:""}</button>`).join("")}`);
+    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const x=arr[+b.dataset.i];set(f,Array.isArray(x)?x[0]:x);setTimeout(next,180)})};
+  const w3=()=>pick(3,50,"얼마나 자주 연습할까요?",PR_DAYS,"days",w4);
+  const w4=()=>pick(4,65,"하루 중 언제 연습할까요?",PR_TIME,"time",w5);
+  const w5=()=>pick(5,80,"한 번에 얼마나 할까요?",PR_LEN,"len",w6);
+  const w6=()=>{stage("나와의 약속 · 확인",100);$("run-left").textContent="";
+    view(`<span class="tag">나와의 약속</span><h2 style="margin-top:12px">이 약속, 지킬 수 있겠어요?</h2><div class="card"><p class="small">되고 싶은 모습</p><p class="big" style="margin-top:6px;text-align:left">${esc(P.want)}</p><p class="small" style="margin-top:14px">나의 연습 약속</p><p class="big" style="margin-top:6px;text-align:left">${esc(P.days)} · ${esc(P.time)} · ${esc(P.len)}</p></div><p class="sub" style="margin-top:10px">작게 시작해도 괜찮아요. 지키는 횟수가 자신감이 돼요.</p><button class="btn" id="pr-sure">약속할게요</button>`);
+    $("pr-sure").onclick=()=>{P.date=today();P.done=false;save();toast("약속했어요! 오늘부터 하나씩 지켜 봐요.");show("s-home")}};
+  w1()}
+function promiseKept(){const P=S.promise;if(!P||!P.date)return 0;return new Set(S.sessions.filter(x=>x.date>=P.date).map(x=>x.date)).size}
 /* 언제·누구 앞·원하는 모습: 처방 시작 때 묻기 */
 function askDetail(m,cb){const st=[["언제예요?","when",MY_WHEN],["누구 앞에서 말해요?","who",MY_WHO],["그 상황에서 어떤 내가 되고 싶어요?","want",MY_WANT]];
   STAGE_SET={secs:[["상황",0,100]],total:30};
@@ -4062,7 +4088,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v6.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
