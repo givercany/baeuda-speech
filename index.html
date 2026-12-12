@@ -900,8 +900,122 @@ const LIB=[
 ["mind","말 잘하는 사람은 타고나는 걸까?","기질은 다르지만 말하기는 훈련으로 늘어요.","타고난 성격은 말하기 시작의 난이도를 바꿀 수 있어요. 하지만 호흡, 구조, 연습은 누구나 익힐 수 있어요. 뇌와 몸은 반복하면 달라져요.","오늘 5분 연습해요|매번 녹음 1개를 들어 봐요|2주 뒤 첫 녹음과 비교해요","pres"]
 ];
 
+const BT=()=>LAST_TAB==="s-lib"?"s-lib":"s-practice",BL=()=>LAST_TAB==="s-lib"?"도서관으로":"연습실로";
 const TABS=["s-home","s-lib","s-practice","s-growth"];
-var LIBV={cat:"",open:-1};
+/* 도서관 ‘과학으로 더 자세히’ — LIB와 같은 순서(100개). 연구자 이름은 화면에 쓰지 않음 */
+const LIB_D=[
+/* 긴장·떨림 12 */
+`사람의 얼굴과 시선을 보면 편도체가 바로 반응해요. 편도체가 경보를 보내면 뇌 아래의 시상하부가 신장 위의 부신을 깨워 아드레날린과 코르티솔을 내보내요(스트레스 호르몬 길, HPA축). 그래서 발표 직전 몇 분 사이에 침 속 코르티솔이 오르는 게 여러 실험에서 확인됐어요. 사람 앞에서 평가받는 일은 연구실에서 스트레스를 만들 때 가장 믿을 만한 방법으로 쓰일 만큼 강한 자극이에요.`,
+`긴장하면 교감신경이 심장을 평소(분당 60~80회)보다 훨씬 빠르게 뛰게 해요. 근육과 뇌에 산소와 포도당을 빨리 보내려는 거예요. 같은 몸 반응을 ‘위험’으로 읽느냐 ‘준비’로 읽느냐에 따라 결과가 달라진다는 실험이 있어요. 몸 신호를 ‘준비’라고 다시 해석한 사람들이 발표를 더 잘했고, 혈관도 덜 조였어요.`,
+`아드레날린이 오르면 근육이 힘을 준 채 작게 계속 흔들리는 ‘생리적 떨림’이 커져요. 성대도 근육이라 같은 영향을 받아 소리가 흔들려요. 힘을 확 줬다가 풀면 근육이 이완 신호를 더 크게 받아요. 이게 점진적 근육 이완법의 원리예요. 이 방법은 불안 치료에서 오래 쓰여 왔어요.`,
+`얼굴 피부의 혈관은 감정과 교감신경 신호에 아주 예민해서 당황하면 넓어져요. 얼굴이 빨개지는 건 사람만의 특징이에요. 연구에서는 홍조가 ‘실수를 인정하는 신호’로 읽혀 오히려 호감을 높이는 경우가 있다고 알려져 있어요. 숨기려 할수록 자기 얼굴에 신경이 쏠려 더 심해져요.`,
+`작업기억은 한 번에 3~4덩어리 정도만 붙잡을 수 있어요. 불안은 ‘걱정’을 이 자리에 올려서 말할 내용이 쓸 공간을 줄여요. 이걸 주의통제 이론이라고 하고 시험·발표 불안 연구에서 여러 번 확인됐어요. 핵심 단어 3개는 이 한계에 딱 맞는 개수예요.`,
+`떨림과 설렘은 심장이 빨라지고 호흡이 가빠지는 몸 반응이 거의 같아요. 실험에서 발표 전 “나는 설렌다”라고 말한 사람이 “진정하자”라고 말한 사람보다 발표가 더 설득력 있다는 평가를 받았어요. ‘안 떨리려는 힘’을 쓰는 것보다 에너지를 ‘도전’으로 이름 붙이는 쪽이 쉬워서예요.`,
+`잠들기 전에 걱정이 많으면 뇌가 ‘해결되지 않은 일’을 붙잡고 깨어 있어요. 잠들기 전 10분 동안 내일 할 일을 구체적으로 적은 사람들이 그냥 잔 사람보다 평균 약 9분 더 빨리 잠들었다는 실험이 있어요. 적을수록 뇌가 ‘기록했으니 놓아도 된다’고 느껴요.`,
+`장에는 1억 개가 넘는 신경세포가 있어요. 뇌와 장은 미주신경과 호르몬으로 계속 대화해요. 긴장하면 장으로 가는 혈류와 움직임이 달라져서 복통, 설사, 메스꺼움 같은 반응이 나와요. 그래서 시작 전에 가볍게 먹고 카페인(장을 자극해요)을 줄이는 게 도움이 돼요.`,
+`침샘은 부교감신경이 우세할 때 맑고 많은 침을, 교감신경이 오르면 적고 끈적한 침을 내요. 그래서 긴장하면 입이 마르고 끈적여요. 침 속 효소(아밀라아제)는 긴장 정도를 재는 지표로 연구에서 쓰일 만큼 반응이 정확해요. 미지근한 물은 성대와 혀를 부드럽게 해 줘요.`,
+`뇌는 나쁜 정보를 좋은 정보보다 더 빨리, 더 강하게 처리해요(부정 편향). 실수를 떠올릴 때 편도체가 다시 켜져 몸이 그때와 비슷하게 반응해요. 실수 뒤 자기비난보다 ‘다음에 할 행동’에 주의를 두는 편이 불안을 더 낮춘다고 알려져 있어요.`,
+`기억은 배울 때의 장소, 몸 상태, 감정과 함께 저장돼서 비슷한 조건에서 더 잘 떠올라요(상황 의존 기억). 물속에서 단어를 외운 사람이 물속에서 시험 볼 때 더 잘 기억했다는 고전 실험이 있어요. 그래서 서서 소리 내어 시간을 재는 연습이 실전과 가까워요.`,
+`내쉴 때는 미주신경이 활동해 심박이 느려지고, 들이쉴 때는 빨라져요(호흡성 부정맥). 날숨을 길게 하면 이 ‘브레이크’가 더 오래 켜져요. 하루 5분의 호흡 훈련을 한 달 한 사람들이 기분이 좋아지고 쉬는 호흡 수가 줄었다는 연구가 있어요. 한 번의 호흡도 즉시 심박을 낮춰요.`,
+/* 발표·무대 12 */
+`사람은 ‘평가받는 상황’에서 심박과 코르티솔이 더 크게 올라요. 대화에서는 상대의 끄덕임과 표정이 실시간으로 ‘괜찮다’는 신호를 줘서 편도체가 가라앉아요. 발표는 이 신호가 적어 경보가 오래 가요. 그래서 질문 던지기, 눈 맞추기처럼 대화 신호를 만들어 주는 방법이 효과적이에요.`,
+`불확실성은 편도체를 더 오래 켜 둬요. 한 번 말해 보고 아무 일도 안 일어나면 뇌가 ‘예상과 달랐네’ 하고 경보를 낮춰요(소거 학습). 그래서 첫 문장이 가장 어렵고 그 뒤로 쉬워져요. 외운 첫 문장은 이 첫 관문을 가장 빨리 통과하게 도와줘요.`,
+`사람의 시선은 편도체를 자극해요. 여러 얼굴을 한꺼번에 보면 자극이 겹쳐 부담이 커져요. 한 사람과 짧게 눈을 맞추면 상대의 반응이 ‘안전 신호’가 되고, 청중도 눈을 맞추는 발표자를 더 믿을 만하다고 평가해요.`,
+`손짓은 말을 만드는 뇌 영역과 연결돼 있어서 단어를 떠올리는 데 도움을 줘요. 손을 못 쓰게 한 실험에서 단어를 찾는 데 시간이 더 걸렸어요. 의미가 있는 손짓을 쓰는 발표자가 더 설득력 있고 이해하기 쉽다는 평가를 받았어요.`,
+`서 있을 때 다리 근육은 몸을 안정시키려고 계속 일해요. 긴장 호르몬이 오르면 그 힘이 지나쳐 떨림으로 나와요. 발바닥을 눌러 체중을 싣는 건 근육에 할 일을 주고, 몸의 위치 감각(고유감각)으로 ‘땅 위에 안정적으로 서 있다’는 신호를 뇌에 보내요.`,
+`뇌는 새롭고 변하는 자극에 반응하는 ‘정향 반응’을 가지고 있어요. 같은 소리와 같은 자세가 이어지면 반응이 줄어요. 질문, 이야기, 멈춤은 이 반응을 다시 켜요. 그리고 사람은 ‘내 불안이 다 티 난다’고 믿지만 실제로는 그만큼 알아채지 못해요(투명성 착각). 무표정한 청중도 집중하는 중일 수 있어요.`,
+`스트레스는 강도보다 ‘통제할 수 없다는 느낌’에서 더 커져요. 같은 자극도 스스로 멈출 수 있는 쪽이 스트레스 반응이 훨씬 작았다는 실험이 있어요. 통제할 수 있는 것을 정하면 뇌가 통제감을 되찾아서 불안이 작아져요.`,
+`작업기억 한계(3~4덩어리) 때문에 긴 원고를 통째로 외우면 한 줄을 놓칠 때 다음 줄을 꺼내지 못해요. 핵심 단어는 기억을 꺼내는 ‘단서’가 돼요. 처음과 끝은 가장 잘 기억되는 위치(처음·마지막 효과)라서 정확히 외워 두면 중간이 흔들려도 다시 잡아요.`,
+`예상하지 못한 질문은 ‘새로움’과 ‘평가’가 겹쳐 경보를 키워요. 질문을 내 말로 다시 말하면 이해를 확인하고 몇 초의 생각 시간도 벌어요. 정해진 순서(틀)가 있으면 뇌가 ‘다음에 할 일’을 이미 알고 있어서 불확실성이 줄어요.`,
+`듣는 사람이 느끼는 침묵은 말하는 사람이 느끼는 것보다 짧아요. 긴장하면 시간 지각이 늘어나기 때문이에요. 일상 대화에서 사람들은 약 0.2초 간격으로 차례를 주고받아요. 그래서 한 사람이 말하는 발표에서 2~3초의 쉼은 숨과 생각의 시간으로 받아들여져요.`,
+`내가 듣는 내 목소리에는 공기로 오는 소리와 두개골 뼈를 타고 오는 소리가 섞여 있어요. 뼈로 오는 소리는 낮은 울림이 강해서 더 낮고 풍성하게 들려요. 마이크로 나온 소리에는 뼈 울림이 없어서 낯설어요. 뇌는 예상과 다른 소리에 경계를 높여요.`,
+`대화에서는 말하는 도중에도 끄덕임과 표정을 읽어요. 화상은 지연과 화면 때문에 이 신호가 끊겨 뇌가 ‘반응 없음’을 부정적으로 읽어요. 화면 속 내 얼굴을 계속 보면 자기 평가가 올라가 피로와 불안이 커진다는 연구도 있어요. 카메라를 보면 상대에게는 눈 맞춤으로 보여요.`,
+/* 대화·관계 13 */
+`대화는 두 사람이 약 0.2초 간격으로 차례를 주고받는 협동 작업이에요. 그러려면 상대 말을 들으면서 내 말을 미리 준비해야 해요. 내 걱정에 주의가 가면 이 예측이 끊겨 침묵이 길어져요. 상대 단어를 되받으면 준비할 게 줄어서 이어 가기 쉬워요.`,
+`듣는 동시에 말을 준비하면 작업기억이 과부하돼요. 끄덕임과 추임새를 자동 반응으로 만들면 뇌 자원을 거의 쓰지 않아요. 상대는 이런 작은 반응(백채널)을 ‘잘 듣고 있다’는 신호로 받아요. 반응이 없으면 말하는 사람이 불안해져 말이 짧아져요.`,
+`사람이 자기 이야기를 할 때 뇌의 보상 회로가 켜진다는 뇌영상 연구가 있어요. 낯선 사람끼리 대화한 실험에서 후속 질문을 더 많이 한 사람이 더 호감을 얻었어요. 특히 처음 만난 대화에서 효과가 컸어요. 질문은 ‘당신에게 관심 있다’를 보여 줘요.`,
+`사회적 거절의 아픔은 몸의 통증과 겹치는 뇌 영역에서 처리된다는 연구가 있어요. 그래서 거절이 실제로 아프게 느껴져요. 하지만 부탁하는 사람은 상대가 들어줄 확률을 낮게 어림해요. 낯선 사람에게 부탁한 실험에서 실제 수락은 예상보다 훨씬 많았어요. 복사기 앞 줄 서기 실험에서는 이유를 붙인 부탁의 수락이 약 60%에서 94%로 올랐어요.`,
+`거절은 상대에게도 아픔 회로를 켜요. 그래서 ‘안 돼요’만 말하면 관계 거절로 읽혀요. 인정(마음) + 입장(경계) + 대안(도움)을 같이 주면 일을 조정하는 말로 읽혀 관계가 덜 상해요. 협상에서 대안을 함께 제시하는 것은 관계를 지키는 기본 방법으로 알려져 있어요.`,
+`감정이 올라가면 심박이 분당 100회를 넘고 상대 말이 안 들려요. 부부 대화 연구에서는 이 상태(감정 홍수)에서는 대화가 거의 안 된다고 했고, 약 20분 쉬면 몸이 가라앉는다고 해요. ‘너는’으로 시작하는 말은 비난으로 들려 방어를 부르고, ‘나는’으로 시작하는 말은 방어를 줄여요.`,
+`칭찬을 받으면 보상 회로가 켜지지만 ‘겸손해야 한다’는 규범이 이를 눌러서 어색해져요. 그래서 손사래가 나와요. 감사를 표현하는 것은 관계를 가깝게 한다고 알려져 있어요. 칭찬을 받아들이면 칭찬한 사람도 자신의 시선이 인정받았다고 느껴 기뻐해요.`,
+`사람은 무리에서 배제되는 것에 민감하게 진화했어요. 대화가 끊기면 이 배제 신호처럼 느껴져 불안해져요. 연구에서 대화 중 약 4초의 침묵이 이어지자 사람들의 소속감과 대화의 즐거움이 눈에 띄게 줄었어요. 그래서 3초 안에 질문 하나로 이어 주면 충분해요.`,
+`질문은 상대의 주의와 기억 검색 방향을 바꿔요. ‘예/아니오’ 질문은 짧게 끝나고, ‘어떻게·왜’ 질문은 기억을 더 깊이 꺼내게 해서 이야기가 길어져요. 요약(“그러니까 ~라는 거죠?”)은 상대에게 ‘이해받았다’는 느낌을 줘 신뢰를 높인다고 경청 연구에서 알려져 있어요.`,
+`사람이 감정을 읽을 때 목소리의 높낮이, 속도, 떨림은 내용만큼 큰 단서예요. 같은 말도 억양이 다르면 반대 뜻으로 읽혀요. 문자에서 오해가 잦은 것도 이 소리 정보가 없기 때문이에요. 쉼과 부드러운 말끝이 ‘차갑다’는 인상을 줄여 줘요.`,
+`먼저 받은 사람은 ‘갚아야 한다’는 마음이 생겨요(호혜성). 이 규범은 거의 모든 문화에서 발견돼요. 그리고 주는 행동은 주는 사람의 기분도 높여요. 돈을 자신에게 쓴 사람보다 남에게 쓴 사람이 더 행복했다는 실험이 있어요. 조건 없이 줄 때 호감과 신뢰가 가장 커져요.`,
+`자기 통제는 피곤하고 배고플 때 약해져요. 이 부분은 연구마다 결과가 엇갈리지만, 하루가 끝날수록 감정 조절이 어려워지는 건 많은 사람이 경험해요. 또 가까운 사람 앞에서는 ‘평가 걱정’이 줄어 감정 필터가 느슨해져요. 몸을 먼저 풀면 필터가 다시 켜져요.`,
+`사람은 경험을 ‘가장 강렬한 순간’과 ‘마지막’으로 평가해요(피크-엔드 법칙). 불편한 검사를 받은 실험에서 마지막을 덜 불편하게 한 쪽이 전체 경험을 더 좋게 기억했어요. 대화도 마지막 10초가 전체 인상을 정해요.`,
+/* 이성·첫만남 8 */
+`사회불안 이론에서는 불안할수록 주의가 ‘남에게 보이는 나’로 쏠려 상대 말과 내 말에 쓸 주의가 줄어든다고 설명해요(자기 초점 주의). 매력을 느끼는 상대 앞에서는 도파민이 오르는 동시에 평가 불안으로 코르티솔도 올라요. 몸이 굳고, 마음이 흔들리고, 말이 막히는 순서로 일어나요.`,
+`사람은 나와 닮은 사람을 더 좋아해요(유사성-호감 효과). 처음 만난 사이에서는 작은 공통점도 호감을 올린다는 연구가 있어요. 지금 있는 장소는 둘이 같은 것을 보고 있어서 가장 안전한 공통점이에요. 질문 비율이 높을수록 상대는 편안함을 느껴요.`,
+`다정한 눈 맞춤과 끄덕임은 상대의 보상 회로를 켜서 ‘이 사람 곁이 편하다’는 감정을 만들어요. 자기 이야기를 충분히 한 뒤 상대에게 호감을 더 느낀다는 실험도 있어요. 그래서 많이 말하는 사람보다 ‘이야기하게 해 주는 사람’이 더 호감을 얻어요.`,
+`가벼운 걷기는 심박을 안정시키고 기분을 올려요. 사소한 약점을 솔직히 드러내는 것은 ‘완벽한 사람’이 아니라 ‘진짜 사람’으로 보이게 해서 호감을 높이는 경우가 있다고 알려져 있어요(능력 있는 사람의 작은 실수 효과). “조금 긴장돼요”는 그 가벼운 예예요.`,
+`긴장하면 작업기억에서 필요 없는 생각을 걸러 내는 기능이 약해져서 평소엔 안 하던 말이 튀어나와요. 말을 짧게 끊고 속도를 낮추면 걸러 낼 시간이 생겨요. 한 문장 말한 뒤 숨을 쉬는 것만으로도 말실수가 줄어요.`,
+`막힌 대화에서 새 화제를 ‘만들어 내는’ 일은 뇌가 가장 힘들어하는 일이에요. 이미 나온 단어를 쓰는 건 기억에서 ‘꺼내는’ 일이라 훨씬 쉬워요. 상대 말에서 단서를 찾는 사람이 더 자연스럽고 관심 있다고 평가된다고 알려져 있어요.`,
+`구체적으로 관찰한 칭찬은 ‘진짜 봤다’는 증거라서 막연한 말보다 진심으로 읽혀요. 작은 요청에 먼저 ‘예’를 하면 다음 요청을 받아들이기 쉬워지는 ‘단계적 요청’ 효과도 알려져 있어요. 그래서 큰 고백보다 작은 제안을 이어 가는 게 안전해요.`,
+`문자는 표정과 소리가 없어서 뇌가 빈 곳을 부정적으로 채우는 경향(부정 편향)이 있어요. 연구에서 사람들은 문자 속 농담과 진지함이 자기 생각만큼 정확히 전달된다고 믿었지만 실제로는 절반 정도만 맞았어요. 한 번에 한 가지만 묻고 이모티콘으로 어조를 더하면 오해가 줄어요.`,
+/* 목소리 14 */
+`사춘기에 성호르몬이 후두와 성대를 다르게 키워요. 남성의 성대는 평균 약 17~25mm, 여성은 약 12~17mm로 남성이 1.4배쯤 길고 두꺼워요. 길고 두꺼운 성대는 더 느리게 떨려 낮은 소리가 나요. 평균 기본 주파수는 남성 약 100~120Hz, 여성 약 200~220Hz로 알려져 있어요. 낮은 소리는 몸집이 큰 사람의 신호로 읽히는 경향이 있지만, 좋고 나쁨의 기준은 아니에요.`,
+`듣는 사람의 뇌는 일정한 음높이에 적당한 변화, 또렷한 말끝이 있는 소리를 쉽게 처리해요. 숨 섞인 소리, 떨림, 끊김은 처리에 힘이 더 들어요. 안정적인 목소리는 신뢰와 능력으로 평가되는 경향이 연구에서 확인됐어요. ‘좋은 목소리’는 사실 ‘듣기 편한 목소리’예요.`,
+`말소리는 폐가 공기를 밀고(동력), 성대가 떨고(음원), 목과 입의 빈 공간이 울려서(공명) 만들어져요. 허밍은 입술을 닫아 성대 위에 가벼운 압력을 만들어 부담 없이 울림을 찾게 해요. 이런 ‘반쯤 막은 발성’ 운동은 음성 치료에서 널리 쓰여요. 입 크게 말하기는 공명 공간을 넓혀요.`,
+`평소에는 공기로 오는 소리와 두개골을 타고 오는 소리가 섞여 들려요. 뼈로 전해지는 소리는 낮은 울림이 강해서 내 목소리가 더 낮고 풍성하게 들려요. 녹음에는 공기로 온 소리만 담겨요. 그래서 남들이 듣는 목소리는 녹음 쪽이에요. 익숙해지는 데는 몇 번 들어 보면 충분해요.`,
+`소리의 크기는 성대 아래 공기압(숨의 힘)으로 정해져요. 크기를 목으로만 올리면 성대가 조여 소리가 갈라져요. 입을 더 크게 벌리면 소리 에너지가 밖으로 더 많이 나와요. 소음이 있거나 상대가 멀면 목소리가 저절로 커지는 ‘롬바드 효과’가 있어서 거리를 목표로 정하면 쉬워져요.`,
+`성대는 1초에 100~250번 서로 부딪히며 떨려요. 목으로만 세게 내면 부딪히는 힘이 커져 붓고 쉬어요. 속삭임도 성대 사이가 벌어져 공기가 새면서 주변 근육이 무리하는 경우가 있어요. 그래서 물을 마시고, 큰 소리와 속삭임을 줄이는 게 좋아요.`,
+`성대 근육이 팽팽해지면 떨림 속도가 불규칙해져요. 긴장은 호흡을 얕고 빠르게 만드는데, 그 호흡이 소리 떨림을 더 키워요. 날숨을 길게 하면 공기 압력이 일정해져 소리가 안정돼요. 말 시작 직전에 숨을 내쉬면 시작 떨림이 줄어요.`,
+`편한 저음은 후두가 살짝 내려가고 목 근육이 이완될 때 나와요. 하품할 때 후두가 내려가고 목 안이 넓어지는 것과 같아요. 억지로 낮추면 후두 주변 근육이 조여 소리가 눌리고 목이 쉬어요. 이완해서 나오는 소리가 ‘내 저음’이에요.`,
+`말끝에서는 폐의 공기가 줄어 압력이 떨어지고, 뇌는 다음 문장을 준비해 주의가 앞서가요. 한국어는 어미(~요, ~다, ~까)에 뜻이 담겨요. 끝을 지키면 말의 확신이 높게 평가돼요. 말끝이 올라가거나 흐려지면 불확실하게 들린다는 연구가 있어요.`,
+`뇌는 소리가 변하는 순간에 더 크게 반응해요(변화 탐지). 음높이 변화가 적은 말은 지루하고 감정이 없다고 평가돼요. 음높이·크기·속도의 변화(운율)는 감정과 중요한 단어를 알려 주는 핵심 신호예요. 한 단어만 바꿔도 전체가 살아나요.`,
+`전화망은 보통 300~3400Hz 소리만 전달해요. 사람 말소리의 높은 소리(ㅅ, ㅍ)와 낮은 울림이 일부 잘려 나가서 알아듣기 어려워요. 그래서 입을 크게 열고 또박또박 말하면 정보가 더 잘 전달돼요. 중요한 숫자를 두 번 말하는 것도 같은 이유예요.`,
+`연구에서 말끝이 올라가는 문장은 질문이나 확신 부족으로 읽히는 경향이 있었고, 낮고 안정적인 음높이는 더 강한 사람으로 평가받는 경향이 있었어요. 하지만 핵심은 ‘높낮이’가 아니라 ‘안정성’이에요. 천천히 말하고 쉬는 사람이 자신감 있다고 평가받아요.`,
+`자는 동안 성대는 건조해지고 점액이 쌓여요. 따뜻한 물과 허밍은 성대 표면에 수분을 돌게 하고 진동에 몸을 맞춰 줘요. 입술 털기(립 트릴)는 성대 위에 가벼운 공기 압력을 만들어 부담 없이 풀어 주는 대표적인 음성 운동이에요.`,
+`긴장하면 후두가 위로 올라가고 소리도 같이 올라가는 경향이 있어요. 목 근육을 풀고 숨을 길게 쓰면 후두가 내려와 가슴 쪽 울림이 늘어요. 이 울림이 ‘깊고 안정된 소리’로 들려요. 한 음 낮은 시작은 이 변화를 쉽게 만들어요.`,
+/* 발음·속도 11 */
+`말할 때 혀, 입술, 턱은 1초에 수십 번 위치를 바꿔요. 빠르게 말하면 한 위치에 닿기 전에 다음 위치로 넘어가 소리가 섞여요(동시 조음). 입을 작게 열면 이동 거리가 짧아져 모음이 뭉개져요. 천천히 크게 연습하면 뇌가 정확한 동작 지도를 새로 만들어요(운동 학습).`,
+`불안하면 뇌는 빨리 벗어나려고 해서 말이 빨라져요. 쉼은 숨을 보충해 신경을 안정시키고, 듣는 사람에게는 의미를 묶어 처리할 시간을 줘요. 듣는 사람의 뇌는 말을 의미 덩어리로 묶는데, 그 작업을 쉼에서 끝내요. 쉼이 없으면 앞 말이 뒤 말에 묻혀요.`,
+`ㄹ은 혀끝이 윗잇몸에 아주 짧게 닿았다 떨어지며 나요. ㅅ은 혀와 입천장 사이의 좁은 틈으로 바람이 지나가며 나요(마찰음). 둘 다 혀끝의 아주 작은 위치 차이로 소리가 달라져서 연습으로 조절할 수 있어요. 어릴 때부터 오래 이어진 어려움이면 언어재활사에게 확인받는 게 좋아요.`,
+`한국어 받침은 앞 글자 끝에서 입 모양을 닫아 ‘끝소리’를 만들어요. 받침이 다음 글자로 넘어가는 연음(밥을 → 바블)이 있어서 빨리 말하면 받침이 사라진 것처럼 들려요. 앞 글자를 끝까지 닫아 주면 단어가 구분돼서 듣는 사람이 더 빨리 알아봐요.`,
+`입을 벌리면 입안 공간이 커져서 더 많은 소리 에너지가 밖으로 나와요. 모음을 구분하는 소리 정보(포먼트)가 또렷해져요. 턱을 더 열고 말했을 때 알아듣기 점수가 올라간다고 알려져 있어요. 입 모양이 작으면 모음끼리 가까워져 헷갈려요.`,
+`소리는 입술이 열릴 때 밖으로 나가요. 입술과 턱이 덜 움직이면 소리가 입안에 갇혀 둔해져요. 말을 작게 하려는 습관은 사회불안과 같이 나타나기 쉬워서, 입 근육을 쓰는 감각을 되찾는 연습이 도움이 돼요. 입술을 모았다 펴는 동작이 입 주변 근육을 깨워 줘요.`,
+`말의 알아듣기는 억양보다 속도, 또렷함, 쉼에 더 크게 좌우돼요. 억양이 달라도 천천히 또렷하게 말하는 사람은 쉽게 알아들어요. 억양은 정체성이고 때로는 매력이에요. 의사소통 연구에서도 ‘표준 발음’보다 ‘이해 가능성’이 더 중요한 기준이에요.`,
+`아기는 생후 6~12개월 사이에 모국어에 쓰이는 소리 구분에는 민감해지고, 쓰이지 않는 소리 구분은 둔해져요(지각 협소화). 하지만 성인도 집중적인 듣기 훈련으로 새 소리를 구분하게 된다는 결과가 있어요. 듣기를 먼저 하는 건 뇌에 ‘새 소리 칸’을 만드는 일이에요.`,
+`운동을 배울 때 정확도를 먼저, 속도를 나중에 올리면 틀린 동작이 덜 굳어요. 천천히 하는 동안 뇌는 입 근육 움직임의 지도를 정밀하게 만들고, 속도를 올릴 때 그 지도를 자동화해요. 빠르게 하다 틀리면 다시 천천히로 돌아가는 게 효율적이에요.`,
+`말하는 동안 날숨은 천천히 나와야 하는데 긴장하면 숨을 한꺼번에 써 버려 문장 끝에서 부족해져요. 쉼표에서 코로 짧게 들이쉬면 말하는 중에도 호흡을 보충해요. 호흡이 안정되면 말 속도도 같이 안정돼요.`,
+`소리 내어 읽으면 ‘말하는 동작’이 함께 기억에 저장돼서 눈으로만 읽을 때보다 더 오래 남아요(산출 효과). 입 근육과 청각이 동시에 쓰여서 발음의 감각 피드백이 생겨요. 녹음해서 다시 들으면 내 소리를 밖에서 평가할 수 있어요.`,
+/* 구조·두서없음 10 */
+`말할 내용을 만드는 일과 말로 꺼내는 일은 뇌에서 서로 다른 자원을 써요. 동시에 하면 작업기억이 넘쳐서 말이 길어지고 갈 곳을 잃어요. 결론을 먼저 정하면 나머지는 ‘결론을 뒷받침하는 일’이 되어 부담이 줄어요.`,
+`듣는 사람은 큰 틀을 먼저 알면 뒤의 정보를 그 틀에 끼워 넣어 훨씬 잘 이해해요. 제목 없이 읽은 글은 제목이 있는 글보다 이해와 기억이 낮았다는 고전 실험이 있어요. 결론은 이야기의 ‘제목’ 역할을 해요.`,
+`요약하면서 말하면 뇌가 정보의 중요도를 판단하고 꺼내 쓰는 연습을 해요(인출 연습 효과). 다시 읽기만 한 것보다 오래 기억돼요. 약한 이유를 덜어 낼수록 남은 이유가 더 설득력 있어 보인다는 연구도 있어요(희석 효과).`,
+`‘음, 어’는 말을 이어 가려는 신호이자 생각할 시간을 버는 소리예요. 대부분의 사람이 1분에 여러 번 해요. 연구에서 이런 군더더기는 아주 많지 않으면 능력 평가에 큰 영향이 없지만, 줄이고 쉼으로 바꾸면 더 확신 있어 보인다고 알려져 있어요.`,
+`뇌는 구체적인 장면(감각, 행동, 대화)이 있는 이야기를 들을 때 실제로 겪을 때와 비슷한 영역이 켜져요. 추상적인 설명보다 사건이 오래 기억돼요. 같은 내용이 이야기에 담겨 있을 때 더 잘 기억된다는 결과가 여러 번 나왔어요.`,
+`뇌는 새 개념을 이미 아는 개념에 연결해서 이해해요(스키마). 비유는 이 연결을 한 줄로 만들어 줘요. 숫자는 눈에 보이는 크기로 바꿔야 의미가 와닿아요. 말과 이미지를 같이 쓰면 기억 흔적이 두 개가 되어 더 오래 남아요(이중부호화).`,
+`짧은 정보는 작업기억에 잘 들어가고, 반복은 장기기억으로 옮기는 신호예요. 처음과 끝에 말한 내용이 가장 잘 기억되는 위치 효과도 있어서 핵심을 처음과 끝에 두면 기억이 좋아져요. 간격을 두고 반복하면 한꺼번에 몰아서 말하는 것보다 오래 남아요.`,
+`틀이 있으면 ‘무엇을 말할지 정하는 일’이 ‘칸 채우는 일’로 바뀌어 작업기억 부담이 줄어요. 문장을 만드는 것보다 칸을 채우는 게 훨씬 가벼워요. 처음 한 칸만 채우면 다음 칸의 단서가 따라와요.`,
+`말하다 길을 잃는 건 ‘목표 유지’가 작업기억에서 밀려난 거예요. 돌아오는 문장은 목표를 다시 꺼내 주는 단서 역할을 해요. 미리 정해 둔 “만약 ~하면 ~한다” 계획은 실행률을 크게 높인다는 연구가 있어요(실행 의도).`,
+`듣는 사람은 목록의 개수를 알면 기억에 칸을 미리 만들어 둘 수 있어요. 사람은 3개 안팎일 때 가장 잘 따라가요. 개수가 많으면 작업기억(3~4덩어리) 한계를 넘어요. “세 가지입니다”는 듣는 사람의 불안을 줄이는 말이에요.`,
+/* 면접·직장 10 */
+`면접은 평가, 불확실성, 큰 결과가 모두 있어서 스트레스 반응이 가장 크게 나는 상황이에요. 불안이 높으면 작업기억이 줄어 머리가 하얘져요. 미리 외운 틀(자기소개 순서)은 몸에 익은 절차 기억이라서 불안해도 꺼내져요.`,
+`30초는 4~5문장이에요. 듣는 사람이 한 번에 기억하는 정보는 3~4덩어리라서 강점 하나와 경험 하나가 가장 오래 남아요. 구체적인 경험 이야기는 능력 평가를 높인다고 알려져 있어요. 나열보다 선택이 기억에 남아요.`,
+`약점을 숨기려 하면 면접관은 ‘회피’로 읽어요. 약점을 인정하고 개선한 사례를 말하면 성장 가능성의 신호가 돼요. 실패와 개선 이야기는 ‘성장 마인드셋’을 보여 줘서 더 긍정적으로 평가된다고 알려져 있어요.`,
+`압박 질문은 내용보다 침착함을 보려는 경우가 많아요. 인정하는 말은 방어 반응(싸움-도피)을 낮춰 뇌가 생각할 여유를 줘요. 입장을 짧게 말하고 근거를 하나 대는 구조는 설득 연구에서 가장 기본적인 틀이에요.`,
+`상사는 한 번에 여러 보고를 받아 주의가 제한돼요. 결론이 먼저 오면 판단에 필요한 정보를 바로 받아요. 마지막의 ‘다음 행동’은 대화를 ‘결정’으로 닫아 줘요. 행동이 정해지면 실행률이 높아져요(실행 의도).`,
+`회의에서 의견을 말하는 건 ‘평가받는 발표’예요. 말하기 전에 ‘틀리면 어쩌지’를 반복하면 작업기억이 줄어요. 두 문장 틀(의견 + 이유)은 이 부담을 줄여요. 처음 한 번 말하고 나면 경보가 내려가는 소거 학습이 일어나서 두 번째부터 쉬워져요.`,
+`사람은 집단에서 서열을 빨리 파악하고 높은 사람의 평가에 예민하게 반응하도록 진화했어요. 지위가 높은 사람 앞에서는 스트레스 반응이 더 커진다고 알려져 있어요. 이건 약점이 아니라 사회적 동물의 정상 반응이에요.`,
+`협상에서 상대의 이익을 먼저 말하면 방어가 줄고 협력적인 답이 나오기 쉬워요. 선택지를 2~3개 주면 상대가 ‘내가 골랐다’는 통제감을 얻어서 수락률이 높아져요. 요청이 하나면 결정 부담도 작아요.`,
+`‘모른다’만 말하면 정보와 신뢰가 모두 끊겨요. ‘아는 것 · 확인할 것 · 시점’은 불확실성을 구조로 바꿔요. 일을 맡는 사람의 신뢰는 완벽함보다 약속을 지키는 데서 생긴다고 알려져 있어요.`,
+`전화는 표정이 없어서 상대 반응을 읽기 어렵고, 뇌가 침묵을 부정적으로 읽어요. 소리 정보도 일부 잘려요(300~3400Hz). 그래서 천천히, 또렷하게, 확인하며 말하는 게 정확도를 높여요. 숫자와 이름은 두 번 말하는 게 안전해요.`,
+/* 마음·자신감 10 */
+`사람은 자기 모습이 남에게 실제보다 크게 보인다고 느껴요(스포트라이트 효과). 우스운 티셔츠를 입고 방에 들어간 실험에서 입은 사람은 절반 정도가 알아봤을 거라고 예상했지만 실제로는 약 4분의 1만 알아챘어요. 다들 자기 걱정에 바빠요.`,
+`시선을 의식하면 주의가 ‘남에게 보이는 나’로 쏠려요(자기 초점 주의). 사회불안 치료에서는 주의를 바깥(상대와 과제)으로 돌리는 훈련이 핵심이에요. ‘줄 것 하나’를 정하면 주의가 자연스럽게 밖으로 나가요.`,
+`‘할 수 있다’는 믿음(자기효능감)은 직접 해낸 경험에서 가장 크게 생겨요. 작은 성공이 쌓이면 다음 도전의 시작 비용이 줄어요. 이 이론은 사회학습 이론의 핵심이고 많은 연구에서 확인됐어요. 쉬운 성공 여러 개가 어려운 성공 하나보다 빨리 자신감을 올려요.`,
+`같은 장면을 계속 곱씹는 것을 반추라고 해요. 반추는 문제를 풀지 못하고 우울과 불안을 높인다고 알려져 있어요. ‘구체적으로 다음에 할 행동’을 정하면 뇌가 미완 과제를 닫아 곱씹음이 줄어요. 먼저 잘한 것 하나를 떠올리면 편도체 반응이 누그러져요.`,
+`뇌는 사회적 비교를 자동으로 해요. 나보다 잘하는 사람과의 비교는 동기를 줄 때도 있지만 자주 하면 자신감을 낮춰요. 나의 과거와 비교하면 ‘성장’이 눈에 보여서 동기가 유지돼요. 녹음을 어제와 비교하는 건 이 원리예요.`,
+`완벽주의는 시작을 미루게 하고 실수에 대한 두려움을 키워요. 실력 연구에서는 정확한 피드백을 받으며 많이 반복하는 것이 핵심이었어요(의도적 연습). 불완전한 첫 시도가 개선의 재료예요. 한 번에 한 가지만 고치는 게 가장 빠르게 늘어요.`,
+`배운 내용은 시간을 두고 반복할 때 더 오래 남아요(분산 학습 효과). 같은 시간을 한 번에 몰아 하는 것보다 5분씩 여러 날 하는 쪽이 더 오래 기억된다는 결과가 많아요. 자는 동안 뇌가 기억을 정리하는 것도 이유 중 하나예요.`,
+`사람은 지금의 귀찮음을 미래의 이득보다 크게 느껴요(현재 편향). 시작이 작을수록, 같은 시간과 장소일수록 습관이 되기 쉬워요. 습관 형성 연구에서는 평균 약 두 달(66일, 사람마다 18~254일) 걸렸다고 해요. 하루 빠져도 포기하지 않는 게 핵심이에요.`,
+`주는 행동은 보상 회로를 켜고, 주의를 나에서 상대로 옮겨 자기 의식을 줄여요. 이는 긴장의 핵심 원인(자기 초점 주의)을 줄이는 방향이에요. 먼저 주는 사람은 호혜성 덕분에 신뢰와 협력을 얻기 쉬워요. 몸이 안정되고 마음이 편해지면 말이 따라와요.`,
+`말하기 불안이나 내향성 같은 기질은 유전의 영향을 받지만, 말하기 기술은 학습으로 바뀌어요. 뇌는 반복 훈련에 맞춰 연결을 바꿔요(신경가소성). 여러 주 동안의 노출과 연습이 말하기 불안을 줄였다는 연구가 많아요.`
+];
+
+var LIBV={cat:"",open:-1,more:0};
 function libCourseName(k){if(k==="sos")return "긴장 풀기 2분";const c=COURSES.find(x=>x.k===k);return c?c.name:""}
 function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!toks.length)return [];
   const out=[];LIB.forEach((x,i)=>{let sc=0,ok=true;const hq=x[1].toLowerCase(),ha=x[2].toLowerCase(),hr=(x[3]+" "+x[4]).toLowerCase();
@@ -912,17 +1026,18 @@ function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Bool
 function libItem(i){const x=LIB[i];return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${esc(x[1])}</button>`}
 function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
-  const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;renderLib();window.scrollTo(0,0)});
+  const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;renderLib();window.scrollTo(0,0)});
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
-    const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;renderLib();window.scrollTo(0,0)});
+    const mo=$("lib-more");mo&&(mo.onclick=()=>{LIBV.more=1;renderLib()});const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;renderLib();window.scrollTo(0,0)});
     const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
     const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():runCourse(t)})};
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:17px;line-height:1.6">${esc(x[2])}</p></div>
      <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요?</span><p style="margin-top:6px;line-height:1.8">${esc(x[3])}</p></div>
+     ${LIBV.more?`<div class="card" style="margin-top:10px;background:#F4EFE6"><span class="small">🔬 과학으로 더 자세히</span><p style="margin-top:6px;line-height:1.85;font-size:15.5px;color:#2B211C">${esc(LIB_D[LIBV.open]||"")}</p></div>`:`<button class="btn soft" id="lib-more" style="margin-top:10px">🔬 과학으로 더 자세히 보기</button>`}
      ${exBox(x[4].split("|").map((h,n)=>`${n+1}. ${esc(h)}`).join("<br>"),"이렇게 해 보세요",1)}
-     <p class="guide">👇 바로 연습해 보려면 오른쪽 버튼, 다른 질문은 왼쪽 버튼을 눌러요.</p>
+     <p class="guide">👇 바로 연습해 보려면 오른쪽 버튼, 목록으로 돌아가려면 왼쪽 버튼을 눌러요.</p>
      <div class="row"><button class="btn" id="lib-back">← 목록</button><button class="btn" id="lib-go">${esc(nm)} ▶</button></div>`;bind();return}
   inp.style.display="";$("lib-sub").style.display="";
   if(q.trim()){const r=libSearch(q);$("lib-sub").textContent=r.length?`‘${q.trim()}’ 검색 결과 ${r.length}개 · 눌러서 읽어요`:"찾는 말이 없어요. 다른 단어로 검색해 보세요";
@@ -1585,13 +1700,13 @@ function runVoiceGame({kind,st,onEnd,standalone}){
   const recs=[];
   view(`<span class="tag">목소리 게임</span><h2 style="margin-top:12px">${g.title}</h2>
    <div class="card"><p class="big" style="text-align:left">${g.lines?g.lines.map(esc).join("<br>"):esc(g.line)}</p></div>
-   <p class="sub center">${g.goal}</p><button class="btn" id="vg-go">시작하기</button>`);
+   <p class="sub center g-guide">${g.goal}</p><button class="btn" id="vg-go">시작하기</button>`);
   $("vg-go").onclick=()=>kind==="ends"?one():step(0);
   function step(i){st0(20+i*25);
-    view(`<span class="tag">${i+1} / 3</span><h2 style="margin-top:12px">${g.steps[i]}</h2><div class="card"><p class="big" style="text-align:left">${esc(g.line)}</p><p class="small" style="margin-top:8px">${g.tip}</p></div><div id="vg-rec"></div>`);
+    view(`<span class="tag">${i+1} / 3</span><h2 style="margin-top:12px">${g.steps[i]}</h2><div class="card"><p class="big" style="text-align:left">${esc(g.line)}</p><p class="small g-guide" style="margin-top:8px">${g.tip}</p></div><div id="vg-rec"></div>`);
     recBlock($("vg-rec"),{max:15,label:(i+1)+"번째 녹음",expect:g.line,onDone:r=>{recs[i]=r;i<2?step(i+1):result()}})}
   function one(){st0(30);
-    view(`<span class="tag">한 번에 녹음</span><div class="card"><p class="big" style="text-align:left;line-height:1.7">${g.lines.map(esc).join("<br>")}</p><p class="small" style="margin-top:8px">${g.tip}</p></div><div id="vg-rec"></div>`);
+    view(`<span class="tag">한 번에 녹음</span><div class="card"><p class="big" style="text-align:left;line-height:1.7">${g.lines.map(esc).join("<br>")}</p><p class="small g-guide" style="margin-top:8px">${g.tip}</p></div><div id="vg-rec"></div>`);
     recBlock($("vg-rec"),{max:30,label:"다섯 문장 녹음",expect:g.lines.join(" "),onDone:r=>{recs[0]=r;result()}})}
   function bars(labels,vals,unit){const mx=Math.max(...vals)||1;
     return labels.map((l,i)=>`<div class="cmp"><span class="small" style="width:auto;min-width:28px">${l}</span><i><b style="width:${vals[i]/mx*100}%"></b></i>${unit?`<span class="small" style="width:auto">${vals[i]}${unit}</span>`:""}</div>`).join("")}
@@ -1610,8 +1725,8 @@ function runVoiceGame({kind,st,onEnd,standalone}){
     const aud=recs.filter(r=>r.url).map((r,i)=>`<p class="small" style="margin-top:6px">${kind==="ends"?"녹음":g.steps[i]}</p><audio controls src="${r.url}"></audio>`).join("");
     S.games.push({date:today(),scene:g.title,s1:null,s2:ok===null?null:+ok});save();
     view(`<h2>${g.title} 결과</h2><div class="card">${body}</div>${aud?`<div class="card">${aud}</div>`:""}
-     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">연습실로</button>`}`);
-    if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show("s-practice");$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true});chainEnd()}}}
+     ${onEnd?`<button class="btn" id="vg-next">다음</button>`:`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="vg-again">한 번 더</button><button class="out" id="vg-next">${BL()}</button>`}`);
+    if(onEnd){st.rec=recs[recs.length-1];$("vg-next").onclick=onEnd}else{$("vg-next").onclick=()=>show(BT());$("vg-again").onclick=()=>runVoiceGame({kind,standalone:true});chainEnd()}}}
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
   const use=(USES[T()]||{})[RUN&&RUN.day];
@@ -1681,7 +1796,7 @@ function runActGame(kind){
   else{steps=g.steps();line=g._line||pick(g.lines,1)[0]}
   view(`<span class="tag">연기 게임</span><h2 style="margin-top:12px">${g.title}</h2>
    ${kind==="scene"?`<div class="card"><span class="small">상황 · 대화 ${steps.length}번 주고받기</span><p class="big" style="text-align:left">${esc(sc.name)}</p>${sc.story?`<p class="sub" style="margin-top:8px">${esc(sc.story)}</p>`:""}</div>`:`<div class="card"><span class="small">오늘의 대사</span><p class="big" style="text-align:left">“${esc(line)}”</p></div>`}
-   <p class="sub center">${g.goal}</p><button class="btn" id="ag-go">시작하기</button>${kind==="scene"?`<button class="out" id="ag-voice">🔊 상대역 목소리 바꾸기</button>`:""}`);
+   <p class="sub center g-guide">${g.goal}</p><button class="btn" id="ag-go">시작하기</button>${kind==="scene"?`<button class="out" id="ag-voice">🔊 상대역 목소리 바꾸기</button>`:""}`);
   if(kind==="scene")$("ag-voice").onclick=openVoice;
   $("ag-go").onclick=()=>go(0);
   function go(i){stage(g.title+" · "+(i+1)+"/"+steps.length,10+i*(85/steps.length));const s=steps[i];
@@ -1703,8 +1818,8 @@ function runActGame(kind){
     S.games.push({date:today(),scene:g.title,s1:null,s2:null});save();
     view(`<h2>나란히 들어 봐요</h2>${aud?`<div class="card">${aud}</div>`:`<p class="sub">녹음 없이 진행했어요. 소리 내어 해 본 것만으로 충분해요.</p>`}
      <label class="check"><input type="checkbox" id="ag-c">${g.check}</label>
-     `+`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">연습실로</button>`);
-    $("ag-next").onclick=()=>show("s-practice");$("ag-again").onclick=()=>runActGame(kind);chainEnd()}}
+     `+`${keyCard(KEYG[kind])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ag-again">새 대사로 다시</button><button class="out" id="ag-next">${BL()}</button>`);
+    $("ag-next").onclick=()=>show(BT());$("ag-again").onclick=()=>runActGame(kind);chainEnd()}}
 /* 연기 게임: 트랙별 맞춤 대사 + 상황 12개 */
 const ACT_LINES={A:["안녕하세요, 오늘 발표를 맡은 ○○입니다.","제 이야기를 잠깐 들어 주세요.","오늘 준비한 내용은 세 가지입니다.","질문 있으시면 편하게 말씀해 주세요.","끝까지 들어 주셔서 감사합니다."],
  B:["안녕하세요. 오늘도 잘 부탁드립니다.","마감은 이번 주 금요일입니다.","자료는 내일까지 준비하겠습니다.","다음 주 회의는 3시에 시작합니다.","정말 감사합니다."],
@@ -1898,7 +2013,7 @@ function openEPreview(k){k=k||"E";const ST=STRONG[k],MM=ST.M(),un=eUnlocked(),cu
    <button class="btn soft" id="ep-try">Day 1 맛보기 (2분)</button><button class="link" id="ep-list">← 다른 강화 트랙 보기</button>`,()=>{$("ep-list").onclick=openStrong;
    if($("ep-start"))$("ep-start").onclick=()=>{if(!STRONG[S.track])S.prevTrack=S.track;S.track=k;save();closeSheet();renderHome();show("s-home");toast("강화 단계 · "+ST.name+" Day 1")};
    $("ep-try").onclick=()=>{closeSheet();stopTimers();RUN=null;PREV=k;show("s-run");STAGE_SET={secs:[["맛보기",0,100]],total:120};
-     speechSteps({day:1,date:today()},()=>{const kk=keyOf(T(),1);PREV=null;view(`<h2>맛보기 끝!</h2>${keyCard(kk)}<p class="sub" style="margin-top:8px">강화 단계에서는 이렇게 매일 하나씩, ${ST.desc}을 익혀요.</p><button class="btn" id="ep-out">연습실로</button>`);$("ep-out").onclick=()=>show("s-practice")})}})}
+     speechSteps({day:1,date:today()},()=>{const kk=keyOf(T(),1);PREV=null;view(`<h2>맛보기 끝!</h2>${keyCard(kk)}<p class="sub" style="margin-top:8px">강화 단계에서는 이렇게 매일 하나씩, ${ST.desc}을 익혀요.</p><button class="btn" id="ep-out">${BL()}</button>`);$("ep-out").onclick=()=>show(BT())})}})}
 
 
 /* ============ 해방 단계 · 4주 실전 챌린지 ============ */
@@ -1914,8 +2029,8 @@ function openLib(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["해방
      <p style="margin-top:12px;line-height:1.8">매주 실제 상황 하나를 직접 골라요.<br>① 준비 · 상황 직전 SOS 2분<br>② 실전 · 진짜 상황에서 말하기<br>③ 회고 · 끝나고 30초 회고 녹음<br>주말에는 1주차 회고와 나란히 들어요.</p></div>
      ${why({t:"연습실에서 익힌 기술은 진짜 상황에서 한 번 써 봐야 ‘내 것’이 돼요. 그리고 끝난 뒤 ‘잘된 것 하나, 바꿀 것 하나’를 돌아보면, 같은 경험을 해도 실력이 더 많이 늘어요. 경험은 돌아볼 때 배움이 되거든요.",use:"실전이 끝난 날 밤, 3줄 일기로도 돌아보기.",src:"하루 15분 동안 그날 배운 것을 돌아본 직원들이 그렇지 않은 직원들보다 성과가 더 올랐어요 (Di Stefano 외, 2014)."})}
      ${un?`<button class="btn" id="lb-start">해방 단계 시작하기</button>`:`<p class="sub center">강화 단계 트랙 하나를 14일 완주하면 열려요.</p><button class="btn soft" id="lb-try">30초 회고 맛보기</button>`}
-     <button class="out" id="lb-out">연습실로</button>`);
-    $("lb-out").onclick=()=>show("s-practice");
+     <button class="out" id="lb-out">${BL()}</button>`);
+    $("lb-out").onclick=()=>show(BT());
     if($("lb-start"))$("lb-start").onclick=()=>{S.lib={start:today(),weeks:[]};save();openLib()};
     if($("lb-try"))$("lb-try").onclick=()=>reflect(null);
     return}
@@ -1929,8 +2044,8 @@ function openLib(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["해방
    ${logs.length?`<div class="card"><h3>이번 주 기록 ${logs.length}번</h3>${logs.map(l=>`<p class="small" style="margin-top:6px">${l.date} · 긴장 ${l.tAfter??"-"} · 체크 ${l.checks}/3${l.up?" · 녹음 올림":""}</p>`).join("")}</div>`:""}
    ${w>1||logs.length?`<button class="opt" id="lb-cmp"><b>1주차와 나란히 듣기</b></button>`:""}
    <button class="link" id="lb-scene">이번 주 상황 바꾸기</button>${libDone()?`<p class="sub center">🕊 4주 실전 완주! 이제 연습은 매일, 실전은 매주 이어 가요.</p>`:""}
-   <button class="out" id="lb-out">연습실로</button>`);
-  $("lb-prep").onclick=()=>runSOS();$("lb-ref").onclick=()=>reflect(w);$("lb-scene").onclick=()=>pickScene(w);$("lb-out").onclick=()=>show("s-practice");
+   <button class="out" id="lb-out">${BL()}</button>`);
+  $("lb-prep").onclick=()=>runSOS();$("lb-ref").onclick=()=>reflect(w);$("lb-scene").onclick=()=>pickScene(w);$("lb-out").onclick=()=>show(BT());
   if($("lb-cmp"))$("lb-cmp").onclick=libCompare}
 function pickScene(w){
   view(`<span class="tag">해방 · ${w}주차</span><h2 style="margin-top:12px">이번 주에 실제로 말할 상황은?</h2><p class="sub" style="margin-top:6px">이번 주 안에 진짜로 있을 상황을 골라요. 작아도 괜찮아요.</p>
@@ -1947,7 +2062,7 @@ function reflect(w){const log={date:today()};
        <div class="card"><p class="big" style="text-align:left">① 잘된 것 하나<br>② 다음에 바꿀 것 하나</p><p class="sub" style="margin-top:8px">예: 첫 문장은 끝까지 했어요. 다음엔 질문 뒤에 3초 기다릴 거예요.</p></div><div id="lb-rec"></div>`);
       recBlock($("lb-rec"),{max:30,label:"30초 회고 녹음",onDone:async r=>{
         if(w&&!r.norec&&S.consent){log.rec="lib-"+w+"-"+Date.now();await IDB.put(log.rec,r.blob)}
-        if(!w){view(`<h2>맛보기 끝!</h2>${keyCard(KEYG.lib)}<p class="sub" style="margin-top:8px">해방 단계에서는 진짜 상황이 끝날 때마다 이렇게 30초로 돌아봐요.</p>${r.url?`<audio controls src="${r.url}"></audio>`:""}<button class="btn" id="lb-x">연습실로</button>`);$("lb-x").onclick=()=>show("s-practice");return}
+        if(!w){view(`<h2>맛보기 끝!</h2>${keyCard(KEYG.lib)}<p class="sub" style="margin-top:8px">해방 단계에서는 진짜 상황이 끝날 때마다 이렇게 30초로 돌아봐요.</p>${r.url?`<audio controls src="${r.url}"></audio>`:""}<button class="btn" id="lb-x">${BL()}</button>`);$("lb-x").onclick=()=>show("s-practice");return}
         upload(w,log)}})}})})}
 function upload(w,log){
   view(`<h2>실제 상황 녹음이 있나요? (선택)</h2><p class="sub" style="margin-top:6px">회의·발표를 폰으로 녹음했다면 올려서 다시 들을 수 있어요. <b>이 폰에만</b> 저장되고, 어디에도 보내지 않아요. 다른 사람 목소리가 들어 있다면 그 사람에게 녹음해도 되는지 먼저 물어봐 주세요.</p>
@@ -2087,8 +2202,8 @@ function runGameF({st,onEnd,standalone,type,item}){
     view(`<h2>도전 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${a.score} → ${b.score}<span style="font-size:22px"> / 2</span></div>
      <p class="sub">${b.score>a.score?"팁 하나로 첫 문장이 달라졌어요.":b.score===2?"두 번 모두 해냈어요. 오늘 상황에서 바로 써 보세요.":"다음엔 목적 한 단어만 먼저 정하고 시작해 보세요."}</p></div>
      ${a.rec.url&&b.rec.url?`<div class="card"><h3>나란히 듣기</h3><p class="small" style="margin-top:6px">1차</p><audio controls src="${a.rec.url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${b.rec.url}"></audio></div>`:""}
-     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`${keyCard(KEYG.first)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="r-again">다른 상황으로 다시</button><button class="out" id="r-next">연습실로</button>`}`);
-    if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show("s-practice");$("r-again").onclick=()=>runGame({standalone:true});chainEnd()}}
+     ${onEnd?`<button class="btn" id="r-next">다음</button>`:`${keyCard(KEYG.first)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="r-again">다른 상황으로 다시</button><button class="out" id="r-next">${BL()}</button>`}`);
+    if(onEnd){st.rec=b.rec;$("r-next").onclick=onEnd}else{$("r-next").onclick=()=>show(BT());$("r-again").onclick=()=>runGame({standalone:true});chainEnd()}}
 }
 
 
@@ -2121,8 +2236,8 @@ function runPrepF({st,onEnd,standalone,item}){
       if(!st)stage("결과",100);
       view(`<h2>PREP 결과</h2><div class="card center"><span class="small">스스로 체크한 항목</span><div class="hero">${sc}<span style="font-size:22px"> / 3</span></div>
         <p class="sub">${sc===3?"줄여도 핵심이 그대로예요. 실전에서 10초 버전을 꺼내 보세요.":sc>=1?"잘하고 있어요. 다음엔 10초 버전에 결론 한 문장만 남기는 데 집중해요.":"괜찮아요. 결론 한 문장을 먼저 정하고 다시 해 보면 훨씬 쉬워져요."}</p></div>
-        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`${keyCard(KEYG.prep)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">연습실로</button>`}`);
-      if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show("s-practice");$("pr-again").onclick=()=>runPrep({standalone:true});chainEnd()}}}
+        ${onEnd?`<button class="btn" id="pr-next">다음</button>`:`${keyCard(KEYG.prep)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pr-again">다른 주제로 다시</button><button class="out" id="pr-next">${BL()}</button>`}`);
+      if(onEnd){st.rec=recs[0];$("pr-next").onclick=onEnd}else{$("pr-next").onclick=()=>show(BT());$("pr-again").onclick=()=>runPrep({standalone:true});chainEnd()}}}
 }
 /* ============ 나의 성장 ============ */
 function renderProg(){const el=$("g-prog");if(!el)return;
@@ -2260,9 +2375,9 @@ function runPack(id,i){
      <div class="card">${r&&r.url?`<audio controls src="${r.url}"></audio>`:""}${a&&!a.na?`<p class="sub" style="margin-top:8px">말한 시간 ${a.span}초 · 0.6초 이상 쉰 곳 ${a.pauses}번</p>`:""}
      <label class="check"><input type="checkbox" id="pk-c1">끝까지 말했다</label><label class="check"><input type="checkbox" id="pk-c2">문장 끝에서 쉬었다</label></div>
      <div class="card"><span class="tag">실전 과제</span><p style="margin-top:8px">${esc(m.real)}</p></div>
-     `+`${keyCard((KEYG["pack_"+id]||[])[i])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">연습실로</button>`);
+     `+`${keyCard((KEYG["pack_"+id]||[])[i])}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pk-again">같은 날 한 번 더</button>${i<p.days.length-1?`<button class="btn soft" id="pk-list">다음 날 이어서 하기</button>`:`<button class="btn soft" id="pk-list">팩 목록</button>`}<button class="out" id="pk-out">${BL()}</button>`);
     const ps=packState(id);ps.done[i]=today();save();
-    $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show("s-practice");$("pk-again").onclick=()=>runPack(id,i)}}
+    $("pk-list").onclick=()=>{if(i<p.days.length-1)runPack(id,i+1);else{show("s-practice");openPack(id)}};$("pk-out").onclick=()=>show(BT());$("pk-again").onclick=()=>runPack(id,i)}}
 $("p-pack").onclick=openPacks;$("p-e").onclick=openStrong;$("p-lib").onclick=openLib;
 
 /* ============ 매일 알림 (폰 달력에 반복 일정 추가 — 서버 없음) ============ */
@@ -2405,8 +2520,8 @@ function runSim(k,opt){if(!S.help)return askHelp(()=>runSim(k,opt));if(!CHAIN)se
        <label class="check"><input type="checkbox">질문마다 끝까지 답했다</label>
        <label class="check"><input type="checkbox">첫 문장에 결론(답)을 말했다</label>
        <label class="check"><input type="checkbox">막혀도 멈췄다가 다시 이어 갔다</label>
-       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p>${CHAIN?"":(setNext("sim:"+k,g.title+" 시뮬레이션"),nextP(g.title+" 시뮬레이션"))}<button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"한 번 더 (다른 질문)"}</button><button class="out" id="sm-out">연습실로</button>`);
-      $("sm-again").onclick=()=>runSim(k,{auto:1});$("sm-out").onclick=()=>show("s-practice");chainEnd()}}}
+       `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p>${CHAIN?"":(setNext("sim:"+k,g.title+" 시뮬레이션"),nextP(g.title+" 시뮬레이션"))}<button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"한 번 더 (다른 질문)"}</button><button class="out" id="sm-out">${BL()}</button>`);
+      $("sm-again").onclick=()=>runSim(k,{auto:1});$("sm-out").onclick=()=>show(BT());chainEnd()}}}
 $("p-sim").onclick=openSims;
 const SIM_LV=[["easy","다정한"],["mid","보통"],["hard","까칠한"]];
 const SIM_LVD={easy:"상대가 웃으며 편하게 물어봐요. 처음이라면 여기서.",mid:"실제와 비슷한 보통 상대예요.",hard:"차갑게 묻고, 답마다 꼬리 질문이 하나 더 붙어요. 실전 직전 연습용."};
@@ -2588,8 +2703,8 @@ function runCourse(k){const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myScene()||
     if(c.onDone)return c.onDone();
     view(`<p class="big" style="font-size:44px">🎉</p><h2>${esc(c.name)} 코스 완료!</h2>
      <p class="sub" style="margin-top:8px">연습 ${c.steps.length}개를 이어서 끝냈어요.<br>이 코스를 ${S.courses[k]}번 했어요.</p>
-     ${keyCard(KEYG["course_"+k]||COURSE_KEYS[k])}<p class="more-cheer">${moreCheer()}</p>${(setNext("course:"+k,c.name+" 코스"),nextP(c.name+" 코스"))}<button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">연습실로</button>`);
-    $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show("s-practice")}}
+     ${keyCard(KEYG["course_"+k]||COURSE_KEYS[k])}<p class="more-cheer">${moreCheer()}</p>${(setNext("course:"+k,c.name+" 코스"),nextP(c.name+" 코스"))}<button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">${BL()}</button>`);
+    $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show(BT())}}
 /* ============ 내 상황 해결하기 (서원 지시: 니즈를 정확히 → 분명한 해결책 → 해결됐는지 확인) ============
    ① 상황 등록(무엇·언제·누구 앞·원하는 모습) ② 원인 진단(몸·마음·말 중 막힌 곳) ③ 처방 1개 + 대안 2개
    ④ 연습 뒤 자신감 → 실전 뒤 '얼마나 풀렸나' → 7점 미만이면 처방 교체 → 3개 다 해도 안 되면 코치 연결 */
@@ -2743,8 +2858,8 @@ function runPron(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["입 �
     const au=recs.map((r,i)=>r&&r.url?`<p class="small" style="margin-top:${i?8:0}px">${i?"빠르게":"보통 속도"}</p><audio controls src="${r.url}"></audio>`:"").join("");
     view(`<h2>들어 봐요</h2>${au?`<div class="card">${au}</div>`:`<p class="sub">소리 내어 해 본 것만으로도 입이 길을 익혀요.</p>`}
      <label class="check"><input type="checkbox">받침이 다 들렸다</label><label class="check"><input type="checkbox">빨라져도 뭉개지지 않았다</label>
-     ${keyCard(KEYG.pron)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">연습실로</button>`);
-    $("pn-again").onclick=runPron;$("pn-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.pron)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="pn-again">다른 문장으로 다시</button><button class="out" id="pn-out">${BL()}</button>`);
+    $("pn-again").onclick=runPron;$("pn-out").onclick=()=>show(BT());chainEnd()}}
 
 /* ‘나도요!’ 찾기 (예시는 교육용 가상 대사) */
 const METOO=[{say:"저는 주말마다 오름에 가요. 지난주엔 새별오름 다녀왔어요.",words:["주말","오름","새별오름"],ex:"오름 좋아하시는구나! 저도 걷는 거 좋아해요. 새별오름은 어땠어요?"},
@@ -2766,8 +2881,8 @@ function runMetoo(){if(!S.help)return askHelp(runMetoo);stopTimers();RUN=null;sh
   function end(){stage("‘나도요!’ 찾기 · 결과",100);
     view(`<h2>세 사람과 이어졌어요</h2><div class="card">${set.map((m,i)=>`<p class="small" style="margin-top:${i?10:0}px">${esc(m.say)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}`).join("")}</div>
      <label class="check"><input type="checkbox">상대 단어를 그대로 받아 말했다</label><label class="check"><input type="checkbox">질문으로 끝냈다</label>
-     ${keyCard(KEYG.metoo)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">연습실로</button>`);
-    $("mt-again").onclick=runMetoo;$("mt-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.metoo)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mt-again">새로운 사람과 다시</button><button class="out" id="mt-out">${BL()}</button>`);
+    $("mt-again").onclick=runMetoo;$("mt-out").onclick=()=>show(BT());chainEnd()}}
 
 /* ============ 세계 검증 프로그램에서 가져온 게임 6종 (v3.5) ============
    코치용 출처: ① Ultraspeaking 'Rapid-Fire Analogies' ② Ultraspeaking 'Triple Step' ③ Toastmasters Table Topics·Timer·Ah-Counter
@@ -2792,7 +2907,7 @@ function recStartHook(el,fn){let on=false;el.addEventListener("click",e=>{if(!on
 function runAnalog(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["말하기",0,60],["비교",60,100]],total:90};
   const words=pick(AN_WORDS,7);stage("비유 속사포",5);
   view(`<span class="tag">비유 속사포 · 30초</span><h2 style="margin-top:12px">생각하기 전에, 말 먼저</h2>
-   <p class="sub" style="margin-top:6px">5초마다 새 단어가 떠요. “○○는 ___ 같다. 왜냐하면 ___.” 멈추지 말고 채워요. 엉뚱해도 정답이에요.</p>
+   <p class="sub g-guide" style="margin-top:6px">5초마다 새 단어가 떠요. “○○는 ___ 같다. 왜냐하면 ___.” 멈추지 말고 채워요. 엉뚱해도 정답이에요.</p>
    <div class="card center"><p class="small">지금 단어</p><p class="hero" id="an-w" style="font-size:40px">준비</p><p class="sub" id="an-n">녹음을 누르면 시작해요</p></div><div id="an-rec"></div>`);
   recStartHook($("an-rec"),()=>{const t0=performance.now();let k=-1;
     const up=()=>{const i=Math.min(words.length-1,Math.floor((performance.now()-t0)/5000));if(i!==k){k=i;$("an-w")&&($("an-w").textContent=words[i]);$("an-n")&&($("an-n").textContent=`“${words[i]}는 ___ 같다”`)}};up();timers.push(setInterval(up,200))});
@@ -2806,14 +2921,14 @@ function runAnalog(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["말�
         view(`<h2>${b>a?`내 느낌 ${a} → 들어 보니 ${b}`:`내 느낌 ${a} · 들어 보니 ${b}`}</h2>
          <p class="sub" style="margin-top:8px">${b>a?"말하는 나는 실수만 기억해요. 듣는 사람 귀에는 훨씬 괜찮게 들려요.":"점수가 같거나 낮아도 괜찮아요. 멈추지 않고 30초를 채운 것이 오늘의 연습이에요."}</p>
          ${why({t:"잘하려고 할수록 뇌는 말을 검사하느라 바빠져서 오히려 막혀요. 엉뚱해도 되는 게임에서는 검사가 꺼지고, 말이 먼저 나오는 길이 생겨요. 또 말하는 사람은 자기 긴장을 실제보다 더 크게 느껴요.",use:"회의에서 갑자기 의견을 물을 때, 일단 첫 문장을 입 밖으로."})}
-         ${keyCard(KEYG.analog)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="an-again">새 단어로 다시</button><button class="out" id="an-out">연습실로</button>`);
-        $("an-again").onclick=runAnalog;$("an-out").onclick=()=>show("s-practice");chainEnd()})})}}
+         ${keyCard(KEYG.analog)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="an-again">새 단어로 다시</button><button class="out" id="an-out">${BL()}</button>`);
+        $("an-again").onclick=runAnalog;$("an-out").onclick=()=>show(BT());chainEnd()})})}}
 
 /* ② 방해 속에서 이어 가기 */
 function runDetour(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["말하기",0,80],["돌아보기",80,100]],total:90};
   const topic=DT_TOPICS[Math.floor(Math.random()*DT_TOPICS.length)],ws=pick(DT_WORDS,3);stage("방해 속에서 이어 가기",5);
   view(`<span class="tag">방해 속에서 이어 가기 · 1분</span><h2 style="margin-top:12px">${esc(topic)}</h2>
-   <p class="sub" style="margin-top:6px">말하는 중에 엉뚱한 단어가 3번 떠요. 단어가 뜨면 숨 한 번 내쉬고, 내 이야기에 섞은 뒤 결론으로 돌아와요.</p>
+   <p class="sub g-guide" style="margin-top:6px">말하는 중에 엉뚱한 단어가 3번 떠요. 단어가 뜨면 숨 한 번 내쉬고, 내 이야기에 섞은 뒤 결론으로 돌아와요.</p>
    <div class="card center" id="dt-box"><p class="small">방해 단어</p><p class="hero" id="dt-w" style="font-size:40px">—</p><p class="sub" id="dt-n">15초마다 떠요</p></div><div id="dt-rec"></div>`);
   recStartHook($("dt-rec"),()=>{const t0=performance.now();let k=-1;
     timers.push(setInterval(()=>{const s=(performance.now()-t0)/1000,i=s>=45?2:s>=30?1:s>=15?0:-1;
@@ -2824,14 +2939,14 @@ function runDetour(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["말�
     view(`<h2>끝까지 이어 갔어요</h2><p class="sub">방해 단어: ${ws.map(esc).join(" · ")}</p>${r&&r.url?`<div class="card"><audio controls src="${r.url}"></audio></div>`:""}
      <label class="check"><input type="checkbox">단어가 떴을 때 멈추지 않았다</label><label class="check"><input type="checkbox">세 단어를 모두 섞었다</label><label class="check"><input type="checkbox">마지막엔 내 결론으로 돌아왔다</label>
      ${why({t:"놀라면 몸은 숨을 멈추고 굳어요. 그 순간 숨을 한 번 내쉬면 몸이 ‘위험 아님’ 신호를 받고 머리가 다시 돌아가요. 방해를 일부러 여러 번 겪으면, 실제 질문이나 끼어들기에도 덜 흔들려요.",use:"발표 중 질문이 끼어들 때, 회의에서 말이 끊겼을 때."})}
-     ${keyCard(KEYG.detour)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="dt-again">새 주제로 다시</button><button class="out" id="dt-out">연습실로</button>`);
-    $("dt-again").onclick=runDetour;$("dt-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.detour)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="dt-again">새 주제로 다시</button><button class="out" id="dt-out">${BL()}</button>`);
+    $("dt-again").onclick=runDetour;$("dt-out").onclick=()=>show(BT());chainEnd()}}
 
 /* ③ 즉석 질문 1분 + 신호등 + 음·어 세기 */
 function runTopics(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["답하기",0,55],["음·어 세기",55,100]],total:200};
   const q=TT_Q[Math.floor(Math.random()*TT_Q.length)];stage("즉석 질문 1분",5);
   view(`<span class="tag">즉석 질문 · 1~2분</span><div class="bubble">${esc(q)}</div><button class="link" id="tt-hear">🔊 다시 듣기</button>
-   <p class="sub" style="margin-top:10px">준비 없이 바로 답해요. 초록이 되면 1분, 노랑은 마무리 준비, 빨강이면 끝맺어요.</p>
+   <p class="sub g-guide" style="margin-top:10px">준비 없이 바로 답해요. 초록이 되면 1분, 노랑은 마무리 준비, 빨강이면 끝맺어요.</p>
    <div class="card center" id="tt-light" style="transition:background .3s"><p class="hero" id="tt-l" style="font-size:30px;color:var(--text)">⚪ 대기</p><p class="small" id="tt-s">녹음을 누르면 신호가 켜져요</p></div><div id="tt-rec"></div>`);
   speak(q);$("tt-hear").onclick=()=>speak(q);
   recStartHook($("tt-rec"),()=>{const t0=performance.now();
@@ -2853,8 +2968,8 @@ function runTopics(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["답�
      <p class="sub" style="margin-top:8px">${n==null?"녹음이 없어 세기는 건너뛰어요.":prev?(n<prev.n?"줄었어요! 버릇을 알아차리는 순간부터 줄어들어요.":"괜찮아요. 세어 보는 것만으로 다음에 줄어들어요."):"첫 기록이에요. 다음 번과 비교해요."}${secs?` 답한 시간 ${secs}초.`:""}</p>
      <div class="card"><b>‘음·어’ 대신</b><p style="margin-top:6px;line-height:1.7">생각이 필요하면 입을 닫고 1초 쉬어요. 소리 없는 쉼이 더 단단하게 들려요.</p></div>
      ${why({t:"‘음·어’는 생각할 시간이 필요하다는 신호예요. 내 버릇을 숫자로 보면 뇌가 그 순간을 알아차리기 시작하고, 알아차린 버릇은 줄어들어요. 시간 신호를 보면서 말하면 ‘언제 끝낼지’를 몸이 익혀요.",use:"회의 발언, 면접 답변, 갑자기 받은 질문."})}
-     ${keyCard(KEYG.topics)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="tt-again">새 질문으로 다시</button><button class="out" id="tt-out">연습실로</button>`);
-    $("tt-again").onclick=runTopics;$("tt-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.topics)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="tt-again">새 질문으로 다시</button><button class="out" id="tt-out">${BL()}</button>`);
+    $("tt-again").onclick=runTopics;$("tt-out").onclick=()=>show(BT());chainEnd()}}
 
 /* ④ 무엇 → 그래서 → 이제 */
 function runWsnF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,30],["답하기",30,80],["돌아보기",80,100]],total:120};
@@ -2871,8 +2986,8 @@ function runWsnF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준�
      <label class="check"><input type="checkbox">무엇: 사실을 한 문장으로 말했다</label><label class="check"><input type="checkbox">그래서: 왜 중요한지 말했다</label><label class="check"><input type="checkbox">이제: 다음 할 일로 끝냈다</label>
      ${exBox(it.parts.map(p=>`<span class="tag">${p[0]}</span> ${esc(p[1])}`).join("<br>"),"이렇게도 말할 수 있어요",1)}
      ${why({t:"갑자기 질문을 받으면 뇌는 ‘무엇을 말할지’와 ‘어떤 순서로 말할지’를 동시에 고민해요. 순서를 미리 정해 두면 한 가지만 고민하면 돼서 머리가 가벼워져요. 실수를 NG 컷으로 보면 실패가 아니라 다시 찍을 기회가 돼요.",use:"보고, 면접 마지막 질문, 오랜만에 만난 사람의 근황 질문."})}
-     ${keyCard(KEYG.wsn)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ws-again">🎬 한 번 더 찍기</button><button class="out" id="ws-new">새 질문</button><button class="out" id="ws-out">연습실로</button>`);
-    $("ws-again").onclick=()=>{take++;rec()};$("ws-new").onclick=()=>runWsn();$("ws-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.wsn)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ws-again">🎬 한 번 더 찍기</button><button class="out" id="ws-new">새 질문</button><button class="out" id="ws-out">${BL()}</button>`);
+    $("ws-again").onclick=()=>{take++;rec()};$("ws-new").onclick=()=>runWsn();$("ws-out").onclick=()=>show(BT());chainEnd()}}
 
 /* ⑤ 사건 → 행동 → 이득 */
 function runMagicF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,35],["말하기",35,85],["돌아보기",85,100]],total:180};
@@ -2889,8 +3004,8 @@ function runMagicF(it){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["�
     view(`<h2>부탁을 끝까지 말했어요</h2>${r&&r.url?`<div class="card"><audio controls src="${r.url}"></audio></div>`:""}
      <label class="check"><input type="checkbox">사건이 짧고 구체적이었다</label><label class="check"><input type="checkbox">바라는 행동은 하나였다</label><label class="check"><input type="checkbox">상대가 얻는 이득으로 끝냈다</label>
      ${why({t:"사람의 뇌는 설명보다 이야기에 먼저 귀를 열어요. 짧은 사건으로 상황을 그려 주고, 할 일 하나와 상대의 이득으로 끝내면 ‘해 주면 나도 좋다’는 판단이 빨라져요. 주는 사람의 자리에서 말하는 거예요.",use:"업무 부탁, 가족에게 역할 나누기, 손님에게 안내하기."})}
-     ${keyCard(KEYG.magic)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mg-again">다른 상황으로 다시</button><button class="out" id="mg-out">연습실로</button>`);
-    $("mg-again").onclick=()=>runMagic();$("mg-out").onclick=()=>show("s-practice");chainEnd()}}
+     ${keyCard(KEYG.magic)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="mg-again">다른 상황으로 다시</button><button class="out" id="mg-out">${BL()}</button>`);
+    $("mg-again").onclick=()=>runMagic();$("mg-out").onclick=()=>show(BT());chainEnd()}}
 Object.assign(KEYG,{
  analog:"완벽한 말보다 먼저 나온 말이 대화를 연다.",
  detour:"흔들리면 숨 한 번, 그리고 내 결론으로 돌아온다.",
@@ -3044,9 +3159,9 @@ function runLadder(game,o){o=o||{};if(!o.st&&!S.help)return askHelp(()=>runLadde
      <div class="card"><b>다음 단계 · ${nx}. ${LV_STEPS[nx-1][1]}</b><p class="sub" style="margin-top:4px">${LV_STEPS[nx-1][2]}</p></div>
      ${why({t:"뇌는 쉬운 것부터 한 칸씩 올라갈 때 가장 잘 배워요. 먼저 순서를 눈으로 익히고, 단어 → 문장 → 내 말로 가면 매 단계가 ‘조금만 어려운’ 상태가 돼요. 그때 실력이 가장 빨리 늘고, 성공 경험이 쌓여 다음 단계도 하고 싶어져요.",use:"새 발표·면접 답변을 준비할 때도 ‘틀 → 예시 읽기 → 내 말’ 순서로."})}
      ${keyCard(KEYG["lad_"+game])}
-     ${o.st?`<button class="btn" id="ld-next">다음</button>`:`<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ld-up">${lv<5?nx+"단계로 ▶":"한 번 더"}</button><button class="out" id="ld-same">같은 단계 한 번 더</button><button class="out" id="ld-out">연습실로</button>`}`);
+     ${o.st?`<button class="btn" id="ld-next">다음</button>`:`<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="ld-up">${lv<5?nx+"단계로 ▶":"한 번 더"}</button><button class="out" id="ld-same">같은 단계 한 번 더</button><button class="out" id="ld-out">${BL()}</button>`}`);
     if(o.st){$("ld-next").onclick=o.onEnd;return}
-    $("ld-up").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv:nx}));$("ld-same").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv}));$("ld-out").onclick=()=>show("s-practice");chainEnd()}}
+    $("ld-up").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv:nx}));$("ld-same").onclick=()=>runLadder(game,Object.assign({},o,{item:it,lv}));$("ld-out").onclick=()=>show(BT());chainEnd()}}
 Object.assign(KEYG,{lad_first:"첫 문장에 목적을 넣으면, 뒤의 말이 길을 잃지 않는다.",lad_prep:"결론 → 이유 → 예시 → 결론, 틀이 있으면 말이 흔들리지 않는다.",lad_wsn:"무엇 → 그래서 → 이제, 세 칸이면 갑작스러운 질문도 정리된다.",lad_magic:"부탁은 내 사정이 아니라 상대의 이득으로 끝낸다."});
 
 const TYPE_CTX={intro:"firstmeet",ask:"negotiate",meet:"meeting"};
@@ -3118,7 +3233,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v3.8 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v3.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
@@ -3166,6 +3281,10 @@ document.addEventListener("change",e=>{const c=e.target;if(!c.matches||!c.matche
   if(!fb){fb=document.createElement("p");fb.className="ckfb";lab.after(fb)}
   fb.textContent="👍 "+(CHECK_FB[t]||"좋아요! 오늘 해낸 이것, 다음 실전에서도 잊지 마세요.")});
 QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
+
+/* 난이도를 아직 안 골랐다면 처음 한 번 묻기 (루틴·코스 안에서 이어질 때는 묻지 않음) */
+["runPron","runAnalog","runDetour","runTopics","runActGame","runVoiceGame","runCourse"].forEach(n=>{const f=window[n];if(typeof f!=="function")return;
+  window[n]=function(){const a=arguments;if(!S.help&&!CHAIN&&![...a].some(x=>x&&typeof x==="object"&&(x.onEnd||x.st)))return askHelp(()=>window[n].apply(null,a));return f.apply(this,a)}});
 applyHelp();
 </script>
 </body>
