@@ -56,6 +56,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .toggle input{width:48px;height:28px;accent-color:var(--accent)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.overlay.on{display:flex}
 .sheet{max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:24px 16px 32px;max-width:480px;width:100%}
+.imp{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px}.imp3{background:#B85C38;color:#fff}.imp2{background:#F2DCCB;color:#7A3A1E}
 </style>
 
 <div class="app">
@@ -1267,16 +1268,18 @@ function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Bool
       if(hq.includes(t))m=6;else if(ha.includes(t))m=4;else if(hr.includes(t))m=2;else if(hq.includes(st))m=3;else if(ha.includes(st))m=2;else if(hr.includes(st))m=1;
       if(!m){ok=false;break}sc+=m}
     if(ok)out.push([sc,i])});return out.sort((a,b)=>b[0]-a[0]).map(a=>a[1])}
-function libItem(i){const x=LIB[i];return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${esc(x[1])}</button>`}
+const IMP={};[0,2,4,5,10,11,12,13,18,20,27,28,29,37,49,53,59,60,64,70,71,73,77,80,81,85,90,91,92,95,97,100,109,112,138,157,204,243].forEach(i=>IMP[i]=3);[1,3,6,7,8,9,14,15,17,19,21,22,23,24,25,30,31,32,33,34,35,38,39,40,42,43,45,46,47,48,50,51,52,54,55,56,61,62,63,65,67,68,72,74,75,76,78,82,83,84,86,87,88,89,93,94,96,98,101,102,103,104,105,106,107,108,110,111,113,114,118,126,127,134,136,137,140,141,146,149,150,155,156,160,161,162,171,172,177,183,185,186,188,189,193,200,201,202,203,205,206,207,208,216,218,219,242,245,247,249,256,257,277,278,284,285,289].forEach(i=>{if(!IMP[i])IMP[i]=2});
+function impTag(i){const n=IMP[i]||1;return n===3?`<span class="imp imp3">⭐⭐⭐ 가장 많이 힘들어해요</span>`:n===2?`<span class="imp imp2">⭐⭐ 자주 물어봐요</span>`:""}
+function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${t?t+"<br>":""}${esc(x[1])}</button>`}
 function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
   const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
     const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;renderLib();window.scrollTo(0,0)});
-    const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
+    const tp=$("lib-top");tp&&(tp.onclick=()=>{LIBV.cat="top";renderLib();window.scrollTo(0,0)});const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
     libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():runCourse(t)})};
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
-    body.innerHTML=`<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
+    body.innerHTML=`${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:17px;line-height:1.6">${esc(x[2])}</p></div>
      <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요?</span><p style="margin-top:6px;line-height:1.8">${esc(x[3])}</p></div>
      <div class="card" style="margin-top:10px;background:#F4EFE6"><span class="small">🔬 과학적 근거</span><p style="margin-top:6px;line-height:1.85;font-size:15.5px;color:#2B211C">${esc(LIB_D[LIBV.open]||"")}</p></div>
@@ -1288,9 +1291,9 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
   if(q.trim()){const r=libSearch(q);$("lib-sub").textContent=r.length?`‘${q.trim()}’ 검색 결과 ${r.length}개 · 눌러서 읽어요`:"찾는 말이 없어요. 다른 단어로 검색해 보세요";
     body.innerHTML=r.length?r.slice(0,30).map(libItem).join(""):`<div class="card center" style="margin-top:12px"><p>예) 떨림 · 목소리 · 발음 · 면접 · 자신감</p></div>`;bind();return}
   if(!LIBV.cat){$("lib-sub").textContent="궁금한 걸 검색하거나, 아래 분류를 눌러요";
-    body.innerHTML=`<div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b><span>${LIB.filter(x=>x[0]===k).length}개 질문</span></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
-  const cc=LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
-  body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+LIB.map((x,i)=>x[0]===LIBV.cat?libItem(i):"").join("");bind()}
+    body.innerHTML=`<button class="btn" id="lib-top" style="margin-top:10px">⭐ 가장 많이 힘들어하는 질문 ${Object.values(IMP).filter(v=>v===3).length}개 먼저 보기</button><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b><span>${LIB.filter(x=>x[0]===k).length}개 질문</span></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
+  const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
+  body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]===3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
 function show(id){if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=TABS.includes(id);
@@ -3487,7 +3490,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v4.4 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v4.5 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
