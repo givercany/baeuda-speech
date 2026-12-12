@@ -146,6 +146,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card sos" id="h-soscard"></div>
   <div class="card" id="h-next" style="display:none"></div>
   <div class="card" id="h-q" style="display:none"></div>
+  <div class="card" id="h-rev" style="display:none"></div>
   <div class="card" id="h-my"></div>
   <div class="card" id="h-streak"></div>
   <p class="proto">기록은 이 기기에만 저장돼요</p>
@@ -1957,7 +1958,7 @@ function renderHomeQ(){const el=$("h-q"),i=todayQ();if(i<0){el.style.display="no
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
   el.style.display="";el.innerHTML=`<span class="tag">📚 오늘의 한 질문</span><h3 style="margin-top:8px;line-height:1.45">${esc(LIB[i][1])}</h3><p class="sub" style="margin-top:4px">${sc?esc(sc.n)+" 준비에 도움이 돼요. ":""}1분이면 읽어요.</p><button class="btn soft" id="h-qgo" style="margin-top:8px">답 보러 가기</button>`;
   $("h-qgo").onclick=()=>{S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.cat="";LIBV.open=i;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}}
-function renderHomeX(){const st=streakInfo();renderHomeQ();
+function renderHomeX(){const st=streakInfo();renderHomeQ();renderHomeRev();
   {const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
    $("h-soscard").innerHTML=sc?`<h3>곧 ${sc.icon} ${esc(sc.n)} 실전이에요?</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 내 처방 한 줄 30초</p><button class="btn" id="h-sos">실전 직전 2분</button>`
     :`<h3>발표·면접 직전이라면</h3><p class="sub" style="margin-top:4px">몸 1분 · 마음 30초 · 첫 문장 30초</p><button class="btn" id="h-sos">SOS 2분</button>`;
@@ -3428,10 +3429,31 @@ const PREQ_POOL={
 PREQ_POOL.g_stairs=PREQ_POOL.c_loud.slice(0,2);
 PREQ_POOL.s_talk=PREQ_POOL.c_pres;PREQ_POOL.s_interview=PREQ_POOL.c_interview;PREQ_POOL.s_meeting=PREQ_POOL.c_meeting;PREQ_POOL.s_firstmeet=PREQ_POOL.c_first;PREQ_POOL.s_daily=PREQ_POOL.c_family;
 let PREQ=null;
-function setPreq(key,warm){const pool=PREQ_POOL[key];PREQ=pool?{key,pool,warm:!!warm,used:false}:null}
+function setPreq(key,warm){const pool=PREQ_POOL[key];PREQ=pool?{key,pool,warm:!!warm,used:false}:null;if(PREQ)setTimeout(()=>{if(PREQ&&PREQ.key===key&&!$("ov").classList.contains("on")){const n=HELP()>=3?0:HELP()===1?2:1,it=revPick(key,n);if(it.length)revQuiz(it,"새 연습 시작")}},500)}
+/* 복습: 지난번 연습에서 푼 원리 문제를 다시 묻기 (새 연습 시작 · 홈 카드) */
+function qHistAdd(key,idxs){S.qHist=S.qHist||[];S.qHist.push({k:key,i:idxs[idxs.length-1],r:0});if(S.qHist.length>14)S.qHist=S.qHist.slice(-14);save()}
+function revPick(excl,n){const h=(S.qHist||[]).map((e,t)=>({e,t})).filter(x=>x.e.k!==excl&&PREQ_POOL[x.e.k]&&PREQ_POOL[x.e.k][x.e.i]);
+  h.sort((a,b)=>(a.e.r||0)-(b.e.r||0)||b.t-a.t);const out=[],seenK={};
+  for(const x of h){if(out.length>=n)break;if(seenK[x.e.k])continue;seenK[x.e.k]=1;out.push(x)}
+  return out}
+function revQuiz(picks,label){const items=picks.map(x=>PREQ_POOL[x.e.k][x.e.i]),N=items.length;let k=0,streak=0;
+  function ask(){const it=items[k],o=shuffle([[1,it[1]],[0,it[2]]]);
+    sheet(`<span class="tag">🔁 지난번 복습 · ${k+1} / ${N}</span>${N>1?`<div class="qdots">${items.map((x,i)=>`<i class="${i<k?"on":i===k?"now":""}"></i>`).join("")}</div>`:""}<h2 style="margin-top:10px">${esc(it[0])}</h2>
+     ${o.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="rv-fb"></div><button class="out" id="rv-skip">건너뛰기</button>`,()=>{
+      $("rv-skip").onclick=closeSheet;
+      document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{
+        if(b.dataset.r==="1"){streak++;picks[k].e.r=(picks[k].e.r||0)+1;save();document.querySelectorAll("#ov-body .opt").forEach(x=>x.disabled=true);b.classList.add("sel");$("rv-skip").style.display="none";
+          $("rv-fb").innerHTML=`<div class="fb ok"><b>${streak>=2?"기억하고 있어요! 🔥":"기억하고 있어요!"}</b><p>${esc(it[3])}</p></div><button class="btn" id="rv-n">${k<N-1?"다음 문제":label==="홈"?"복습 끝":"이제 새 연습 시작"}</button>`;
+          $("rv-n").onclick=()=>{k++;if(k<N)ask();else{closeSheet();if(label==="홈")renderHomeRev()}}}
+        else{streak=0;b.disabled=true;$("rv-fb").innerHTML=`<div class="fb no"><b>다시 떠올려 봐요</b><p>${esc(it[4])}</p><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.</p></div>`}})})}
+  ask()}
+function renderHomeRev(){const el=$("h-rev");if(!el)return;const p=revPick("",2);
+  if(!p.length){el.style.display="none";return}
+  el.style.display="";el.innerHTML=`<span class="tag">🔁 지난번 복습</span><h3 style="margin-top:8px">지난번에 배운 원리, 기억나요?</h3><p class="sub" style="margin-top:4px">클릭 ${p.length}문제 · 약 20초</p><button class="btn soft" id="h-revgo" style="margin-top:8px">복습하기</button>`;
+  $("h-revgo").onclick=()=>revQuiz(revPick("",2),"홈")}
 /* 말하기 시작 직전(첫 녹음 화면)에 시트로 퀴즈. 처음 하는 연습 3개 · 해 본 연습 1개 · SOS·1분 루틴은 생략 */
 function preQuiz(P){S.qSeen=S.qSeen||{};const seen=S.qSeen[P.key]||0;S.qSeen[P.key]=seen+1;save();
-  const items=seen||HELP()>=2?[P.pool[seen%P.pool.length]]:P.pool.slice(0,3),N=items.length;let k=0,streak=0;
+  const idxs=seen||HELP()>=2?[seen%P.pool.length]:P.pool.slice(0,3).map((x,i)=>i),items=idxs.map(i=>P.pool[i]),N=items.length;qHistAdd(P.key,idxs);let k=0,streak=0;
   function warm(){sheet(`<span class="tag">말하기 전에 · 몸 먼저</span><h2 style="margin-top:10px">숨 길게 내쉬기 3번</h2><p class="sub" style="margin-top:6px">코로 4초 마시고, 입으로 6초 길게. 어깨는 툭 내려놓아요.</p><div class="timer" id="pq-t">20</div><button class="btn" id="pq-w">풀었어요</button>`,()=>{
     let end=performance.now()+20000;const tm=setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);if(!$("pq-t")){clearInterval(tm);return}$("pq-t").textContent=Math.max(0,r);if(r<=0)clearInterval(tm)},250);
     $("pq-w").onclick=()=>{clearInterval(tm);ask()}})}
@@ -4002,7 +4024,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.1 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.2 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
