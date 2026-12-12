@@ -1132,7 +1132,16 @@ const LIB_X=[
 ];
 
 LIB_CATS.unshift(["esteem","🪞","자존감"],["phon","🧪","발성·발음 원리(음성학)"]);LIB_X.forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
+{const RM={100:"intro",101:"intro",102:"ends",103:"loud",104:"first",105:"cowork",106:"pres",107:"intro",108:"ends",109:"sos",110:"intro",111:"cowork",112:"sos",113:"pres",117:"express"};Object.keys(RM).forEach(i=>{if(LIB[i])LIB[i][5]=RM[i]})}
+const REVIEW=location.protocol==="file:"||/[?&](review|test)\b/.test(location.search);
 var LIBV={cat:"",open:-1,more:0,why:0};
+function libGoal(k){if(k==="sos")return `<p class="small" style="margin:6px 2px">이 연습 · 약 2분 · 목표: 숨 먼저, 첫 문장 하나</p>`;const c=COURSES.find(x=>x.k===k);return c?`<p class="small" style="margin:6px 2px">이 연습 · 약 ${c.min}분 · 목표: ${esc(c.goal)}</p>`:""}
+function libRevCard(i){S.libRev=S.libRev||{};const r=S.libRev[i]||{};return `<div class="card" style="margin-top:10px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 (고객에게는 안 보여요)</span><div class="row" style="margin-top:8px"><button class="btn ${r.s==="ok"?"":"soft"}" id="rv-ok">✅ 이대로 좋아요</button><button class="btn ${r.s==="fix"?"":"soft"}" id="rv-fix">✏️ 수정 필요</button></div>${r.s==="fix"?`<textarea id="rv-memo" rows="3" style="width:100%;margin-top:8px;font-size:16px;padding:8px;border:1.5px solid #B85C38;border-radius:10px" placeholder="어떻게 고칠까요?">${esc(r.m||"")}</textarea>`:""}<p class="small" style="margin-top:6px">${r.s==="ok"?"검수 완료":r.s==="fix"?"수정 요청 저장됨":"아직 검수 전"}</p></div>`}
+function libRevBind(){const i=LIBV.open;S.libRev=S.libRev||{};const ok=$("rv-ok"),fx=$("rv-fix"),mm=$("rv-memo");
+  ok&&(ok.onclick=()=>{S.libRev[i]={s:"ok"};save();renderLib()});fx&&(fx.onclick=()=>{S.libRev[i]={s:"fix",m:(S.libRev[i]||{}).m||""};save();renderLib()});
+  mm&&(mm.oninput=()=>{S.libRev[i]={s:"fix",m:mm.value};save()})}
+function libRevSummary(){S.libRev=S.libRev||{};const e=Object.entries(S.libRev),ok=e.filter(x=>x[1].s==="ok").length,fx=e.filter(x=>x[1].s==="fix");
+  return {ok,fix:fx.length,txt:fx.map(([i,v])=>`#${+i+1} ${LIB[i][1]}\n→ ${v.m||"(메모 없음)"}`).join("\n\n")}}
 function libCourseName(k){if(k==="sos")return "긴장 풀기 2분";const c=COURSES.find(x=>x.k===k);return c?c.name:""}
 function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!toks.length)return [];
   const out=[];LIB.forEach((x,i)=>{let sc=0,ok=true;const hq=x[1].toLowerCase(),ha=x[2].toLowerCase(),hr=(x[3]+" "+x[4]+" "+(LIB_CATS.find(c=>c[0]===x[0])||[0,0,""])[2]).toLowerCase();
@@ -1147,7 +1156,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
     const wy=$("lib-why");wy&&(wy.onclick=()=>{LIBV.why=1;renderLib()});const mo=$("lib-more");mo&&(mo.onclick=()=>{LIBV.more=1;renderLib()});const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;renderLib();window.scrollTo(0,0)});
     const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
-    const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():runCourse(t)})};
+    libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():runCourse(t)})};
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
     const hp=HELP(),sent=x[3].split(/(?<=\.)\s+/),shortW=sent.slice(0,2).join(" "),restW=sent.slice(2).join(" "),showWhy=hp===1||LIBV.why;
     body.innerHTML=`<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
@@ -1156,12 +1165,13 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;
      ${exBox(x[4].split("|").map((h,n)=>`${n+1}. ${esc(h)}`).join("<br>"),"이렇게 해 보세요",1)}
      ${!showWhy?`<button class="btn soft" id="lib-why" style="margin-top:10px">🧠 왜 그럴까요? 보기</button>`:LIBV.more?`<div class="card" style="margin-top:10px;background:#F4EFE6"><span class="small">🔬 과학으로 더 자세히</span><p style="margin-top:6px;line-height:1.85;font-size:15.5px;color:#2B211C">${esc((restW?restW+" ":"")+(LIB_D[LIBV.open]||""))}</p></div>`:`<button class="btn soft" id="lib-more" style="margin-top:10px">🔬 과학으로 더 자세히 보기</button>`}
      <p class="guide">👇 바로 연습해 보려면 오른쪽 버튼, 목록으로 돌아가려면 왼쪽 버튼을 눌러요.</p>
+     ${libGoal(t)}${REVIEW?libRevCard(LIBV.open):""}
      <div class="row"><button class="btn" id="lib-back">← 목록</button><button class="btn" id="lib-go">${esc(nm)} ▶</button></div>`;bind();return}
   inp.style.display="";$("lib-sub").style.display="";
   if(q.trim()){const r=libSearch(q);$("lib-sub").textContent=r.length?`‘${q.trim()}’ 검색 결과 ${r.length}개 · 눌러서 읽어요`:"찾는 말이 없어요. 다른 단어로 검색해 보세요";
     body.innerHTML=r.length?r.slice(0,30).map(libItem).join(""):`<div class="card center" style="margin-top:12px"><p>예) 떨림 · 목소리 · 발음 · 면접 · 자신감</p></div>`;bind();return}
   if(!LIBV.cat){$("lib-sub").textContent="궁금한 걸 검색하거나, 아래 분류를 눌러요";
-    body.innerHTML=`<div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b><span>${LIB.filter(x=>x[0]===k).length}개 질문</span></button>`).join("")}</div>${helpChips(renderLib)}`;bind();return}
+    body.innerHTML=`<div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b><span>${LIB.filter(x=>x[0]===k).length}개 질문</span></button>`).join("")}</div>${helpChips(renderLib)}${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
   const cc=LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
   body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+LIB.map((x,i)=>x[0]===LIBV.cat?libItem(i):"").join("");bind()}
 
@@ -3360,7 +3370,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v4.2 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v4.3 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
