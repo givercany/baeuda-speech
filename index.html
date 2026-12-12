@@ -3432,7 +3432,8 @@ let PREQ=null;
 function setPreq(key,warm){const pool=PREQ_POOL[key];PREQ=pool?{key,pool,warm:!!warm,used:false}:null;if(PREQ)setTimeout(()=>{if(PREQ&&PREQ.key===key&&!$("ov").classList.contains("on")){const n=HELP()>=3?0:HELP()===1?2:1,it=revPick(key,n);if(it.length)revQuiz(it,"새 연습 시작")}},500)}
 /* 복습: 지난번 연습에서 푼 원리 문제를 다시 묻기 (새 연습 시작 · 홈 카드) */
 function qHistAdd(key,idxs){S.qHist=S.qHist||[];S.qHist.push({k:key,i:idxs[idxs.length-1],r:0});if(S.qHist.length>14)S.qHist=S.qHist.slice(-14);save()}
-function revPick(excl,n){const h=(S.qHist||[]).map((e,t)=>({e,t})).filter(x=>x.e.k!==excl&&PREQ_POOL[x.e.k]&&PREQ_POOL[x.e.k][x.e.i]);
+function qHistFill(){if(S.qHist&&S.qHist.length)return;S.qHist=[];Object.keys(S.qSeen||{}).forEach(k=>{const c=S.qSeen[k]||0,pl=PREQ_POOL[k];if(c>0&&pl)S.qHist.push({k,i:(c-1)%pl.length,r:0})});if(S.qHist.length)save()}
+function revPick(excl,n){qHistFill();const h=(S.qHist||[]).map((e,t)=>({e,t})).filter(x=>x.e.k!==excl&&PREQ_POOL[x.e.k]&&PREQ_POOL[x.e.k][x.e.i]);
   h.sort((a,b)=>(a.e.r||0)-(b.e.r||0)||b.t-a.t);const out=[],seenK={};
   for(const x of h){if(out.length>=n)break;if(seenK[x.e.k])continue;seenK[x.e.k]=1;out.push(x)}
   return out}
@@ -4024,7 +4025,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v5.2 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v5.3 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
