@@ -1270,7 +1270,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v9.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v9.1 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1826,7 +1826,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
      ${exBox((LIB_M[LIBV.open]||x[4]).split("|").map((h,n)=>`${n+1}. ${esc(h)}`).join("<br>"),"이렇게 해 보세요",1)}
      <p class="guide">👇 알았다면 이제 몸으로 해 봐요. 오른쪽 버튼을 누르면 바로 연습이 시작돼요.</p>
      ${libGoal(t)}${REVIEW?libRevCard(LIBV.open):""}
-     <div class="row"><button class="btn" id="lib-back">← 목록</button><button class="btn" id="lib-go">🏋 바로 해 보기 · ${esc(nm)}</button></div>`;bind();return}
+     <div class="row"><button class="btn" id="lib-back">← 목록</button><button class="btn" id="lib-go">🏋 바로 해 보기</button></div>`;bind();return}
   inp.style.display="";$("lib-sub").style.display="";
   if(q.trim()){const r=libSearch(q);$("lib-sub").textContent=r.length?`‘${q.trim()}’ 검색 결과 ${r.length}개 · 눌러서 읽어요`:"찾는 말이 없어요. 다른 단어로 검색해 보세요";
     body.innerHTML=r.length?r.slice(0,30).map(libItem).join(""):`<div class="card center" style="margin-top:12px"><p>예) 떨림 · 목소리 · 발음 · 면접 · 자신감</p></div>`;bind();return}
@@ -3621,7 +3621,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v9.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v9.1): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -3954,7 +3954,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v9.0) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v9.1) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4607,7 +4607,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v9.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v9.1 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
