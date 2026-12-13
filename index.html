@@ -47,7 +47,7 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .proto{font-size:12px;color:var(--sub);text-align:left;margin-top:24px}
 input[type=text]{width:100%;min-height:52px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font:inherit;background:var(--surface);color:var(--text);margin-top:8px}
 #s-run{text-align:center}#s-run .big,#s-run .center,#s-run .sub,#s-run .small,#s-run .card,#s-run .keyline,#s-run h2,#s-run h3,#s-run p{text-align:center!important}#s-run .opt,#s-run .check{text-align:center;justify-content:center}#s-run .card{align-items:center}
-.todo{margin:14px 0 4px}.todo p{margin:10px 0!important;font-size:17px;line-height:1.5;word-break:keep-all}.todo b{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;margin-right:8px;vertical-align:middle}.todo .win{background:#F2DCCB;border-radius:14px;padding:10px 12px;font-weight:700;color:#7A3A1E}
+.fcard{margin-top:10px;border:2px solid var(--accent);text-align:center}.fcard .big{text-align:center;color:var(--accent);font-size:21px}.fcard u2{font-weight:700;text-decoration:none}.fuse{background:#F2E9DC;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px;text-align:center}.todo{margin:14px 0 4px}.todo p{margin:10px 0!important;font-size:17px;line-height:1.5;word-break:keep-all}.todo b{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;margin-right:8px;vertical-align:middle}.todo .win{background:#F2DCCB;border-radius:14px;padding:10px 12px;font-weight:700;color:#7A3A1E}
 #lib-q{min-height:60px;border:2.5px solid #B85C38;border-radius:16px;padding:0 16px 0 52px;font-size:17px;font-weight:600;background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23B85C38' stroke-width='2.6' stroke-linecap='round'><circle cx='10.5' cy='10.5' r='6.5'/><path d='M15.5 15.5L21 21'/></svg>") no-repeat 16px center;box-shadow:0 4px 14px rgba(184,92,56,.22);margin-top:12px}
 #lib-q::placeholder{color:#9a6a55;font-weight:600}
 #lib-q:focus{outline:none;box-shadow:0 0 0 4px rgba(184,92,56,.25)}
@@ -1276,7 +1276,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v10.9 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v11.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1817,6 +1817,41 @@ function wSec(t){return t.split("\n\n").map(p=>{if(p.startsWith("■ ")){const a
   return `<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(p)}</p>`;
   return `<div style="margin-top:14px"><span class="tag">${esc(m[1])}</span>${m[1]==="예시"?`<div class="ex" style="margin-top:8px;white-space:pre-line">${esc(m[2]).replace(/ 후\)/g,"\n후)")}</div>`:`<p style="margin-top:8px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(m[2])}</p>`}</div>`}).join("")}
 function impTag(i){const n=IMP[i]||1;return n===3?`<span class="imp imp3">⭐⭐⭐ 가장 많이 힘들어해요</span>`:n===2?`<span class="imp imp2">⭐⭐ 자주 물어봐요</span>`:""}
+const FORM={
+ body:{n:"몸·목 컨디션 공식",l:"풀기 → 세우기 → 열기",w:"긴장하면 어깨·턱·목 근육이 굳고 숨이 얕아져서 소리가 막혀요. 굳은 곳을 먼저 풀면 목소리가 편해져요.",
+  s:[["풀기 · 30초","어깨를 귀까지 올렸다 툭 내려요 3번. 턱을 툭 떨어뜨리고 양 볼을 10초 문질러요."],["세우기 · 30초","발을 어깨너비로, 무릎은 살짝 풀어요. 턱을 살짝 당겨 귀가 어깨 위에 오게 해요."],["열기 · 1분","4초 마시고 6초 내쉬기 3번. 낮게 “음~” 허밍 20초. 물 한 모금 마셔요."]],
+  u:["발표 직전 → 자리에서 1·2단계만 30초","아침 첫 통화 → 3단계 허밍부터","오래 말한 뒤 → 풀기 + 물 한 모금"],go:"bodycond"},
+ tense:{n:"긴장 공식",l:"숨 → 이름 붙이기 → 첫 문장",w:"긴장은 몸이 위험하다고 착각해서 심장과 숨이 빨라지는 반응이에요. 숨을 길게 내쉬면 몸이 진정 쪽으로 기운다고 알려져 있어요.",
+  s:[["숨 · 30초","4초 코로 마시고 6초 입으로 내쉬기를 3번 해요."],["이름 붙이기 · 10초","속으로 “나 지금 긴장했구나” 한 번 말해요."],["첫 문장 · 10초","준비한 첫 문장 한 줄을 작게 소리 내어 말해요."]],
+  u:["발표 시작 전","면접 대기실","전화 걸기 직전"],go:"pres"},
+ mind:{n:"마음 공식",l:"사실 → 친구 말 → 작은 행동",w:"자책은 같은 장면을 계속 되감게 해요. 친구에게 하듯 나에게 말하면 자책이 줄고 다음 행동이 쉬워진다고 알려져 있어요.",
+  s:[["사실 한 줄","일어난 일만 적어요. 예: 발표에서 숫자를 틀렸다."],["친구 말로 바꾸기","친구가 같은 일을 겪었다면 해 줄 말을 나에게 해요. 예: 그래도 끝까지 했잖아."],["작은 행동 하나","다음에 할 일을 한 줄로 정해요. 예: 숫자는 슬라이드에 적어 둔다."]],
+  u:["발표를 망친 날","면접에서 떨어진 뒤","말실수한 뒤"],go:"selftalk"},
+ talk:{n:"대화 공식",l:"되받기 → 내 말 한 문장 → 질문",w:"사람은 내 말을 들어 줬다고 느낄 때 마음을 열어요. 상대 단어를 되받으면 ‘듣고 있어요’라는 신호가 돼요.",
+  s:[["되받기","상대 말 중 단어 하나를 그대로 말해요. 예: “등산이요?”"],["내 말 한 문장","공통점이나 느낌을 한 문장으로 말해요. 예: “저도 지난달에 갔어요.”"],["질문 하나","상대에게 넘겨요. 예: “어디가 제일 좋았어요?”"]],
+  u:["처음 만난 사람과","가족과 (“많이 힘드셨구나” 먼저)","직장 동료와 점심 때"],go:"first"},
+ stage:{n:"발표 공식",l:"훅 → 이유 3개 이하 → 마무리",w:"듣는 사람이 한 번에 붙잡을 수 있는 건 3~4덩어리 정도라고 알려져 있어요. 그래서 이유는 3개 이하로 줄여요.",
+  s:[["훅 · 10초","질문이나 숫자로 시작해요. 예: “오늘 딱 하나만 가져가세요.”"],["본론","이유를 3개 이하로, “첫째·둘째·셋째” 번호를 붙여요."],["마무리","한 줄 요약 + 오늘 해 볼 행동 하나 + 감사 인사로 끝내요."]],
+  u:["팀 발표","강의 시작","건배사 (인사 → 덕담 → 구호)"],go:"pres"},
+ logic:{n:"정리 공식 (PREP)",l:"결론 → 이유 → 예시 → 결론",w:"말이 막히는 건 무엇부터 꺼낼지 순서가 없어서예요. 순서가 정해지면 긴장도 같이 줄어요.",
+  s:[["결론 한 문장 먼저","예: “점심은 국밥이요.”"],["이유 하나 + 예시 하나","예: “15분이면 돼요. 어제도 먹었는데 든든했어요.”"],["결론 한 번 더","예: “그래서 국밥이요.”"]],
+  u:["회의에서 의견 말할 때","면접 답변","갑자기 질문받을 때 (“좋은 질문이에요, 정리해서 말씀드릴게요”)"],go:"prep"},
+ voice:{n:"목소리 공식",l:"숨 → 멀리 → 끝까지",w:"소리는 숨 위에 얹혀요. 목에 힘을 주면 소리가 갈라지고 작아져요. 크게가 아니라 멀리 보내면 소리가 커져요.",
+  s:[["숨","말하기 전에 배에 손을 얹고 코로 숨을 마셔요."],["멀리","3미터 앞 사람에게 보내듯 말해요. 소리를 지르는 게 아니에요."],["끝까지","문장 끝 두 글자를 또박또박 말하고, 문장 사이에 1초 쉬어요."]],
+  u:["회의에서 의견 말할 때","마이크 없는 강의","전화 통화"],go:"loud"},
+ pron:{n:"발음 공식",l:"입 풀기 → 천천히 정확히 → 보통 속도",w:"뇌는 반복한 동작을 그대로 굳혀요. 천천히 정확하게 시작해야 정확한 동작이 굳어요.",
+  s:[["입 풀기 · 1분","입술 “부르르”, 혀로 양 볼 번갈아 밀기 10번, “가나다라” 천천히 말해요."],["천천히 정확히","어려운 문장을 글자마다 또박또박 3번 말해요."],["보통 속도","같은 문장을 평소 속도로 3번 말하고, 녹음해서 들어 봐요."]],
+  u:["내 이름·자기소개","어려운 외래어","전화로 번호 읽을 때"],go:"pron"},
+ interview:{n:"면접 공식",l:"결론 → 근거 하나(숫자) → 연결 한 줄",w:"면접관은 완벽함보다 답의 순서와 근거를 봐요. 결론을 먼저 말하면 듣는 사람이 따라오기 쉬워요.",
+  s:[["결론 한 문장","예: “강점은 끝까지 하는 힘입니다.”"],["근거 하나 + 숫자","예: “3개월 프로젝트를 혼자 마무리했어요.”"],["연결 한 줄","예: “이 힘을 이 일에 쓰겠습니다.”"]],
+  u:["강점·약점 질문","모르는 질문 (“잠시 생각해 보겠습니다” 2초 쉬고 결론부터)","압박 질문 (“맞습니다. 그래서 ~을 빠르게 익혀 왔습니다.”)"],go:"interview"},
+ work:{n:"직장 공식",l:"결론 → 현황(숫자) → 요청",w:"일하는 자리에서는 듣는 사람이 ‘그래서 뭘 하면 되는지’를 가장 궁금해해요. 요청을 마지막에 분명히 말해요.",
+  s:[["결론 한 문장","예: “일정은 일주일 미루는 게 좋겠습니다.”"],["현황을 숫자로","예: “현재 진행률은 70%입니다.”"],["요청 한 문장","예: “금요일까지 확인 부탁드립니다.”"]],
+  u:["상사에게 보고","부탁 (“금요일까지 표 하나만 봐 줄 수 있어요? 월요일 보고라서요.”)","거절 (“이번 주는 어려워요. 대신 다음 주 화요일은 돼요.”)"],go:"meeting"},
+ love:{n:"서운함 공식",l:"사실 → 내 마음 → 부탁",w:"“너는 왜”로 시작하면 상대는 방어부터 해요. 있었던 일과 내 마음을 말하면 대화가 이어져요.",
+  s:[["사실","있었던 일만 말해요. 예: “연락이 없었을 때”"],["내 마음","‘나는’으로 말해요. 예: “나는 서운했어.”"],["부탁","원하는 행동을 말해요. 예: “다음엔 늦으면 한 줄만 보내 줄래?”"]],
+  u:["서운할 때","상대가 화났을 때 (먼저 숨을 6초 내쉬고 “많이 속상했구나”)","고마움을 전할 때 (“덕분에 ~했어”)"],go:"couple"}};
+function formCard(c){const f=FORM[c];if(!f)return "";return `<div class="card fcard"><span class="tag">📐 ${esc(f.n)}</span><p class="big">${esc(f.l)}</p><p class="sub">${esc(f.w)}</p><div class="todo">${f.s.map((x,i)=>`<p><b>${i+1}</b><u2>${esc(x[0])}</u2><br><span class="small">${esc(x[1])}</span></p>`).join("")}</div><p class="small" style="margin-top:10px">이럴 때 쓰세요</p>${f.u.map(x=>`<p class="fuse">${esc(x)}</p>`).join("")}<button class="btn" id="form-go" data-c="${f.go}">이 공식으로 연습하기</button></div>`}
 function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
 function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
@@ -1824,7 +1859,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
     const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;renderLib();window.scrollTo(0,0)});
     const tp=$("lib-top");tp&&(tp.onclick=()=>{LIBV.cat="top";renderLib();window.scrollTo(0,0)});const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
-    libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
+    const fg=$("form-go");fg&&(fg.onclick=()=>{const t=fg.dataset.c;COURSES.find(x=>x.k===t)?runCourse(t):openPrac(t)});libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:17px;line-height:1.6">${esc(x[2])}</p></div>
@@ -1840,7 +1875,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
     const TQ=[[0,"왜 사람들 앞에서 떨릴까요?"],[64,"왜 말이 꼬이고 웅얼거릴까요?"],[49,"왜 목소리가 작아질까요?"],[33,"왜 내 말투가 오해받을까요?"]];
     body.innerHTML=`<h3 style="margin-top:8px;text-align:center">지금 가장 궁금한 건?</h3><div id="lib-tq">${TQ.map(t=>`<button class="subchip" data-i="${t[0]}" style="display:block;width:100%;margin-top:8px"><b>${esc(t[1])}</b><span>읽는 데 1분</span></button>`).join("")}</div><h3 style="margin-top:20px;text-align:center">⭐ 가장 힘든 질문부터</h3><button class="btn ghost" id="lib-top" style="margin-top:8px">가장 많이 힘들어하는 질문 먼저 보기</button><h3 style="margin-top:20px;text-align:center">분류로 찾기</h3><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;document.querySelectorAll("#lib-tq .subchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.open=i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
   const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
-  body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]===3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
+  body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+(LIBV.cat!=="top"?formCard(LIBV.cat):"")+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]===3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
 function show(id){if(typeof TABS!=="undefined"&&TABS.includes(id))LASTK="";if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=TABS.includes(id);
@@ -3396,8 +3431,9 @@ const COURSES=[
  {g:"tone",k:"mono",icon:"🎲",name:"단조로운 말투",sub:"감정 바꾸기 → 역할 바꾸기",min:8,goal:"같은 말을 다르게",steps:[{warm:"voice"},{p:"dice"},{p:"role"}]},
  {g:"tone",k:"express",icon:"🌈",name:"표현력",sub:"역할 → 상황 연기",min:8,goal:"말에 그림과 온도 넣기",steps:[{warm:"voice"},{p:"role"},{p:"scene"}]},
  {g:"tone",k:"emotion",icon:"💗",name:"감정 전달",sub:"감정 주사위 → 속마음",min:8,goal:"내 마음이 목소리에 실리게",steps:[{warm:"calm"},{p:"dice"},{p:"sub"}]},
- {g:"tone",k:"misread",icon:"🙇",name:"오해받는 말투",sub:"속마음 → 상황 연기",min:8,goal:"말끝과 표정까지 내 마음과 같게",steps:[{warm:"calm"},{p:"sub"},{p:"scene"}]}];
-const COURSE_KEYS={pres:"떨려도 첫 문장만 끝까지 가면, 나머지는 따라온다.",interview:"면접 답은 결론 먼저, 이유는 하나.",meeting:"회의에서는 첫 문장에 내 의견 하나.",intro:"이름 뒤 1초, 그리고 나를 기억할 한 가지.",
+ {g:"tone",k:"misread",icon:"🙇",name:"오해받는 말투",sub:"속마음 → 상황 연기",min:8,goal:"말끝과 표정까지 내 마음과 같게",steps:[{warm:"calm"},{p:"sub"},{p:"scene"}]},
+ {g:"voice",k:"bodycond",icon:"🧍",name:"몸·목 컨디션",sub:"풀기 → 세우기 → 열기",min:9,goal:"풀고, 세우고, 열고 말하기",steps:[{warm:"calm"},{p:"posture"},{p:"throat"}]}];
+const COURSE_KEYS={bodycond:"몸을 풀고, 세우고, 목을 열면 소리가 편하게 나온다.",pres:"떨려도 첫 문장만 끝까지 가면, 나머지는 따라온다.",interview:"면접 답은 결론 먼저, 이유는 하나.",meeting:"회의에서는 첫 문장에 내 의견 하나.",intro:"이름 뒤 1초, 그리고 나를 기억할 한 가지.",
  first:"상대 단어 하나를 잡아 질문하면 대화는 이어진다.",couple:"“너는 왜” 대신 “나는 ~할 때 서운했어. 다음엔 ~해 줄래?”",family:"가족에겐 같은 편이 되어 주는 게 먼저다.",cowork:"부탁은 무엇을·언제까지·왜, 거절은 대신 되는 것 하나와 함께.",
  loud:"크게가 아니라 멀리 보내면 소리가 커진다.",pron:"입이 게으르면 말이 뭉개진다.",fast:"빠르기는 쉼표에서 한 박자로 조절한다.",ends:"한국어는 끝에 뜻이 있다. 마지막 글자까지.",
  mono:"감정을 바꾸면 같은 말도 다른 말이 된다.",express:"말에 상황을 그리면 듣는 사람이 따라온다.",emotion:"속마음을 먼저 정하면 목소리가 따라간다.",misread:"오해는 말보다 말끝과 표정에서 생긴다. 끝을 부드럽게."};
@@ -3539,9 +3575,9 @@ function runWarm(kind,next){show("s-run");STAGE_SET={secs:[["몸 먼저",0,100]]
   stage("몸 먼저 · 숨",10);
   motion({title:"몸 먼저: 숨 길게",desc:"말하기 전에 몸부터 풀어요. 원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,onNext:()=>{stage("몸 먼저 · 어깨",70);
     timed({title:"어깨 툭",sec:10,body:`<p class="big">어깨를 귀까지 올렸다가<br>숨을 내쉬며 툭.</p><p class="sub" style="margin-top:10px">2번 해요. 몸이 내려가면 목소리도 편해져요.</p>`,onNext:next})}})}
-const STEPD=st=>st.warm?"숨을 길게 내쉬며 몸을 풀어요":st.sim?"실제처럼 질문에 답해 봐요":({sos:"숨을 내쉬며 몸을 풀어요",stairs:"소리를 1m → 3m → 10m 멀리 보내 봐요",scene:"폰 상대역과 대화하듯 주고받아요",role:"다른 사람이 된 것처럼 같은 문장을 말해요",first:"첫 문장 하나를 끝까지 말해요",prep:"결론부터 짧게 말해요",metoo:"상대 말에 ‘나도요’ 하고 질문으로 이어 가요",sub:"같은 문장을 속마음만 바꿔 말해요",dice:"주사위가 정한 감정으로 같은 말을 해요",ends:"문장 끝 글자까지 또박또박 말해요",pron:"입을 크게 벌려 또박또박 말해요",pace:"쉼표에서 한 박자 쉬며 말해요",tag:"외운 내용을 이름표로 나눠 기억해요"}[st.p]||"소리 내어 말하며 연습해요");
+const STEPD=st=>st.warm?"숨을 길게 내쉬며 몸을 풀어요":st.sim?"실제처럼 질문에 답해 봐요":({sos:"숨을 내쉬며 몸을 풀어요",stairs:"소리를 1m → 3m → 10m 멀리 보내 봐요",scene:"폰 상대역과 대화하듯 주고받아요",role:"다른 사람이 된 것처럼 같은 문장을 말해요",first:"첫 문장 하나를 끝까지 말해요",prep:"결론부터 짧게 말해요",metoo:"상대 말에 ‘나도요’ 하고 질문으로 이어 가요",sub:"같은 문장을 속마음만 바꿔 말해요",dice:"주사위가 정한 감정으로 같은 말을 해요",ends:"문장 끝 글자까지 또박또박 말해요",pron:"입을 크게 벌려 또박또박 말해요",pace:"쉼표에서 한 박자 쉬며 말해요",tag:"외운 내용을 이름표로 나눠 기억해요"}[st.p]||(()=>{const x=PRAC.find(y=>y.k===st.p);return x&&x.how&&x.how[0]?x.how[0]:"소리 내어 말하며 연습해요"})());
 const stepName=st=>st.p==="sos"?"숨 풀기 2분":st.warm?(st.warm==="voice"?"몸·입 풀기 1분":"몸 먼저: 숨·어깨 1분"):st.sim?st.n:PRAC.find(x=>x.k===st.p).name;
-const P_PROB={tag:"외운 내용이 말하다 보면 까맣게 지워져요",sos:"발표·면접 직전인데 긴장이 너무 돼요",pres:"발표 때 떨려서 머리가 하얘져요",interview:"면접 질문에 말이 길어지고 막혀요",meeting:"회의에서 하고 싶은 말을 길게 헤매요",intro:"자기소개가 어색하고 기억에 안 남아요",first:"처음 만난 사람과 대화가 뚝뚝 끊겨요",couple:"가까운 사람에게 서운함을 말하기 어려워요",family:"가족과 말하면 자꾸 다투게 돼요",cowork:"동료에게 부탁·거절하기가 어려워요",loud:"목소리가 작아서 자꾸 다시 말해 달라고 해요",pron:"발음이 뭉개져서 못 알아듣는다고 해요",fast:"말이 너무 빨라서 상대가 못 따라와요",ends:"말끝이 흐려져서 자신 없어 보여요",mono:"내 말투가 밋밋하고 재미없게 들려요",express:"표현이 딱딱해서 감정이 안 전해져요",emotion:"마음은 있는데 감정이 전달이 안 돼요",misread:"그런 뜻이 아닌데 말투 때문에 오해받아요"};
+const P_PROB={bodycond:"몸이 굳고 목이 조여요",tag:"외운 내용이 말하다 보면 까맣게 지워져요",sos:"발표·면접 직전인데 긴장이 너무 돼요",pres:"발표 때 떨려서 머리가 하얘져요",interview:"면접 질문에 말이 길어지고 막혀요",meeting:"회의에서 하고 싶은 말을 길게 헤매요",intro:"자기소개가 어색하고 기억에 안 남아요",first:"처음 만난 사람과 대화가 뚝뚝 끊겨요",couple:"가까운 사람에게 서운함을 말하기 어려워요",family:"가족과 말하면 자꾸 다투게 돼요",cowork:"동료에게 부탁·거절하기가 어려워요",loud:"목소리가 작아서 자꾸 다시 말해 달라고 해요",pron:"발음이 뭉개져서 못 알아듣는다고 해요",fast:"말이 너무 빨라서 상대가 못 따라와요",ends:"말끝이 흐려져서 자신 없어 보여요",mono:"내 말투가 밋밋하고 재미없게 들려요",express:"표현이 딱딱해서 감정이 안 전해져요",emotion:"마음은 있는데 감정이 전달이 안 돼요",misread:"그런 뜻이 아닌데 말투 때문에 오해받아요"};
 const P_CH=[["🎤","말하기 직전","sos"],["😰","떨려요","pres"],["💼","면접","interview"],["💬","대화가 어려워요","first"],["🔊","목소리가 작아요","loud"],["🗣","발음이 뭉개져요","pron"],["🎭","말투가 오해돼요","misread"],["🙋","자기소개","intro"],["🏷","외운 내용이 안 떠올라요","tag"]];
 function renderCourses(){const rest=COURSES.filter(c=>!P_CH.some(x=>x[2]===c.k));
   $("p-course").innerHTML=`<button class="ctab my" data-c="my"><b>🎯 내 상황 맞춤 연습</b><span>상황 고르기 → 힘든 부분 찾기 → 연습하기</span></button>`+
@@ -3676,7 +3712,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v10.9): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v11.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4009,7 +4045,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v10.9) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v11.0) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4662,7 +4698,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v10.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v11.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
