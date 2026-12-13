@@ -152,25 +152,17 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <h1>연습실</h1>
   <div class="card" id="h-lib" style="display:none"></div>
   <div class="card" id="h-next" style="display:none"></div>
-  <button class="ctab" id="p-sos" style="width:100%;margin-top:8px"><b>🎤 말하기 직전</b><span>2분 · 숨 먼저 → 첫 문장까지</span></button>
-  <div class="row3" style="margin-top:10px">
-   <button class="pcard" id="p-fix"><b>🧩 내 고민 풀기</b><span>고민을 고르면 맞는 연습이 바로 열려요</span></button>
-   <div id="p-fixbox" style="display:none">
-    <div class="chips" id="p-chips" style="margin-top:0"></div>
-    <input type="text" id="p-q" placeholder="어떤 점이 힘드세요? 예: 면접, 거절, 발음" autocomplete="off">
-    <div class="chips" id="p-ex" style="margin-top:8px"></div>
-    <div id="p-res"></div>
-   </div>
-   <button class="pcard" id="p-real"><b>🎭 실전처럼 연습</b><span>상대가 묻고 내가 답해요 · 면접 7일 · 발표 D-3</span></button>
-   <div id="p-realbox" style="display:none">
-    <button class="btn ghost" id="p-sim">🎭 실전 시뮬레이션</button>
-    <button class="btn ghost" id="p-pack">📅 단기 팩 (면접 · 발표 · 자기소개)</button>
-   </div>
-  </div>
+  <div class="card" id="p-today" style="margin-top:8px"></div>
+  <h3 style="margin-top:20px">지금 어떤 상황이에요?</h3>
+  <div class="subs" id="p-chips" style="margin-top:8px;padding:0;border:0;background:none"></div>
+  <input type="text" id="p-q" placeholder="찾는 게 없나요? 예: 거절, 회의, 말끝" autocomplete="off">
+  <div id="p-res"></div>
   <button class="btn ghost" id="p-more" style="margin-top:16px">더 많은 연습 보기 ▾</button>
   <div id="p-morebox" style="display:none">
-  <h3 style="margin-top:16px">전체 코스</h3>
-  <div class="ctabs" id="p-course"></div>
+  <h3 style="margin-top:16px">실전 · 다른 코스</h3>
+  <div class="row3"><button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
+   <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button></div>
+  <div class="ctabs" id="p-course" style="margin-top:8px"></div>
   <h3 style="margin-top:20px">다음 단계</h3>
   <div class="row3">
    <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드 · 기버</span></button>
@@ -1262,7 +1254,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v7.8 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v7.9 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1995,7 +1987,7 @@ $("p-rep").onclick=showReport;
 $("set-survey").onclick=showSurveyText;
 
 /* ============ 연습실 ============ */
-function renderPractice(){$("p-date").textContent=`(지금 날짜: ${today()})`}
+function renderPractice(){renderCourses();$("p-date").textContent=`(지금 날짜: ${today()})`}
 $("p-next").onclick=()=>{S.offset++;save();renderPractice();toast("하루가 지났어요")};
 $("p-skip2").onclick=()=>{S.offset+=2;save();renderPractice();toast("이틀이 지났어요")};
 function toast(t){sheet(`<p class="big">${esc(t)}</p><button class="btn" id="sh-x">확인</button>`,()=>$("sh-x").onclick=closeSheet)}
@@ -3121,7 +3113,6 @@ function runSOS(){
      ${(()=>{const m=myScene();if(!m)return "";const C=MY_CAUSE[m.order[m.rxi]];return `<div class="card"><span class="small">🎯 내 처방 한 줄</span><p class="big" style="margin-top:8px">${C.e} ${esc(C.goal)}</p><p class="sub" style="margin-top:8px">이 한 줄만 쥐고 들어가요.<br>끝나면 홈에서 ‘실전 끝났어요’를 눌러 주세요.</p></div>`})()}
      ${keyCard(KEYG.sos)}<button class="btn again" id="sos-again">한 번 더 (2분)</button><button class="out" id="sos-home">닫기</button>`);
     $("sos-home").onclick=()=>show("s-home");$("sos-again").onclick=runSOS;chainEnd()}}
-$("p-sos").onclick=runSOS;
 
 /* ============ 상황별 단기 팩 (예시는 교육용 가상 예시) ============ */
 const PACKS={
@@ -3520,13 +3511,18 @@ function runWarm(kind,next){show("s-run");STAGE_SET={secs:[["몸 먼저",0,100]]
   motion({title:"몸 먼저: 숨 길게",desc:"말하기 전에 몸부터 풀어요. 원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,onNext:()=>{stage("몸 먼저 · 어깨",70);
     timed({title:"어깨 툭",sec:10,body:`<p class="big">어깨를 귀까지 올렸다가<br>숨을 내쉬며 툭.</p><p class="sub" style="margin-top:10px">2번 해요. 몸이 내려가면 목소리도 편해져요.</p>`,onNext:next})}})}
 const stepName=st=>st.warm?(st.warm==="voice"?"몸·입 풀기 1분":"몸 먼저: 숨·어깨 1분"):st.sim?st.n:PRAC.find(x=>x.k===st.p).name;
-function renderCourses(){const G=S.cgroup||"";
+const P_CH=[["🎤","말하기 직전","sos"],["😰","떨려요","pres"],["💼","면접","interview"],["💬","대화가 어려워요","first"],["🔊","목소리가 작아요","loud"],["🗣","발음이 뭉개져요","pron"],["🎭","말투가 오해돼요","misread"],["🙋","자기소개","intro"]];
+function renderCourses(){const rest=COURSES.filter(c=>!P_CH.some(x=>x[2]===c.k));
   $("p-course").innerHTML=`<button class="ctab my" data-c="my"><b>🎯 내 상황 맞춤 처방</b><span>상황 고르기 → 막힌 곳 찾기 → 처방</span></button>`+
-   CGROUPS.map(g=>`<button class="ctab grp${G===g.g?" on":""}" data-g="${g.g}"><b>${g.icon} ${g.name}</b><span>${COURSES.filter(c=>c.g===g.g).map(c=>c.name).join(" · ")}</span></button>`).join("")+
-   (G?`<div class="subs"><p class="small">${CGROUPS.find(x=>x.g===G).icon} 어떤 상황이에요?</p>${COURSES.filter(c=>c.g===G).map(c=>`<button class="subchip" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><span>${esc(c.sub)} · 약 ${c.min}분</span></button>`).join("")}</div>`:"");
-  document.querySelectorAll("#p-course .grp").forEach(b=>b.onclick=()=>{S.cgroup=S.cgroup===b.dataset.g?"":b.dataset.g;save();renderCourses();const x=document.querySelector("#p-course .subs");x&&x.scrollIntoView({behavior:"smooth",block:"nearest"})});
+   `<div class="subs">${rest.map(c=>`<button class="subchip" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><span>${esc(c.goal)} · 약 ${c.min}분</span></button>`).join("")}</div>`;
   document.querySelectorAll("#p-course .subchip").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
-  document.querySelector('#p-course .ctab.my').onclick=()=>myScene()?showRx(false):startMy()}
+  document.querySelector('#p-course .ctab.my').onclick=()=>myScene()?showRx(false):startMy();
+  const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k),TK={A:"pres",B:"meeting",C:"loud",D:"first"},ck=TK[T()]||"pres",c=COURSES.find(x=>x.k===ck);
+  $("p-chips").innerHTML=P_CH.filter(x=>sc||x[2]!==ck).map(x=>{const c=COURSES.find(y=>y.k===x[2]);return `<button class="subchip" data-c="${x[2]}"><b>${x[0]} ${x[1]}</b><span>${c?esc(c.goal)+" · 약 "+c.min+"분":"숨 먼저 → 첫 문장까지 · 2분"}</span></button>`}).join("");
+  document.querySelectorAll("#p-chips .subchip").forEach(b=>b.onclick=()=>b.dataset.c==="sos"?runSOS():runCourse(b.dataset.c));
+  $("p-today").innerHTML=sc?`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">🎯 ${sc.icon} ${esc(sc.n)} 맞춤 처방</h3><p class="sub" style="margin-top:4px">막힌 곳을 짚은 연습 3개 · 약 9분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`
+   :`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">${c.icon} ${esc(c.name)} 연습</h3><p class="sub" style="margin-top:4px">${esc(c.goal)} · 약 ${c.min}분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`;
+  $("p-tgo").onclick=()=>sc?showRx(false):runCourse(ck)}
 function runCourse(k){const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myScene()||{}).k||null:COURSE_CTX[k]||null;stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
   stage(c.name+" 코스",2);
   view(`<span class="tag">${c.icon} ${esc(c.name)} 코스</span><h2 style="margin-top:12px">오늘의 목표</h2><p class="big" style="margin-top:6px">${esc(c.goal)}</p>
@@ -3606,7 +3602,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v7.8): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v7.9): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -3704,22 +3700,15 @@ renderCourses();
   b.onclick=()=>{S.pmore=!S.pmore;save();set(S.pmore)};
   if(location.protocol==="file:"||/[?&]test\b/.test(location.search))$("p-test").style.display=""})();
 
-(function(){const FIX=[["떨려요","pres"],["말이 꼬여요","pron"],["목소리가 작아요","loud"],["대화가 어려워요","first"],["말투가 오해돼요","misread"]];
+(function(){
  const AL={pres:"떨 긴장 발표 청중",interview:"면접 취업",meeting:"회의",intro:"자기소개 소개",first:"대화 첫만남 어색 관계",couple:"연인 부부 서운 싸움",family:"가족 부모",cowork:"동료 거절 부탁 직장",loud:"작 목소리 안들려",pron:"발음 꼬 웅얼",fast:"빠 급 속도",ends:"끝 흐",mono:"단조 밋밋",express:"표현",emotion:"감정",misread:"오해 말투 차갑"};
- const tg=(btn,box)=>{const b=$(btn),x=$(box);b.onclick=()=>{const o=x.style.display==="none";x.style.display=o?"":"none"}};
- tg("p-fix","p-fixbox");tg("p-real","p-realbox");
- $("p-chips").innerHTML=FIX.map(f=>`<button class="chip" data-c="${f[1]}">${f[0]}</button>`).join("");
- document.querySelectorAll("#p-chips .chip").forEach(c=>c.onclick=()=>runCourse(c.dataset.c));
- $("p-ex").innerHTML='<span class="small" style="align-self:center">자주 찾는</span>'+["면접","발표","거절","발음"].map(t=>`<button class="chip" style="min-height:40px;padding:0 12px">${t}</button>`).join("");
  const res=()=>{const q=$("p-q").value.trim();if(!q){$("p-res").innerHTML="";return}
   const cs=COURSES.filter(c=>(c.name+c.sub).includes(q)||(AL[c.k]||"").split(" ").some(t=>t&&(q.includes(t)||t.includes(q)))).slice(0,3);
   const ls=LIB.map((x,i)=>[x,i]).filter(p=>String(p[0][1]).includes(q)).slice(0,4);
   $("p-res").innerHTML=(cs.length||ls.length)?cs.map(c=>`<button class="btn" data-c="${c.k}" style="margin-top:8px">${c.icon} ${esc(c.name)} 연습 · 약 ${c.min}분</button>`).join("")+ls.map(p=>`<button class="btn ghost" data-l="${p[1]}" style="margin-top:8px;text-align:left">📚 ${esc(p[0][1])}</button>`).join(""):'<p class="small" style="margin-top:8px">다른 말로 찾아볼까요? 예: 떨림, 목소리, 거절</p>';
   document.querySelectorAll("#p-res [data-c]").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
   document.querySelectorAll("#p-res [data-l]").forEach(b=>b.onclick=()=>{LIBV.cat="";LIBV.open=+b.dataset.l;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)})};
- $("p-q").oninput=res;
- document.querySelectorAll("#p-ex .chip").forEach(c=>c.onclick=()=>{$("p-q").value=c.textContent;res()})})();
-
+ $("p-q").oninput=res})();
 /* 발음 게임 (잰말놀이 — 전해 내려오는 말놀이) */
 const PRON=[{t:"간장 공장 공장장은 강 공장장이고, 된장 공장 공장장은 공 공장장이다.",cut:"간장 공장 / 공장장은 / 강 공장장이고 / 된장 공장 / 공장장은 / 공 공장장이다",tip:"‘ㅇ’ 받침마다 목 뒤가 울리게"},
  {t:"경찰청 철창살은 외철창살이냐 쌍철창살이냐.",cut:"경찰청 / 철창살은 / 외철창살이냐 / 쌍철창살이냐",tip:"‘ㅊ’에서 혀끝을 윗니 뒤에 붙였다 떼기"},
@@ -4113,7 +4102,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v7.8 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v7.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
