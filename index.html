@@ -56,7 +56,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .toggle input{width:48px;height:28px;accent-color:var(--accent)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.overlay.on{display:flex}
 .sheet{max-height:86vh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:24px 16px 32px;max-width:480px;width:100%}
-.imp{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px}.imp3{background:#B85C38;color:#fff}.imp2{background:#F2DCCB;color:#7A3A1E}
+#s-lib>h1,#s-lib>h2,#lib-sub,#lib-body>h3{text-align:center}#lib-body .opt.lib-i,#lib-body .subchip,#lib-body .ctab{text-align:center}#lib-body .ctab{display:flex;align-items:center;justify-content:center}.imp{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:4px}.imp3{background:#B85C38;color:#fff}.imp2{background:#F2DCCB;color:#7A3A1E}
 </style>
 
 <div class="app">
@@ -1270,7 +1270,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v8.9 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v9.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1805,12 +1805,13 @@ function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Bool
       if(!m){ok=false;break}sc+=m}
     if(ok)out.push([sc,i])});return out.sort((a,b)=>b[0]-a[0]).map(a=>a[1])}
 const IMP={};[0,2,4,5,10,11,12,13,18,20,27,28,29,37,49,53,59,60,64,70,71,73,77,80,81,85,90,91,92,95,97,100,109,112,138,157,204,243].forEach(i=>IMP[i]=3);[1,3,6,7,8,9,14,15,17,19,21,22,23,24,25,30,31,32,33,34,35,38,39,40,42,43,45,46,47,48,50,51,52,54,55,56,61,62,63,65,67,68,72,74,75,76,78,82,83,84,86,87,88,89,93,94,96,98,101,102,103,104,105,106,107,108,110,111,113,114,118,126,127,134,136,137,140,141,146,149,150,155,156,160,161,162,171,172,177,183,185,186,188,189,193,200,201,202,203,205,206,207,208,216,218,219,242,245,247,249,256,257,277,278,284,285,289].forEach(i=>{if(!IMP[i])IMP[i]=2});
+/*IMP2*/(()=>{const T=[308, 325, 328, 643, 647, 648, 649, 656, 668, 670, 547, 548, 571, 545, 563, 567, 641, 642, 497, 503, 521, 533, 705, 717, 711, 598, 605, 585, 640, 586, 462, 455, 458, 365, 366, 379, 389, 364, 334, 346, 344, 348, 361, 608, 614, 620, 627, 422, 425, 434, 440, 445, 447, 685, 696, 401, 407, 414],W=[302, 303, 304, 305, 306, 307, 309, 311, 312, 315, 316, 317, 318, 321, 326, 327, 329, 330, 331, 644, 645, 646, 650, 651, 653, 654, 657, 658, 659, 660, 663, 664, 665, 666, 669, 671, 672, 733, 734, 735, 740, 746, 754, 755, 751, 542, 543, 544, 546, 549, 551, 552, 553, 555, 556, 559, 560, 562, 564, 566, 568, 482, 485, 486, 487, 489, 494, 495, 498, 500, 501, 504, 505, 506, 509, 510, 511, 512, 513, 516, 518, 519, 520, 522, 523, 526, 529, 531, 538, 539, 541, 703, 704, 706, 707, 708, 709, 710, 713, 714, 715, 716, 718, 719, 720, 722, 724, 726, 728, 729, 730, 731, 732, 572, 573, 574, 575, 578, 580, 581, 584, 587, 588, 592, 596, 597, 602, 603, 604, 606, 607, 452, 453, 454, 456, 457, 459, 461, 463, 465, 469, 470, 471, 474, 479, 481, 362, 363, 367, 368, 370, 372, 374, 377, 380, 383, 384, 386, 388, 391, 332, 333, 335, 336, 337, 338, 340, 341, 342, 343, 345, 347, 349, 350, 353, 355, 356, 358, 360, 609, 610, 612, 613, 615, 616, 621, 624, 625, 626, 628, 629, 630, 631, 632, 633, 636, 637, 638, 423, 424, 426, 427, 429, 430, 433, 435, 436, 439, 441, 442, 443, 446, 450, 639, 674, 675, 676, 678, 679, 680, 683, 684, 686, 687, 688, 689, 690, 691, 694, 695, 697, 698, 699, 701, 392, 393, 394, 398, 399, 400, 402, 403, 405, 406, 411, 413, 415, 420, 421, 404, 412];T.forEach(i=>IMP[i]=3);W.forEach(i=>{if(!IMP[i])IMP[i]=2})})();
 function wSec(t){return t.split("\n\n").map(p=>{if(p.startsWith("■ ")){const a=p.slice(2).split("\n");return `<div style="margin-top:18px;font-weight:700;font-size:15px;color:#A8482A">${esc(a[0])}</div><p style="margin-top:6px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(a.slice(1).join("\n"))}</p>`}if(p.startsWith("▶ "))return `<div class="ex" style="margin-top:6px;font-weight:700">${esc(p.slice(2))}</div>`;const m=p.match(/^【(.+?)】([\s\S]*)$/);
   if(!m){const k=p.search(/(^|\s)전\)/);if(k>=0){const pre=p.slice(0,k).trim(),r=p.slice(k).trim(),h=r.search(/\s후\)/),b=h>=0?r.slice(0,h).trim():r,a=h>=0?r.slice(h).trim():"";return (pre?`<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C">${esc(pre)}</p>`:"")+`<div style="margin-top:12px;background:#F2E9DE;border-radius:14px;padding:14px 16px;line-height:1.85;font-size:16px;color:#2B211C">${esc(b)}</div>`+(a?`<div style="margin-top:8px;background:#F8E8DE;border-radius:14px;padding:14px 16px;line-height:1.85;font-size:16px;font-weight:800;color:#2B211C">${esc(a)}</div>`:"")}}
   return `<p style="margin-top:12px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(p)}</p>`;
   return `<div style="margin-top:14px"><span class="tag">${esc(m[1])}</span>${m[1]==="예시"?`<div class="ex" style="margin-top:8px;white-space:pre-line">${esc(m[2]).replace(/ 후\)/g,"\n후)")}</div>`:`<p style="margin-top:8px;line-height:1.9;font-size:16px;color:#2B211C;white-space:pre-line">${esc(m[2])}</p>`}</div>`}).join("")}
 function impTag(i){const n=IMP[i]||1;return n===3?`<span class="imp imp3">⭐⭐⭐ 가장 많이 힘들어해요</span>`:n===2?`<span class="imp imp2">⭐⭐ 자주 물어봐요</span>`:""}
-function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:left">${t?t+"<br>":""}${esc(x[1])}</button>`}
+function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
 function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
   const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});
@@ -1831,7 +1832,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
     body.innerHTML=r.length?r.slice(0,30).map(libItem).join(""):`<div class="card center" style="margin-top:12px"><p>예) 떨림 · 목소리 · 발음 · 면접 · 자신감</p></div>`;bind();return}
   if(!LIBV.cat){$("lib-sub").textContent="왜 그런지 알면, 고치는 길이 보여요";
     const TQ=[[0,"왜 사람들 앞에서 떨릴까요?"],[64,"왜 말이 꼬이고 웅얼거릴까요?"],[49,"왜 목소리가 작아질까요?"],[33,"왜 내 말투가 오해받을까요?"]];
-    body.innerHTML=`<h3 style="margin-top:8px">지금 가장 궁금한 건?</h3><div id="lib-tq">${TQ.map(t=>`<button class="subchip" data-i="${t[0]}" style="display:block;width:100%;margin-top:8px"><b>${esc(t[1])}</b><span>읽는 데 1분</span></button>`).join("")}</div><h3 style="margin-top:20px">분류로 찾기</h3><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b></button>`).join("")}</div><button class="btn ghost" id="lib-top" style="margin-top:12px">⭐ 가장 많이 힘들어하는 질문 먼저 보기</button>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;document.querySelectorAll("#lib-tq .subchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.open=i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
+    body.innerHTML=`<h3 style="margin-top:8px;text-align:center">지금 가장 궁금한 건?</h3><div id="lib-tq">${TQ.map(t=>`<button class="subchip" data-i="${t[0]}" style="display:block;width:100%;margin-top:8px"><b>${esc(t[1])}</b><span>읽는 데 1분</span></button>`).join("")}</div><h3 style="margin-top:20px;text-align:center">⭐ 가장 힘든 질문부터</h3><button class="btn ghost" id="lib-top" style="margin-top:8px">가장 많이 힘들어하는 질문 먼저 보기</button><h3 style="margin-top:20px;text-align:center">분류로 찾기</h3><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;document.querySelectorAll("#lib-tq .subchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.open=i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
   const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
   body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]===3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
@@ -3620,7 +3621,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v8.9): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v9.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -3953,7 +3954,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v8.9) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v9.0) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4606,7 +4607,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v8.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v9.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
