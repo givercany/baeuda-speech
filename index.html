@@ -152,6 +152,15 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <h1>연습실</h1>
   <div class="card" id="h-lib" style="display:none"></div>
   <div class="card" id="h-next" style="display:none"></div>
+  <div class="card" id="h-iv" style="display:none;border-left:5px solid #B85C38">
+    <span class="small">🎯 면접을 앞두고 있나요?</span>
+    <p style="margin-top:6px;font-weight:700;line-height:1.6">전공별 예상 질문 · 답변 만들기 · 실전 연습을 한 곳에서</p>
+    <a class="btn" id="h-iv-go" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">현모양처 면접 코칭 열기</a>
+  </div>
+<script>
+/* 면접 코칭 앱 주소를 넣으면 카드가 나타납니다. 예: "https://내-면접앱.netlify.app" */
+(function(){var IV_URL="";if(!IV_URL)return;var c=document.getElementById("h-iv"),a=document.getElementById("h-iv-go");if(c&&a){a.href=IV_URL;c.style.display="block"}})();
+</script>
   <div class="card" id="p-today" style="margin-top:8px"></div>
   <h3 style="margin-top:20px">지금 어떤 상황이에요?</h3>
   <div class="subs" id="p-chips" style="margin-top:8px;padding:0;border:0;background:none"></div>
