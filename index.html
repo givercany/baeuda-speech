@@ -1264,7 +1264,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v8.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v8.1 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -3522,14 +3522,15 @@ function runWarm(kind,next){show("s-run");STAGE_SET={secs:[["몸 먼저",0,100]]
   motion({title:"몸 먼저: 숨 길게",desc:"말하기 전에 몸부터 풀어요. 원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,onNext:()=>{stage("몸 먼저 · 어깨",70);
     timed({title:"어깨 툭",sec:10,body:`<p class="big">어깨를 귀까지 올렸다가<br>숨을 내쉬며 툭.</p><p class="sub" style="margin-top:10px">2번 해요. 몸이 내려가면 목소리도 편해져요.</p>`,onNext:next})}})}
 const stepName=st=>st.warm?(st.warm==="voice"?"몸·입 풀기 1분":"몸 먼저: 숨·어깨 1분"):st.sim?st.n:PRAC.find(x=>x.k===st.p).name;
+const P_PROB={sos:"발표·면접 직전인데 긴장이 너무 돼요",pres:"발표 때 떨려서 머리가 하얘져요",interview:"면접 질문에 말이 길어지고 막혀요",meeting:"회의에서 하고 싶은 말을 길게 헤매요",intro:"자기소개가 어색하고 기억에 안 남아요",first:"처음 만난 사람과 대화가 뚝뚝 끊겨요",couple:"가까운 사람에게 서운함을 말하기 어려워요",family:"가족과 말하면 자꾸 다투게 돼요",cowork:"동료에게 부탁·거절하기가 어려워요",loud:"목소리가 작아서 자꾸 다시 말해 달라고 해요",pron:"발음이 뭉개져서 못 알아듣는다고 해요",fast:"말이 너무 빨라서 상대가 못 따라와요",ends:"말끝이 흐려져서 자신 없어 보여요",mono:"내 말투가 밋밋하고 재미없게 들려요",express:"표현이 딱딱해서 감정이 안 전해져요",emotion:"마음은 있는데 감정이 전달이 안 돼요",misread:"그런 뜻이 아닌데 말투 때문에 오해받아요"};
 const P_CH=[["🎤","말하기 직전","sos"],["😰","떨려요","pres"],["💼","면접","interview"],["💬","대화가 어려워요","first"],["🔊","목소리가 작아요","loud"],["🗣","발음이 뭉개져요","pron"],["🎭","말투가 오해돼요","misread"],["🙋","자기소개","intro"]];
 function renderCourses(){const rest=COURSES.filter(c=>!P_CH.some(x=>x[2]===c.k));
   $("p-course").innerHTML=`<button class="ctab my" data-c="my"><b>🎯 내 상황 맞춤 처방</b><span>상황 고르기 → 막힌 곳 찾기 → 처방</span></button>`+
-   `<div class="subs">${rest.map(c=>`<button class="subchip" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><span>${esc(c.goal)} · 약 ${c.min}분</span></button>`).join("")}</div>`;
+   `<div class="subs">${rest.map(c=>`<button class="subchip" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><span>${esc(P_PROB[c.k]||c.goal)}</span></button>`).join("")}</div>`;
   document.querySelectorAll("#p-course .subchip").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
   document.querySelector('#p-course .ctab.my').onclick=()=>myScene()?showRx(false):startMy();
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k),TK={A:"pres",B:"meeting",C:"loud",D:"first"},ck=TK[T()]||"pres",c=COURSES.find(x=>x.k===ck);
-  $("p-chips").innerHTML=P_CH.filter(x=>sc||x[2]!==ck).map(x=>{const c=COURSES.find(y=>y.k===x[2]);return `<button class="subchip" data-c="${x[2]}"><b>${x[0]} ${x[1]}</b><span>${c?esc(c.goal)+" · 약 "+c.min+"분":"숨 먼저 → 첫 문장까지 · 2분"}</span></button>`}).join("");
+  $("p-chips").innerHTML=P_CH.filter(x=>sc||x[2]!==ck).map(x=>{const c=COURSES.find(y=>y.k===x[2]);return `<button class="subchip" data-c="${x[2]}"><b>${x[0]} ${x[1]}</b><span>${esc(P_PROB[x[2]])}</span></button>`}).join("");
   document.querySelectorAll("#p-chips .subchip").forEach(b=>b.onclick=()=>b.dataset.c==="sos"?runSOS():runCourse(b.dataset.c));
   $("p-today").innerHTML=sc?`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">🎯 ${sc.icon} ${esc(sc.n)} 맞춤 처방</h3><p class="sub" style="margin-top:4px">막힌 곳을 짚은 연습 3개 · 약 9분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`
    :`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">${c.icon} ${esc(c.name)} 연습</h3><p class="sub" style="margin-top:4px">${esc(c.goal)} · 약 ${c.min}분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`;
@@ -3613,7 +3614,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v8.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v8.1): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4113,7 +4114,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v8.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v8.1 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
