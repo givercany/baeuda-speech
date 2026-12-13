@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#F5EEE4"/>
-<path d="M256 118c-76 0-138 50-138 112 0 36 21 68 54 88l-14 54c-2 8 6 14 13 9l62-38c7 1 15 2 23 2 76 0 138-50 138-112S332 118 256 118z" fill="#B85C38"/>
-<text x="256" y="272" text-anchor="middle" font-family="Noto Sans CJK KR,Noto Sans KR,Malgun Gothic,sans-serif" font-weight="900" font-size="150" fill="#FFFAF3">배</text>
-<circle cx="203" cy="318" r="0" fill="none"/></svg>
+<circle cx="256" cy="256" r="150" fill="#B85C38"/>
+<rect x="224" y="150" width="64" height="118" rx="32" fill="#FFFAF3"/>
+<path d="M196 238v14a60 60 0 0 0 120 0v-14" fill="none" stroke="#FFFAF3" stroke-width="16" stroke-linecap="round"/>
+<path d="M256 312v34M228 346h56" fill="none" stroke="#FFFAF3" stroke-width="16" stroke-linecap="round"/>
+<path d="M150 214a112 112 0 0 0 0 84M362 214a112 112 0 0 1 0 84" fill="none" stroke="#F5EEE4" stroke-width="0"/>
+<path d="M162 206q-22 50 0 100M350 206q22 50 0 100" fill="none" stroke="#B85C38" stroke-width="14" stroke-linecap="round" opacity=".0"/>
+</svg>
