@@ -1271,7 +1271,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v9.9 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v10.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"]].forEach(c=>LIB_CATS.push(c))})();
@@ -3545,7 +3545,7 @@ function renderCourses(){const rest=COURSES.filter(c=>!P_CH.some(x=>x[2]===c.k))
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k),TK={A:"pres",B:"meeting",C:"loud",D:"first"},ck=TK[T()]||"pres",c=COURSES.find(x=>x.k===ck);
   $("p-chips").innerHTML=P_CH.filter(x=>sc||x[2]!==ck).map(x=>{const c=COURSES.find(y=>y.k===x[2]);return `<button class="subchip" data-c="${x[2]}"><b>${x[0]} ${x[1]}</b><span>${esc(P_PROB[x[2]])}</span></button>`}).join("");
   document.querySelectorAll("#p-chips .subchip").forEach(b=>b.onclick=()=>b.dataset.c==="sos"?runSOS():b.dataset.c==="tag"?openPrac("tag"):runCourse(b.dataset.c));
-  $("p-today").innerHTML=sc?`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">🎯 ${sc.icon} ${esc(sc.n)} 맞춤 처방</h3><p class="sub" style="margin-top:4px">힘든 부분을 짚은 연습 3개 · 약 9분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`
+  $("p-today").innerHTML=sc?`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">🎯 ${sc.icon} ${esc(sc.n)} 맞춤 연습</h3><p class="sub" style="margin-top:4px">힘든 부분을 짚은 연습 3개 · 약 9분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`
    :`<span class="tag">오늘 이거 하세요</span><h3 style="margin-top:8px">${c.icon} ${esc(c.name)} 연습</h3><p class="sub" style="margin-top:4px">${esc(c.goal)} · 약 ${c.min}분</p><button class="btn" id="p-tgo" style="margin-top:10px">시작하기</button>`;
   $("p-tgo").onclick=()=>sc?showRx(false):runCourse(ck)}
 function runCourse(k){LASTK=k;const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myScene()||{}).k||null:COURSE_CTX[k]||null;stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
@@ -3664,13 +3664,13 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
    <div class="card"><p class="small">가장 막힌 곳</p><p class="big" style="margin-top:6px">${C.n}</p><p style="margin-top:10px;line-height:1.7">${fmt(C.t)}</p></div>
    <div class="card"><span class="tag">나에게 맞는 14일</span><p class="big" style="margin-top:10px">${TRACKS[k]}</p><p class="sub" style="margin-top:8px">${DX_WHY[k]}</p>
     ${LINES[k].map(([a,b])=>`<p style="margin-top:8px"><span class="tag">${a}</span> ${esc(b)}</p>`).join("")}</div>
-   <p class="small" style="margin-top:12px">${esc(sc.n)} 상황 처방은 홈의 🎯 카드에서 언제든 시작해요.</p>
+   <p class="small" style="margin-top:12px">${esc(sc.n)} 상황 연습은 홈의 🎯 카드에서 언제든 시작해요.</p>
    <button class="btn" id="ob-go">Day 1 시작하기</button><button class="btn ghost" id="ob-ch">다른 14일 고르기</button>`);
   $("ob-go").onclick=()=>{if(S.promise&&S.promise.date)show("s-home");else startPromise()};
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v9.9): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v10.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -3695,11 +3695,11 @@ function startPromise(){const P=S.promise&&!S.promise.done?S.promise:(S.promise=
     $("pr-sure").onclick=()=>{P.date=today();P.done=false;save();toast("약속했어요! 오늘부터 하나씩 지켜 봐요.");show("s-home")}};
   w1()}
 function promiseKept(){const P=S.promise;if(!P||!P.date)return 0;return new Set(S.sessions.filter(x=>x.date>=P.date).map(x=>x.date)).size}
-/* 언제·누구 앞·원하는 모습: 처방 시작 때 묻기 */
+/* 언제·누구 앞·원하는 모습: 연습 시작 때 묻기 */
 function askDetail(m,cb){const st=[["언제예요?","when",MY_WHEN],["누구 앞에서 말해요?","who",MY_WHO],["그 상황에서 어떤 내가 되고 싶어요?","want",MY_WANT]];
   STAGE_SET={secs:[["상황",0,100]],total:30};
-  const ask=i=>{if(i>=st.length){save();return cb()}const [q,f,arr]=st[i];myStage(`처방 전 · ${i+1}/3`,(i+1)*30);
-    view(`<span class="tag">처방 맞추기 ${i+1} / 3</span><h2 style="margin-top:12px">${q}</h2>${arr.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}`);
+  const ask=i=>{if(i>=st.length){save();return cb()}const [q,f,arr]=st[i];myStage(`연습 전 · ${i+1}/3`,(i+1)*30);
+    view(`<span class="tag">연습 맞추기 ${i+1} / 3</span><h2 style="margin-top:12px">${q}</h2>${arr.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}`);
     document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");m[f]=arr[+b.dataset.i];setTimeout(()=>ask(i+1),180)})};
   ask(0)}
 function showRx(first){const m=myScene();if(!m)return startMy();show("s-run");
@@ -3725,7 +3725,7 @@ function rxDone(){const m=myScene();if(!m)return show("s-home");STAGE_SET={secs:
     const c=m.order[m.rxi];
     view(`${keyCard(KEYG["rx_"+c])}<h2>${n>before?`자신감 ${before} → ${n}! 올라갔어요 👏`:n===before?`자신감 ${before} → ${n}, 그대로예요`:`자신감 ${before} → ${n}`}</h2>
      <p class="sub" style="margin-top:8px">${n>before?"연습한 만큼 몸이 길을 알아요.":"괜찮아요. 연습 직후엔 오히려 더 잘 보이는 법이에요. 한 번 더 하면 달라져요."}</p>
-     <div class="card"><b>실전이 끝나면</b><p class="sub" style="margin-top:6px">홈의 🎯 카드에서 ‘실전 끝났어요’를 눌러 주세요. 문제가 얼마나 풀렸는지 확인하고, 안 풀렸으면 처방을 바꿔 드려요.</p></div>
+     <div class="card"><b>실전이 끝나면</b><p class="sub" style="margin-top:6px">홈의 🎯 카드에서 ‘실전 끝났어요’를 눌러 주세요. 문제가 얼마나 풀렸는지 확인하고, 안 풀렸으면 연습을 바꿔 드려요.</p></div>
      <p class="more-cheer">${moreCheer()}</p>${nextP("내 연습 한 번 더 (실전 전까지 하루 한 번)")}<button class="btn again" id="rx-again">연습 한 번 더</button><button class="out" id="rx-home">홈으로</button>`);
     $("rx-again").onclick=runRx;$("rx-home").onclick=()=>show("s-home")})}
 function realDone(){const m=myScene();if(!m)return;stopTimers();CHAIN=null;RUN=null;show("s-run");STAGE_SET={secs:[["돌아보기",0,100]],total:30};stage("실전 확인",30);
@@ -3742,17 +3742,17 @@ function realDone(){const m=myScene();if(!m)return;stopTimers();CHAIN=null;RUN=n
          <button class="btn again" id="rl-new">다른 상황도 해결하기</button><button class="out" id="rl-home">홈으로</button>`);
         $("rl-new").onclick=startMy;$("rl-home").onclick=()=>show("s-home");return}
       if(!used){save();
-        view(`<h2>처방은 그대로, 실전에서 꺼내 쓰기부터</h2><p class="sub" style="margin-top:8px">${n}점이에요. 방법을 실전에서 못 꺼냈다면, 연습이 틀린 게 아니라 꺼낼 신호가 필요한 거예요.</p>
+        view(`<h2>연습은 그대로, 실전에서 꺼내 쓰기부터</h2><p class="sub" style="margin-top:8px">${n}점이에요. 방법을 실전에서 못 꺼냈다면, 연습이 틀린 게 아니라 꺼낼 신호가 필요한 거예요.</p>
          <div class="card"><b>다음 실전에서는</b><p style="margin-top:6px;line-height:1.7">상황 직전 1분, 홈의 SOS를 누르고 연습의 첫 단계만 한 번 해요.<br>“${esc(MY_CAUSE[m.order[m.rxi]].goal)}” 이 한 줄만 쥐고 들어가요.</p></div>
          <button class="btn" id="rl-rx">연습 한 번 더</button><button class="out" id="rl-home">홈으로</button>`);
         $("rl-rx").onclick=runRx;$("rl-home").onclick=()=>show("s-home");return}
       if(m.rxi<2){m.rxi++;save();
-        view(`<h2>${n}점, 아직 덜 풀렸어요</h2><p class="sub" style="margin-top:8px">방법을 써 봤는데도 덜 풀렸다면, 막힌 곳이 다른 데 있을 수 있어요. 다음 처방으로 바꿀게요.</p>
+        view(`<h2>${n}점, 아직 덜 풀렸어요</h2><p class="sub" style="margin-top:8px">방법을 써 봤는데도 덜 풀렸다면, 막힌 곳이 다른 데 있을 수 있어요. 다음 연습으로 바꿀게요.</p>
          <button class="btn" id="rl-next">바뀐 연습 보기</button>`);$("rl-next").onclick=()=>showRx(false);return}
       save();const txt=`[배우다 데일리 · 내 상황 상담]\n${S.name} / ${sc.n} · ${m.when} · ${m.who}\n원하는 모습: ${m.want}\n원인 점수 몸 ${m.score.b} · 마음 ${m.score.m} · 말 ${m.score.s}\n자신감 기록: ${m.conf.map(x=>x.kind+" "+x.n).join(" → ")}\n실전 ${m.real.length}회, 마지막 ${n}점`;
       view(`<h2>서원 코치와 함께 풀어요</h2><p class="sub" style="margin-top:8px">연습 3가지를 다 해 봤는데도 ${n}점이에요. 이건 앱보다 사람이 더 잘 볼 수 있는 문제예요.</p>
        <div class="card"><p class="small">아래 내용을 복사해서 카톡으로 보내 주세요. 상황과 기록을 보고 맞춤으로 봐 드려요.</p><pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin-top:8px">${esc(txt)}</pre></div>
-       <button class="btn" id="rl-copy">내용 복사하기</button><button class="out" id="rl-again">처방 처음부터 다시</button>`);
+       <button class="btn" id="rl-copy">내용 복사하기</button><button class="out" id="rl-again">연습 처음부터 다시</button>`);
       $("rl-copy").onclick=()=>{try{navigator.clipboard.writeText(txt);cheer("<b>복사했어요!</b> 카톡에 붙여 넣어 보내 주세요.")}catch(e){}};
       $("rl-again").onclick=()=>{m.rxi=0;save();showRx(false)}})}}
 function renderMyCard(){const el=$("h-my");if(!el)return;const m=myScene();
@@ -4003,7 +4003,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v9.9) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v10.0) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4656,7 +4656,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v9.9 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v10.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
