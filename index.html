@@ -1276,7 +1276,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v12.5 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v12.6 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"],["persuade","🤝","설득·협상"],["happy","🌈","행복"]].forEach(c=>LIB_CATS.push(c))})();
@@ -3712,7 +3712,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v12.5): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v12.6): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4046,7 +4046,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.5) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.6) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4515,6 +4515,22 @@ const FC=[
 ["talk","작게·놀이처럼·반복","말하기가 무서워서 피하게 될 때",["오늘 한 문장만 정해요","소리 내어 말해요","틀려도 웃고 이어 가요"],"오늘의 한 문장을 말하고 '해냈다'를 표시해요.","즉흥 · 예 그리고 · 불안 사다리 · 5분 루틴"]];
 const FG={body:["🫁","몸"],mind:["🧠","마음"],talk:["🗣","말"]};
 function fdraw(g){q("cc-fl").innerHTML=FC.map((c,i)=>({c,i})).filter(x=>g==="all"||x.c[0]===g).map(({c,i})=>`<div class="cc-card"><span class="cc-tag">${i+1} · ${FG[c[0]][0]} ${FG[c[0]][1]}</span><h2 style="margin:8px 0 2px">${E(c[1])}</h2><div class="cc-sub" style="margin-top:0">${E(c[2])}</div>${c[3].map((x,n)=>`<div class="cc-pr"><b style="color:#b85c38">${n+1}.</b> ${E(x)}</div>`).join("")}<div class="cc-pr" style="background:#fbf1e3;border-radius:10px;padding:8px 10px"><b>예시</b><br>${E(c[4])}</div><div class="cc-sub">나온 훈련: ${E(c[5])}</div></div>`).join("")}
+const PI=[
+["긴장하면 몸이 먼저 반응하고, 그 신호를 위험으로 읽어 더 떨리는 경우가 많다고 알려져 있어요.","숨을 길게 3번 내쉰 뒤 첫 문장 말하기","수업 끝에 '떨려도 첫 문장을 끝냈다'를 고객이 직접 확인해요."],
+["목에 힘이 들어가고 숨이 얕아서 소리가 작거나 뭉개지는 경우가 많아요.","입을 크게 열고 한 문장 또박또박 말하기","녹음을 전후로 들려 주고 달라진 한 가지만 짚어요."],
+["머릿속 정리 없이 말을 시작하고 불안이 겹치면 멈추기 쉬워요.","결론 한 문장을 먼저 말하기","막혔던 순간에 쓸 '다음 한 문장'을 같이 정해요."],
+["평가에 대한 걱정이 주의를 나에게 몰아서 말이 작아지는 경우가 많아요.","주의를 밖으로 돌려 상대에게 건넬 한 가지 말하기","잘한 점을 구체적인 행동으로 칭찬해요."],
+["첫 마디, 구조, 청중과의 거리 중 어디서 막히는지가 사람마다 달라요.","첫 문장과 결론 문장만 먼저 만들기","발표 날짜가 있으면 거기서 거꾸로 일정을 짜서 보여 줘요."],
+["면접은 '내가 오면 좋아지는 점'과 '걱정 안 해도 되는 이유'를 말할 때 편해져요.","이득 한 문장과 안심 한 문장 만들기","실제 질문 1개로 모의 면접을 한 번 해요."],
+["직장에서는 결론을 먼저 말하고 부탁과 거절의 범위를 분명히 하는 것이 중요해요.","결론 한 문장과 부탁 한 문장 말하기","이번 주 실제 회의에서 쓸 한 문장을 정해요."],
+["화가 나면 사실보다 평가가 먼저 나와서 상대가 방어하기 쉬워요.","사실-마음-부탁 세 문장 말하기","지금 속상한 일 하나로 바로 연습해요."],
+["가까운 사이일수록 비난 대신 내 마음과 바람을 말하기 어려워요.","'나는 ~했어, ~해 줄래?' 한 문장 말하기","상대를 탓하지 않는 표현을 고객이 직접 고르게 해요."],
+["들으면서 다음 말을 준비하느라 상대 말이 지나가는 경우가 많아요.","상대 말을 한 줄로 되말하기","역할극에서 되말하기 후 상대 반응을 확인해요."],
+["상대의 이득을 먼저 말하면 받아들여질 가능성이 높아져요.","상대에게 생길 이득 한 문장 만들기","거절당해도 점수가 아니라 다음 행동을 정하게 해요."],
+["몸이 굳으면 소리와 표정도 굳어요. 내 자리가 좁아진 느낌이 들 수 있어요.","내 주변 공간을 팔로 넓게 느끼기","몸이 풀린 느낌을 고객이 직접 말하게 해요."],
+["예상 못 한 상황에서 머리가 하얘지는 건 멈춤에 익숙하지 않아서일 수 있어요.","놀이로 멈췄다가 한마디 말하기","실수해도 웃고 이어 가는 경험을 쌓아요."],
+["지치고 자책이 쌓이면 말할 힘도 줄어요.","나를 다독이는 세 문장 말하기","큰 어려움이 느껴지면 전문 상담을 함께 권해 주세요."]];
+const STG={1:["긴장한 몸에는 새 기술이 들어가지 않아요. 몸과 마음을 먼저 가라앉히면 이후 연습이 쉬워져요.","시범 보이기 → 따라 하게 하기 → 구체적인 행동 하나 칭찬하기","같은 시간, 같은 자리에서 하루 연습하고 '했어요/아직/확인 못'을 표시해요."],2:["구조를 반복해야 긴장해도 몸이 기억해요.","같은 문장을 조건(속도·상대·자리)만 바꿔 반복하게 하기, 동의 하에 녹음 비교하기","숙제 한 가지만 하고, 막힌 곳을 한 줄로 적어 와요."],3:["실전과 비슷한 상황에서 써 봐야 삶으로 옮겨져요.","상대역을 맡아 실전 시뮬레이션하기, 실제 상황에서 쓸 미션 1개 정하기","실제 상황에서 한 번 시도하고, 일어난 일을 기록해 와요."]};
 const SN={1:["안정화","몸과 마음을 먼저 가라앉혀요. 숨·이완·불안 낮추기."],2:["강화","말의 구조와 습관을 반복해서 몸에 익혀요."],3:["해방","실전 상황에서 편하게 표현해요. 즉흥·놀이·춤으로 풀어요."]};
 const GN={body:"몸",mind:"마음",talk:"말"};
 const q=id=>document.getElementById(id),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -4548,7 +4564,10 @@ function build(){
  const P=plan(),cnt={body:0,mind:0,talk:0};P.weeks.forEach(w=>w.items.forEach(x=>cnt[x.g]++));const tot=cnt.body+cnt.mind+cnt.talk||1,nm=q("cc-nm").value.trim()||"고객";
  let t=`[${nm} 맞춤 커리큘럼] ${P.W===1?"1주 집중":P.W+"주"} · 주 ${P.F}회 · 하루 ${P.M}분\n고민: ${P.probs.map(x=>x[0]).join(", ")||"-"}\n상황: ${P.sits.map(x=>x[0]).join(", ")||"-"}\n목표: ${P.goals.map(x=>x[0]).join(", ")||"-"}\n메모: ${P.memo||"-"}\n`;
  let h=`<h2>${E(nm)} 님 맞춤 커리큘럼</h2><div class="cc-card"><span class="cc-tag">${P.W===1?"1주 집중":P.W+"주"} · 주 ${P.F}회 · 하루 ${P.M}분</span><p style="margin:8px 0 0"><b>한눈에 보기</b><br>${P.probs.map(x=>E(x[0])).join(" · ")||"상담 메모 기준"}</p><div class="cc-bar"><i style="width:${cnt.body/tot*100}%;background:#b85c38"></i><i style="width:${cnt.mind/tot*100}%;background:#d9a066"></i><i style="width:${cnt.talk/tot*100}%;background:#8a6a4a"></i></div><p class="cc-sub">몸 ${Math.round(cnt.body/tot*100)}% · 마음 ${Math.round(cnt.mind/tot*100)}% · 말 ${Math.round(cnt.talk/tot*100)}%</p></div>`;
- [1,2,3].forEach(st=>{const ws=P.weeks.filter(w=>w.st===st);if(!ws.length)return;h+=`<div class="cc-st"><b>${st}단계 ${SN[st][0]} · ${ws.length>1?ws[0].w+"~"+ws[ws.length-1].w:ws[0].w}${P.unit==="회차"?"회차":"주"}</b><div class="cc-sub">${SN[st][1]}</div></div>`;t+=`\n■ ${st}단계 ${SN[st][0]} (${ws[0].w}~${ws[ws.length-1].w}${P.unit==="회차"?"회차":"주"})\n`;
+const ix=sel("prob").map(Number),pi=ix.map(i=>PI[i]).filter(Boolean),first=pi[0];
+ h+=`<h2>🎯 맞춤 전략과 이유</h2><div class="cc-card"><b>한 줄 진단</b><div class="cc-sub" style="color:#3b2d24">${pi.length?E(pi.map(x=>x[0]).join(" "))+" 메모에 적힌 내용도 같이 살펴보세요.":"고민 선택 없이 상담 메모를 기준으로 짰어요. 메모에서 가장 불편한 순간을 한 문장으로 정리해 보세요."}</div></div><div class="cc-card"><b>전략 ①. 몸 → 마음 → 말 순서로 가요</b><div class="cc-sub" style="color:#3b2d24">이유: 몸이 풀려야 마음이 열리고, 마음이 열려야 말이 나와요. 그래서 안정화 → 강화 → 해방 순서로 짰어요.</div></div><div class="cc-card"><b>전략 ②. 첫 수업에서 작은 성공을 만들어요</b><div class="cc-sub" style="color:#3b2d24">${first?"첫 수업 목표: "+E(first[1])+".":"첫 수업 목표: 오늘 한 문장을 끝까지 말하기."}<br>이유: 첫 수업에서 변화가 눈에 보이면 고객이 "이 코치와 하면 되겠다"고 믿어요.</div></div><div class="cc-card"><b>전략 ③. 신뢰를 쌓는 장치를 매번 둬요</b><div class="cc-sub" style="color:#3b2d24">${first?E(first[2])+"<br>":""}· 매 회차 끝에 "했어요 / 아직 어려워요 / 확인 못 했어요"로 고객이 직접 표시해요.<br>· 못 한 것은 점수로 매기지 않고 다시 할 한 가지만 정해요.<br>· 어려움이 크게 느껴지면 전문 상담을 함께 권해요.</div></div>`;
+ t+=`\n[한 줄 진단] ${pi.map(x=>x[0]).join(" ")||"-"}\n[전략] 1) 몸→마음→말 순서 2) 첫 수업 작은 성공: ${first?first[1]:"오늘 한 문장 끝까지 말하기"} 3) 매 회차 3택 확인, 점수 매기지 않기, 큰 어려움은 전문 상담 권유\n`;
+ [1,2,3].forEach(st=>{const ws=P.weeks.filter(w=>w.st===st);if(!ws.length)return;h+=`<div class="cc-st"><b>${st}단계 ${SN[st][0]} · ${ws.length>1?ws[0].w+"~"+ws[ws.length-1].w:ws[0].w}${P.unit==="회차"?"회차":"주"}</b><div class="cc-sub">${SN[st][1]}</div><div class="cc-sub" style="color:#3b2d24">이유: ${E(STG[st][0])}<br>디렉터가 할 일: ${E(STG[st][1])}<br>고객이 할 일: ${E(STG[st][2])}</div></div>`;t+=`\n■ ${st}단계 ${SN[st][0]} / 이유: ${STG[st][0]} / 디렉터: ${STG[st][1]} / 고객: ${STG[st][2]}\n`;t+=` (${ws[0].w}~${ws[ws.length-1].w}${P.unit==="회차"?"회차":"주"})\n`;
   ws.forEach(w=>{h+=`<div class="cc-card"><b style="color:#b85c38">${w.w}${P.unit}</b>`+w.items.map(x=>`<div class="cc-pr"><span class="cc-tag">${GN[x.g]}</span> ${E(x.name)}<div class="cc-sub">${E(x.prob)}</div></div>`).join("")+(w.crs||[]).map(c=>`<div class="cc-pr"><span class="cc-tag">🎓 코스</span> ${E(c.name)} 코스 <span class="cc-sub">약 ${c.min}분</span></div>`).join("")+(w.lib?`<div class="cc-pr"><span class="cc-tag">📚 읽기</span> ${E(w.lib.t)}</div>`:"")+`</div>`;t+=`${w.w}${P.unit}: ${w.items.map(x=>x.name).join(" / ")}${(w.crs||[]).map(c=>" / [코스] "+c.name).join("")}${w.lib?" / [읽기] "+w.lib.t:""}\n`})});
  h+=`<div class="cc-card cc-sub">· 어려워하면 같은 주를 한 번 더 반복해도 좋아요.<br>· 불안·우울이 크게 느껴지면 전문 상담을 함께 권해 주세요.</div><button class="cc-btn w" id="cc-cp">상담 요약 복사하기</button><button class="cc-btn w" id="cc-sv">이 고객 기록 저장 (이 기기에만)</button><div id="cc-sl"></div>`;
  q("cc-out").innerHTML=h;LAST=t;rec();
@@ -4808,7 +4827,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v12.5 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v12.6 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
