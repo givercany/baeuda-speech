@@ -1276,7 +1276,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v12.6 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v12.7 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"],["persuade","🤝","설득·협상"],["happy","🌈","행복"]].forEach(c=>LIB_CATS.push(c))})();
@@ -3712,7 +3712,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v12.6): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v12.7): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4046,7 +4046,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.6) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.7) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4540,8 +4540,8 @@ function stageOf(x){if(/^(bm_|gl_cyclic|gl_stop|gl_label|gl_selfcomp|gl_lovingki
 const tok=s=>s.split(/[\s,.!?]+/).filter(w=>w.length>=2);
 const sel=(n)=>[...document.querySelectorAll(`#cc [data-m="${n}"] .on`)].map(b=>b.dataset.v);
 const one=n=>(document.querySelector(`#cc [data-s="${n}"] .on`)||{dataset:{}}).dataset.v;
-function plan(){const probs=sel("prob").map(i=>PROBS[i]),sits=sel("sit").map(i=>SITS[i]),goals=sel("goal").map(i=>GOALS[i]),areas=sel("area"),memo=q("cc-memo").value.trim();
- const W=+one("weeks"),F=+one("freq"),M=+one("mins");
+function plan(f){const probs=f.prob.map(i=>PROBS[i]),sits=f.sit.map(i=>SITS[i]),goals=f.goal.map(i=>GOALS[i]),areas=f.area,memo=(f.memo||"").trim();
+ const W=+f.weeks,F=+f.freq,M=+f.mins;
  const wt=new Map();[...probs,...sits,...goals].flatMap(x=>tok(x[1])).concat(tok(memo)).forEach(k=>wt.set(k,(wt.get(k)||0)+1));
  const sc=PRAC.filter(x=>x.g).map(x=>{const t=x.prob+" "+x.name+" "+(x.kw||"");let s=0;wt.forEach((c,k)=>{if(t.includes(k))s+=Math.min(c,3)*((x.prob+x.name).includes(k)?2:1)});if(areas.includes(x.g))s+=2;return {k:x.k,g:x.g,name:x.name,prob:x.prob,s,st:stageOf(x)}}).sort((a,b)=>b.s-a.s);
  const hit=sc.filter(x=>x.s>0),pool=hit.length>=12?hit:sc.slice(0,24);
@@ -4558,37 +4558,57 @@ function plan(){const probs=sel("prob").map(i=>PROBS[i]),sits=sel("sit").map(i=>
  weeks.forEach((w,i)=>{if(i<libs.length)w.lib=libs[i]});
  crs.forEach((c,i)=>{const w=weeks[Math.min(weeks.length-1,Math.floor(i*weeks.length/crs.length))];(w.crs=w.crs||[]).push(c)});
  return {probs,sits,goals,memo,W,F,M,weeks,unit}}
+const CK="baeuda_coach_clients";let CUR=null;
+const cl=()=>{try{return JSON.parse(localStorage.getItem(CK)||"[]")}catch(e){return []}};
+const clSave=a=>{try{localStorage.setItem(CK,JSON.stringify(a.slice(0,60)))}catch(e){}};
+function readForm(){return {nm:q("cc-nm").value,weeks:one("weeks"),freq:one("freq"),mins:one("mins"),prob:sel("prob"),sit:sel("sit"),goal:sel("goal"),area:sel("area"),memo:q("cc-memo").value}}
+function applyForm(f){q("cc-nm").value=f.nm||"";q("cc-memo").value=f.memo||"";
+ document.querySelectorAll("#cc-main [data-m]").forEach(b=>{const v=f[b.dataset.m]||[];b.querySelectorAll(".cc-chip").forEach(c=>c.classList.toggle("on",v.includes(c.dataset.v)))});
+ [["weeks","4"],["freq","5"],["mins","5"]].forEach(([k,d])=>{const v=f[k]||d;document.querySelectorAll(`#cc-main [data-s="${k}"] .cc-chip`).forEach(c=>c.classList.toggle("on",c.dataset.v===v))})}
+function autosave(){const f=readForm();if(!f.nm.trim()&&!f.prob.length&&!f.memo.trim())return;const a=cl();let c=a.find(x=>x.id===CUR);if(!c){CUR="c"+Date.now();c={id:CUR,checks:{},created:new Date().toLocaleDateString("ko-KR")};a.unshift(c)}c.form=f;c.updated=Date.now();clSave(a);const m=q("cc-saved");if(m)m.textContent="✓ 자동 저장됨"}
+function keysOf(P){const k=[];P.weeks.forEach(w=>{w.items.forEach(x=>k.push(w.w+"|p|"+x.k));(w.crs||[]).forEach(c=>k.push(w.w+"|c|"+c.k));if(w.lib)k.push(w.w+"|l")});return k}
+function showTab(v){q("cc-list").style.display=v==="list"?"":"none";q("cc-main").style.display=v==="cur"?"":"none";q("cc-cards").style.display=v==="card"?"":"none";document.querySelectorAll('#cc [data-s="cctab"] .cc-chip').forEach(c=>c.classList.toggle("on",c.dataset.v===v));if(v==="list")renderList()}
+function renderList(){const a=cl(),b=q("cc-list");
+ b.innerHTML=`<h2 style="margin-top:12px">고객 목록</h2><button class="cc-btn" id="cc-new">+ 새 고객 입력하기</button>`+(a.length?a.sort((x,y)=>y.updated-x.updated).map(c=>{let tot=0,dn=0;try{const k=keysOf(plan(c.form));tot=k.length;dn=k.filter(x=>c.checks&&c.checks[x]).length}catch(e){}const pc=tot?Math.round(dn/tot*100):0;const f=c.form||{};
+  return `<div class="cc-card" data-id="${c.id}" style="cursor:pointer"><b style="font-size:17px">${E(f.nm||"이름 없음")}</b> <span class="cc-sub">${c.created||""}</span><div class="cc-sub">${f.weeks==="1"?"1주 집중":(f.weeks||4)+"주"} · 고민 ${(f.prob||[]).map(i=>PROBS[i]&&PROBS[i][0]).filter(Boolean).slice(0,3).join(", ")||"메모 기준"}</div><div class="cc-bar"><i style="width:${pc}%;background:#b85c38"></i></div><div class="cc-sub">진행 ${dn}/${tot} (${pc}%)</div><button class="cc-chip" data-del="${c.id}" style="margin-top:8px;font-size:13px;padding:5px 10px">삭제</button></div>`}).join(""):'<div class="cc-card cc-sub">아직 고객이 없어요. 새 고객을 입력하면 자동으로 저장돼요.</div>');
+ q("cc-new").onclick=()=>{CUR=null;applyForm({});q("cc-out").innerHTML="";q("cc-saved").textContent="";showTab("cur")};
+ b.querySelectorAll("[data-del]").forEach(x=>x.onclick=e=>{e.stopPropagation();if(x.dataset.sure){clSave(cl().filter(c=>c.id!==x.dataset.del));renderList()}else{x.dataset.sure=1;x.textContent="한 번 더 누르면 삭제";x.style.borderColor="#b85c38"}});
+ b.querySelectorAll("[data-id]").forEach(x=>x.onclick=()=>{const c=cl().find(y=>y.id===x.dataset.id);if(!c)return;CUR=c.id;applyForm(c.form);showTab("cur");build(true)})}
 let LAST="";
-function build(){
- if(!sel("prob").length&&!q("cc-memo").value.trim()){q("cc-out").innerHTML='<div class="cc-card">고민을 하나 이상 고르거나 상담 메모를 적어 주세요.</div>';return}
- const P=plan(),cnt={body:0,mind:0,talk:0};P.weeks.forEach(w=>w.items.forEach(x=>cnt[x.g]++));const tot=cnt.body+cnt.mind+cnt.talk||1,nm=q("cc-nm").value.trim()||"고객";
+function build(noscroll){
+ const F0=readForm();if(!F0.prob.length&&!F0.memo.trim()){q("cc-out").innerHTML='<div class="cc-card">고민을 하나 이상 고르거나 상담 메모를 적어 주세요.</div>';return}
+ autosave();const CLI=cl().find(x=>x.id===CUR)||{checks:{}};
+ const P=plan(F0),cnt={body:0,mind:0,talk:0};P.weeks.forEach(w=>w.items.forEach(x=>cnt[x.g]++));const tot=cnt.body+cnt.mind+cnt.talk||1,nm=q("cc-nm").value.trim()||"고객";
  let t=`[${nm} 맞춤 커리큘럼] ${P.W===1?"1주 집중":P.W+"주"} · 주 ${P.F}회 · 하루 ${P.M}분\n고민: ${P.probs.map(x=>x[0]).join(", ")||"-"}\n상황: ${P.sits.map(x=>x[0]).join(", ")||"-"}\n목표: ${P.goals.map(x=>x[0]).join(", ")||"-"}\n메모: ${P.memo||"-"}\n`;
  let h=`<h2>${E(nm)} 님 맞춤 커리큘럼</h2><div class="cc-card"><span class="cc-tag">${P.W===1?"1주 집중":P.W+"주"} · 주 ${P.F}회 · 하루 ${P.M}분</span><p style="margin:8px 0 0"><b>한눈에 보기</b><br>${P.probs.map(x=>E(x[0])).join(" · ")||"상담 메모 기준"}</p><div class="cc-bar"><i style="width:${cnt.body/tot*100}%;background:#b85c38"></i><i style="width:${cnt.mind/tot*100}%;background:#d9a066"></i><i style="width:${cnt.talk/tot*100}%;background:#8a6a4a"></i></div><p class="cc-sub">몸 ${Math.round(cnt.body/tot*100)}% · 마음 ${Math.round(cnt.mind/tot*100)}% · 말 ${Math.round(cnt.talk/tot*100)}%</p></div>`;
-const ix=sel("prob").map(Number),pi=ix.map(i=>PI[i]).filter(Boolean),first=pi[0];
- h+=`<h2>🎯 맞춤 전략과 이유</h2><div class="cc-card"><b>한 줄 진단</b><div class="cc-sub" style="color:#3b2d24">${pi.length?E(pi.map(x=>x[0]).join(" "))+" 메모에 적힌 내용도 같이 살펴보세요.":"고민 선택 없이 상담 메모를 기준으로 짰어요. 메모에서 가장 불편한 순간을 한 문장으로 정리해 보세요."}</div></div><div class="cc-card"><b>전략 ①. 몸 → 마음 → 말 순서로 가요</b><div class="cc-sub" style="color:#3b2d24">이유: 몸이 풀려야 마음이 열리고, 마음이 열려야 말이 나와요. 그래서 안정화 → 강화 → 해방 순서로 짰어요.</div></div><div class="cc-card"><b>전략 ②. 첫 수업에서 작은 성공을 만들어요</b><div class="cc-sub" style="color:#3b2d24">${first?"첫 수업 목표: "+E(first[1])+".":"첫 수업 목표: 오늘 한 문장을 끝까지 말하기."}<br>이유: 첫 수업에서 변화가 눈에 보이면 고객이 "이 코치와 하면 되겠다"고 믿어요.</div></div><div class="cc-card"><b>전략 ③. 신뢰를 쌓는 장치를 매번 둬요</b><div class="cc-sub" style="color:#3b2d24">${first?E(first[2])+"<br>":""}· 매 회차 끝에 "했어요 / 아직 어려워요 / 확인 못 했어요"로 고객이 직접 표시해요.<br>· 못 한 것은 점수로 매기지 않고 다시 할 한 가지만 정해요.<br>· 어려움이 크게 느껴지면 전문 상담을 함께 권해요.</div></div>`;
+const ix=F0.prob.map(Number),pi=ix.map(i=>PI[i]).filter(Boolean),first=pi[0];
+ h+=`<div class="cc-card"><b>📈 진행 현황</b> <span id="cc-pg"></span><div class="cc-bar"><i id="cc-pgb" style="width:0;background:#b85c38"></i></div><div class="cc-sub">연습 옆 체크 표시를 누르면 자동으로 저장돼요.</div></div><h2>🎯 맞춤 전략과 이유</h2><div class="cc-card"><b>한 줄 진단</b><div class="cc-sub" style="color:#3b2d24">${pi.length?E(pi.map(x=>x[0]).join(" "))+" 메모에 적힌 내용도 같이 살펴보세요.":"고민 선택 없이 상담 메모를 기준으로 짰어요. 메모에서 가장 불편한 순간을 한 문장으로 정리해 보세요."}</div></div><div class="cc-card"><b>전략 ①. 몸 → 마음 → 말 순서로 가요</b><div class="cc-sub" style="color:#3b2d24">이유: 몸이 풀려야 마음이 열리고, 마음이 열려야 말이 나와요. 그래서 안정화 → 강화 → 해방 순서로 짰어요.</div></div><div class="cc-card"><b>전략 ②. 첫 수업에서 작은 성공을 만들어요</b><div class="cc-sub" style="color:#3b2d24">${first?"첫 수업 목표: "+E(first[1])+".":"첫 수업 목표: 오늘 한 문장을 끝까지 말하기."}<br>이유: 첫 수업에서 변화가 눈에 보이면 고객이 "이 코치와 하면 되겠다"고 믿어요.</div></div><div class="cc-card"><b>전략 ③. 신뢰를 쌓는 장치를 매번 둬요</b><div class="cc-sub" style="color:#3b2d24">${first?E(first[2])+"<br>":""}· 매 회차 끝에 "했어요 / 아직 어려워요 / 확인 못 했어요"로 고객이 직접 표시해요.<br>· 못 한 것은 점수로 매기지 않고 다시 할 한 가지만 정해요.<br>· 어려움이 크게 느껴지면 전문 상담을 함께 권해요.</div></div>`;
  t+=`\n[한 줄 진단] ${pi.map(x=>x[0]).join(" ")||"-"}\n[전략] 1) 몸→마음→말 순서 2) 첫 수업 작은 성공: ${first?first[1]:"오늘 한 문장 끝까지 말하기"} 3) 매 회차 3택 확인, 점수 매기지 않기, 큰 어려움은 전문 상담 권유\n`;
  [1,2,3].forEach(st=>{const ws=P.weeks.filter(w=>w.st===st);if(!ws.length)return;h+=`<div class="cc-st"><b>${st}단계 ${SN[st][0]} · ${ws.length>1?ws[0].w+"~"+ws[ws.length-1].w:ws[0].w}${P.unit==="회차"?"회차":"주"}</b><div class="cc-sub">${SN[st][1]}</div><div class="cc-sub" style="color:#3b2d24">이유: ${E(STG[st][0])}<br>디렉터가 할 일: ${E(STG[st][1])}<br>고객이 할 일: ${E(STG[st][2])}</div></div>`;t+=`\n■ ${st}단계 ${SN[st][0]} / 이유: ${STG[st][0]} / 디렉터: ${STG[st][1]} / 고객: ${STG[st][2]}\n`;t+=` (${ws[0].w}~${ws[ws.length-1].w}${P.unit==="회차"?"회차":"주"})\n`;
-  ws.forEach(w=>{h+=`<div class="cc-card"><b style="color:#b85c38">${w.w}${P.unit}</b>`+w.items.map(x=>`<div class="cc-pr"><span class="cc-tag">${GN[x.g]}</span> ${E(x.name)}<div class="cc-sub">${E(x.prob)}</div></div>`).join("")+(w.crs||[]).map(c=>`<div class="cc-pr"><span class="cc-tag">🎓 코스</span> ${E(c.name)} 코스 <span class="cc-sub">약 ${c.min}분</span></div>`).join("")+(w.lib?`<div class="cc-pr"><span class="cc-tag">📚 읽기</span> ${E(w.lib.t)}</div>`:"")+`</div>`;t+=`${w.w}${P.unit}: ${w.items.map(x=>x.name).join(" / ")}${(w.crs||[]).map(c=>" / [코스] "+c.name).join("")}${w.lib?" / [읽기] "+w.lib.t:""}\n`})});
- h+=`<div class="cc-card cc-sub">· 어려워하면 같은 주를 한 번 더 반복해도 좋아요.<br>· 불안·우울이 크게 느껴지면 전문 상담을 함께 권해 주세요.</div><button class="cc-btn w" id="cc-cp">상담 요약 복사하기</button><button class="cc-btn w" id="cc-sv">이 고객 기록 저장 (이 기기에만)</button><div id="cc-sl"></div>`;
- q("cc-out").innerHTML=h;LAST=t;rec();
+  const CB=(k)=>`<input type="checkbox" class="cc-ck" data-ck="${k}"${CLI.checks&&CLI.checks[k]?" checked":""} style="width:22px;height:22px;vertical-align:middle;margin-right:6px;accent-color:#b85c38">`;ws.forEach(w=>{h+=`<div class="cc-card"><b style="color:#b85c38">${w.w}${P.unit}</b> <span class="cc-sub" data-wp="${w.w}"></span>`+w.items.map(x=>`<div class="cc-pr">${CB(w.w+"|p|"+x.k)}<span class="cc-tag">${GN[x.g]}</span> ${E(x.name)}<div class="cc-sub">${E(x.prob)}</div></div>`).join("")+(w.crs||[]).map(c=>`<div class="cc-pr">${CB(w.w+"|c|"+c.k)}<span class="cc-tag">🎓 코스</span> ${E(c.name)} 코스 <span class="cc-sub">약 ${c.min}분</span></div>`).join("")+(w.lib?`<div class="cc-pr">${CB(w.w+"|l")}<span class="cc-tag">📚 읽기</span> ${E(w.lib.t)}</div>`:"")+`</div>`;t+=`${w.w}${P.unit}: ${w.items.map(x=>x.name).join(" / ")}${(w.crs||[]).map(c=>" / [코스] "+c.name).join("")}${w.lib?" / [읽기] "+w.lib.t:""}\n`})});
+ h+=`<div class="cc-card cc-sub">· 어려워하면 같은 주를 한 번 더 반복해도 좋아요.<br>· 불안·우울이 크게 느껴지면 전문 상담을 함께 권해 주세요.</div><button class="cc-btn w" id="cc-cp">상담 요약 복사하기</button>`;
+ q("cc-out").innerHTML=h;LAST=t;
+ const upd=()=>{const ks=keysOf(P),a=cl(),c=a.find(x=>x.id===CUR);const dn=ks.filter(k=>c&&c.checks&&c.checks[k]).length;q("cc-pg").textContent=dn+"/"+ks.length+" ("+(ks.length?Math.round(dn/ks.length*100):0)+"%)";q("cc-pgb").style.width=(ks.length?dn/ks.length*100:0)+"%";
+  P.weeks.forEach(w=>{const wk=keysOf({weeks:[w]}),d=wk.filter(k=>c&&c.checks&&c.checks[k]).length,el=document.querySelector(`[data-wp="${w.w}"]`);if(el)el.textContent=d+"/"+wk.length})};
+ document.querySelectorAll("#cc-out .cc-ck").forEach(b=>b.onchange=()=>{const a=cl(),c=a.find(x=>x.id===CUR);if(!c)return;c.checks=c.checks||{};if(b.checked)c.checks[b.dataset.ck]=1;else delete c.checks[b.dataset.ck];c.updated=Date.now();clSave(a);upd()});upd();
  q("cc-cp").onclick=async()=>{try{await navigator.clipboard.writeText(LAST);q("cc-cp").textContent="복사했어요 ✓"}catch(e){q("cc-out").insertAdjacentHTML("beforeend",`<textarea readonly style="width:100%;min-height:140px">${E(LAST)}</textarea>`)}};
- q("cc-sv").onclick=()=>{try{const a=JSON.parse(localStorage.getItem("baeuda_coach_cases")||"[]");a.unshift({d:new Date().toLocaleDateString("ko-KR"),n:nm,t:LAST});localStorage.setItem("baeuda_coach_cases",JSON.stringify(a.slice(0,30)));q("cc-sv").textContent="저장했어요 ✓";rec()}catch(e){q("cc-sv").textContent="저장이 막혀 있어요"}};
- q("cc-out").scrollIntoView({behavior:"smooth"})}
+ if(!noscroll)q("cc-out").scrollIntoView({behavior:"smooth"})}
 function rec(){let a=[];try{a=JSON.parse(localStorage.getItem("baeuda_coach_cases")||"[]")}catch(e){}const s=q("cc-sl");if(!s)return;s.innerHTML=a.length?`<h2>저장한 기록</h2>`+a.map(r=>`<div class="cc-card"><b>${E(r.n)}</b> <span class="cc-sub">${r.d}</span><details><summary class="cc-sub">내용 보기</summary><pre style="white-space:pre-wrap;font:inherit">${E(r.t)}</pre></details></div>`).join(""):""}
 function page(){
  const ch=(m,L)=>`<div class="cc-chips" data-m="${m}">${L.map((x,i)=>`<button class="cc-chip" data-v="${i}">${x[0]}</button>`).join("")}</div>`;
  const sg=(n,L,d)=>`<div class="cc-chips" data-s="${n}">${L.map(([v,l])=>`<button class="cc-chip${v===d?" on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;
  show("s-run");try{stopTimers()}catch(e){}
  view(`<div data-keep id="cc"><style>#cc .cc-card{background:#fffaf2;border:1px solid #e4d6c2;border-radius:14px;padding:14px;margin-top:10px;text-align:left}#cc .cc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#cc .cc-chip{border:1.5px solid #e4d6c2;background:#fff;color:#3b2d24;border-radius:999px;padding:9px 14px;font-size:15px;font-family:inherit}#cc .cc-chip.on{background:#b85c38;border-color:#b85c38;color:#fff;font-weight:700}#cc .cc-sub{color:#7a6a5c;font-size:14px;margin-top:4px}#cc .cc-tag{display:inline-block;background:#f0dfcb;color:#8a4426;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700}#cc .cc-st{border-left:5px solid #b85c38;padding-left:12px;margin-top:16px;text-align:left}#cc .cc-pr{padding:8px 0;border-top:1px dashed #e4d6c2}#cc .cc-pr:first-of-type{border-top:0}#cc .cc-bar{height:10px;border-radius:6px;background:#eadbc6;overflow:hidden;display:flex;margin-top:6px}#cc .cc-bar i{display:block;height:100%}#cc .cc-btn{display:block;width:100%;border:0;border-radius:14px;background:#b85c38;color:#fff;font:700 17px inherit;font-family:inherit;padding:15px;margin-top:14px}#cc .cc-btn.w{background:#fff;color:#b85c38;border:1.5px solid #b85c38}#cc input[type=text],#cc textarea{width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:11px;font:inherit;background:#fff;color:#3b2d24}#cc h2{font-size:18px;margin:22px 0 4px;text-align:left}</style>
- <span class="cc-tag">🔒 디렉터 전용</span><div class="cc-chips" data-s="cctab"><button class="cc-chip on" data-v="cur">📋 커리큘럼 짜기</button><button class="cc-chip" data-v="card">📇 공식 카드 15장</button></div><div id="cc-cards" style="display:none"><h2 style="margin-top:12px">몸·마음·말 공식 카드 15장</h2><p class="cc-sub">수업 중 바로 꺼내 쓰는 공식이에요. 연구로 검증된 공식이 아니라 훈련들의 공통점을 정리한 거예요.</p><div class="cc-chips" data-s="ccf"><button class="cc-chip on" data-v="all">전체 15</button><button class="cc-chip" data-v="body">🫁 몸 5</button><button class="cc-chip" data-v="mind">🧠 마음 5</button><button class="cc-chip" data-v="talk">🗣 말 5</button></div><div id="cc-fl"></div></div><div id="cc-main"><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
+ <span class="cc-tag">🔒 디렉터 전용</span><div class="cc-chips" data-s="cctab"><button class="cc-chip" data-v="list">👥 고객 목록</button><button class="cc-chip" data-v="cur">📋 커리큘럼 짜기</button><button class="cc-chip" data-v="card">📇 공식 카드 15장</button></div><div id="cc-list" style="display:none"></div><div id="cc-cards" style="display:none"><h2 style="margin-top:12px">몸·마음·말 공식 카드 15장</h2><p class="cc-sub">수업 중 바로 꺼내 쓰는 공식이에요. 연구로 검증된 공식이 아니라 훈련들의 공통점을 정리한 거예요.</p><div class="cc-chips" data-s="ccf"><button class="cc-chip on" data-v="all">전체 15</button><button class="cc-chip" data-v="body">🫁 몸 5</button><button class="cc-chip" data-v="mind">🧠 마음 5</button><button class="cc-chip" data-v="talk">🗣 말 5</button></div><div id="cc-fl"></div></div><div id="cc-main" style="display:none"><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub" id="cc-saved"></p><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
  <h2>① 고객 정보</h2><div class="cc-card"><input type="text" id="cc-nm" placeholder="고객 이름 또는 별명 (선택)"><div class="cc-sub">수업 기간</div>${sg("weeks",[["1","1주 집중"],["4","4주"],["12","12주"]],"4")}<div class="cc-sub">주당 연습</div>${sg("freq",[["3","주 3번"],["5","주 5번"],["7","매일"]],"5")}<div class="cc-sub">하루 시간</div>${sg("mins",[["5","5분"],["10","10분"],["15","15분"]],"5")}</div>
  <h2>② 고객의 고민 (여러 개 골라요)</h2><div class="cc-card"><b>가장 힘든 곳</b><div class="cc-chips" data-m="area"><button class="cc-chip" data-v="body">🫁 몸</button><button class="cc-chip" data-v="mind">🧠 마음</button><button class="cc-chip" data-v="talk">🗣 말</button></div></div>
  <div class="cc-card"><b>어떤 고민이에요?</b>${ch("prob",PROBS)}</div><div class="cc-card"><b>어떤 상황이 중요해요?</b>${ch("sit",SITS)}</div><div class="cc-card"><b>수업 뒤 어떻게 되고 싶어요?</b>${ch("goal",GOALS)}</div>
  <h2>③ 상담 메모</h2><div class="cc-card"><textarea id="cc-memo" style="min-height:110px" placeholder="예: 팀 회의에서 말을 꺼내면 손이 떨리고 목소리가 작아져요."></textarea></div>
  <button class="cc-btn" id="cc-go">커리큘럼 자동으로 짜기</button><div id="cc-out"></div></div></div>`);
  document.querySelectorAll("#cc .cc-chips").forEach(b=>b.addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(!c)return;if(b.dataset.s){b.querySelectorAll(".cc-chip").forEach(x=>x.classList.remove("on"));c.classList.add("on")}else c.classList.toggle("on")}));
- q("cc-go").onclick=build;rec();fdraw("all");
- document.querySelector('#cc [data-s="cctab"]').addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(!c)return;q("cc-main").style.display=c.dataset.v==="cur"?"":"none";q("cc-cards").style.display=c.dataset.v==="card"?"":"none"});
+ q("cc-go").onclick=()=>build();fdraw("all");
+ document.querySelector('#cc [data-s="cctab"]').addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(c)showTab(c.dataset.v)});
+ q("cc-main").addEventListener("click",e=>{if(e.target.closest(".cc-chip"))autosave()});q("cc-nm").addEventListener("input",autosave);q("cc-memo").addEventListener("input",autosave);CUR=null;showTab(cl().length?"list":"cur");
  document.querySelector('#cc [data-s="ccf"]').addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(c)fdraw(c.dataset.v)})}
 window.openCoach=function(){let ok=false;try{ok=sessionStorage.getItem("baeuda_coach")===OK}catch(e){}
  if(ok)return page();
@@ -4827,7 +4847,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v12.6 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v12.7 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
