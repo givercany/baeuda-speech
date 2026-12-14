@@ -217,9 +217,8 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card"><h3>14일 리포트 카드</h3><p class="sub" id="g-rep-t" style="margin-top:4px"></p><button class="btn soft" id="g-rep">리포트 보기</button></div>
   <div class="card"><h3>설정</h3>
     <div class="toggle" style="margin-top:8px"><span>비교용 녹음을 내 폰에 저장</span><input type="checkbox" id="set-consent"></div>
-    <button class="btn soft" id="set-voice">상대역 목소리 바꾸기</button>
-    <button class="btn soft" id="set-remind">매일 알림 받기 (달력)</button>
-    <button class="btn soft" id="set-survey">설문 응답 코치에게 보내기</button>
+    <button class="btn soft" id="set-survey">연습 내용 디렉터에게 보내기</button>
+    <button class="btn soft" id="set-director">🔒 디렉터 모드</button>
     <button class="btn ghost" id="set-reset">모든 기록 지우기</button></div>
 </section>
 
@@ -1277,7 +1276,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v12.2 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v12.3 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"],["persuade","🤝","설득·협상"],["happy","🌈","행복"]].forEach(c=>LIB_CATS.push(c))})();
@@ -1798,7 +1797,7 @@ Object.keys(DL).forEach(k=>{LIB_D[+k]=DL[k]});
 const REVIEW=location.protocol==="file:"||/[?&](review|test)\b/.test(location.search);
 var LIBV={cat:"",open:-1,more:0,why:0};
 function libGoal(k){if(k==="sos")return `<p class="small" style="margin:6px 2px">이 연습 · 약 2분 · 목표: 숨 먼저, 첫 문장 하나</p>`;const c=COURSES.find(x=>x.k===k);return c?`<p class="small" style="margin:6px 2px">이 연습 · 약 ${c.min}분 · 목표: ${esc(c.goal)}</p>`:""}
-function libRevCard(i){S.libRev=S.libRev||{};const r=S.libRev[i]||{};return `<div class="card" style="margin-top:10px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 (고객에게는 안 보여요)</span><div class="row" style="margin-top:8px"><button class="btn ${r.s==="ok"?"":"soft"}" id="rv-ok">✅ 이대로 좋아요</button><button class="btn ${r.s==="fix"?"":"soft"}" id="rv-fix">✏️ 수정 필요</button></div>${r.s==="fix"?`<textarea id="rv-memo" rows="3" style="width:100%;margin-top:8px;font-size:16px;padding:8px;border:1.5px solid #B85C38;border-radius:10px" placeholder="어떻게 고칠까요?">${esc(r.m||"")}</textarea>`:""}<p class="small" style="margin-top:6px">${r.s==="ok"?"검수 완료":r.s==="fix"?"수정 요청 저장됨":"아직 검수 전"}</p></div>`}
+function libRevCard(i){S.libRev=S.libRev||{};const r=S.libRev[i]||{};return `<div class="card" style="margin-top:10px;border:2px dashed #B85C38"><span class="small">📝 디렉터 검수 (고객에게는 안 보여요)</span><div class="row" style="margin-top:8px"><button class="btn ${r.s==="ok"?"":"soft"}" id="rv-ok">✅ 이대로 좋아요</button><button class="btn ${r.s==="fix"?"":"soft"}" id="rv-fix">✏️ 수정 필요</button></div>${r.s==="fix"?`<textarea id="rv-memo" rows="3" style="width:100%;margin-top:8px;font-size:16px;padding:8px;border:1.5px solid #B85C38;border-radius:10px" placeholder="어떻게 고칠까요?">${esc(r.m||"")}</textarea>`:""}<p class="small" style="margin-top:6px">${r.s==="ok"?"검수 완료":r.s==="fix"?"수정 요청 저장됨":"아직 검수 전"}</p></div>`}
 function libRevBind(){const i=LIBV.open;S.libRev=S.libRev||{};const ok=$("rv-ok"),fx=$("rv-fix"),mm=$("rv-memo");
   ok&&(ok.onclick=()=>{S.libRev[i]={s:"ok"};save();renderLib()});fx&&(fx.onclick=()=>{S.libRev[i]={s:"fix",m:(S.libRev[i]||{}).m||""};save();renderLib()});
   mm&&(mm.oninput=()=>{S.libRev[i]={s:"fix",m:mm.value};save()})}
@@ -1874,7 +1873,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
     body.innerHTML=r.length?r.slice(0,30).map(libItem).join(""):`<div class="card center" style="margin-top:12px"><p>예) 떨림 · 목소리 · 발음 · 면접 · 자신감</p></div>`;bind();return}
   if(!LIBV.cat){$("lib-sub").textContent="왜 그런지 알면, 고치는 길이 보여요";
     const TQ=[[0,"왜 사람들 앞에서 떨릴까요?"],[64,"왜 말이 꼬이고 웅얼거릴까요?"],[49,"왜 목소리가 작아질까요?"],[33,"왜 내 말투가 오해받을까요?"]];
-    body.innerHTML=`<h3 style="margin-top:8px;text-align:center">지금 가장 궁금한 건?</h3><div id="lib-tq">${TQ.map(t=>`<button class="subchip" data-i="${t[0]}" style="display:block;width:100%;margin-top:8px"><b>${esc(t[1])}</b><span>읽는 데 1분</span></button>`).join("")}</div><h3 style="margin-top:20px;text-align:center">⭐ 가장 힘든 질문부터</h3><button class="btn ghost" id="lib-top" style="margin-top:8px">가장 많이 힘들어하는 질문 먼저 보기</button><h3 style="margin-top:20px;text-align:center">분류로 찾기</h3><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 코치 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;document.querySelectorAll("#lib-tq .subchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.open=i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
+    body.innerHTML=`<h3 style="margin-top:8px;text-align:center">지금 가장 궁금한 건?</h3><div id="lib-tq">${TQ.map(t=>`<button class="subchip" data-i="${t[0]}" style="display:block;width:100%;margin-top:8px"><b>${esc(t[1])}</b><span>읽는 데 1분</span></button>`).join("")}</div><h3 style="margin-top:20px;text-align:center">⭐ 가장 힘든 질문부터</h3><button class="btn ghost" id="lib-top" style="margin-top:8px">가장 많이 힘들어하는 질문 먼저 보기</button><h3 style="margin-top:20px;text-align:center">분류로 찾기</h3><div class="ctabs">${LIB_CATS.map(([k,ic,n])=>`<button class="ctab lib-c" data-c="${k}"><b>${ic} ${n}</b></button>`).join("")}</div>${REVIEW?(()=>{const r=libRevSummary();return `<div class="card" style="margin-top:12px;border:2px dashed #B85C38"><span class="small">📝 디렉터 검수 현황</span><p style="margin-top:6px"><b>${r.ok}</b>개 이대로 좋아요 · <b>${r.fix}</b>개 수정 필요 · 남은 ${LIB.length-r.ok-r.fix}개</p><button class="btn soft" id="rv-copy" style="margin-top:8px">수정 목록 복사</button></div>`})():""}`;document.querySelectorAll("#lib-tq .subchip").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.open=i;LIBV.more=0;LIBV.why=0;renderLib();window.scrollTo(0,0)});{const c=$("rv-copy");c&&(c.onclick=()=>{const t=libRevSummary().txt||"수정 필요 항목이 없어요";try{navigator.clipboard.writeText(t);toast("복사했어요. 채팅에 붙여 넣어 주세요.")}catch(e){toast("복사에 실패했어요")}})}bind();return}
   const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
   body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+(LIBV.cat!=="top"?formCard(LIBV.cat):"")+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]===3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
@@ -2783,7 +2782,7 @@ function surveyText(){
   const ss=S.sessions.filter(s=>s.mode==="full");out.push(`\n완료한 날 ${fullDays().size}일 · 연속 ${streakInfo().n}일`);
   return out.join("\n")}
 function showSurveyText(){const t=surveyText();
-  sheet(`<h2>내 응답 보내기</h2><p class="sub" style="margin-top:6px">복사해서 코치에게 카톡으로 보내 주세요.</p><textarea id="sv-out" rows="10" readonly style="width:100%;margin-top:10px;font-size:13px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg)">${esc(t)}</textarea>
+  sheet(`<h2>연습 내용 보내기</h2><p class="sub" style="margin-top:6px">복사해서 디렉터에게 카톡으로 보내 주세요.</p><textarea id="sv-out" rows="10" readonly style="width:100%;margin-top:10px;font-size:13px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg)">${esc(t)}</textarea>
    <button class="btn" id="sv-copy">복사하기</button><button class="btn ghost" id="sh-x">닫기</button>`,
    ()=>{$("sh-x").onclick=closeSheet;$("sv-copy").onclick=async()=>{const ta=$("sv-out");let ok=false;
      try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{ta.select();ok=document.execCommand("copy")}catch(e2){}}
@@ -3246,7 +3245,7 @@ function makeICS(t){
   sheet(`<h2>달력에 넣어요</h2><p class="sub" style="margin-top:6px">아래 버튼을 누르고 <b>'추가'</b> 또는 <b>'캘린더로 열기'</b>를 골라 주세요.</p>
    <a class="btn" id="ics-a" href="${href}" download="baeuda-5min.ics" style="display:block;text-align:center;text-decoration:none;margin-top:16px">달력에 추가</a>
    <p class="small" style="margin-top:10px">끄고 싶으면 달력 앱에서 이 일정을 지우면 돼요.</p><button class="btn ghost" id="sh-x">닫기</button>`,()=>$("sh-x").onclick=closeSheet)}
-$("h-remind").onclick=openRemind;$("set-voice").onclick=openVoice;$("set-remind").onclick=openRemind;
+$("h-remind").onclick=openRemind;
 
 /* ============ 실전 시뮬레이션 (예시는 교육용 가상 질문) ============ */
 const SIMS={
@@ -3713,7 +3712,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v12.2): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v12.3): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -3793,7 +3792,7 @@ function realDone(){const m=myScene();if(!m)return;stopTimers();CHAIN=null;RUN=n
         view(`<h2>${n}점, 아직 덜 풀렸어요</h2><p class="sub" style="margin-top:8px">방법을 써 봤는데도 덜 풀렸다면, 힘든 부분이 다른 데 있을 수 있어요. 다음 연습으로 바꿀게요.</p>
          <button class="btn" id="rl-next">바뀐 연습 보기</button>`);$("rl-next").onclick=()=>showRx(false);return}
       save();const txt=`[배우다 데일리 · 내 상황 상담]\n${S.name} / ${sc.n} · ${m.when} · ${m.who}\n원하는 모습: ${m.want}\n원인 점수 몸 ${m.score.b} · 마음 ${m.score.m} · 말 ${m.score.s}\n자신감 기록: ${m.conf.map(x=>x.kind+" "+x.n).join(" → ")}\n실전 ${m.real.length}회, 마지막 ${n}점`;
-      view(`<h2>서원 코치와 함께 풀어요</h2><p class="sub" style="margin-top:8px">연습 3가지를 다 해 봤는데도 ${n}점이에요. 이건 앱보다 사람이 더 잘 볼 수 있는 문제예요.</p>
+      view(`<h2>서원 디렉터와 함께 풀어요</h2><p class="sub" style="margin-top:8px">연습 3가지를 다 해 봤는데도 ${n}점이에요. 이건 앱보다 사람이 더 잘 볼 수 있는 문제예요.</p>
        <div class="card"><p class="small">아래 내용을 복사해서 카톡으로 보내 주세요. 상황과 기록을 보고 맞춤으로 봐 드려요.</p><pre style="white-space:pre-wrap;font:inherit;font-size:14px;margin-top:8px">${esc(txt)}</pre></div>
        <button class="btn" id="rl-copy">내용 복사하기</button><button class="out" id="rl-again">연습 처음부터 다시</button>`);
       $("rl-copy").onclick=()=>{try{navigator.clipboard.writeText(txt);cheer("<b>복사했어요!</b> 카톡에 붙여 넣어 보내 주세요.")}catch(e){}};
@@ -4047,7 +4046,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.2) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.3) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4536,7 +4535,7 @@ function page(){
  const sg=(n,L,d)=>`<div class="cc-chips" data-s="${n}">${L.map(([v,l])=>`<button class="cc-chip${v===d?" on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;
  show("s-run");try{stopTimers()}catch(e){}
  view(`<div data-keep id="cc"><style>#cc .cc-card{background:#fffaf2;border:1px solid #e4d6c2;border-radius:14px;padding:14px;margin-top:10px;text-align:left}#cc .cc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#cc .cc-chip{border:1.5px solid #e4d6c2;background:#fff;color:#3b2d24;border-radius:999px;padding:9px 14px;font-size:15px;font-family:inherit}#cc .cc-chip.on{background:#b85c38;border-color:#b85c38;color:#fff;font-weight:700}#cc .cc-sub{color:#7a6a5c;font-size:14px;margin-top:4px}#cc .cc-tag{display:inline-block;background:#f0dfcb;color:#8a4426;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700}#cc .cc-st{border-left:5px solid #b85c38;padding-left:12px;margin-top:16px;text-align:left}#cc .cc-pr{padding:8px 0;border-top:1px dashed #e4d6c2}#cc .cc-pr:first-of-type{border-top:0}#cc .cc-bar{height:10px;border-radius:6px;background:#eadbc6;overflow:hidden;display:flex;margin-top:6px}#cc .cc-bar i{display:block;height:100%}#cc .cc-btn{display:block;width:100%;border:0;border-radius:14px;background:#b85c38;color:#fff;font:700 17px inherit;font-family:inherit;padding:15px;margin-top:14px}#cc .cc-btn.w{background:#fff;color:#b85c38;border:1.5px solid #b85c38}#cc input[type=text],#cc textarea{width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:11px;font:inherit;background:#fff;color:#3b2d24}#cc h2{font-size:18px;margin:22px 0 4px;text-align:left}</style>
- <span class="cc-tag">🔒 코치 전용</span><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
+ <span class="cc-tag">🔒 디렉터 전용</span><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
  <h2>① 고객 정보</h2><div class="cc-card"><input type="text" id="cc-nm" placeholder="고객 이름 또는 별명 (선택)"><div class="cc-sub">수업 기간</div>${sg("weeks",[["4","4주"],["8","8주"],["12","12주"]],"8")}<div class="cc-sub">주당 연습</div>${sg("freq",[["3","주 3번"],["5","주 5번"],["7","매일"]],"5")}<div class="cc-sub">하루 시간</div>${sg("mins",[["5","5분"],["10","10분"],["15","15분"]],"5")}</div>
  <h2>② 고객의 고민 (여러 개 골라요)</h2><div class="cc-card"><b>가장 힘든 곳</b><div class="cc-chips" data-m="area"><button class="cc-chip" data-v="body">🫁 몸</button><button class="cc-chip" data-v="mind">🧠 마음</button><button class="cc-chip" data-v="talk">🗣 말</button></div></div>
  <div class="cc-card"><b>어떤 고민이에요?</b>${ch("prob",PROBS)}</div><div class="cc-card"><b>어떤 상황이 중요해요?</b>${ch("sit",SITS)}</div><div class="cc-card"><b>수업 뒤 어떻게 되고 싶어요?</b>${ch("goal",GOALS)}</div>
@@ -4546,10 +4545,11 @@ function page(){
  q("cc-go").onclick=build;rec()}
 window.openCoach=function(){let ok=false;try{ok=sessionStorage.getItem("baeuda_coach")===OK}catch(e){}
  if(ok)return page();
- sheet(`<h2>코치 확인</h2><p class="sub">코치 코드를 입력해 주세요.</p><input type="password" id="cc-pw" autocomplete="off" style="width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:12px;font:inherit;margin-top:8px"><p class="small" id="cc-m" style="color:#b85c38;margin-top:6px"></p><button class="btn" id="cc-ok">확인</button><button class="out" id="sh-x">닫기</button>`,()=>{q("sh-x").onclick=closeSheet;
+ sheet(`<h2>디렉터 확인</h2><p class="sub">디렉터 코드를 입력해 주세요.</p><input type="password" id="cc-pw" autocomplete="off" style="width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:12px;font:inherit;margin-top:8px"><p class="small" id="cc-m" style="color:#b85c38;margin-top:6px"></p><button class="btn" id="cc-ok">확인</button><button class="out" id="sh-x">닫기</button>`,()=>{q("sh-x").onclick=closeSheet;
   q("cc-ok").onclick=()=>{if(h53(q("cc-pw").value.trim())===OK){try{sessionStorage.setItem("baeuda_coach",OK)}catch(e){}closeSheet();page()}else q("cc-m").textContent="코드가 달라요."}})};
 /* 숨은 입구: 홈의 'Day' 표시를 4초 안에 7번 누르기 */
 let n=0,t0=0;document.addEventListener("click",e=>{if(!e.target.closest("#h-day"))return;const now=Date.now();if(now-t0>4000)n=0;t0=now;if(++n>=7){n=0;openCoach()}});
+const sd=document.getElementById("set-director");if(sd)sd.onclick=()=>openCoach();
 })();
 /*CC_END*/
 Object.assign(PREQ_POOL,{
@@ -4780,7 +4780,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v12.2 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v12.3 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
