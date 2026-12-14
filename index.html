@@ -169,7 +169,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 (function(){var IV_URL="";if(!IV_URL)return;var c=document.getElementById("h-iv"),a=document.getElementById("h-iv-go");if(c&&a){a.href=IV_URL;c.style.display="block"}})();
 </script>
   <div class="card" id="p-today" style="margin-top:8px"></div>
-  <div class="card" id="p-selfvid" style="margin-top:12px;cursor:pointer"><b>🎥 내 말하는 모습 직접 보기</b><p class="small" style="margin-top:4px">찍고 바로 보고 끝나요. 저장하지 않아요.</p></div>
+  
   <h3 style="margin-top:20px">지금 어떤 상황이에요?</h3>
   <div class="subs" id="p-chips" style="margin-top:8px;padding:0;border:0;background:none"></div>
   <h3 style="margin-top:20px">마음 · 몸 · 말, 고민으로 찾기</h3>
@@ -218,6 +218,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
   <div class="card"><h3>14일 리포트 카드</h3><p class="sub" id="g-rep-t" style="margin-top:4px"></p><button class="btn soft" id="g-rep">리포트 보기</button></div>
   <div class="card"><h3>설정</h3>
     <div class="toggle" style="margin-top:8px"><span>비교용 녹음을 내 폰에 저장</span><input type="checkbox" id="set-consent"></div>
+    <button class="btn soft" id="set-vids">🎥 내 영상 보기</button>
     <button class="btn soft" id="set-survey">연습 내용 디렉터에게 보내기</button>
     <button class="btn soft" id="set-director">🔒 디렉터 모드</button>
     <button class="btn ghost" id="set-reset">모든 기록 지우기</button></div>
@@ -1895,6 +1896,8 @@ const IDB={db:null,
  open(){return new Promise(r=>{try{const q=indexedDB.open("baeuda_rec",1);q.onupgradeneeded=()=>q.result.createObjectStore("rec");q.onsuccess=()=>{this.db=q.result;r(this.db)};q.onerror=()=>r(null)}catch(e){r(null)}})},
  async put(k,v){const db=this.db||await this.open();if(!db)return false;return new Promise(r=>{try{const t=db.transaction("rec","readwrite");t.objectStore("rec").put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)}catch(e){r(false)}})},
  async get(k){const db=this.db||await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction("rec").objectStore("rec").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ async vids(){const db=this.db||await this.open();if(!db)return [];return new Promise(r=>{const out=[];try{const q=db.transaction("rec").objectStore("rec").openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r(out.sort((a,b)=>b.k.localeCompare(a.k)));if(String(c.key).indexOf("vid:")===0)out.push({k:String(c.key),v:c.value});c.continue()};q.onerror=()=>r(out)}catch(e){r(out)}})},
+ async del(k){const db=this.db||await this.open();if(!db)return;return new Promise(r=>{try{const t=db.transaction("rec","readwrite");t.objectStore("rec").delete(k);t.oncomplete=()=>r();t.onerror=()=>r()}catch(e){r()}})},
  async clear(){const db=this.db||await this.open();if(!db)return;return new Promise(r=>{try{const t=db.transaction("rec","readwrite");t.objectStore("rec").clear();t.oncomplete=()=>r();t.onerror=()=>r()}catch(e){r()}})}};
 
 /* ============ 녹음 + 실제 음향 측정 ============ */
@@ -1946,11 +1949,12 @@ function analyze(r){
   return out}
 
 /* 녹음 UI 블록: 녹음 가능하면 녹음, 아니면 '소리 내어 말하기'로 대체 */
-function recBlock(el,{max=60,label="녹음 시작",onDone,expect,back}){
+function recBlock(el,opts){const {max=60,label="녹음 시작",onDone,expect,back}=opts;const vidOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&opts.video!==false);
   if(PREQ&&!PREQ.used){const P=PREQ;P.used=true;if(HELP()<3)setTimeout(()=>preQuiz(P),60)}
-  el.innerHTML=`<p class="guide rb-guide">👇 <b>‘${esc(label)}’</b>를 누르고 바로 말해요.</p><div class="card center"><div class="timer rb-t">0:00</div><div class="meter"><i class="rb-m"></i></div><button class="btn rb-go">${esc(label)}</button><p class="small rb-msg" style="margin-top:8px">최대 ${max}초</p></div>${back?'<button class="link rb-back">← 이전 단계</button>':""}`;
+  el.innerHTML=`<p class="guide rb-guide">👇 <b>‘${esc(label)}’</b>를 누르고 바로 말해요.</p><div class="card center"><div class="timer rb-t">0:00</div><div class="meter"><i class="rb-m"></i></div><div style="display:flex;gap:8px;align-items:stretch;margin-top:12px"><button class="btn rb-go" style="flex:1;margin:0">${esc(label)}</button>${vidOK?`<button class="btn soft rb-vid" style="flex:none;width:auto;margin:0;padding:0 16px">🎥 영상</button>`:""}</div><p class="small rb-msg" style="margin-top:8px">최대 ${max}초</p></div>${back?'<button class="link rb-back">← 이전 단계</button>':""}`;
   const q=c=>el.querySelector(c),go=q(".rb-go");
   let ctl=null,tick=null,busy=false;
+  if(vidOK)q(".rb-vid").onclick=()=>{if(busy||ctl)return;videoBlock(el,{max,back:()=>recBlock(el,opts),checks:["어깨와 몸이 편해 보였다","시선이 한 곳에 머물렀다","손이 자연스러웠다","말 끝을 또렷하게 마쳤다"],onDone:()=>onDone({norec:true,video:true})})};
   if(back)q(".rb-back").onclick=()=>{if(busy)return;clearInterval(tick);if(ctl){ctl.cancel();activeRec=null;ctl=null}back()};
   const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
   go.onclick=async()=>{
@@ -1960,7 +1964,7 @@ function recBlock(el,{max=60,label="녹음 시작",onDone,expect,back}){
       const why=c.err==="denied"?"마이크 권한이 거절됐어요.":"이 화면에서는 녹음이 막혀 있어요.";
       el.innerHTML=`<div class="card"><p><b>${why}</b></p><p class="sub" style="margin-top:6px">대신 소리 내어 말해 보세요. 말한 뒤 아래 버튼을 눌러 주세요.</p><button class="btn rb-said">소리 내어 말했어요</button></div>`;
       q(".rb-said").onclick=()=>{recCheer({norec:true});onDone({norec:true,why:c.err})};return}
-    ctl=c;go.textContent="녹음 끝내기";if(q(".rb-guide"))q(".rb-guide").innerHTML="🎙 말하는 중이에요. 다 말했으면 <b>‘녹음 끝내기’</b>를 눌러요.";q(".rb-msg").innerHTML='<span class="rec-dot"></span>녹음 중';
+    ctl=c;if(vidOK)q(".rb-vid").style.display="none";go.textContent="녹음 끝내기";if(q(".rb-guide"))q(".rb-guide").innerHTML="🎙 말하는 중이에요. 다 말했으면 <b>‘녹음 끝내기’</b>를 눌러요.";q(".rb-msg").innerHTML='<span class="rec-dot"></span>녹음 중';
     tick=setInterval(()=>{if(!ctl)return;const s=ctl.elapsed()/1000;q(".rb-t").textContent=fmt(s);q(".rb-m").style.width=Math.min(100,ctl.level()*600)+"%";if(s>=max)finish()},100)};
   async function finish(){if(busy||!ctl)return;busy=true;clearInterval(tick);go.disabled=true;q(".rb-msg").textContent="정리하는 중…";const r=await ctl.stop();activeRec=null;ctl=null;busy=false;recCheer(r);onDone(r)}
 }
@@ -2819,8 +2823,8 @@ function runRoutine(mode,len){PREQ=null;
 /* 영상 녹화: 시선·손짓 보기. 폰 안에서 바로 보고 끝 (저장하지 않음) */
 let VCAM=null;function releaseCam(){if(VCAM){VCAM.getTracks().forEach(t=>t.stop());VCAM=null}}
 function videoBlock(el,{max,checks,back,onDone}){
-  el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 영상은 이 화면에서 바로 보고 끝나요. 따로 저장하지 않아요.</p>
-   <video id="vb-v" playsinline muted autoplay style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none;transform:scaleX(-1)"></video>
+  el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 찍은 영상은 이 폰 안에만 자동으로 저장돼요. 다른 곳으로 올라가지 않아요.</p>
+   <video id="vb-v" playsinline muted autoplay style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none"></video>
    <div class="timer" id="vb-t" style="display:none">0:00</div>
    <button class="btn" id="vb-on">📹 카메라 켜기</button><button class="btn" id="vb-go" style="display:none">녹화 시작</button>
    <button class="link" id="vb-skip">영상 없이 소리 내어 하기</button>${back?`<button class="link" id="vb-back">← 이전 단계</button>`:""}</div>`;
@@ -2832,10 +2836,10 @@ function videoBlock(el,{max,checks,back,onDone}){
   q("#vb-go").onclick=()=>{if(rec){rec.stop();return}
     try{rec=new MediaRecorder(VCAM)}catch(e){releaseCam();return self(null)}
     chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-    rec.onstop=()=>{clearInterval(tick);const blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});releaseCam();self(URL.createObjectURL(blob))};
+    rec.onstop=async()=>{clearInterval(tick);const type=rec.mimeType||"video/webm";const blob=new Blob(chunks,{type});releaseCam();let ok=false;try{const k="vid:"+Date.now();ok=await IDB.put(k,{date:today(),type,blob});const all=await IDB.vids();for(const o of all.slice(20))await IDB.del(o.k);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}self(URL.createObjectURL(blob),ok,type)};
     rec.start();t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
     tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);q("#vb-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=max)rec.state==="recording"&&rec.stop()},250)};
-  function self(url){view(`<h2>${url?"내 모습 보기":"스스로 체크해요"}</h2>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px"></video><p class="small" style="margin-top:8px">남들이 보는 그대로 보여요. (찍을 때 화면은 거울처럼 좌우가 바뀌어 보여요)</p><button class="btn soft" id="vb-mute" style="margin-top:8px">🔇 소리 끄고 몸만 보기</button>`:""}
+  function self(url,saved,type){view(`<h2>${url?"내 모습 보기":"스스로 체크해요"}</h2>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px"></video><p class="small" style="margin-top:8px">${saved?"✓ 이 폰에 저장됐어요 · 나의 성장 › 🎥 내 영상에서 다시 볼 수 있어요":"저장하지 못했어요 (저장 공간이 부족할 수 있어요)"}</p><button class="btn soft" id="vb-mute" style="margin-top:8px">🔇 소리 끄고 몸만 보기</button>`:""}
     ${(checks||[]).map(c=>`<label class="check"><input type="checkbox">${esc(c)}</label>`).join("")}<button class="btn" id="vb-done">다음</button>`);
     if(url){const pl=$("vb-pl"),mb=$("vb-mute");mb.onclick=()=>{pl.muted=!pl.muted;mb.textContent=pl.muted?"🔊 소리 켜고 보기":"🔇 소리 끄고 몸만 보기";pl.currentTime=0;pl.play()}}
     $("vb-done").onclick=()=>{if(url)try{URL.revokeObjectURL(url)}catch(e){}onDone({video:!!url})}}}
@@ -2857,7 +2861,14 @@ function openSelfVideo(backFn){stopTimers();RUN=null;show("s-run");STAGE_SET={se
        <button class="btn again" id="sv-again">다시 찍기</button><button class="out" id="sv-o">연습실로</button>`);
       $("sv-again").onclick=()=>openSelfVideo(backFn);$("sv-o").onclick=()=>{S.games=S.games||[];S.games.push({kind:"selfvideo",date:today(),good:$("sv-a").value.trim().slice(0,60),fix:$("sv-b").value.trim().slice(0,60)});save();back()}}})})}
 
-{const sv=document.getElementById("p-selfvid");if(sv)sv.onclick=()=>openSelfVideo()}
+
+async function openVidGallery(){const L=await IDB.vids();
+  sheet(`<h2>내 영상</h2><p class="sub" style="margin-top:6px">이 폰 안에만 저장돼요. 최근 20개까지 남아요.</p>${L.length?L.map((o,i)=>`<div class="card" style="margin-top:10px"><b>${esc(o.v.date||"")} · ${i+1}번째</b><div id="vg${i}"></div><button class="btn soft" data-play="${i}" style="margin-top:8px">▶ 보기</button><button class="btn ghost" data-dl="${i}" style="margin-top:8px">📥 폰 앨범으로 내려받기</button><button class="btn ghost" data-del="${i}" style="margin-top:8px">삭제</button></div>`).join(""):`<p class="sub" style="margin-top:12px">아직 저장된 영상이 없어요. 연습할 때 녹음 버튼 옆 🎥를 눌러 보세요.</p>`}<button class="btn ghost" id="vg-x" style="margin-top:12px">닫기</button>`,()=>{
+   $("vg-x").onclick=closeSheet;
+   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const i=+b.dataset.play,o=L[i],box=$("vg"+i);if(box.firstChild){box.innerHTML="";b.textContent="▶ 보기";return}box.innerHTML=`<video controls playsinline style="width:100%;border-radius:14px;margin-top:8px"></video>`;box.firstChild.src=URL.createObjectURL(o.v.blob);b.textContent="■ 닫기"});
+   document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const o=L[+b.dataset.dl],a=document.createElement("a");a.href=URL.createObjectURL(o.v.blob);a.download="내말하기-"+(o.v.date||"")+(/mp4/.test(o.v.type)?".mp4":".webm");document.body.appendChild(a);a.click();a.remove()});
+   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="한 번 더 누르면 삭제";return}await IDB.del(L[+b.dataset.del].k);openVidGallery()})})}
+$("set-vids").onclick=openVidGallery;
 function openStrong(){const un=eUnlocked(),cur=STRONG[S.track];
   sheet(`<span class="tag">강화 단계</span><h2 style="margin-top:8px">어떤 힘을 키울까요?</h2><p class="sub" style="margin-top:6px">${un?"하나를 골라 14일 동안 집중해요.":"안정화 14일을 완주하면 열려요. 지금은 미리 보고 맛볼 수 있어요."}</p>
    ${Object.entries(STRONG).map(([k,t])=>`<button class="opt" data-k="${k}"><b>${t.e} ${t.name}</b>${S.track===k?" · 진행 중":""}<br><span class="small">${t.desc}</span></button>`).join("")}
@@ -4083,8 +4094,8 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={s
       $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="빈칸을 모두 채워 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
     else if(s.k==="pick"){view(`<h2>${s.t}</h2><p class="sub g-guide" style="margin-top:6px">${s.p}</p>${s.o.map((o,n)=>`<button class="btn ghost" data-n="${n}" style="margin-top:8px">${esc(o.n)}</button>`).join("")}`);
       document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const o=s.o[+b.dataset.n];motion({title:o.t,desc:o.p,reps:o.reps||2,phases:o.ph,evi:o.w?why(o.w):undefined,onNext:nx})})}
-    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?exBox(fill(s.say),"이렇게 말해요",1):""}<div id="sx-r"></div><button class="btn soft" id="sx-vid" style="margin-top:10px">🎥 영상으로 찍어서 내 모습 보기</button>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
-      $("sx-vid").onclick=()=>{stopTimers();view(`<div id="sx-vb"></div>`);videoBlock($("sx-vb"),{max:s.max||45,back:()=>step(i),checks:["어깨와 몸이 편해 보였다","시선이 한 곳에 머물렀다","말 끝을 또렷하게 마쳤다"],onDone:nx})}}}
+    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?exBox(fill(s.say),"이렇게 말해요",1):""}<div id="sx-r"></div>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
+}}
   function end(){stage(sp.name+" · 돌아보기",100);S.games.push({kind:sp.k,date:today()});save();
     view(`<h2>${sp.done}</h2>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}${keyCard(sp.key)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="sx-a">한 번 더</button><button class="out" id="sx-o">${BL()}</button>`);
     $("sx-a").onclick=()=>runSpec(sp);$("sx-o").onclick=()=>show(BT());chainEnd()}}
