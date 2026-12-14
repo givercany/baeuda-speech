@@ -169,6 +169,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 (function(){var IV_URL="";if(!IV_URL)return;var c=document.getElementById("h-iv"),a=document.getElementById("h-iv-go");if(c&&a){a.href=IV_URL;c.style.display="block"}})();
 </script>
   <div class="card" id="p-today" style="margin-top:8px"></div>
+  <div class="card" id="p-selfvid" style="margin-top:12px;cursor:pointer"><b>🎥 내 말하는 모습 직접 보기</b><p class="small" style="margin-top:4px">찍고 바로 보고 끝나요. 저장하지 않아요.</p></div>
   <h3 style="margin-top:20px">지금 어떤 상황이에요?</h3>
   <div class="subs" id="p-chips" style="margin-top:8px;padding:0;border:0;background:none"></div>
   <h3 style="margin-top:20px">마음 · 몸 · 말, 고민으로 찾기</h3>
@@ -2834,9 +2835,29 @@ function videoBlock(el,{max,checks,back,onDone}){
     rec.onstop=()=>{clearInterval(tick);const blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});releaseCam();self(URL.createObjectURL(blob))};
     rec.start();t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
     tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);q("#vb-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=max)rec.state==="recording"&&rec.stop()},250)};
-  function self(url){view(`<h2>${url?"내 모습 보기":"스스로 체크해요"}</h2>${url?`<video controls playsinline src="${url}" style="width:100%;border-radius:14px;transform:scaleX(-1)"></video>`:""}
+  function self(url){view(`<h2>${url?"내 모습 보기":"스스로 체크해요"}</h2>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px"></video><p class="small" style="margin-top:8px">남들이 보는 그대로 보여요. (찍을 때 화면은 거울처럼 좌우가 바뀌어 보여요)</p><button class="btn soft" id="vb-mute" style="margin-top:8px">🔇 소리 끄고 몸만 보기</button>`:""}
     ${(checks||[]).map(c=>`<label class="check"><input type="checkbox">${esc(c)}</label>`).join("")}<button class="btn" id="vb-done">다음</button>`);
-    $("vb-done").onclick=()=>onDone({video:!!url})}}
+    if(url){const pl=$("vb-pl"),mb=$("vb-mute");mb.onclick=()=>{pl.muted=!pl.muted;mb.textContent=pl.muted?"🔊 소리 켜고 보기":"🔇 소리 끄고 몸만 보기";pl.currentTime=0;pl.play()}}
+    $("vb-done").onclick=()=>{if(url)try{URL.revokeObjectURL(url)}catch(e){}onDone({video:!!url})}}}
+/* 내 말하는 모습 찍어 보기 (어디서나). 영상은 폰 화면에서 바로 보고 끝나요 · 저장하지 않아요 */
+function openSelfVideo(backFn){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,30],["촬영",30,70],["보기",70,100]],total:240};stage("내 모습 보기",5);
+  const back=backFn||(()=>show("s-practice"));
+  view(`<span class="tag">영상 · 약 4분</span><h2 style="margin-top:12px">내 말하는 모습, 직접 보기</h2>
+   <p class="sub g-guide" style="margin-top:6px">내가 말하는 모습을 한 번도 안 본 사람이 많아요. 보면 어디를 고치면 되는지 바로 알 수 있어요. 영상은 이 폰 화면에서 바로 보고 끝나요. 저장하거나 올리지 않아요.</p>
+   <div class="todo"><p><b>1.</b>무엇을 말할지 정해요 (자기소개 30초도 좋아요)</p><p><b>2.</b>폰을 눈높이에 세워 상체가 다 나오게 해요</p><p><b>3.</b>찍고 나서 소리 끄고 한 번, 소리 켜고 한 번 봐요</p></div>
+   <p class="sub" style="margin-top:10px">얼마나 말할까요?</p>
+   <button class="btn ghost" data-sec="30" style="margin-top:8px">30초</button><button class="btn ghost" data-sec="60" style="margin-top:8px">1분</button><button class="btn ghost" data-sec="120" style="margin-top:8px">2분</button>
+   <button class="link" id="sv-x">← 나가기</button>`);
+  $("sv-x").onclick=()=>{releaseCam();back()};
+  document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{const mx=+b.dataset.sec;
+    view(`<div id="sv-box"></div>`);
+    videoBlock($("sv-box"),{max:mx,back:()=>openSelfVideo(backFn),checks:["어깨가 올라가 있지 않았다","시선이 한 곳에 머물렀다","손과 몸이 편해 보였다","말 끝을 또렷하게 마쳤다","표정이 굳지 않았다"],onDone:()=>{stage("내 모습 보기",100);
+      view(`<h2>잘 봤어요!</h2><p class="sub g-guide" style="margin-top:6px">고칠 점은 한 가지만 골라요. 한 번에 다 고치지 않아도 돼요.</p>
+       <div class="card" style="margin-top:12px"><p class="small">오늘 좋았던 점 한 가지</p><input type="text" id="sv-a" maxlength="60" placeholder="예: 시선이 안정적이었다" autocomplete="off"><p class="small" style="margin-top:10px">다음에 고칠 점 한 가지</p><input type="text" id="sv-b" maxlength="60" placeholder="예: 말 끝을 또렷하게" autocomplete="off"></div>
+       <button class="btn again" id="sv-again">다시 찍기</button><button class="out" id="sv-o">연습실로</button>`);
+      $("sv-again").onclick=()=>openSelfVideo(backFn);$("sv-o").onclick=()=>{S.games=S.games||[];S.games.push({kind:"selfvideo",date:today(),good:$("sv-a").value.trim().slice(0,60),fix:$("sv-b").value.trim().slice(0,60)});save();back()}}})})}
+
+{const sv=document.getElementById("p-selfvid");if(sv)sv.onclick=()=>openSelfVideo()}
 function openStrong(){const un=eUnlocked(),cur=STRONG[S.track];
   sheet(`<span class="tag">강화 단계</span><h2 style="margin-top:8px">어떤 힘을 키울까요?</h2><p class="sub" style="margin-top:6px">${un?"하나를 골라 14일 동안 집중해요.":"안정화 14일을 완주하면 열려요. 지금은 미리 보고 맛볼 수 있어요."}</p>
    ${Object.entries(STRONG).map(([k,t])=>`<button class="opt" data-k="${k}"><b>${t.e} ${t.name}</b>${S.track===k?" · 진행 중":""}<br><span class="small">${t.desc}</span></button>`).join("")}
@@ -4062,7 +4083,8 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={s
       $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="빈칸을 모두 채워 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
     else if(s.k==="pick"){view(`<h2>${s.t}</h2><p class="sub g-guide" style="margin-top:6px">${s.p}</p>${s.o.map((o,n)=>`<button class="btn ghost" data-n="${n}" style="margin-top:8px">${esc(o.n)}</button>`).join("")}`);
       document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const o=s.o[+b.dataset.n];motion({title:o.t,desc:o.p,reps:o.reps||2,phases:o.ph,evi:o.w?why(o.w):undefined,onNext:nx})})}
-    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?exBox(fill(s.say),"이렇게 말해요",1):""}<div id="sx-r"></div>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx})}}
+    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?exBox(fill(s.say),"이렇게 말해요",1):""}<div id="sx-r"></div><button class="btn soft" id="sx-vid" style="margin-top:10px">🎥 영상으로 찍어서 내 모습 보기</button>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
+      $("sx-vid").onclick=()=>{stopTimers();view(`<div id="sx-vb"></div>`);videoBlock($("sx-vb"),{max:s.max||45,back:()=>step(i),checks:["어깨와 몸이 편해 보였다","시선이 한 곳에 머물렀다","말 끝을 또렷하게 마쳤다"],onDone:nx})}}}
   function end(){stage(sp.name+" · 돌아보기",100);S.games.push({kind:sp.k,date:today()});save();
     view(`<h2>${sp.done}</h2>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}${keyCard(sp.key)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="sx-a">한 번 더</button><button class="out" id="sx-o">${BL()}</button>`);
     $("sx-a").onclick=()=>runSpec(sp);$("sx-o").onclick=()=>show(BT());chainEnd()}}
@@ -4568,7 +4590,7 @@ function applyForm(f){q("cc-nm").value=f.nm||"";q("cc-memo").value=f.memo||"";
  [["weeks","4"],["freq","5"],["mins","5"]].forEach(([k,d])=>{const v=f[k]||d;document.querySelectorAll(`#cc-main [data-s="${k}"] .cc-chip`).forEach(c=>c.classList.toggle("on",c.dataset.v===v))})}
 function autosave(){const f=readForm();if(!f.nm.trim()&&!f.prob.length&&!f.memo.trim())return;const a=cl();let c=a.find(x=>x.id===CUR);if(!c){CUR="c"+Date.now();c={id:CUR,checks:{},created:new Date().toLocaleDateString("ko-KR")};a.unshift(c)}c.form=f;c.updated=Date.now();clSave(a);const m=q("cc-saved");if(m)m.textContent="✓ 자동 저장됨"}
 function keysOf(P){const k=[];P.weeks.forEach(w=>{w.items.forEach(x=>k.push(w.w+"|p|"+x.k));(w.crs||[]).forEach(c=>k.push(w.w+"|c|"+c.k));if(w.lib)k.push(w.w+"|l")});return k}
-function showTab(v){q("cc-list").style.display=v==="list"?"":"none";q("cc-main").style.display=v==="cur"?"":"none";q("cc-cards").style.display=v==="card"?"":"none";document.querySelectorAll('#cc [data-s="cctab"] .cc-chip').forEach(c=>c.classList.toggle("on",c.dataset.v===v));if(v==="list")renderList()}
+function showTab(v){q("cc-list").style.display=v==="list"?"":"none";q("cc-main").style.display=v==="cur"?"":"none";q("cc-cards").style.display=v==="card"?"":"none";q("cc-core").style.display=v==="core"?"":"none";if(v==="core")renderCore();document.querySelectorAll('#cc [data-s="cctab"] .cc-chip').forEach(c=>c.classList.toggle("on",c.dataset.v===v));if(v==="list")renderList()}
 function renderList(){const a=cl(),b=q("cc-list");
  b.innerHTML=`<h2 style="margin-top:12px">고객 목록</h2><button class="cc-btn" id="cc-new">+ 새 고객 입력하기</button>`+(a.length?a.sort((x,y)=>y.updated-x.updated).map(c=>{let tot=0,dn=0;try{const k=keysOf(plan(c.form));tot=k.length;dn=k.filter(x=>c.checks&&c.checks[x]).length}catch(e){}const pc=tot?Math.round(dn/tot*100):0;const f=c.form||{};
   return `<div class="cc-card" data-id="${c.id}" style="cursor:pointer"><b style="font-size:17px">${E(f.nm||"이름 없음")}</b> <span class="cc-sub">${c.created||""}</span><div class="cc-sub">${f.weeks==="1"?"1주 집중":(f.weeks||4)+"주"} · 고민 ${(f.prob||[]).map(i=>PROBS[i]&&PROBS[i][0]).filter(Boolean).slice(0,3).join(", ")||"메모 기준"}</div><div class="cc-bar"><i style="width:${pc}%;background:#b85c38"></i></div><div class="cc-sub">진행 ${dn}/${tot} (${pc}%)</div><button class="cc-chip" data-del="${c.id}" style="margin-top:8px;font-size:13px;padding:5px 10px">삭제</button></div>`}).join(""):'<div class="cc-card cc-sub">아직 고객이 없어요. 새 고객을 입력하면 자동으로 저장돼요.</div>');
@@ -4586,6 +4608,22 @@ function bkTools(b){b.insertAdjacentHTML("beforeend",`<h2>백업·다른 기기�
  q("cc-bk").onclick=async()=>{const a=cl();if(!a.length){m("백업할 고객이 아직 없어요.");return}const s=BK+JSON.stringify(a);q("cc-bkt").value=s;try{await navigator.clipboard.writeText(s);m("✓ "+a.length+"명 복사됐어요. 카톡 '나에게'에 붙여넣어 보관하세요.")}catch(e){q("cc-bkt").select();m("위 글자를 길게 눌러 전체 복사하세요.")}};
  q("cc-rs").onclick=()=>{let s=q("cc-bkt").value.trim();if(s.indexOf(BK)!==0){m("백업 글자가 맞지 않아요. '"+BK+"'로 시작해야 해요.");return}let inc;try{inc=JSON.parse(s.slice(BK.length));if(!Array.isArray(inc))throw 0}catch(e){m("백업이 중간에 잘렸어요. 처음부터 끝까지 복사해 주세요.");return}
   const a=cl();let add=0,upd=0;inc.forEach(c=>{if(!c||!c.id||!c.form)return;const o=a.find(x=>x.id===c.id);if(!o){a.push(c);add++}else if((c.updated||0)>(o.updated||0)){Object.assign(o,c);upd++}});clSave(a);m("✓ 새 고객 "+add+"명, 업데이트 "+upd+"명을 불러왔어요.");setTimeout(renderList,900)}}
+let CORE=null;window.__core=()=>coreBuild();
+function coreBuild(){if(CORE)return CORE;const used={};
+ const sc0=PRAC.filter(x=>x.g);
+ CORE=PROBS.map((p,i)=>{const ws=tok(p[1]),nm=p[0];
+  const rows=sc0.map(x=>{const t=x.prob+" "+x.name+" "+(x.kw||"");let s=0;ws.forEach(k=>{if(t.includes(k))s+=((x.prob+x.name).includes(k)?3:1)});return {k:x.k,g:x.g,name:x.name,prob:x.prob,s:s-(used[x.k]||0)*1.5,st:stageOf(x)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const pick=[];[[1,3],[2,4],[3,3]].forEach(([st,n])=>{rows.filter(x=>x.st===st).slice(0,n).forEach(x=>pick.push(x))});
+  for(const x of rows){if(pick.length>=10)break;if(!pick.includes(x))pick.push(x)}
+  const items=pick.slice(0,10).sort((a,b)=>a.st-b.st);items.forEach(x=>used[x.k]=(used[x.k]||0)+1);
+  const pi=PI[i]||["","",""];return {i,nm,cause:pi[0],goal:pi[1],trust:pi[2],items}});
+ return CORE}
+const STN={1:"① 안정화",2:"② 강화",3:"③ 해방"};
+function renderCore(){const b=q("cc-core");if(b.dataset.on)return;b.dataset.on=1;const C=coreBuild();
+ b.innerHTML=`<h2 style="margin-top:12px">핵심 커리큘럼</h2><p class="cc-sub">고객 고민 14가지마다 해결책 10개예요. 안정화 → 강화 → 해방 순서로 나열돼 있고, 눌러서 펼쳐요.</p>`+C.map((c,n)=>`<div class="cc-card"><button class="cc-chip" data-ch="${n}" style="width:100%;text-align:left;font-weight:700;border-radius:12px">${n+1}장. ${E(c.nm)} <span class="cc-sub" style="float:right">${c.items.length}개 ▾</span></button><div id="cc-ch${n}" style="display:none"><div class="cc-sub" style="margin-top:10px"><b>왜 생길까요</b> · ${E(c.cause)}</div><div class="cc-sub"><b>첫 수업 목표</b> · ${E(c.goal)}</div><div class="cc-sub"><b>신뢰 포인트</b> · ${E(c.trust)}</div>${[1,2,3].map(st=>{const L=c.items.filter(x=>x.st===st);return L.length?`<div style="margin-top:10px"><span class="cc-tag">${STN[st]}</span>${L.map(x=>`<div class="cc-pr">${E(x.name)}<div class="cc-sub">${E(x.prob)}</div></div>`).join("")}</div>`:""}).join("")}</div></div>`).join("")+`<button class="cc-btn w" id="cc-corecp">전체를 글로 복사하기</button>`;
+ b.querySelectorAll("[data-ch]").forEach(x=>x.onclick=()=>{const e=q("cc-ch"+x.dataset.ch);e.style.display=e.style.display==="none"?"":"none"});
+ q("cc-corecp").onclick=async()=>{const t=C.map((c,n)=>`[${n+1}장 ${c.nm}]\n왜: ${c.cause}\n첫 목표: ${c.goal}\n`+c.items.map((x,j)=>`${j+1}. (${STN[x.st]}) ${x.name}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(t);q("cc-corecp").textContent="✓ 복사됐어요"}catch(e){q("cc-corecp").textContent="복사가 막혔어요"}}}
+
 let LAST="";
 function build(noscroll){
  const F0=readForm();if(!F0.prob.length&&!F0.memo.trim()){q("cc-out").innerHTML='<div class="cc-card">고민을 하나 이상 고르거나 상담 메모를 적어 주세요.</div>';return}
@@ -4611,7 +4649,7 @@ function page(){
  const sg=(n,L,d)=>`<div class="cc-chips" data-s="${n}">${L.map(([v,l])=>`<button class="cc-chip${v===d?" on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;
  show("s-run");try{stopTimers()}catch(e){}
  view(`<div data-keep id="cc"><style>#cc .cc-card{background:#fffaf2;border:1px solid #e4d6c2;border-radius:14px;padding:14px;margin-top:10px;text-align:left}#cc .cc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#cc .cc-chip{border:1.5px solid #e4d6c2;background:#fff;color:#3b2d24;border-radius:999px;padding:9px 14px;font-size:15px;font-family:inherit}#cc .cc-chip.on{background:#b85c38;border-color:#b85c38;color:#fff;font-weight:700}#cc .cc-sub{color:#7a6a5c;font-size:14px;margin-top:4px}#cc .cc-tag{display:inline-block;background:#f0dfcb;color:#8a4426;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700}#cc .cc-st{border-left:5px solid #b85c38;padding-left:12px;margin-top:16px;text-align:left}#cc .cc-pr{padding:8px 0;border-top:1px dashed #e4d6c2}#cc .cc-pr:first-of-type{border-top:0}#cc .cc-bar{height:10px;border-radius:6px;background:#eadbc6;overflow:hidden;display:flex;margin-top:6px}#cc .cc-bar i{display:block;height:100%}#cc .cc-btn{display:block;width:100%;border:0;border-radius:14px;background:#b85c38;color:#fff;font:700 17px inherit;font-family:inherit;padding:15px;margin-top:14px}#cc .cc-btn.w{background:#fff;color:#b85c38;border:1.5px solid #b85c38}#cc input[type=text],#cc textarea{width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:11px;font:inherit;background:#fff;color:#3b2d24}#cc h2{font-size:18px;margin:22px 0 4px;text-align:left}</style>
- <span class="cc-tag">🔒 디렉터 전용</span><div class="cc-chips" data-s="cctab"><button class="cc-chip" data-v="list">👥 고객 목록</button><button class="cc-chip" data-v="cur">📋 커리큘럼 짜기</button><button class="cc-chip" data-v="card">📇 공식 카드 15장</button></div><div id="cc-list" style="display:none"></div><div id="cc-cards" style="display:none"><h2 style="margin-top:12px">몸·마음·말 공식 카드 15장</h2><p class="cc-sub">수업 중 바로 꺼내 쓰는 공식이에요. 연구로 검증된 공식이 아니라 훈련들의 공통점을 정리한 거예요.</p><div class="cc-chips" data-s="ccf"><button class="cc-chip on" data-v="all">전체 15</button><button class="cc-chip" data-v="body">🫁 몸 5</button><button class="cc-chip" data-v="mind">🧠 마음 5</button><button class="cc-chip" data-v="talk">🗣 말 5</button></div><div id="cc-fl"></div></div><div id="cc-main" style="display:none"><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub" id="cc-saved"></p><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
+ <span class="cc-tag">🔒 디렉터 전용</span><div class="cc-chips" data-s="cctab"><button class="cc-chip" data-v="list">👥 고객 목록</button><button class="cc-chip" data-v="cur">📋 커리큘럼 짜기</button><button class="cc-chip" data-v="core" style="display:none">📚 핵심 커리큘럼</button><button class="cc-chip" data-v="card">📇 공식 카드 15장</button></div><div id="cc-list" style="display:none"></div><div id="cc-core" style="display:none"></div><div id="cc-cards" style="display:none"><h2 style="margin-top:12px">몸·마음·말 공식 카드 15장</h2><p class="cc-sub">수업 중 바로 꺼내 쓰는 공식이에요. 연구로 검증된 공식이 아니라 훈련들의 공통점을 정리한 거예요.</p><div class="cc-chips" data-s="ccf"><button class="cc-chip on" data-v="all">전체 15</button><button class="cc-chip" data-v="body">🫁 몸 5</button><button class="cc-chip" data-v="mind">🧠 마음 5</button><button class="cc-chip" data-v="talk">🗣 말 5</button></div><div id="cc-fl"></div></div><div id="cc-main" style="display:none"><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub" id="cc-saved"></p><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
  <h2>① 고객 정보</h2><div class="cc-card"><input type="text" id="cc-nm" placeholder="고객 이름 또는 별명 (선택)"><div class="cc-sub">수업 기간</div>${sg("weeks",[["1","1주 집중"],["4","4주"],["12","12주"]],"4")}<div class="cc-sub">주당 연습</div>${sg("freq",[["3","주 3번"],["5","주 5번"],["7","매일"]],"5")}<div class="cc-sub">하루 시간</div>${sg("mins",[["5","5분"],["10","10분"],["15","15분"]],"5")}</div>
  <h2>② 고객의 고민 (여러 개 골라요)</h2><div class="cc-card"><b>가장 힘든 곳</b><div class="cc-chips" data-m="area"><button class="cc-chip" data-v="body">🫁 몸</button><button class="cc-chip" data-v="mind">🧠 마음</button><button class="cc-chip" data-v="talk">🗣 말</button></div></div>
  <div class="cc-card"><b>어떤 고민이에요?</b>${ch("prob",PROBS)}</div><div class="cc-card"><b>어떤 상황이 중요해요?</b>${ch("sit",SITS)}</div><div class="cc-card"><b>수업 뒤 어떻게 되고 싶어요?</b>${ch("goal",GOALS)}</div>
