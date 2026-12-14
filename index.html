@@ -1277,7 +1277,7 @@ var LIB_Z=[
 ];
 
 LIB_Y.concat(LIB_Z).forEach(r=>{LIB.push(r.slice(0,6));LIB_D.push(r[6])});
-/* v12.0 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
+/* v12.1 탭 재정리: 고객 문제 한 단어. 자존감→마음, 음성학→목소리/발음, 면접·직장→면접/직장 */
 (()=>{const VO=new Set([114,115,116,117,118,123,124,126,127,128,129,130,131,132,216,217,218,219,220,221]),IV=new Set([80,81,82,83,184,185,186,278]);
  LIB.forEach((x,i)=>{if(x[0]==="esteem")x[0]="mind";else if(x[0]==="phon")x[0]=VO.has(i)?"voice":"pron";else if(x[0]==="work"&&IV.has(i))x[0]="interview"});
  LIB_CATS.length=0;[["tense","😰","긴장"],["mind","🌱","마음"],["body","🧍","몸"],["talk","💬","대화"],["stage","🎤","발표"],["logic","🧩","두서없음"],["voice","🔊","목소리"],["pron","👄","발음"],["interview","👔","면접"],["work","💼","직장"],["love","💘","연애"],["persuade","🤝","설득·협상"],["happy","🌈","행복"]].forEach(c=>LIB_CATS.push(c))})();
@@ -3713,7 +3713,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   $("ob-ch").onclick=()=>sheet(`<h2>14일 직접 고르기</h2>`+["A","B","C","D"].map(x=>`<button class="opt${x===S.track?" sel":""}" data-k="${x}">${TRACKS[x]}</button>`).join("")+`<button class="btn ghost" id="sh-x">닫기</button>`,
     ()=>{$("sh-x").onclick=closeSheet;document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{S.track=b.dataset.k;S.picked=b.dataset.k;save();closeSheet();onbResult()})})}
 
-/* 나와의 약속 (v12.0): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
+/* 나와의 약속 (v12.1): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
 const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
@@ -4047,7 +4047,7 @@ function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={sec
 KEYG.tag="덩어리마다 그림 이름표를 붙이면, 외운 말이 줄줄이 따라 나온다.";
 PRAC.push({k:"tag",prob:"외운 내용이 말하다 보면 까맣게 지워져요",name:"이름표 붙이기",how:["이야기를 2~4덩어리로 나눠요","덩어리마다 그림이 떠오르는 이름표를 붙여요","이름표만 보고 말하기, 순서를 섞어 한 번 더"],w:{t:"통째로 외운 말은 한 군데가 끊기면 뒤가 다 사라져요. 덩어리마다 그림 이름표를 붙이면 이름표가 열쇠가 되어 안의 문장을 꺼내 줘요.",use:"면접 답변, 자기소개, 발표·연설.",src:"덩어리 기억과 인출 단서"},go:()=>runTag()});
 Object.assign(PREQ_POOL,{g_tag:[["외운 이야기에 붙일 이름표로 더 좋은 것은?","명탐정 코난","두 번째 내용","그림이 떠오르는 말은 뇌에 더 선명하게 남고, 그 그림이 뒤따르는 문장을 꺼내는 열쇠가 돼요.","숫자나 순서만 있는 이름표는 그림이 없어서 금방 흐려져요."],["이야기가 길 때 더 기억하기 쉬운 방법은?","3~4덩어리로 나눠 이름표 붙이기","처음부터 끝까지 계속 반복해 외우기","뇌는 한 번에 서너 덩어리를 붙잡는 게 편해요. 덩어리마다 이름표가 있으면 어디서 끊겨도 바로 이어 가요.","통째로 외우면 한 줄이 끊길 때 뒤가 한꺼번에 사라져요."]]});
-/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.0) ===== */
+/* ===== 마음·몸·말 고민 해결 연습 12개 (v12.1) ===== */
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:sp.min*60};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
@@ -4491,6 +4491,67 @@ SPECS.forEach(sp=>{KEYG[sp.k]=sp.key;PRAC.push({k:sp.k,g:sp.g,kw:sp.kw,prob:sp.p
   COURSE_KEYS[k]=key;P_PROB[k]=goal});
 })();
 /*MVC_END*/
+/*CC_START*/
+(()=>{
+const h53=(s)=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const OK="1rfo8u5rfaq";
+const PROBS=[["떨림·긴장","떨림 긴장 두근 손 떨 숨 가쁨 얼어"],["목소리·발음","목소리 발음 작 쉰 소리 또렷 억양 울림"],["말이 막혀요·더듬","막혀 더듬 하얘 끊기 머리 필러"],["자신감·위축","자신감 위축 소심 눈치 시선 비교 자존"],["발표·강의","발표 강의 청중 스피치 전달"],["면접","면접 자기소개 질문 압박"],["직장 소통·보고","회의 보고 직장 상사 업무 거절"],["갈등·화·감정","화 갈등 감정 서운 분노"],["연애·가족 대화","연애 부부 가족 부모 아이 대화"],["경청·공감","경청 공감 듣 질문 맞장구"],["설득·협상","설득 협상 부탁 거래 가격 영업"],["몸 굳음·자세","자세 굳 뻣뻣 어깨 목 손짓 시선"],["즉흥·돌발 질문","즉흥 갑자기 돌발 질문 하얘"],["행복·마음 회복","행복 회복 번아웃 지침 감사 자책"]];
+const SITS=[["발표·강의","발표 강의 청중"],["면접","면접"],["회의·직장","회의 보고 직장"],["일상 대화","대화 모임 소개"],["연애·가족","연애 부부 가족"],["행사 사회·무대","사회 무대 MC 행사"],["전화·화상","전화 화상 카메라"]];
+const GOALS=[["떨지 않고 편하게","편안 떨림 긴장 이완"],["또렷하고 자신 있게","또렷 목소리 자신감 발음"],["논리적으로 설득력 있게","구조 설득 논리 결론"],["상대와 잘 통하게","경청 공감 관계 대화"],["즐겁게 표현하게","표현 즉흥 놀이 연기 춤"]];
+const SN={1:["안정화","몸과 마음을 먼저 가라앉혀요. 숨·이완·불안 낮추기."],2:["강화","말의 구조와 습관을 반복해서 몸에 익혀요."],3:["해방","실전 상황에서 편하게 표현해요. 즉흥·놀이·춤으로 풀어요."]};
+const GN={body:"몸",mind:"마음",talk:"말"};
+const q=id=>document.getElementById(id),E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function stageOf(x){if(/^(bm_|gl_cyclic|gl_stop|gl_label|gl_selfcomp|gl_lovingkind)/.test(x.k)||/호흡|이완|명상|스트레칭|요가|기공|진정|떨림/.test(x.name+x.prob))return 1;
+ if(/^(ac_|dn_|mv_(yesand|gibberish|rolerev|status|wordata|fortunate|association|qonly|fiveemo|www|namegame))/.test(x.k)||/즉흥|놀이|춤|표현|이야기|스토리/.test(x.name))return 3;
+ return x.g==="body"?1:2}
+const tok=s=>s.split(/[\s,.!?]+/).filter(w=>w.length>=2);
+const sel=(n)=>[...document.querySelectorAll(`#cc [data-m="${n}"] .on`)].map(b=>b.dataset.v);
+const one=n=>(document.querySelector(`#cc [data-s="${n}"] .on`)||{dataset:{}}).dataset.v;
+function plan(){const probs=sel("prob").map(i=>PROBS[i]),sits=sel("sit").map(i=>SITS[i]),goals=sel("goal").map(i=>GOALS[i]),areas=sel("area"),memo=q("cc-memo").value.trim();
+ const W=+one("weeks"),F=+one("freq"),M=+one("mins");
+ const wt=new Map();[...probs,...sits,...goals].flatMap(x=>tok(x[1])).concat(tok(memo)).forEach(k=>wt.set(k,(wt.get(k)||0)+1));
+ const sc=PRAC.filter(x=>x.g).map(x=>{const t=x.prob+" "+x.name+" "+(x.kw||"");let s=0;wt.forEach((c,k)=>{if(t.includes(k))s+=Math.min(c,3)*((x.prob+x.name).includes(k)?2:1)});if(areas.includes(x.g))s+=2;return {k:x.k,g:x.g,name:x.name,prob:x.prob,s,st:stageOf(x)}}).sort((a,b)=>b.s-a.s);
+ const hit=sc.filter(x=>x.s>0),pool=hit.length>=12?hit:sc.slice(0,24);
+ const per=Math.max(1,Math.round(M/5))*Math.min(3,Math.max(1,Math.ceil(F/3)));
+ const s1=Math.max(1,Math.round(W*.3)),s3=Math.max(1,Math.round(W*.3)),s2=Math.max(1,W-s1-s3),used=new Set(),weeks=[];
+ const take=(st,k)=>{let c=pool.filter(x=>x.st===st&&!used.has(x.k)).slice(0,k);if(c.length<k)c=c.concat(sc.filter(x=>x.st===st&&!used.has(x.k)&&!c.includes(x)).slice(0,k-c.length));if(c.length<k)c=c.concat(pool.filter(x=>!used.has(x.k)&&!c.includes(x)).slice(0,k-c.length));c.forEach(x=>used.add(x.k));return c};
+ [[1,s1,1],[s1+1,s1+s2,2],[s1+s2+1,W,3]].forEach(([a,b,st])=>{for(let w=a;w<=b;w++)weeks.push({w,st,items:take(st,per)})});
+ return {probs,sits,goals,memo,W,F,M,weeks}}
+let LAST="";
+function build(){
+ if(!sel("prob").length&&!q("cc-memo").value.trim()){q("cc-out").innerHTML='<div class="cc-card">고민을 하나 이상 고르거나 상담 메모를 적어 주세요.</div>';return}
+ const P=plan(),cnt={body:0,mind:0,talk:0};P.weeks.forEach(w=>w.items.forEach(x=>cnt[x.g]++));const tot=cnt.body+cnt.mind+cnt.talk||1,nm=q("cc-nm").value.trim()||"고객";
+ let t=`[${nm} 맞춤 커리큘럼] ${P.W}주 · 주 ${P.F}회 · 하루 ${P.M}분\n고민: ${P.probs.map(x=>x[0]).join(", ")||"-"}\n상황: ${P.sits.map(x=>x[0]).join(", ")||"-"}\n목표: ${P.goals.map(x=>x[0]).join(", ")||"-"}\n메모: ${P.memo||"-"}\n`;
+ let h=`<h2>${E(nm)} 님 맞춤 커리큘럼</h2><div class="cc-card"><span class="cc-tag">${P.W}주 · 주 ${P.F}회 · 하루 ${P.M}분</span><p style="margin:8px 0 0"><b>한눈에 보기</b><br>${P.probs.map(x=>E(x[0])).join(" · ")||"상담 메모 기준"}</p><div class="cc-bar"><i style="width:${cnt.body/tot*100}%;background:#b85c38"></i><i style="width:${cnt.mind/tot*100}%;background:#d9a066"></i><i style="width:${cnt.talk/tot*100}%;background:#8a6a4a"></i></div><p class="cc-sub">몸 ${Math.round(cnt.body/tot*100)}% · 마음 ${Math.round(cnt.mind/tot*100)}% · 말 ${Math.round(cnt.talk/tot*100)}%</p></div>`;
+ [1,2,3].forEach(st=>{const ws=P.weeks.filter(w=>w.st===st);if(!ws.length)return;h+=`<div class="cc-st"><b>${st}단계 ${SN[st][0]} · ${ws[0].w}~${ws[ws.length-1].w}주</b><div class="cc-sub">${SN[st][1]}</div></div>`;t+=`\n■ ${st}단계 ${SN[st][0]} (${ws[0].w}~${ws[ws.length-1].w}주)\n`;
+  ws.forEach(w=>{h+=`<div class="cc-card"><b style="color:#b85c38">${w.w}주차</b>`+w.items.map(x=>`<div class="cc-pr"><span class="cc-tag">${GN[x.g]}</span> ${E(x.name)}<div class="cc-sub">${E(x.prob)}</div></div>`).join("")+`</div>`;t+=`${w.w}주차: ${w.items.map(x=>x.name).join(" / ")}\n`})});
+ h+=`<div class="cc-card cc-sub">· 어려워하면 같은 주를 한 번 더 반복해도 좋아요.<br>· 불안·우울이 크게 느껴지면 전문 상담을 함께 권해 주세요.</div><button class="cc-btn w" id="cc-cp">상담 요약 복사하기</button><button class="cc-btn w" id="cc-sv">이 고객 기록 저장 (이 기기에만)</button><div id="cc-sl"></div>`;
+ q("cc-out").innerHTML=h;LAST=t;rec();
+ q("cc-cp").onclick=async()=>{try{await navigator.clipboard.writeText(LAST);q("cc-cp").textContent="복사했어요 ✓"}catch(e){q("cc-out").insertAdjacentHTML("beforeend",`<textarea readonly style="width:100%;min-height:140px">${E(LAST)}</textarea>`)}};
+ q("cc-sv").onclick=()=>{try{const a=JSON.parse(localStorage.getItem("baeuda_coach_cases")||"[]");a.unshift({d:new Date().toLocaleDateString("ko-KR"),n:nm,t:LAST});localStorage.setItem("baeuda_coach_cases",JSON.stringify(a.slice(0,30)));q("cc-sv").textContent="저장했어요 ✓";rec()}catch(e){q("cc-sv").textContent="저장이 막혀 있어요"}};
+ q("cc-out").scrollIntoView({behavior:"smooth"})}
+function rec(){let a=[];try{a=JSON.parse(localStorage.getItem("baeuda_coach_cases")||"[]")}catch(e){}const s=q("cc-sl");if(!s)return;s.innerHTML=a.length?`<h2>저장한 기록</h2>`+a.map(r=>`<div class="cc-card"><b>${E(r.n)}</b> <span class="cc-sub">${r.d}</span><details><summary class="cc-sub">내용 보기</summary><pre style="white-space:pre-wrap;font:inherit">${E(r.t)}</pre></details></div>`).join(""):""}
+function page(){
+ const ch=(m,L)=>`<div class="cc-chips" data-m="${m}">${L.map((x,i)=>`<button class="cc-chip" data-v="${i}">${x[0]}</button>`).join("")}</div>`;
+ const sg=(n,L,d)=>`<div class="cc-chips" data-s="${n}">${L.map(([v,l])=>`<button class="cc-chip${v===d?" on":""}" data-v="${v}">${l}</button>`).join("")}</div>`;
+ show("s-run");try{stopTimers()}catch(e){}
+ view(`<div data-keep id="cc"><style>#cc .cc-card{background:#fffaf2;border:1px solid #e4d6c2;border-radius:14px;padding:14px;margin-top:10px;text-align:left}#cc .cc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#cc .cc-chip{border:1.5px solid #e4d6c2;background:#fff;color:#3b2d24;border-radius:999px;padding:9px 14px;font-size:15px;font-family:inherit}#cc .cc-chip.on{background:#b85c38;border-color:#b85c38;color:#fff;font-weight:700}#cc .cc-sub{color:#7a6a5c;font-size:14px;margin-top:4px}#cc .cc-tag{display:inline-block;background:#f0dfcb;color:#8a4426;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700}#cc .cc-st{border-left:5px solid #b85c38;padding-left:12px;margin-top:16px;text-align:left}#cc .cc-pr{padding:8px 0;border-top:1px dashed #e4d6c2}#cc .cc-pr:first-of-type{border-top:0}#cc .cc-bar{height:10px;border-radius:6px;background:#eadbc6;overflow:hidden;display:flex;margin-top:6px}#cc .cc-bar i{display:block;height:100%}#cc .cc-btn{display:block;width:100%;border:0;border-radius:14px;background:#b85c38;color:#fff;font:700 17px inherit;font-family:inherit;padding:15px;margin-top:14px}#cc .cc-btn.w{background:#fff;color:#b85c38;border:1.5px solid #b85c38}#cc input[type=text],#cc textarea{width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:11px;font:inherit;background:#fff;color:#3b2d24}#cc h2{font-size:18px;margin:22px 0 4px;text-align:left}</style>
+ <span class="cc-tag">🔒 코치 전용</span><h2 style="margin-top:10px">고객 맞춤 커리큘럼 짜기</h2><p class="cc-sub">고객 정보 → 고민 고르기 → 상담 메모 → 자동 커리큘럼</p>
+ <h2>① 고객 정보</h2><div class="cc-card"><input type="text" id="cc-nm" placeholder="고객 이름 또는 별명 (선택)"><div class="cc-sub">수업 기간</div>${sg("weeks",[["4","4주"],["8","8주"],["12","12주"]],"8")}<div class="cc-sub">주당 연습</div>${sg("freq",[["3","주 3번"],["5","주 5번"],["7","매일"]],"5")}<div class="cc-sub">하루 시간</div>${sg("mins",[["5","5분"],["10","10분"],["15","15분"]],"5")}</div>
+ <h2>② 고객의 고민 (여러 개 골라요)</h2><div class="cc-card"><b>가장 힘든 곳</b><div class="cc-chips" data-m="area"><button class="cc-chip" data-v="body">🫁 몸</button><button class="cc-chip" data-v="mind">🧠 마음</button><button class="cc-chip" data-v="talk">🗣 말</button></div></div>
+ <div class="cc-card"><b>어떤 고민이에요?</b>${ch("prob",PROBS)}</div><div class="cc-card"><b>어떤 상황이 중요해요?</b>${ch("sit",SITS)}</div><div class="cc-card"><b>수업 뒤 어떻게 되고 싶어요?</b>${ch("goal",GOALS)}</div>
+ <h2>③ 상담 메모</h2><div class="cc-card"><textarea id="cc-memo" style="min-height:110px" placeholder="예: 팀 회의에서 말을 꺼내면 손이 떨리고 목소리가 작아져요."></textarea></div>
+ <button class="cc-btn" id="cc-go">커리큘럼 자동으로 짜기</button><div id="cc-out"></div></div>`);
+ document.querySelectorAll("#cc .cc-chips").forEach(b=>b.addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(!c)return;if(b.dataset.s){b.querySelectorAll(".cc-chip").forEach(x=>x.classList.remove("on"));c.classList.add("on")}else c.classList.toggle("on")}));
+ q("cc-go").onclick=build;rec()}
+window.openCoach=function(){let ok=false;try{ok=sessionStorage.getItem("baeuda_coach")===OK}catch(e){}
+ if(ok)return page();
+ sheet(`<h2>코치 확인</h2><p class="sub">코치 코드를 입력해 주세요.</p><input type="password" id="cc-pw" autocomplete="off" style="width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:12px;font:inherit;margin-top:8px"><p class="small" id="cc-m" style="color:#b85c38;margin-top:6px"></p><button class="btn" id="cc-ok">확인</button><button class="out" id="sh-x">닫기</button>`,()=>{q("sh-x").onclick=closeSheet;
+  q("cc-ok").onclick=()=>{if(h53(q("cc-pw").value.trim())===OK){try{sessionStorage.setItem("baeuda_coach",OK)}catch(e){}closeSheet();page()}else q("cc-m").textContent="코드가 달라요."}})};
+/* 숨은 입구: 홈의 'Day' 표시를 4초 안에 7번 누르기 */
+let n=0,t0=0;document.addEventListener("click",e=>{if(!e.target.closest("#h-day"))return;const now=Date.now();if(now-t0>4000)n=0;t0=now;if(++n>=7){n=0;openCoach()}});
+})();
+/*CC_END*/
 Object.assign(PREQ_POOL,{
  g_rumi:[["실수를 되감을 때 더 좋은 것은?","사실 한 줄과 다음 행동 한 줄을 적는다","왜 그랬는지 계속 따져 본다","끝낸 일로 정리하면 뇌가 붙잡던 주의를 놓아줘요. 다음 행동이 생기면 후회가 계획으로 바뀌어요.","답 없는 질문을 반복하면 기분만 가라앉기 쉬워요."],["실수를 적을 때 더 좋은 말은?","“숫자를 틀렸다”","“난 항상 이래”","사실만 쓰면 감정의 소용돌이에서 한 발 떨어져 볼 수 있어요.","‘항상’은 한 번의 일을 나 전체로 키워요."]],
  g_gaze:[["남 시선이 신경 쓰일 때 먼저 할 일은?","상대가 가져갈 것 한 가지를 정한다","내 모습이 어떤지 계속 확인한다","주의가 바깥으로 가면 내 몸을 감시하는 힘이 약해져 떨림이 줄어요.","확인할수록 몸 신호가 더 크게 느껴져요."],["듣는 사람은 내 모습을 얼마나 눈여겨볼까?","생각보다 훨씬 덜 본다","하나하나 다 본다","사람들은 자기 일에 바빠서 내 모습에 오래 주목하지 않는다고 알려져 있어요.","그건 내 마음속 스포트라이트가 크기 때문이에요."]],
@@ -4719,7 +4780,7 @@ const SIM_EX={
 "그 얘기 좀 더 해 봐요. 그래서 어떻게 됐어요?":["결국 잘 끝났어요.","마지막 날 밤에 겨우 맞췄거든요."],
 "다음에 밥 한번 먹어요.":["좋아요, 다음 주 수요일 어때요?"]};
 
-/* ============ v12.0 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
+/* ============ v12.1 난이도(도움 수준) — 서원 규칙: 처음엔 쉽게, 난이도가 오를수록 클릭·가이드를 줄여 바로 말하기로 (인지 부하를 점점 줄임) ============ */
 const HELP_LV=[null,["🌱","쉬움","예시와 클릭이 많아요. 보고 따라 말해요"],["🌿","보통","틀만 보고 말해요. 예시는 눌러야 보여요"],["🌳","어려움","안내 없이 바로 말해요. 실전처럼"]];
 function HELP(){return S&&S.help||1}
 function applyHelp(){document.body.classList.remove("h1","h2","h3");document.body.classList.add("h"+HELP())}
