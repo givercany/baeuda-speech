@@ -3624,8 +3624,8 @@ function renderCourses(){const rest=COURSES.filter(c=>!P_CH.some(x=>x[2]===c.k))
   $("p-tgo").onclick=()=>sc?showRx(false):runCourse(ck)}
 function runCourse(k){LASTK=k;const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myScene()||{}).k||null:COURSE_CTX[k]||null;stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
   stage(c.name+" 코스",2);
-  view(`<span class="tag">${c.icon} ${esc(c.name)} 코스</span><h2 style="margin-top:12px">오늘의 목표</h2><p class="big" style="margin-top:6px">${esc(c.goal)}</p>
-   <div class="sub" style="margin-top:12px">${c.steps.map((s,i)=>`<div style="margin-top:16px"><b>${i+1}. ${esc(stepName(s))}</b><br><span class="small">${esc(STEPD(s))}</span></div>`).join("")}</div><p class="small" style="margin-top:8px">약 ${c.min}분 · 하나가 끝나면 다음 연습이 바로 이어져요</p>
+  view(`<span class="tag">${c.icon} ${esc(c.name)} 코스</span><h2 style="margin-top:12px">오늘의 목표</h2><div class="card"><p class="big" style="margin:0">${esc(c.goal)}</p></div>
+   ${c.steps.map((s,i)=>`<div class="card" style="margin-top:12px;padding:16px"><b>${i+1}. ${esc(stepName(s))}</b><br><span class="small">${esc(STEPD(s))}</span></div>`).join("")}<p class="small" style="margin-top:12px">약 ${c.min}분 · 하나가 끝나면 다음 연습이 바로 이어져요</p>
    <button class="btn" id="cs-go">시작하기</button>`);
   $("cs-go").onclick=()=>step(0);
   function step(i){const st=c.steps[i],last=i===c.steps.length-1;
