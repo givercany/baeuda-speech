@@ -3056,12 +3056,12 @@ function changeLines(rec){const L=[],ss=S.sessions.filter(x=>x.mode==="full"&&(x
 function guide(st,next){
   const mini=st.mode==="mini",m=MISS()[st.day]||MISS()[1],C=T()!=="A";
   const steps=mini?[["몸","30초","원을 따라 4-5-6 호흡 2번"],["말","30초","“오늘 나는 ○○을 할 거야.” 소리 내어 한 문장"]]
-   :C?[["몸","1분","호흡 2번 → 바닥에 몸 맡기기"],["마음","1분","신호등 색 고르기 → 감정에 이름 붙이기 → 내 이름 부르며 오늘의 암시"],["말","3분",m.game==="sim"?"실전 시뮬레이션: 발표 + 청중 질문 4개":m.game?"PREP 게임: 같은 이야기를 60초 → 30초 → 10초로 줄여 말하기":`${m.title}: 원리 → 방법 → 연습 → 녹음`]]
-   :[["몸","2분","호흡 3번 → 기지개 → 어깨 → 바닥에 몸 맡기기"],["마음","1분","신호등 색 고르기 → 감정에 이름 붙이기 → “나는 설렌다” → 내 이름 부르며 오늘의 암시"],["말","2분",m.game?"첫 문장 챌린지: 말하고, 팁 하나 보고, 다시 도전":`${m.title}: 원리 → 방법 → 연습 → 녹음`]];
+   :C?[["몸","1분","호흡 2번 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","3분",m.game==="sim"?"실전 시뮬레이션: 발표 + 청중 질문 4개":m.game?"PREP 게임: 같은 이야기를 60초 → 30초 → 10초로 줄여 말하기":`${m.title}: 원리 → 방법 → 연습 → 녹음`]]
+   :[["몸","2분","호흡 3번 → 기지개 → 어깨 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","2분",m.game?"첫 문장 챌린지: 말하고, 팁 하나 보고, 다시 도전":`${m.title}: 원리 → 방법 → 연습 → 녹음`]];
   stage("오늘의 길잡이",4);
   view(`<span class="tag">${mini?"1분 루틴":"Day "+st.day+" / 14"}</span><h1 style="margin-top:12px">오늘의 목표</h1>
    <div class="card"><p class="big" style="text-align:left">${mini?"짧게라도 끝까지 하기":esc(m.success)}</p>
-   <p class="sub" style="margin-top:8px">${mini?"1분 · 호흡 → 한 문장":(C?"5분 · 몸 1 → 마음 1 → 말 3":"5분 · 몸 2 → 마음 1 → 말 2")}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</p></div>
+   <p class="sub" style="margin-top:8px">${mini?"1분 · 호흡 → 한 문장":`<b>오늘 총 5분</b><br>${C?"🫁 몸 1분 → 🧠 마음 1분 → 🗣 말 3분":"🫁 몸 2분 → 🧠 마음 1분 → 🗣 말 2분"}`}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</p></div>
    ${!mini&&worryLine()?`<div class="card" style="margin-top:12px"><span class="tag">💛 ${esc(S.name||"나")}님이 걱정한 부분</span><p style="margin-top:8px;line-height:1.7;text-align:left">${worryLine()}</p></div>`:""}
    ${mini?"":`<div class="card" style="margin-top:12px"><span class="tag">🎁 14일 마치면 받아요</span><p class="sub" style="margin-top:8px;text-align:left;line-height:1.9">📈 <b>변화 리포트</b> · 처음과 지금을 나란히 봐요<br>🎓 <b>수료 카드</b> · 이미지로 저장해 자랑해요<br>🔓 <b>심화 과정</b> · 다음 단계가 열려요</p></div>`}
    <button class="btn" id="gd-go">시작하기</button>`);
@@ -3811,7 +3811,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
 
 /* 나와의 약속 (v12.7): 원하는 모습 → 왜 → 요일 → 시간대 → 길이 → 약속하기 */
 const PR_WANT=["떨려도 끝까지 말하는 사람","첫마디를 자신 있게 여는 사람","핵심만 짧게 말하는 사람","또렷한 목소리를 가진 사람","하고 싶은 말을 분명하게 하는 사람","분위기를 편하게 만드는 사람"];
-const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"]];
+const PR_DAYS=["매일","평일만","주 3번"],PR_TIME=["아침","점심","저녁","자기 전"],PR_LEN=[["1분","바쁜 날도 가능"],["5분","기본 루틴"],["10분","조금 더 깊게"],["20분","충분히 깊게"]];
 const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 말을 내가 지키면 뇌는 '나는 말한 대로 하는 사람'이라고 기억해요."],["🪜","작은 성공이 쌓이면 자신감이 돼요","작은 약속을 여러 번 지킬수록 '나도 할 수 있다'는 믿음이 커진다고 알려져 있어요."],["🧭","내가 고른 길은 더 오래 가요","스스로 정한 약속은 시켜서 하는 일보다 오래 이어진다고 알려져 있어요."]];
 function startPromise(){const P=S.promise&&!S.promise.done?S.promise:(S.promise={});
   STAGE_SET={secs:[["모습",0,30],["약속",30,90],["확인",90,100]],total:60};
@@ -3824,7 +3824,7 @@ function startPromise(){const P=S.promise&&!S.promise.done?S.promise:(S.promise=
   const w2=()=>{stage("나와의 약속 · 2/2",60);$("run-left").textContent="마지막이에요. 기본값은 바꿔도 돼요.";
     const grp=[["얼마나 자주?","days",PR_DAYS],["언제?","time",PR_TIME],["한 번에?","len",PR_LEN.map(x=>x[0])]],def={days:"매일",time:"저녁",len:"5분"};
     grp.forEach(g=>{if(!P[g[1]])P[g[1]]=def[g[1]]});
-    view(`<span class="tag">나와의 약속 2 / 2</span><h2 style="margin-top:12px">내 연습 약속을 정해요</h2><p class="sub" style="margin-top:6px">되고 싶은 모습: <b>${esc(P.want)}</b></p>${grp.map(g=>`<p class="small" style="margin-top:14px;text-align:left"><b>${g[0]}</b></p><div class="chips" style="margin-top:6px" data-f="${g[1]}">${g[2].map(x=>`<button class="chip${P[g[1]]===x?" sel":""}">${esc(x)}</button>`).join("")}</div>`).join("")}<p class="sub" style="margin-top:14px">작게 시작해도 괜찮아요. 지키는 횟수가 자신감이 돼요.</p><button class="btn" id="pr-sure">약속할게요</button><details class="evi" style="margin-top:12px"><summary>왜 약속이 자신감이 될까요?</summary>${PR_WHY.map(([e,t,d])=>`<p style="margin-top:8px;text-align:left"><b>${e} ${t}</b><br>${d}</p>`).join("")}</details>`);
+    view(`<span class="tag">나와의 약속 2 / 2</span><h2 style="margin-top:12px">내 연습 약속을 정해요</h2><p class="sub" style="margin-top:6px">되고 싶은 모습: <b>${esc(P.want)}</b></p><div class="card" style="margin-top:12px"><p class="big" style="text-align:left;margin:0">💡 왜 약속이 자신감이 될까요?</p>${PR_WHY.map(([e,t,d])=>`<p style="margin-top:10px;text-align:left;line-height:1.6"><b>${e} ${t}</b><br><span class="small">${d}</span></p>`).join("")}</div>${grp.map(g=>`<p class="small" style="margin-top:14px;text-align:left"><b>${g[0]}</b></p><div class="chips" style="margin-top:6px" data-f="${g[1]}">${g[2].map(x=>`<button class="chip${P[g[1]]===x?" sel":""}">${esc(x)}</button>`).join("")}</div>`).join("")}<p class="sub" style="margin-top:14px">작게 시작해도 괜찮아요. 지키는 횟수가 자신감이 돼요.</p><button class="btn" id="pr-sure">약속할게요</button>`);
     document.querySelectorAll("#run .chips").forEach(box=>box.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{box.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");P[box.dataset.f]=c.textContent;save()}));
     $("pr-sure").onclick=()=>{P.date=today();P.done=false;save();toast("약속했어요! 오늘부터 하나씩 지켜 봐요.");show("s-home")}};
   w1()}
