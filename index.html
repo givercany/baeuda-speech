@@ -144,7 +144,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 
 <!-- 오늘 -->
 <section class="screen" id="s-home">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;background:#FFFAF3;border:1px solid #E3D3C3;border-radius:14px;padding:12px 14px;color:#3B2A21;font-size:14px;line-height:1.6;text-align:left"></p><button id="h-remind" style="flex:none;border:1px solid #e3d3c3;background:#fffaf3;color:#b85c38;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700">⏰ 매일 알림</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;background:#FFFAF3;border:1px solid #E3D3C3;border-radius:14px;padding:12px 14px;color:#3B2A21;font-size:14px;line-height:1.6;text-align:left"></p><button id="h-remind" style="flex:none;border:1px solid #E3D3C3;background:#FFFAF3;color:#3B2A21;border-radius:14px;padding:12px 14px;font:inherit;font-size:14px;line-height:1.6;text-align:left;font-weight:400">⏰ 매일 알림</button></div>
   <div class="card" style="padding:24px 20px">
     <span class="tag" id="h-day">Day 1 / 14</span>
     <h1 style="margin-top:14px" id="h-title">오늘의 5분</h1>
@@ -3972,6 +3972,7 @@ function showRx(first){const m=myScene();if(!m)return startMy();show("s-run");
     <p class="small" style="margin-top:10px">원하는 모습 · ${esc(m.want)}</p></div>
    <p class="small">이 연습으로 안 풀리면, 다음엔 ${alts.map(a=>a.n).join(" → ")} 순서로 바꿔 드려요.</p>
    <button class="btn" id="rx-go">연습 시작</button><button class="out" id="rx-redo">상황·원인 다시 정하기</button><button class="out" id="rx-later">나중에 할게요</button>`);$("rx-redo").onclick=()=>startMy();
+  {const w=document.createElement("div");w.style.cssText="margin-top:14px";w.innerHTML=`<button class="out" id="rx-why" style="width:100%">왜 다시 정하나요?</button><div id="rx-whyc" class="card" style="display:none;margin-top:10px"><p class="small">다시 정해도 좋은 때</p><p style="margin-top:8px;line-height:1.7;font-size:14px">1. 연습해 보니 다른 게 더 힘들다고 느껴질 때<br>2. 걱정되는 상황이 바뀌었을 때<br>3. 2주쯤 지나 내가 달라졌다고 느껴질 때</p><p class="small" style="margin-top:12px">왜 도움이 될까요?</p><p style="margin-top:8px;line-height:1.7;font-size:14px">사람마다 말이 어려운 이유가 달라요. 몸이 먼저 굳는 사람, 마음이 먼저 불안한 사람, 말할 거리가 안 정리되는 사람이 있어요. 이유가 맞으면 연습이 훨씬 쉬워지고, 안 맞으면 힘만 들어요. 그래서 달라졌다고 느끼면 언제든 다시 정하는 게 좋아요. 다시 정해도 지금까지 한 연습 기록은 그대로 남아요.</p></div>`;const bx=document.querySelector("#run #rx-later");if(bx&&bx.parentNode)bx.parentNode.appendChild(w);$("rx-why").onclick=()=>{const c=$("rx-whyc");c.style.display=c.style.display==="none"?"block":"none"}}
   $("rx-go").onclick=runRx;$("rx-later").onclick=()=>show("s-home")}
 function runRx(){const m=myScene();if(!m)return;if(!m.when||!m.who||!m.want){show("s-run");return askDetail(m,runRx)}const sc=MY_SCENES.find(s=>s.k===m.k),c=m.order[m.rxi],C=MY_CAUSE[c];
   const st0=myRx(c,sc),i=COURSES.findIndex(x=>x.k==="my"),obj={k:"my",icon:"🎯",name:"내 상황 연습",sub:"",min:9,goal:C.goal,steps:st0[0].p==="sos"?st0:[{warm:"calm"}].concat(st0),hidden:1,preq:"x_"+c,onDone:rxDone};
