@@ -3089,23 +3089,22 @@ function finishRoutine(st){
      <details class="evi"><summary>더 보기</summary>가장 긴 쉼 ${rec.a.longest}초 · 말 속도(참고) ${rec.a.rate?rec.a.rate+" 음절/분":"보류"+(rec.a.rateNa?" ("+rec.a.rateNa+")":"")}<br>음량으로 잰 값이라 폰·주변 소음에 따라 달라질 수 있어요.</details>`}
   else if(rec.aNa)stats=`<p class="sub">측정 보류: ${esc(rec.aNa)}</p>`;
   const audio=st.rec&&st.rec.url?`<audio controls src="${st.rec.url}"></audio>`:"";
+  const sg=daySug();
   const tomorrow=nd>=14&&doneToday()&&fullDays().size>=14?"14일을 모두 마쳤어요! 나의 성장에서 변화 리포트와 수료 카드를 받고, 심화 과정을 열어 보세요.":`Day ${Math.min(14,fullDays().size+1)}: ${(MISS()[Math.min(14,fullDays().size+1)]||{}).title}`;
   view(`${keyCard(keyOf(T(),st.day))}<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
    <div class="card center"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>${st.tBefore>st.tAfter&&st.tBefore>0?`<p style="font-size:18px;margin-top:6px"><b>${st.tBefore-st.tAfter}점 · ${Math.round((st.tBefore-st.tAfter)/st.tBefore*100)}% 줄었어요</b></p>`:""}<div style="margin:12px 0 4px;text-align:left"><p class="small">시작 전</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#D4503E;width:${Math.max(3,st.tBefore*10)}%"></div></div><p class="small" style="margin-top:8px">끝난 뒤</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#4C9A5F;width:${Math.max(3,st.tAfter*10)}%"></div></div></div>
    <p class="sub">${diff>0?`${diff}점 내려갔어요. 몸이 먼저 풀리면 말이 따라와요.`:diff===0?"그대로예요. 긴장이 있어도 끝까지 해낸 게 오늘의 연습이에요.":"조금 올랐어요. 말하기 직후엔 자연스러운 일이에요. 끝까지 한 것 자체가 기록이에요."}</p></div>
    ${st.mode==="full"?`<div class="card"><h3>📈 오늘 달라진 점</h3>${changeLines(rec).map(t=>`<p style="margin-top:8px;line-height:1.7;text-align:left">· ${t}</p>`).join("")}<p style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.7"><b>🌱 ${HOPE[(fullDays().size+st.day)%HOPE.length]}</b></p></div>`:""}
    ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
-   <button class="btn" id="d-next">다음</button>`);
-  const sg=daySug();
-  const s2=()=>{view(`<div class="card center"><div class="hero">연속 ${si.n}일</div><p class="small">이번 주 보호권 ${si.shieldLeft}개</p></div>${S.promise&&S.promise.date?`<div class="card"><span class="tag">🤝 나와의 약속</span><p class="big" style="margin-top:8px;text-align:left">${promiseKept()}번째 약속을 지켰어요</p><p class="sub" style="margin-top:4px;text-align:left">${esc(S.promise.want)} — 그 모습에 한 걸음 가까워졌어요.</p></div>`:""}
+   <p class="small center" style="margin-top:12px">🔥 연속 ${si.n}일 · 이번 주 보호권 ${si.shieldLeft}개</p>
+   ${S.promise&&S.promise.date?`<div class="card"><span class="tag">🤝 나와의 약속</span><p class="big" style="margin-top:8px;text-align:left">${promiseKept()}번째 약속을 지켰어요</p><p class="sub" style="margin-top:4px;text-align:left">${esc(S.promise.want)} — 그 모습에 한 걸음 가까워졌어요.</p></div>`:""}
    ${st.mode==="full"?`<div class="card"><span class="tag">오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
-   <p class="sub center">내일: ${tomorrow}</p>
+   <p class="sub center" style="margin-top:12px">내일: ${tomorrow}</p>
    ${sg?`<div class="card" style="margin-top:12px"><span class="tag">💡 다음으로 이거 어때요?</span><h3 style="margin-top:8px">${sg.t}</h3><p class="sub" style="margin-top:4px">${sg.s}</p><button class="btn soft" id="d-sg">${sg.b}</button></div>`:""}
    <button class="btn" id="d-home">오늘 화면으로</button>`);
-  if(sg)$("d-sg").onclick=()=>{RUN=null;sg.go()};
-  $("d-home").onclick=()=>{RUN=null;show("s-home")}};
-  $("d-next").onclick=()=>{const go=()=>needSurvey(st)&&!already?runSurvey(st.day,s2):s2();if(st.mode==="full"&&st.day===1&&!already&&!S.baseline&&!S.baseSkip){renderBaseline(go);show("s-baseline")}else go()}}
-
+    const fin=f=>{const go=()=>{RUN=null;f()};needSurvey(st)&&!already?runSurvey(st.day,go):go()};
+  $("d-home").onclick=()=>fin(()=>show("s-home"));
+  if(sg)$("d-sg").onclick=()=>fin(()=>sg.go())}
 /* ============ 첫 문장 챌린지 ============ */
 function runGameF({st,onEnd,standalone,type,item}){
   if(standalone){stopTimers();RUN=null;show("s-run");stage("첫 문장 챌린지",5)}
@@ -3776,13 +3775,12 @@ function startMy(onb){onb=onb===true;stopTimers();CHAIN=null;RUN=null;show("s-ru
     bind(i=>{d.k=MY_SCENES[i].k;conf0()})}
   function conf0(){myStage("내 상황 · 지금 자신감",40);
     askScale("지금 그 상황, 얼마나 자신 있어요?","가장 가까운 걸 눌러요. 나중에 얼마나 늘었는지 비교해요.",n=>{d.conf=[{date:today(),n,kind:"시작"}];dx(0,{b:0,m:0,s:0})},CONF)}
-  function dx(i,sc){const DQ=MY_DXS[d.k]||MY_DX;if(i>=DQ.length)return result(sc);
-    if(i>=3){const v=[sc.b,sc.m,sc.s].sort((a,b)=>b-a);if(v[0]>v[1])return result(sc)}
-    const q=DQ[i];myStage(i<3?`원인 찾기 ${i+1}/3`:"원인 찾기 · 한 가지 더",45+Math.min(i,4)*8);
+  function dx(i,sc){const DQ=MY_DXS[d.k]||MY_DX;if(i>=5||i>=DQ.length)return result(sc);
+    const q=DQ[i];myStage(`원인 찾기 ${i+1}/5`,45+i*8);
     const ks=shuffle(["b","m","s"]);
-    view(`<span class="tag">${(MY_SCENES.find(x=>x.k===d.k)||{n:""}).n} ${i<3?"원인 찾기 "+(i+1)+" / 3":"헷갈리는 부분이라 한 가지 더 물어볼게요"}</span><h2 style="margin-top:12px">${q.q}</h2>${ks.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}`);
+    view(`<span class="tag">${(MY_SCENES.find(x=>x.k===d.k)||{n:""}).n} 원인 찾기 ${i+1} / 5</span><h2 style="margin-top:12px">${q.q}</h2>${ks.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join("")}`);
     let once=false;document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");sc[b.dataset.k]++;d.ans[i]=b.dataset.k;setTimeout(()=>dx(i+1,sc),180)})}
-  function result(sc){const order=["b","m","s"].sort((x,y)=>sc[y]-sc[x]);/* 같으면 몸 → 마음 → 말 (몸부터 안정화) */
+  function result(sc){const order=["b","m","s"].sort((x,y)=>sc[y]-sc[x]||((d.ans[0]===x?-1:0)-(d.ans[0]===y?-1:0)));/* 같으면 몸 → 마음 → 말 (몸부터 안정화) */
     const sc0=MY_SCENES.find(s=>s.k===d.k);
     S.myScene={id:Date.now(),k:d.k,score:sc,order,rxi:0,conf:d.conf,real:[],date:today(),done:false};
     if(onb){S.track=dxTrack(d.k,order[0],d.ans);S.picked=null;save();return onbResult()}
@@ -3811,21 +3809,16 @@ const PR_WHY=[["🤝","약속을 지키면, 나를 믿게 돼요","내가 한 �
 function startPromise(){const P=S.promise&&!S.promise.done?S.promise:(S.promise={});
   STAGE_SET={secs:[["모습",0,30],["약속",30,90],["확인",90,100]],total:60};
   const set=(f,v)=>{P[f]=v;save()};
-  const w1=()=>{stage("나와의 약속 · 1/5",15);$("run-left").textContent="먼저, 되고 싶은 모습을 정해요.";
-    view(`<span class="tag">나와의 약속 1 / 5</span><h2 style="margin-top:12px">말하기 연습으로 어떤 사람이 되고 싶어요?</h2>${PR_WANT.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}<button class="opt" id="pr-own">✏️ 내 말로 쓸래요</button>`);
+  const w1=()=>{stage("나와의 약속 · 1/2",15);$("run-left").textContent="먼저, 되고 싶은 모습을 정해요.";
+    view(`<span class="tag">나와의 약속 1 / 2</span><h2 style="margin-top:12px">말하기 연습으로 어떤 사람이 되고 싶어요?</h2>${PR_WANT.map((x,j)=>`<button class="opt" data-i="${j}">${esc(x)}</button>`).join("")}<button class="opt" id="pr-own">✏️ 내 말로 쓸래요</button>`);
     document.querySelectorAll("#run .opt[data-i]").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");set("want",PR_WANT[+b.dataset.i]);setTimeout(w2,180)});
-    $("pr-own").onclick=()=>{view(`<span class="tag">나와의 약속 1 / 5</span><h2 style="margin-top:12px">되고 싶은 모습을 한 줄로 써 주세요</h2><textarea id="pr-t" rows="2" maxlength="40" placeholder="예: 회의에서 먼저 손드는 사람" style="width:100%;margin-top:8px;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"></textarea><button class="btn" id="pr-ok">이 모습으로 정할게요</button>`);
+    $("pr-own").onclick=()=>{view(`<span class="tag">나와의 약속 1 / 2</span><h2 style="margin-top:12px">되고 싶은 모습을 한 줄로 써 주세요</h2><textarea id="pr-t" rows="2" maxlength="40" placeholder="예: 회의에서 먼저 손드는 사람" style="width:100%;margin-top:8px;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)"></textarea><button class="btn" id="pr-ok">이 모습으로 정할게요</button>`);
       $("pr-ok").onclick=()=>{const t=$("pr-t").value.trim().replace(/\s+/g," ");if(!t){toast("한 줄만 써 주세요.");return}set("want",t);w2()}}};
-  const w2=()=>{stage("나와의 약속 · 2/5",35);$("run-left").textContent="왜 약속이 자신감이 될까요?";
-    view(`<span class="tag">나와의 약속 2 / 5</span><h2 style="margin-top:12px">왜 약속이 자신감이 될까요?</h2>${PR_WHY.map(([e,t,d])=>`<div class="card" style="margin-top:10px"><p class="big" style="text-align:left">${e} ${t}</p><p class="sub" style="margin-top:6px;text-align:left">${d}</p></div>`).join("")}<button class="btn" id="pr-go">약속 정하러 가기</button>`);
-    $("pr-go").onclick=w3};
-  const pick=(n,pct,title,arr,f,next,sub)=>{stage(`나와의 약속 · ${n}/5`,pct);view(`<span class="tag">나와의 약속 ${n} / 5</span><h2 style="margin-top:12px">${title}</h2>${arr.map((x,j)=>`<button class="opt" data-i="${j}">${esc(Array.isArray(x)?x[0]:x)}${Array.isArray(x)?`<span class="small" style="display:block;margin-top:2px">${esc(x[1])}</span>`:""}</button>`).join("")}`);
-    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const x=arr[+b.dataset.i];set(f,Array.isArray(x)?x[0]:x);setTimeout(next,180)})};
-  const w3=()=>pick(3,50,"얼마나 자주 연습할까요?",PR_DAYS,"days",w4);
-  const w4=()=>pick(4,65,"하루 중 언제 연습할까요?",PR_TIME,"time",w5);
-  const w5=()=>pick(5,80,"한 번에 얼마나 할까요?",PR_LEN,"len",w6);
-  const w6=()=>{stage("나와의 약속 · 확인",100);$("run-left").textContent="";
-    view(`<span class="tag">나와의 약속</span><h2 style="margin-top:12px">이 약속, 지킬 수 있겠어요?</h2><div class="card"><p class="small">되고 싶은 모습</p><p class="big" style="margin-top:6px;text-align:left">${esc(P.want)}</p><p class="small" style="margin-top:14px">나의 연습 약속</p><p class="big" style="margin-top:6px;text-align:left">${esc(P.days)} · ${esc(P.time)} · ${esc(P.len)}</p></div><p class="sub" style="margin-top:10px">작게 시작해도 괜찮아요. 지키는 횟수가 자신감이 돼요.</p><button class="btn" id="pr-sure">약속할게요</button>`);
+  const w2=()=>{stage("나와의 약속 · 2/2",60);$("run-left").textContent="마지막이에요. 기본값은 바꿔도 돼요.";
+    const grp=[["얼마나 자주?","days",PR_DAYS],["언제?","time",PR_TIME],["한 번에?","len",PR_LEN.map(x=>x[0])]],def={days:"매일",time:"저녁",len:"5분"};
+    grp.forEach(g=>{if(!P[g[1]])P[g[1]]=def[g[1]]});
+    view(`<span class="tag">나와의 약속 2 / 2</span><h2 style="margin-top:12px">내 연습 약속을 정해요</h2><p class="sub" style="margin-top:6px">되고 싶은 모습: <b>${esc(P.want)}</b></p>${grp.map(g=>`<p class="small" style="margin-top:14px;text-align:left"><b>${g[0]}</b></p><div class="chips" style="margin-top:6px" data-f="${g[1]}">${g[2].map(x=>`<button class="chip${P[g[1]]===x?" sel":""}">${esc(x)}</button>`).join("")}</div>`).join("")}<p class="sub" style="margin-top:14px">작게 시작해도 괜찮아요. 지키는 횟수가 자신감이 돼요.</p><button class="btn" id="pr-sure">약속할게요</button><details class="evi" style="margin-top:12px"><summary>왜 약속이 자신감이 될까요?</summary>${PR_WHY.map(([e,t,d])=>`<p style="margin-top:8px;text-align:left"><b>${e} ${t}</b><br>${d}</p>`).join("")}</details>`);
+    document.querySelectorAll("#run .chips").forEach(box=>box.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{box.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");P[box.dataset.f]=c.textContent;save()}));
     $("pr-sure").onclick=()=>{P.date=today();P.done=false;save();toast("약속했어요! 오늘부터 하나씩 지켜 봐요.");show("s-home")}};
   w1()}
 function promiseKept(){const P=S.promise;if(!P||!P.date)return 0;return new Set(S.sessions.filter(x=>x.date>=P.date).map(x=>x.date)).size}
