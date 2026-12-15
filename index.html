@@ -2123,7 +2123,7 @@ function tickLeft(){const el=$("run-left");if(!el||!STG||!$("s-run").classList.c
     /* 단계가 바뀌어 남은 시간이 갑자기 줄어도 숫자는 부드럽게(최대 4배 속도로) 따라가요 */
     if(SHOWN&&STG.pct<100){const dt=Math.min(2,(now-SHOWN.t)/1000),fl=SHOWN.v-dt;if(rem<fl)rem=Math.max(rem,SHOWN.v-dt*4);}
     SHOWN={v:rem,t:now};
-    const fmt=r=>{if(r<60)return `${Math.ceil(r)}초`;let m=Math.floor(r/60),s=Math.ceil((r-m*60)/10)*10;if(s>=60){m++;s=0}return s?`${m}분 ${s}초`:`${m}분`};
+    const fmt=r=>{r=Math.ceil(r);if(r<60)return `${r}초`;const m=Math.floor(r/60),s=r%60;return s?`${m}분 ${s}초`:`${m}분`};
     const t=STG.pct>=100?"":rem<=0?"거의 다 끝났어요 · ":`남은 시간 약 ${fmt(rem)} · `;
     txt=t+cheerOf(STG.pct)}
   if(el.textContent!==txt)el.textContent=txt}
@@ -3879,9 +3879,15 @@ const MY_CAUSE={
  b:{e:"🫁",n:"몸",t:"긴장하면 몸이 먼저 굳어요.\n몸이 풀려야 말이 나와요.\n그래서 숨부터 풀어요.",goal:"숨을 길게 내쉬고, 소리는 멀리 보내요"},
  m:{e:"💛",n:"마음",t:"‘어떻게 볼까’ 걱정이 커지면 말에 쓸 힘이 줄어요.\n그래서 걱정에서 ‘내가 전하려는 말’로 눈을 돌려요.",goal:"걱정은 내려놓고, 전하려는 말 한 가지만 생각해요"},
  s:{e:"🗣",n:"말",t:"무슨 말부터 할지 몰라서 막혀요.\n순서가 정해지면 긴장도 줄어요.\n그래서 결론 한 문장부터 정해요.",goal:"결론 한 문장부터 말해요"}};
-function myRx(c,sc){const conv=sc.conv,sim={sim:sc.sim,n:sc.n+" 실전"},loud=["talk","meeting","customer","firstmeet"].includes(sc.k);
-  /* 원인 × 상황 → 해결책: 몸=숨+목소리, 마음=걱정 내려놓고 핵심 한 가지, 말=첫 문장·구조(고객 응대는 상대역 연기) */
-  return c==="b"?[{p:"sos"},{p:loud?"stairs":"ends"},sim]:c==="m"?[{p:"sos"},{p:conv?"scene":"prep"},sim]:sc.k==="customer"?[{p:"scene"},{p:"prep"},sim]:conv?[{p:"metoo"},{p:"scene"},sim]:[{p:"first"},{p:"prep"},sim]}
+function myRx(c,sc){const conv=sc.conv,sim={sim:sc.sim,n:sc.n+" 실전"};
+  /* 원인 × 상황 → 해결책: 몸=숨·긴장 가라앉히기, 마음=그 상황에서 가장 흔한 걱정 하나, 말=첫 문장·구조(고객 응대는 상대역, 가까운 사이는 듣기) */
+  const MIND={talk:"gaze",interview:"perf",meeting:"senior",firstmeet:"impress",negotiate:"decline",phone:"phone",daily:"swallow"};
+  if(c==="b")return [{p:"sos"},{p:"belly"},sim];
+  if(c==="m")return [{p:"sos"},{p:MIND[sc.k]||"scene"},sim];
+  if(sc.k==="customer")return [{p:"scene"},{p:"prep"},sim];
+  if(sc.k==="daily")return [{p:"listen"},{p:"scene"},sim];
+  if(sc.k==="firstmeet")return [{p:"metoo"},{p:"scene"},sim];
+  return [{p:"first"},{p:"prep"},sim]}
 function askScale(title,sub,cb,lab){if(!lab&&/자신 있어요/.test(title))lab=CONF;if(lab)return scale5(title,sub,lab,cb,true,[1,3,5,7,10]);view(`<h2>${title}</h2><p class="sub" style="margin-top:12px">${sub}</p><div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>`);
   let once=false;document.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");setTimeout(()=>cb(+b.dataset.n),200)})}
 function myScene(){return S.myScene&&!S.myScene.done?S.myScene:null}

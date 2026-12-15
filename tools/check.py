@@ -61,6 +61,8 @@ FLOWS = {
 }
 for _s in ["interview", "talk", "meeting", "firstmeet", "customer", "phone", "negotiate", "daily", "couple", "family"]:
     FLOWS[f"시뮬레이션 {_s}"] = f"runSim('{_s}')"
+for _k, _c in [("talk","m"),("interview","m"),("meeting","m"),("firstmeet","m"),("negotiate","m"),("phone","m"),("daily","m"),("talk","b"),("daily","s")]:
+    FLOWS[f"내 처방 {_k} {_c}"] = f"S.myScene.k='{_k}';S.myScene.order=['{_c}','b','m','s'].filter((x,i,a)=>a.indexOf(x)===i);S.myScene.rxi=0;save();runRx()"
 for _t in "ABCDEFGH":
     for _d in (1, 2, 5, 9):
         FLOWS[f"루틴 {_t} {_d}일째"] = f"window.currentDay=()=>{_d};S.track='{_t}';runRoutine('full',5)"
