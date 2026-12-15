@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright && playwright install --with-deps chromium
+      - run: pip install playwright && (test -x /usr/bin/google-chrome || (sudo rm -f /etc/apt/sources.list.d/microsoft* ; playwright install --with-deps chromium))
       - name: 자동 검수 (오류 있으면 배포 중단)
         run: python3 tools/check.py --shard=${{ matrix.shard }}/8
   deploy:
