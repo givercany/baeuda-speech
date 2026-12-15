@@ -2519,7 +2519,7 @@ function quizItems(first,day,trk){const extra=((QZ_MORE[trk||T()]||{})[day])||[]
 function clickQuiz(o){
   const items=o.items||[{tag:o.tag,bubble:o.bubble,q:o.q,ok:o.ok,no:o.no,why:o.why,whyNo:o.whyNo}],N=items.length;
   let queue=items.map((x,i)=>i),pos=0,review=false;let qs=0;const missed=new Set(),done=new Set();
-  const dots=()=>N>1?`<div class="qdots">${items.map((x,i)=>`<i class="${done.has(i)?(missed.has(i)?"re":"on"):(i===queue[pos]&&pos<queue.length?"now":"")}"></i>`).join("")}</div>`:"";
+  const dots=()=>"";
   function ask(){const k=queue[pos],it=items[k],opts=shuffle([[1,it.ok],[0,it.no]]);let wrong=false;
     const head=N>1?(review?"🔁 한 번 더 · 복습":`문제 ${k+1} / ${N}`):"";
     view(`${dots()}${head?`<p class="small" style="margin-top:6px">${head}</p>`:""}<span class="tag" style="margin-top:8px">${esc(review?"복습":(it.tag||"먼저 골라 보기"))}</span>${it.bubble?`<div class="bubble">${esc(it.bubble)}</div><button class="link" id="qz-hear">🔊 상대역 목소리로 듣기</button>`:""}<h2 style="margin-top:12px">${esc(it.q)}</h2>
@@ -3150,7 +3150,7 @@ function finishRoutine(st){
    ${S.promise&&S.promise.date?`<p class="center" style="margin-top:14px;font-size:15px;line-height:1.7">🤝 약속 ${promiseKept()}번째 지킴</p>`:""}
    ${st.mode==="full"?`<div class="card" style="margin-top:16px"><span class="tag">🎯 오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
    <p class="sub" style="margin-top:24px;text-align:center">🌱 오늘 1% 쌓았어요.<br>이렇게 매일 연습하면 37배 성장해 있을 거예요.</p>
-    <div class="card" style="margin-top:24px;border:2px solid var(--accent)"><span class="tag">📅 내일 할 연습</span><p class="big" style="margin-top:10px;text-align:left">${esc(tomorrow.replace(/^(Day \d+): /,"$1 · "))}</p></div>
+    <div class="card" style="margin-top:24px;border:2px solid var(--accent)"><span class="tag">📅 내일 할 연습</span><p style="margin-top:14px;font-size:15px;font-weight:700;color:var(--accent);text-align:center">${esc((tomorrow.match(/^Day \d+/)||[""])[0])}</p><p class="big" style="margin-top:6px;text-align:center;font-size:22px;color:var(--ink,#2F2A26)">${esc(tomorrow.replace(/^Day \d+[:·] ?/,""))}</p></div>
    <button class="btn" id="d-home">오늘 화면으로</button>`);
     const fin=f=>{const go=()=>{RUN=null;f()};needSurvey(st)&&!already?runSurvey(st.day,go):go()};
   $("d-home").onclick=()=>fin(()=>show("s-home"))}
@@ -3654,7 +3654,7 @@ function revPick(excl,n){qHistFill();const h=(S.qHist||[]).map((e,t)=>({e,t})).f
   return out}
 function revQuiz(picks,label,common){const items=picks.map(x=>PREQ_POOL[x.e.k][x.e.i]),N=items.length;let k=0,streak=0;
   function ask(){const it=items[k],o=shuffle([[1,it[1]],[0,it[2]]]);
-    sheet(`<span class="tag">🔁 ${common?"많은 분들이 힘들어하는 상황":label==="입장"?"지난 시간 복습":"지난번 복습"} · ${k+1} / ${N}</span>${N>1?`<div class="qdots">${items.map((x,i)=>`<i class="${i<k?"on":i===k?"now":""}"></i>`).join("")}</div>`:""}${(()=>{let n="";try{const kk=picks[k].e.k;n=libCourseName(kk)||(PRAC.find(x=>x.k===kk)||{}).name||""}catch(e){}return n?(common?`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ — 많은 분들이 겪는 문제예요</p>`:`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ 연습에서 풀었던 문제</p>`):""})()}<h2 style="margin-top:10px">${esc(it[0])}</h2>
+    sheet(`<span class="tag">🔁 ${common?"많은 분들이 힘들어하는 상황":label==="입장"?"지난 시간 복습":"지난번 복습"} · ${k+1} / ${N}</span>${(()=>{let n="";try{const kk=picks[k].e.k;n=libCourseName(kk)||(PRAC.find(x=>x.k===kk)||{}).name||""}catch(e){}return n?(common?`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ — 많은 분들이 겪는 문제예요</p>`:`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ 연습에서 풀었던 문제</p>`):""})()}<h2 style="margin-top:10px">${esc(it[0])}</h2>
      ${o.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="rv-fb"></div><button class="out" id="rv-skip">건너뛰기</button>`,()=>{
       $("rv-skip").onclick=closeSheet;
       document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{
@@ -3678,7 +3678,7 @@ function entryRev(){if(!S||!S.name||!S.track||$("ov").classList.contains("on")||
    if(fp.length){S.entryDay=today();save();return revQuiz(fp,"입장",1)}}
   const items=entryItems();if(!items.length)return;let k=0,first=0,tried=false;const N=items.length;
   function ask(){const q=items[k];tried=false;
-    sheet(`<span class="tag">🔁 지난 시간 복습 · ${k+1} / ${N}</span><div class="qdots">${items.map((x,i)=>`<i class="${i<k?"on":i===k?"now":""}"></i>`).join("")}</div>
+    sheet(`<span class="tag">🔁 지난 시간 복습 · ${k+1} / ${N}</span>
      <p class="small" style="margin-top:10px">빈칸에 들어갈 말을 골라요</p><h2 id="en-s" style="margin-top:6px;line-height:1.5">${esc(q.head)}<span id="en-b" style="display:inline-block;min-width:3.5em;border-bottom:3px solid var(--terra,#C8643C);text-align:center;color:var(--terra,#C8643C)">＿＿＿</span></h2>
      ${q.opts.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="en-fb"></div><button class="out" id="en-skip">건너뛰기</button>`,()=>{
       $("en-skip").onclick=closeSheet;
@@ -3699,7 +3699,7 @@ function preQuiz(P){S.qSeen=S.qSeen||{};const seen=S.qSeen[P.key]||0;S.qSeen[P.k
     let end=performance.now()+20000;const tm=setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);if(!$("pq-t")){clearInterval(tm);return}$("pq-t").textContent=Math.max(0,r);if(r<=0)clearInterval(tm)},250);
     $("pq-w").onclick=()=>{clearInterval(tm);ask()}})}
   function ask(){const it=items[k],o=shuffle([[1,it[1]],[0,it[2]]]);
-    sheet(`<span class="tag">말하기 전에 · 원리 ${k+1} / ${N}</span>${N>1?`<div class="qdots">${items.map((x,i)=>`<i class="${i<k?"on":i===k?"now":""}"></i>`).join("")}</div>`:""}<h2 style="margin-top:10px">${esc(it[0])}</h2>
+    sheet(`<span class="tag">말하기 전에 · 원리 ${k+1} / ${N}</span><h2 style="margin-top:10px">${esc(it[0])}</h2>
      ${o.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="pq-fb"></div>`,()=>{
       document.querySelectorAll("#ov-body .opt").forEach(b=>b.onclick=()=>{
         if(b.dataset.r==="1"){streak++;document.querySelectorAll("#ov-body .opt").forEach(x=>x.disabled=true);b.classList.add("sel");
