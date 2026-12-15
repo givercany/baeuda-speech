@@ -3102,13 +3102,14 @@ function finishRoutine(st){
   const audio=st.rec&&st.rec.url?`<audio controls src="${st.rec.url}"></audio>`:"";
   const tomorrow=nd>=14&&doneToday()&&fullDays().size>=14?"14일을 모두 마쳤어요! 나의 성장에서 변화 리포트와 배우다스피치 수료 카드를 받고, 심화 과정을 열어 보세요.":`Day ${Math.min(14,fullDays().size+1)}: ${(MISS()[Math.min(14,fullDays().size+1)]||{}).title}`;
   view(`${keyCard(keyOf(T(),st.day))}<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
-   <div class="card center"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>${st.tBefore>st.tAfter&&st.tBefore>0?`<p style="font-size:18px;margin-top:6px"><b>${st.tBefore-st.tAfter}점 · ${Math.round((st.tBefore-st.tAfter)/st.tBefore*100)}% 줄었어요</b></p>`:""}<div style="margin:12px 0 4px;text-align:left"><p class="small">시작 전</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#D4503E;width:${Math.max(3,st.tBefore*10)}%"></div></div><p class="small" style="margin-top:8px">끝난 뒤</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#4C9A5F;width:${Math.max(3,st.tAfter*10)}%"></div></div></div>
+   <div class="card"><h3 style="text-align:center;font-size:19px">📈 오늘의 변화 · 연속 ${si.n}일 성공!</h3>
+    <div class="center" style="margin-top:14px"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>${st.tBefore>st.tAfter&&st.tBefore>0?`<p style="font-size:18px;margin-top:6px"><b>${st.tBefore-st.tAfter}점 · ${Math.round((st.tBefore-st.tAfter)/st.tBefore*100)}% 줄었어요</b></p>`:""}<div style="margin:12px 0 4px;text-align:left"><p class="small">시작 전</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#D4503E;width:${Math.max(3,st.tBefore*10)}%"></div></div><p class="small" style="margin-top:8px">끝난 뒤</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#4C9A5F;width:${Math.max(3,st.tAfter*10)}%"></div></div></div></div>
+    ${stats||audio?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="small" style="text-align:center">오늘의 말하기</p>${stats}${audio}</div>`:""}
+    ${st.mode==="full"?`<p style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.6;text-align:center"><b>🌱 ${HOPE[(fullDays().size+st.day)%HOPE.length]}</b></p>`:""}
    </div>
-   ${st.mode==="full"?`<p class="center" style="margin-top:14px;font-size:17px;line-height:1.6"><b>🌱 ${HOPE[(fullDays().size+st.day)%HOPE.length]}</b></p>`:""}
-   ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
-   <p class="center" style="margin-top:14px;font-size:15px;line-height:1.7">🔥 연속 ${si.n}일${S.promise&&S.promise.date?` · 🤝 약속 ${promiseKept()}번째 지킴`:""}</p>
-   ${st.mode==="full"?`<div class="card"><span class="tag">오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
-   <p class="sub center" style="margin-top:12px">내일: ${tomorrow}</p>
+   ${S.promise&&S.promise.date?`<p class="center" style="margin-top:14px;font-size:15px;line-height:1.7">🤝 약속 ${promiseKept()}번째 지킴</p>`:""}
+   ${st.mode==="full"?`<div class="card" style="margin-top:16px"><span class="tag">🎯 오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real)}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
+   <div class="card" style="margin-top:16px;border:2px solid var(--accent)"><span class="tag">📅 내일 할 연습</span><p class="big" style="margin-top:10px;text-align:left">${esc(tomorrow.replace(/^(Day \d+): /,"$1 · "))}</p></div>
    <button class="btn" id="d-home">오늘 화면으로</button>`);
     const fin=f=>{const go=()=>{RUN=null;f()};needSurvey(st)&&!already?runSurvey(st.day,go):go()};
   $("d-home").onclick=()=>fin(()=>show("s-home"))}
