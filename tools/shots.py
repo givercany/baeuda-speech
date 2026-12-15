@@ -42,7 +42,7 @@ with sync_playwright() as p:
                 why = list(issues)[:1]
                 if m[0] > 450: why.append(f"글 {m[0]}자")
                 if m[1] > 900: why.append(f"스크롤 필요 {m[1]}px")
-                pg.screenshot(path="/tmp/_s.png"); frames.append((Image.open("/tmp/_s.png").convert("RGB"), why, len(frames) + 1))
+                pg.screenshot(path="/tmp/_s_"+str(os.getpid())+".png"); frames.append((Image.open("/tmp/_s_"+str(os.getpid())+".png").convert("RGB"), why, len(frames) + 1))
                 last = txt
             ok = False
             for sel in ["#run button.btn:visible:not([disabled])", "#run .opt:visible:not(.sel)", "#run button:visible:not(.link):not([disabled])", "#actbar button:visible"]:
@@ -67,5 +67,16 @@ with sync_playwright() as p:
                 d.rectangle([x - 2, y - 2, x + W + 1, y + H + 1], outline="red", width=4)
                 d.text((x, y + H + 3), why[0][:14], fill="red", font=FONT)
             d.text((x, y + H + 20), str(n), fill="#555", font=FONT)
+        reds = [f for f in frames if f[1]]
+        if reds:
+            W2, H2, c2 = 290, 627, 4
+            r2 = (len(reds) + c2 - 1) // c2
+            sh2 = Image.new("RGB", (c2 * (W2 + 10) + 10, r2 * (H2 + 52) + 40), "white")
+            d2 = ImageDraw.Draw(sh2); d2.text((10, 10), f"{name} · 빨간 화면 {len(reds)}장", fill="red", font=FONT)
+            for i, (im, why, n) in enumerate(reds):
+                x = 10 + (i % c2) * (W2 + 10); y = 36 + (i // c2) * (H2 + 52)
+                sh2.paste(im.resize((W2, H2)), (x, y)); d2.rectangle([x - 2, y - 2, x + W2 + 1, y + H2 + 1], outline="red", width=4)
+                d2.text((x, y + H2 + 6), f"{n}번 · {why[0]}", fill="red", font=FONT)
+            sh2.save(os.path.join(OUT, "red_" + re.sub(r"\W+", "_", name) + ".png"))
         fn = os.path.join(OUT, re.sub(r"\W+", "_", name) + ".png"); sheet.save(fn); print(fn, len(frames), bad)
     b.close()
