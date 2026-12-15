@@ -2557,15 +2557,21 @@ function sayParts(say,q){say=say||"";const line=say.replace(/^\([^)]*\)\s*/,""),
   if(line.includes("("))return {bubble:say,q:q||"이때 더 좋은 말은?"};
   return {bubble:line,q:q||(who?who+"의 말이에요. ":"")+"더 좋은 대답은?"}}
 /* 하루 퀴즈 3개: 첫 문제 + QZ_MORE 2개 (왜 그럴까? / 다른 상황에서) */
-function quizItems(first,day,trk){const extra=((QZ_MORE[trk||T()]||{})[day])||[];
-  return [first,...extra.map(([q,ok,no,why,whyNo,say],i)=>{const sp=say?sayParts(say,q):{bubble:"",q};return {tag:i?"다른 상황에서":"왜 그럴까요?",bubble:sp.bubble,q:sp.q,ok,no,why,whyNo}})]}
+/* 지난 연습 꺼내기: 오늘 푼 문제를 또 묻지 않고, 다른 날 배운 문제 1개를 먼저 꺼내 봐요(간격 복습) */
+function recallItem(day,trk){day=+day||0;if(day<2)return null;
+  const M=({A:MISSIONS,B:MISSIONS_B,C:MISSIONS_C,D:MISSIONS_D,E:MISSIONS_E,F:MISSIONS_F,G:MISSIONS_G,H:MISSIONS_H})[trk||T()]||{};
+  const c=[day-1,day-3,day-7].filter(d=>d>=1&&M[d]&&M[d].quiz&&M[d].quiz.ok&&M[d].quiz.no),d=c.length?c[day%c.length]:0;if(!d)return null;
+  const m=M[d],q=m.quiz,sp=sayParts(m.say,q.q||"어떻게 답할까요?");
+  return {tag:"🔁 지난 연습 꺼내기 · "+(d===day-1?"어제 배운 것":(day-d)+"일 전에 배운 것"),bubble:sp.bubble,q:sp.q,ok:q.ok,no:q.no,why:q.why,whyNo:q.whyNo}}
+function quizItems(first,day,trk){const extra=((QZ_MORE[trk||T()]||{})[day])||[],rc=recallItem(day,trk);
+  return [...(rc?[rc]:[]),first,...extra.map(([q,ok,no,why,whyNo,say],i)=>{const sp=say?sayParts(say,q):{bubble:"",q};return {tag:i?"다른 상황에서":"왜 그럴까요?",bubble:sp.bubble,q:sp.q,ok,no,why,whyNo}})]}
 function clickQuiz(o){
   const items=o.items||[{tag:o.tag,bubble:o.bubble,q:o.q,ok:o.ok,no:o.no,why:o.why,whyNo:o.whyNo}],N=items.length;
   let queue=items.map((x,i)=>i),pos=0,review=false;let qs=0;const missed=new Set(),done=new Set();
   const dots=()=>"";
   function ask(){const k=queue[pos],it=items[k],opts=shuffle([[1,it.ok],[0,it.no]]);let wrong=false;
-    const head=N>1?(review?"🔁 한 번 더 · 복습":`문제 ${k+1} / ${N}`):"";
-    view(`${dots()}${head?`<p class="small" style="margin-top:6px">${head}</p>`:""}<span class="tag" style="margin-top:8px">${esc(review?"복습":(it.tag||"먼저 골라 보기"))}</span>${it.bubble?`<div class="bubble">${esc(it.bubble)}</div><button class="link" id="qz-hear">🔊 상대역 목소리로 듣기</button>`:""}<h2 style="margin-top:12px">${esc(it.q)}</h2>
+    const head=N>1?`문제 ${k+1} / ${N}`:"";
+    view(`${dots()}${head?`<p class="small" style="margin-top:6px">${head}</p>`:""}<span class="tag" style="margin-top:8px">${esc(it.tag||"먼저 골라 보기")}</span>${it.bubble?`<div class="bubble">${esc(it.bubble)}</div><button class="link" id="qz-hear">🔊 상대역 목소리로 듣기</button>`:""}<h2 style="margin-top:12px">${esc(it.q)}</h2>
      <div id="qz">${opts.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}</div><div id="qz-fb"></div>`);
     if(it.bubble)$("qz-hear").onclick=()=>speak(it.bubble);
     document.querySelectorAll("#qz .opt").forEach(b=>b.onclick=()=>{
@@ -2577,14 +2583,13 @@ function clickQuiz(o){
         $("qz-fb").innerHTML=`<div class="fb ok"><b>${wrong?(qs=0,"맞아요! 다시 골라 찾아냈어요."):(++qs>=2?qs+"문제 연속 정답! 🔥":"좋아요!")}</b><p>${esc(it.why)}</p></div><button class="btn" id="qz-go">${N===1?"다음":last?"결과 보기":"다음 문제"}</button>`;
         $("qz-go").onclick=()=>{pos++;
           if(pos<queue.length)return ask();
-          if(!review&&missed.size){review=true;queue=shuffle([...missed]);pos=0;return ask()}
           end()}}
       else{b.disabled=true;b.classList.add("no");wrong=true;if(!review)missed.add(k);
-        $("qz-fb").innerHTML=`<div class="fb no"><b>아쉬워요</b><p>${esc(it.whyNo)}</p><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.${N>1&&!review?" 이 문제는 끝에 한 번 더 나와요.":""}</p></div>`}})}
+        $("qz-fb").innerHTML=`<div class="fb no"><b>아쉬워요</b><p>${esc(it.whyNo)}</p><p class="small" style="margin-top:4px">다른 쪽을 골라 보세요.${N>1&&!review?"":""}</p></div>`}})}
   function end(){
     if(N===1&&!o.more)return o.onNext();
     const first=N-[...items.keys()].filter(i=>missedEver.has(i)).length;
-    view(`${dots()}<span class="tag" style="margin-top:8px">오늘의 원리</span><h2 style="margin-top:10px">${N>1?(first===N?`${N}문제 모두 한 번에 맞혔어요! 👏`:`${N}문제 중 ${first}개는 한 번에,<br>나머지는 복습으로 익혔어요`):"좋아요!"}</h2>
+    view(`${dots()}<span class="tag" style="margin-top:8px">오늘의 원리</span><h2 style="margin-top:10px">${N>1?(first===N?`${N}문제 모두 한 번에 맞혔어요! 👏`:`${N}문제 중 ${first}개는 한 번에 맞혔어요`):"좋아요!"}</h2>
      ${o.more?why({t:o.more,use:o.use,src:o.src}):""}<button class="btn" id="qz-go">이제 말해 볼게요</button>`);
     $("qz-go").onclick=o.onNext}
   const missedEver=new Set();const _add=missed.add.bind(missed);missed.add=v=>{missedEver.add(v);return _add(v)};

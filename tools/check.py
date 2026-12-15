@@ -51,12 +51,25 @@ if(root.scrollWidth>390)out.push('가로 넘침 '+root.scrollWidth);
 return out}"""
 INIT = "()=>{S.name='서원';S.track='A';S.onboarded=true;S.help=2;S.myScene={k:'interview',order:['m','b','s'],score:{b:1,m:3,s:1},rxi:0,conf:[{n:5,date:today()}],real:[],date:today(),done:false,when:'오늘',who:'윗사람',want:'떨려도 끝까지 말하기'};S.promise={date:today(),want:'x',done:false};save()}"
 FLOWS = {
- "SOS": "runSOS()", "‘나도요’": "runMetoo()", "발음": "runPron()", "전화 시뮬레이션": "runSim('phone')",
- "연인 시뮬레이션": "runSim('couple')", "가족 시뮬레이션": "runSim('family')", "면접 시뮬레이션": "runSim('interview')",
- "나와의 약속": "startPromise()", "풀 루틴 A": "window.currentDay=()=>5;S.track='A';runRoutine('full',5)",
- "풀 루틴 B": "window.currentDay=()=>5;S.track='B';runRoutine('full',10)", "1분 루틴": "runRoutine('mini',1)",
+ "SOS": "runSOS()", "‘나도요’": "runMetoo()", "발음": "runPron()", "비유 말하기": "runAnalog()", "주제 뽑기": "runTopics()",
+ "태그": "runTag()", "돌려 말하기": "runDetour()", "나와의 약속": "startPromise()", "처방 보기": "showRx(true)",
+ "내 영상": "openSelfVideo()", "도서관": "openLib()", "몸 먼저": "runWarm('calm',()=>{})",
+ "3번 반복": "repeat3({day:1,mode:'full',len:10},()=>{})", "WSN": "runWsn()", "마법 문장": "runMagic()",
+ "준비하기": "runPrep({st:{},onEnd:()=>{}})", "스펙": "runSpec(SPECS[0])", "연습 팩": "runPack(Object.keys(PACKS)[0],0)",
+ "코스": "runCourse(COURSES[0].k)", "1분 루틴": "runRoutine('mini',1)", "10분 루틴": "window.currentDay=()=>5;S.track='B';runRoutine('full',10)",
+ "20분 루틴": "window.currentDay=()=>5;S.track='A';runRoutine('full',20)",
 }
+for _s in ["interview", "talk", "meeting", "firstmeet", "customer", "phone", "negotiate", "daily", "couple", "family"]:
+    FLOWS[f"시뮬레이션 {_s}"] = f"runSim('{_s}')"
+for _t in "ABCDEFGH":
+    for _d in (1, 2, 5, 9):
+        FLOWS[f"루틴 {_t} {_d}일째"] = f"window.currentDay=()=>{_d};S.track='{_t}';runRoutine('full',5)"
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
+for a in sys.argv[1:]:
+    if a.startswith("--shard="):
+        i, n = map(int, a[8:].split("/"))
+        keys = list(FLOWS)
+        only = [k for j, k in enumerate(keys) if j % n == i]
 with sync_playwright() as p:
     kw = {"executable_path": "/usr/bin/google-chrome"} if os.path.exists("/usr/bin/google-chrome") else {}
     b = p.chromium.launch(**kw, args=["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])

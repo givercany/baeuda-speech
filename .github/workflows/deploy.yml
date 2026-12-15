@@ -13,6 +13,10 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright && playwright install --with-deps chromium
       - name: 자동 검수 (오류 있으면 배포 중단)
-        run: python3 tools/check.py
+        run: python3 tools/check.py --shard=${{ matrix.shard }}/8
   deploy:
     needs: check
     runs-on: ubuntu-latest
