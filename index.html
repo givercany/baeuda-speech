@@ -3483,7 +3483,7 @@ const SIMS={
    {q:"조금 생각해 보고 다음 주에 말해 줄게요.",hint:"“네, 그럼 다음 주 ○요일에 다시 여쭤봐도 될까요?” 날짜 잡기"},
    {q:"다른 사람들도 다 참고 있어요.",hint:"남과 비교 대신 내 상황·내 기여 한 문장",press:1}],
   last:{q:"알겠어요. 정리해서 다시 이야기해요.",hint:"오늘 합의한 것 한 문장 → 다음 단계 → 감사",sec:20}},
- couple:{title:"연인·부부 대화",who:"연인·배우자",fix:"서운한 마음을 말하면 싸움이 될까 망설일 때",set:"저녁 식사 후. 상대가 “오늘 무슨 일 있었어?” 하고 물어요.",
+ couple:{title:"연인·부부 대화",who:"가까운 사람",fix:"서운한 마음을 말하면 싸움이 될까 망설일 때",set:"저녁 식사 후. 상대가 “오늘 무슨 일 있었어?” 하고 물어요.",
   first:{q:"오늘 무슨 일 있었어? 표정이 좀 안 좋네.",hint:"있었던 일 한 문장 → 내 마음 한 문장 (“좀 속상했어.”)",sec:25},
   pool:[{q:"왜 그렇게 말해? 나한테 화났어?",hint:"“화난 건 아니야.” → 사실 한 문장 → 바라는 것 하나",press:1},
    {q:"내가 뭘 잘못한 거야?",hint:"비난 대신 “나는 ~할 때 서운했어.” 내 마음으로 말하기",press:1},
@@ -3549,7 +3549,8 @@ function runSim(k,opt){if(!S.help)return askHelp(()=>runSim(k,opt));if(!CHAIN)se
     function turn(i,again){const t=turns[i];stage(`실전 · ${i+1}/${turns.length}`,15+i/turns.length*75);
       const qq=(lv==="easy"&&!again?pick(SIM_WARM,1)[0]+" ":"")+t.q;
       view(`<span class="tag">${g.who} ${i+1}/${turns.length}${t.press?" · 압박 질문":""}${again?" · 다시":""}</span><div class="bubble">${esc(qq)}</div><button class="link" id="sm-hear">🔊 다시 듣기</button>
-       ${HELP()<3?`<div class="card hintc"><b class="exh">힌트</b><p style="margin-top:4px;font-weight:600">${esc(t.hint)}</p>${exBox((SIM_EX[t.q]||[]).map(x=>"“"+esc(x)+"”").join("<br>"),"이렇게 말해요")}</div>`:`<p class="sub" style="margin-top:8px">막히면 “잠시 생각해 보겠습니다” 하고 2초 쉬어도 돼요.</p>`}<div id="sm-rec"></div>`);
+       ${HELP()<3?`<button class="btn ghost" id="sm-hint" style="margin-top:14px">💡 힌트 보기</button><div class="card hintc" id="sm-hintc" style="display:none"><b class="exh">힌트</b><p style="margin-top:4px;font-weight:600">${esc(t.hint)}</p>${exBox((SIM_EX[t.q]||[]).map(x=>"“"+esc(x)+"”").join("<br>"),"이렇게 말해요")}</div>`:`<p class="sub" style="margin-top:8px">막히면 “잠시 생각해 보겠습니다” 하고 2초 쉬어도 돼요.</p>`}<div id="sm-rec"></div>`);
+      if($("sm-hint"))$("sm-hint").onclick=()=>{const c=$("sm-hintc"),on=c.style.display==="none";c.style.display=on?"block":"none";$("sm-hint").textContent=on?"💡 힌트 접기":"💡 힌트 보기"};
       const tn={easy:"warm",mid:"natural",hard:"cold"}[lv];speak(qq,{tone:tn});$("sm-hear").onclick=()=>speak(qq,{tone:tn});
       recBlock($("sm-rec"),{max:t.sec||40,label:"답하기",onDone:r=>{recs[i]=r;lv==="hard"&&!again?follow(i):fix(i,r)}})}
     function follow(i){const fq=pick((SIM_X[k]||{}).push||SIM_PUSH,1)[0];stage(`실전 · ${i+1}/${turns.length} · 꼬리 질문`,15+(i+.5)/turns.length*75);
@@ -3813,7 +3814,7 @@ function runCourse(k){LASTK=k;const c=COURSES.find(x=>x.k===k);CTX=k==="my"?(myS
 const MY_SCENES=[
  {k:"talk",icon:"🎤",n:"발표·강의",sim:"talk"},{k:"interview",icon:"💼",n:"면접",sim:"interview"},
  {k:"meeting",icon:"📋",n:"회의·보고",sim:"meeting"},{k:"firstmeet",icon:"🤝",n:"처음 만나는 자리",sim:"firstmeet",conv:1},
- {k:"negotiate",icon:"🙏",n:"부탁·거절",sim:"negotiate"},{k:"daily",icon:"🏠",n:"가족·연인과 대화",sim:"daily",conv:1},
+ {k:"negotiate",icon:"🙏",n:"부탁·거절",sim:"negotiate"},{k:"daily",icon:"🏠",n:"가족·연인과 대화",sim:"couple",conv:1},
  {k:"customer",icon:"🛎",n:"고객 응대",sim:"customer",conv:1},{k:"phone",icon:"📞",n:"전화 통화",sim:"phone"}];
 const MY_WHEN=["오늘","3일 안","1주 안","한 달 안","아직 몰라요"];
 const MY_WHO=["윗사람 (상사·면접관)","여러 사람 (청중·회의)","처음 보는 사람","가까운 사람 (가족·연인·친구)"];
