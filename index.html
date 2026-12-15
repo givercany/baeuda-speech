@@ -2313,7 +2313,7 @@ function mindSteps(st,next){
   $("sg-go").onclick=()=>{stopTimers();aff()}}
 function speechSteps(st,next){
   const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G","H"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
-  const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="sub" style="margin-top:10px">예시<br>${LN(m.example)}</p>`:""}</div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left;font-size:16px;line-height:1.55;font-weight:700">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="sub" style="margin-top:10px;font-size:14px;line-height:1.6">예시<br>${LN(m.example)}</p>`:""}</div>`;
   function first(){stage("말 · 1/4 원리",tm.s[0]);firstStep({m,sec:tm.p,onNext:how})}
   function how(){stage("말 · 2/4 방법",tm.s[1]);
    timed({title:"이렇게 말해요",sec:tm.m,body:`<span class="tag">방법</span><div style="margin-top:8px">${fmt(m.method)}</div><p class="sub" style="margin-top:12px">예시<br>${LN(m.example)}</p>`,onNext:practice,back:first})}
@@ -2611,7 +2611,7 @@ function speechStepsD(st,next){
   function how(){stage("말 · 2/6 공식",62);
     timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${LN(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${LN(m.example)}</p>`,onNext:practice,back:quiz})}
   function practice(){stage("말 · 3/6 녹음 없이 연습",68);
-    timed({title:"소리 내어 2번",sec:25,btn:"연습했어요",body:`<div class="bubble">${esc(m.say)}</div><p class="sub" style="margin-top:12px">공식대로, 내 말로 두 번 답해 봐요.</p><p class="big" style="margin-top:8px;text-align:left">${LN(m.formula)}</p>`,onNext:()=>rec(0),back:how})}
+    timed({title:"소리 내어 2번",sec:25,btn:"연습했어요",body:`<div class="bubble">${esc(m.say)}</div><p class="sub" style="margin-top:12px">공식대로, 내 말로 두 번 답해 봐요.</p><p class="big" style="margin-top:8px;text-align:left;font-size:16px;line-height:1.55;font-weight:700">${LN(m.formula)}</p>`,onNext:()=>rec(0),back:how})}
   function rec(n){stage("말 · 4/6 내 말로 답하기",80);
     view(`<span class="tag">내 말로 답하기</span><div class="bubble">${esc(m.say)}</div>
      <p class="sub" style="margin-top:12px">${LN(m.formula)}</p><div id="d-rec"></div>`);
@@ -3390,7 +3390,7 @@ function openPack(id){const p=PACKS[id],ps=packState(id),next=p.days.findIndex((
 function runPack(id,i){
   const p=PACKS[id],m=p.days[i];stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["몸",0,25],["말",25,100]],total:200};Object.assign(PH,{몸:1,말:4});
   const tag=`${p.title} · ${i+1}일차`;
-  const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left">${LN(m.formula)}</p><p class="sub" style="margin-top:10px">예시<br>${LN(m.example)}</p></div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left;font-size:16px;line-height:1.55;font-weight:700">${LN(m.formula)}</p><p class="sub" style="margin-top:10px;font-size:14px;line-height:1.6">예시<br>${LN(m.example)}</p></div>`;
   stage("몸 · 1/1 몸 풀기",2);
   motion({title:"숨 길게 내쉬기",desc:"원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,evi:BREATH_EVI,onNext:why});
   function why(){stage("말 · 1/4 원리",30);
