@@ -82,12 +82,15 @@ with sync_playwright() as p:
         pg.evaluate(INIT)
         try: pg.evaluate("()=>{show('s-run');" + js + "}")
         except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
-        found = set(); prevsig = None; prevsec = None
+        pg.evaluate("()=>{window.__rr=0;['runRoutine','runSOS','runPack','runCourse','runSim','repeat3','runMetoo','runPron','runWsn','runMagic','runPrep','runSpec','runTag','runTopics','runDetour','runAnalog','runWarm'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){window.__rr++;return f.apply(this,arguments)}})}")
+        found = set(); prevsig = None; prevsec = None; prevrr = 0
         for step in range(40):
             pg.clock.run_for(1500)
             for x in pg.evaluate(CHK):
                 if x not in found: found.add(x); err("화면", f"{name} · {step}번째 화면 · {x}")
             sig = pg.evaluate("()=>[...document.querySelectorAll('#run-steps .ph')].map(c=>c.querySelector('span').innerText.replace('✓ ','')+':'+c.querySelectorAll('u.on').length+'/'+c.querySelectorAll('u').length)")
+            rr = pg.evaluate("window.__rr||0")
+            if rr != prevrr: prevsig = None; prevsec = None; prevrr = rr  # 처음부터 다시 시작한 경우는 비교하지 않음
             if prevsig and sig:
                 pd = {x.split(':')[0]: x.split(':')[1] for x in prevsig}
                 for x in sig:
@@ -95,7 +98,7 @@ with sync_playwright() as p:
                     if k in pd:
                         a0, a1 = map(int, pd[k].split('/')); b0, b1 = map(int, v.split('/'))
                         if a1 != b1: err("동그라미", f"{name} · {k} 전체 개수 {a1}→{b1} 바뀜")
-                        elif b0 - a0 > 1 and not name.startswith("풀 루틴 B"): err("동그라미", f"{name} · {k} {a0}→{b0} 점프")
+                        elif b0 - a0 > 1 and not name.startswith("10분 루틴"): err("동그라미", f"{name} · {k} {a0}→{b0} 점프")
             prevsig = sig or prevsig
             lt = pg.evaluate("document.getElementById('run-left')?document.getElementById('run-left').textContent:''")
             m = re.search(r"약 (?:(\d+)분)? ?(?:(\d+)초)?", lt or "")
@@ -112,7 +115,9 @@ with sync_playwright() as p:
                     except Exception: pass
                 if ok: break
             if not ok: pg.clock.run_for(30000)
-        for e in perr[:2]: err("자바스크립트 오류", f"{name}: {e}")
+        for e in perr[:2]:
+            if "no supported sources" in e: continue  # 시험 환경에 녹음 파일이 없어서 생기는 경고
+            err("자바스크립트 오류", f"{name}: {e}")
         print(f"  {name} 점검 끝")
         pg.close()
     b.close()
