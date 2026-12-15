@@ -29,7 +29,7 @@ h1{font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 <style>
 .screen{display:none}.screen.on{display:block}
 #actbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:linear-gradient(to top,var(--bg) 82%,rgba(245,238,228,0));padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
-#actbar:empty{display:none}#actbar .bar-in{max-width:448px;width:100%;display:flex;flex-direction:column;gap:6px}
+#run-status{position:fixed;left:16px;right:16px;max-width:448px;margin:0 auto;z-index:8;display:none;text-align:center;background:#FFFAF3;border:1px solid #E3D3C3;border-radius:12px;padding:9px 12px;font-size:15px;line-height:1.5;color:#3B2A21;font-weight:600}#actbar:empty{display:none}#actbar .bar-in{max-width:448px;width:100%;display:flex;flex-direction:column;gap:6px}
 #actbar .bar-row{display:flex;gap:8px;align-items:stretch}#actbar .bar-row>*{margin:0}#actbar .bar-row .btn{flex:1}
 #actbar .bar-back{flex:1;margin:0}#actbar .bar-row .bar-back:only-child{flex:0 0 calc(50% - 4px)}#actbar .bar-row .out{flex:1;margin:0;min-height:56px}
 #actbar .btn{margin-top:0}#actbar .bar-in>.btn{margin-top:0}#actbar .out{margin-top:6px;min-height:42px;padding:6px 14px}#actbar .more-cheer{margin:0 0 2px}
@@ -138,7 +138,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 
 <!-- 오늘 -->
 <section class="screen" id="s-home">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p class="sub" id="h-hello" style="margin:0"></p><button id="h-remind" style="flex:none;border:1px solid #e3d3c3;background:#fffaf3;color:#b85c38;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700">⏰ 매일 알림</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;background:#FFFAF3;border:1px solid #E3D3C3;border-radius:14px;padding:12px 14px;color:#3B2A21;font-size:16px;line-height:1.6;text-align:left"></p><button id="h-remind" style="flex:none;border:1px solid #e3d3c3;background:#fffaf3;color:#b85c38;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700">⏰ 매일 알림</button></div>
   <div class="card" style="padding:24px 20px">
     <span class="tag" id="h-day">Day 1 / 14</span>
     <h1 style="margin-top:14px" id="h-title">오늘의 5분</h1>
@@ -228,7 +228,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 <section class="screen" id="s-run">
   <div class="row" style="align-items:center"><span class="small" id="run-stage" style="flex:3"></span><span style="flex:1;text-align:right"><button class="link" id="run-exit">나가기</button></span></div>
   <div class="steps" id="run-steps"></div>
-  <p class="small" id="run-left" style="margin-top:6px;min-height:20px"></p>
+  <p class="small" id="run-left" style="display:none"></p>
   <div id="run"></div>
 </section>
 </div>
@@ -1883,7 +1883,7 @@ function renderLib(){const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const 
   const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
   body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+(LIBV.cat!=="top"?formCard(LIBV.cat):"")+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]>=3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
-function show(id){if(typeof TABS!=="undefined"&&TABS.includes(id))LASTK="";if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+function show(id){try{const e=$("run-status");if(e&&id!=="s-run")e.style.display="none"}catch(_){};if(typeof TABS!=="undefined"&&TABS.includes(id))LASTK="";if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=TABS.includes(id);
   $("tabs").classList.toggle("on",tabbed);
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
@@ -2077,10 +2077,11 @@ let RUN=null,STAGE_SET=null;
 /* 진행 표시: 몸·마음·말 3칸 + 남은 시간 + 격려 한 줄 */
 const SECT={fullC:[["몸",8,30],["마음",30,50],["말",50,96]],full:[["몸",8,38],["마음",38,60],["말",60,96]],mini:[["몸",10,60],["말",60,96]],game:[["말하기",0,100]]};
 function stage(label,pct){
-  $("run-stage").textContent=label;
+  const mt0=/^(몸|마음|말) · (\d+)\/(\d+) (.*)$/.exec(label);
+  $("run-stage").textContent=mt0?mt0[4]:label;
   {let dd=$("run-dots");if(!dd){dd=document.createElement("div");dd.id="run-dots";dd.style.cssText="text-align:center;margin-top:8px;font-size:15px;color:#B85C38";$("run-steps").after(dd)}
    const mt=/^(몸|마음|말) · (\d+)\/(\d+)/.exec(label);
-   dd.innerHTML=mt?`<span style="letter-spacing:3px">${"●".repeat(+mt[2])}${"○".repeat(+mt[3]-mt[2])}</span> <b>${mt[1]} ${mt[2]}/${mt[3]}</b> · ${+mt[3]-mt[2]>0?"이 단계 "+(mt[3]-mt[2])+"개 남았어요":"이 단계 마지막이에요"}`:""}
+   dd.innerHTML=mt?`<b>${mt[1]} 단계 ${mt[2]}/${mt[3]}</b> <span style="letter-spacing:3px">${"●".repeat(+mt[2])}${"○".repeat(+mt[3]-mt[2])}</span>`:""}
   const mode=RUN?RUN.mode:"game",secs=STAGE_SET?STAGE_SET.secs:(mode==="full"&&T()!=="A"?SECT.fullC:SECT[mode])||SECT.game,total=STAGE_SET?STAGE_SET.total:mode==="full"?330:mode==="mini"?75:120;
   $("run-steps").innerHTML=secs.map(([n,a,b])=>{const f=Math.max(0,Math.min(1,(pct-a)/(b-a)));const now=pct>=a&&pct<b;
     return `<div class="${now?"now":""}"><i><b style="width:${f*100}%"></b></i><span>${f>=1?"✓ ":""}${n}</span></div>`}).join("");
@@ -2104,6 +2105,10 @@ function goBack(){stopTimers();try{speechSynthesis.cancel()}catch(e){}
    ① 위: 지금 할 일 ② 가운데: 타이머·녹음 ③ 아래: 왜 그럴까요 ④ 맨 아래 고정: [← 이전] [다음] */
 let tidyObs=null;
 function isBack(b){return /^\s*←/.test(b.textContent)&&(b.classList.contains("link")||b.classList.contains("rb-back"))}
+function RSTAT_ON(){const s=$("run-left");return !!(s&&s.textContent.trim()&&$("s-run").classList.contains("on"))}
+function RSTAT_SYNC(bar){let el=$("run-status");if(!el){el=document.createElement("div");el.id="run-status";document.body.appendChild(el)}
+  const on=RSTAT_ON()&&bar&&bar.childNodes.length;el.textContent=$("run-left").textContent;el.style.display=on?"block":"none";if(on)el.style.bottom=(bar.offsetHeight+4)+"px"}
+(function(){const s=$("run-left");if(s)new MutationObserver(()=>{const b=$("actbar");RSTAT_SYNC(b)}).observe(s,{childList:true,characterData:true,subtree:true})})();
 function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconnect();
   let bar=$("actbar");if(!bar||bar.parentNode!==run){bar=document.createElement("div");bar.id="actbar";run.appendChild(bar)}
   const inBar=el=>bar.contains(el);
@@ -2130,7 +2135,8 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
   [...run.querySelectorAll(".why")].filter(w=>!inBar(w)).forEach(w=>run.insertBefore(w,bar));
   const kl=run.querySelector(".keyline");if(kl&&run.firstElementChild!==kl)run.insertBefore(kl,run.firstElementChild);
   if(bar!==run.lastElementChild)run.appendChild(bar);
-  run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16:0)+"px";
+  run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16+(RSTAT_ON()?52:0):0)+"px";
+  RSTAT_SYNC(bar);
   if(!tidyObs)tidyObs=new MutationObserver(()=>tidyRun());
   tidyObs.observe(run,{childList:true,subtree:true})}
 $("run-exit").onclick=()=>sheet(`<h2>루틴을 멈출까요?</h2><p class="sub" style="margin-top:8px">지금까지 한 내용은 기록되지 않아요. 언제든 작은 것부터 다시 시작하면 돼요.</p><div class="row"><button class="btn ghost" id="sh-no">계속하기</button><button class="btn" id="sh-yes">멈추기</button></div>`,
@@ -2224,8 +2230,13 @@ function bodySteps(next,alt){
 
 const SIG=[["g","🟢","초록","편안해요 · 괜찮아요","그대로 가도 돼요. 이 편안한 느낌을 기억해 두세요."],["y","🟡","노랑","긴장·불안·걱정","속도를 줄여요. 날숨을 길게 3번, 말은 평소보다 천천히."],["r","🔴","빨강","화·두려움·너무 벅차요","잠깐 멈춰요. 말보다 몸 먼저예요. 발바닥을 꾹 누르고 날숨을 길게."]];
 WHY.signal={t:"감정은 몸이 보내는 신호등이에요. 신호등을 무시하고 달리면 사고가 나듯, 감정을 무시하면 몸과 마음이 더 크게 신호를 보내기 쉬워요. 색을 알아차리기만 해도 감정이 조금 가라앉는다고 알려져 있어요.",use:"발표 전, 대화가 불편할 때, 화가 올라올 때"};
+/* 마음 선언 (v14.4): 상황별 '되고 싶은 모습' + 원인별 '오늘 목표' — 소리 내어 반복 */
+const IDN={talk:["나는 내 이야기를 또렷하게 전하는 사람이다","청중이 고개를 끄덕이며 듣고 있어요"],interview:["나는 나를 차분하게 소개하는 사람이다","면접관이 내 말에 귀 기울이고 있어요"],meeting:["나는 핵심을 짧고 분명하게 말하는 사람이다","내 한마디로 회의가 정리돼요"],firstmeet:["나는 처음 만나도 편하게 말을 여는 사람이다","상대가 웃으며 대답해 주고 있어요"],negotiate:["나는 부탁도 거절도 정중하게 말하는 사람이다","내 마음을 전해도 관계는 그대로예요"],daily:["나는 가까운 사람에게 내 마음을 부드럽게 말하는 사람이다","소중한 사람이 내 말을 끝까지 들어 줘요"],customer:["나는 고객 앞에서 침착하게 설명하는 사람이다","고객이 안심하며 고개를 끄덕여요"],phone:["나는 전화로도 또렷하게 말하는 사람이다","상대가 한 번에 알아듣고 있어요"]};
+const GOALM={b:"숨을 길게 내쉬고, 발바닥으로 서서, 천천히 말한다",m:"남의 눈이 아니라 내 말에 집중한다. 한 사람에게 말하듯 말한다",s:"결론 한 문장부터 말한다. 이유는 하나만 붙인다"};
+function declLines(){const m=S.myScene,k=m&&m.k&&IDN[m.k]?m.k:null;if(!k)return null;
+  const c=m.order&&m.order[0]?m.order[0]:({C:"s",A:"b",B:"b"}[T()]||"m");return {id:IDN[k][0],vis:IDN[k][1],goal:GOALM[c]}}
 function mindSteps(st,next){
-  const C=T()!=="A",M=C?2:3;stage(`마음 · 1/${M} 신호등과 감정`,C?30:43);st.emotions=[];
+  const C=T()!=="A",M=2;stage(`마음 · 1/2 신호등과 감정`,C?30:43);st.emotions=[];
   view(`<span class="tag">🚦 마음 신호등</span><h2 style="margin-top:12px">지금 내 신호등은 무슨 색일까요?</h2><p class="sub" style="margin-top:6px">감정은 내 상태를 알려 주는 꼭 필요한 신호예요. 색을 먼저 골라요.</p>
    <div class="row3">${SIG.map(g=>`<button class="pcard" data-sg="${g[0]}" style="align-items:center;text-align:center"><b>${g[1]} ${g[2]}</b><span>${g[3]}</span></button>`).join("")}</div>
    <div id="sg-res" style="display:none;margin-top:14px"></div>
@@ -2236,16 +2247,12 @@ function mindSteps(st,next){
    r.innerHTML=`<div class="card"><p class="big" style="margin:0">${g[1]} ${esc(g[4])}</p></div><p class="small" style="margin-top:14px;text-align:left"><b>지금 가까운 감정 단어를 골라요</b> (여러 개 가능)</p><div class="chips" style="margin-top:6px">${eg[2].map(e=>`<button class="chip">${e}</button>`).join("")}</div>`;
    r.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.classList.toggle("sel");const t=c.textContent;st.emotions=st.emotions.includes(t)?st.emotions.filter(x=>x!==t):[...st.emotions,t]});
    const n=$("sg-go");n.disabled=false;n.style.opacity=1;r.scrollIntoView({behavior:"smooth",block:"nearest"})});
-  function aff(){stage(`마음 · ${M}/${M} 오늘의 암시`,C?42:57);
-    const nm=esc(S.name||"나");
+  function aff(){stage(`마음 · 2/2 오늘의 암시`,C?42:57);
+    const nm=esc(S.name||"나"),dl=declLines();
     timed({title:"오늘의 암시",sec:C?40:25,btn:"다음",
-     body:`<p>내 이름을 불러 주며, 소리 내어 ${C?3:2}번 말해요.</p><p class="big" style="margin-top:12px">“${nm}, ${esc(AFFS()[st.day]||AFFS()[1])}”</p>`,
+     body:dl?`<p>눈을 감고 그려 보세요. <b>${esc(dl.vis)}.</b></p><p>이름을 부르며, 소리 내어 ${C?3:2}번 말해요.</p><p class="big" style="margin-top:12px">“${nm}, ${esc(dl.id)}”</p><div class="card" style="margin-top:14px"><span class="tag">🎯 오늘의 목표</span><p class="big" style="margin-top:8px;text-align:left">${esc(dl.goal)}</p><p class="small" style="margin-top:6px">목표도 한 번 소리 내어 읽어요.</p></div>`:`<p>내 이름을 불러 주며, 소리 내어 ${C?3:2}번 말해요.</p><p class="big" style="margin-top:12px">“${nm}, ${esc(AFFS()[st.day]||AFFS()[1])}”</p>`,
      extra:why(WHY.name),onNext:next})}
-  $("sg-go").onclick=()=>{stopTimers();if(C)return aff();stage("마음 · 2/3 설렘으로 바꿔 말하기",51);
-    timed({title:"“나는 설렌다”",sec:20,btn:"다음",
-     body:`<p>소리 내어 2번 말해요.</p><p class="big" style="margin-top:12px">“나는 설렌다.<br>내 몸이 준비하고 있다.”</p>`,
-     extra:why(WHY.excite),onNext:aff})}}
-
+  $("sg-go").onclick=()=>{stopTimers();aff()}}
 function speechSteps(st,next){
   const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G","H"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
   const todayLine=`<div class="card" style="margin-top:12px"><span class="small">오늘 말할 문장</span><p class="big" style="margin-top:8px;text-align:left">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="sub" style="margin-top:10px">예시<br>${LN(m.example)}</p>`:""}</div>`;
