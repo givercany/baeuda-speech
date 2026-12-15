@@ -147,7 +147,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
     <div class="lenpick" id="h-len"><button data-l="1">1분</button><button data-l="5">5분</button><button data-l="10">10분</button><button data-l="20">20분</button></div>
     <p class="sub" id="h-lendesc" style="margin-top:8px"></p>
     <button class="btn" id="h-start" style="margin-top:12px">오늘의 5분 시작</button>
-    <p class="small" id="h-streak" style="margin-top:14px"></p>
+    <div class="small" id="h-streak" style="margin-top:14px"></div>
   </div>
   <button class="link" id="h-more" style="margin-top:14px">💪 연습 더 하고 싶다면?</button>
   <button class="link" id="h-why" style="margin-top:10px">📚 왜 그런지 알고 싶다면?</button>
@@ -2016,7 +2016,14 @@ $("r-change").onclick=()=>sheet(`<h2>출발점 직접 고르기</h2>`+Object.ent
 function missionFor(day){return (MISS()[day]||{}).game?"game":"m1"}
 function renderHome(){
   const d=currentDay(),dt=doneToday(),st=streakInfo();
-  $("h-hello").textContent=`${S.name}님, 오늘은 몇 분 연습할까요?`;
+  {const nm=esc(S.name||"나"),ds=[...doneDates()].sort(),last=ds[ds.length-1],gap=last?Math.round((new Date(today())-new Date(last))/864e5):null;
+   let m;
+   if(!last)m=`<b>${nm}님, 기다리고 있었어요!</b><br>오늘 첫 5분을 같이 시작해요.`;
+   else if(dt)m=`<b>오늘도 해냈어요, ${nm}님!</b><br>꾸준히 오는 것 자체가 실력이에요.`;
+   else if(gap<=1)m=`<b>어서 와요, ${nm}님! 반가워요.</b><br>${st.n>=3?st.n+"일째 이어 오고 있어요. ":""}오늘도 5분만 같이 해요.`;
+   else if(gap<7)m=`<b>다시 와 줘서 반가워요, ${nm}님.</b><br>쉬는 날이 있어도 괜찮아요. 오늘 다시 온 게 제일 큰 한 걸음이에요.`;
+   else m=`<b>오랜만이에요, ${nm}님! 기다리고 있었어요.</b><br>1분 루틴부터 가볍게 다시 시작해도 좋아요.`;
+   $("h-hello").innerHTML=m}
   $("h-day").textContent=`Day ${d} / 14`;
   
   $("h-benefit").textContent=dt?"내일도 같은 시간에 만나요.":"오늘의 말하기: "+(MISS()[d]||MISS()[1]).title;
@@ -2039,7 +2046,12 @@ function renderHomeX(){const st=streakInfo();renderHomeQ();setTimeout(entryRev,5
      if(t==="course"&&COURSES.some(x=>x.k===k&&!x.hidden))go=()=>runCourse(k);else if(t==="sim")go=()=>runSim(k)}
    el.style.display=go?"":"none";
    if(go){el.innerHTML=`<span class="tag">어제 이어서</span><h3 style="margin-top:8px">${esc(n.t)}</h3><p class="sub" style="margin-top:4px">어제 한 연습을 한 번 더 하면 몸에 붙어요.</p><button class="btn soft" id="h-nextgo">이어서 하기</button>`;$("h-nextgo").onclick=go}}
-  $("h-streak").innerHTML=`🔥 <b>연속 ${st.n}일</b> · 완료한 날 ${fullDays().size} / 14`}
+  const nd=Math.min(14,fullDays().size),full=nd>=14;
+  $("h-streak").innerHTML=`<div style="border-top:1px solid var(--line);padding-top:14px;text-align:left">
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">완료한 날 ${nd} / 14</b><span>🔥 연속 ${st.n}일</span></div>
+   <div style="display:flex;gap:4px;margin:10px 0 8px">${Array.from({length:14},(_,i)=>i===13?`<span style="flex:1;text-align:center;font-size:18px;line-height:20px">🎁</span>`:`<span style="flex:1;height:10px;margin-top:5px;border-radius:5px;background:${i<nd?"#B85C38":"#E3D3C0"}"></span>`).join("")}</div>
+   ${full?`<p style="font-size:16px;line-height:1.6"><b>🎉 14일 성공! 선물이 열렸어요</b></p><button class="btn soft" id="h-gift" style="margin-top:8px">선물 열어 보기</button>`:`<p style="font-size:15.5px;line-height:1.6"><b>14일 성공하면, 선물이 기다리고 있어요!</b></p><p class="small" style="margin-top:4px">📈 변화 리포트 · 🎓 수료 카드 · 🔓 심화 과정</p>`}</div>`;
+  if(full&&$("h-gift"))$("h-gift").onclick=()=>showReport()}
 const LEN_DESC={1:"바쁜 날 · 숨 쉬고 한 문장",5:"몸 · 마음 · 말 기본 루틴",10:"5분 루틴 + 몸 풀기 1분 + 같은 문장 3번 고치기",20:"10분 구성 + 내 고민 맞춤 게임 + 실전 시뮬레이션"};
 function drawLen(){const L=S.len||5,dt=doneToday();
   document.querySelectorAll("#h-len button").forEach(b=>{b.classList.toggle("sel",+b.dataset.l===L);b.onclick=()=>{S.len=+b.dataset.l;save();drawLen()}});
@@ -3025,6 +3037,15 @@ function extraGame(next){const t=T(),m=MISS()[RUN?RUN.day:currentDay()]||{};
   CHAIN=next;runMetoo()}
 function extraSim(next){CHAIN=next;runSim({A:"interview",B:"talk",C:"meeting",D:"firstmeet",E:"talk",F:"interview",G:"firstmeet",H:"negotiate"}[T()]||"daily")}
 
+function worryLine(){const m=S.myScene;if(!m||!m.order)return "";const sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUSE[m.order[0]];if(!sc||!C)return "";
+  return `${sc.icon} <b>${esc(sc.n)}</b>에서 <b>${C.n}</b>이 먼저 흔들렸죠. 풀 수 있는 부분이에요. 하나씩 같이 풀어 봐요.`}
+const HOPE=["떨림은 병이 아니라 연습하면 줄어드는 몸의 반응이에요. 당신은 말을 잘하는 사람이 될 수 있어요.","오늘 쌓은 한 번이 내일의 말을 바꿔요. 이미 그 길 위에 서 있어요.","잘해서 오는 게 아니라 와서 잘해지는 거예요. 지금 아주 잘 가고 있어요.","처음엔 누구나 떨려요. 떨리는데도 끝까지 한 사람이 말을 잘하게 돼요.","변화는 작게 시작해서 어느 날 눈에 보여요. 오늘이 그 한 칸이에요.","당신의 목소리는 충분히 들을 가치가 있어요. 연습할수록 그게 더 또렷해져요."];
+function changeLines(rec){const L=[],ss=S.sessions.filter(x=>x.mode==="full"&&(x.track||"A")===(rec.track||"A")&&x.date<rec.date).sort((a,b)=>a.date<b.date?-1:1),first=ss[0],prev=ss[ss.length-1];
+  if(rec.tBefore!=null&&rec.tAfter!=null&&rec.tBefore-rec.tAfter>0)L.push(`오늘 연습 한 번으로 긴장이 <b>${rec.tBefore-rec.tAfter}점</b> 내려갔어요 (${rec.tBefore}점 → ${rec.tAfter}점).`);
+  if(first&&first.tBefore!=null&&rec.tBefore!=null&&first.tBefore-rec.tBefore>0)L.push(`시작 전 긴장도가 처음 ${first.tBefore}점에서 오늘 <b>${rec.tBefore}점</b>으로 낮아졌어요. 연습하기 전부터 몸이 덜 떨려요.`);
+  if(prev&&prev.a&&rec.a&&rec.a.span>prev.a.span)L.push(`말한 시간이 지난번 ${prev.a.span}초에서 <b>${rec.a.span}초</b>로 늘었어요. 끝까지 이어 말하는 힘이 붙고 있어요.`);
+  if(!L.length)L.push(`오늘로 <b>${fullDays().size}번째</b> 연습을 마쳤어요. 이렇게 쌓인 횟수가 변화의 바탕이 돼요.`);
+  return L.slice(0,3)}
 /* 시작 길잡이: 오늘 무엇을, 어떤 순서로, 무엇을 해내면 성공인지 한 화면에 */
 function guide(st,next){
   const mini=st.mode==="mini",m=MISS()[st.day]||MISS()[1],C=T()!=="A";
@@ -3035,6 +3056,7 @@ function guide(st,next){
   view(`<span class="tag">${mini?"1분 루틴":"Day "+st.day+" / 14"}</span><h1 style="margin-top:12px">오늘의 목표</h1>
    <div class="card"><p class="big" style="text-align:left">${mini?"짧게라도 끝까지 하기":esc(m.success)}</p>
    <p class="sub" style="margin-top:8px">${mini?"1분 · 호흡 → 한 문장":(C?"5분 · 몸 1 → 마음 1 → 말 3":"5분 · 몸 2 → 마음 1 → 말 2")}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</p></div>
+   ${!mini&&worryLine()?`<div class="card" style="margin-top:12px"><span class="tag">💛 ${esc(S.name||"나")}님이 걱정한 부분</span><p style="margin-top:8px;line-height:1.7;text-align:left">${worryLine()}</p></div>`:""}
    ${mini?"":`<div class="card" style="margin-top:12px"><span class="tag">🎁 끝까지 마치면 받아요</span><p class="sub" style="margin-top:8px;text-align:left;line-height:1.9">📈 <b>변화 리포트</b> · 처음과 지금을 나란히 봐요<br>🎓 <b>수료 카드</b> · 이미지로 저장해 자랑해요<br>🔓 <b>심화 과정</b> · 다음 단계가 열려요</p></div>`}
    <button class="btn" id="gd-go">시작하기</button>`);
   $("gd-go").onclick=next}
@@ -3072,6 +3094,7 @@ function finishRoutine(st){
   view(`${keyCard(keyOf(T(),st.day))}<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
    <div class="card center"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>
    <p class="sub">${diff>0?`${diff}점 내려갔어요. 몸이 먼저 풀리면 말이 따라와요.`:diff===0?"그대로예요. 긴장이 있어도 끝까지 해낸 게 오늘의 연습이에요.":"조금 올랐어요. 말하기 직후엔 자연스러운 일이에요. 끝까지 한 것 자체가 기록이에요."}</p></div>
+   ${st.mode==="full"?`<div class="card"><h3>📈 오늘 달라진 점</h3>${changeLines(rec).map(t=>`<p style="margin-top:8px;line-height:1.7;text-align:left">· ${t}</p>`).join("")}<p style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);line-height:1.7"><b>🌱 ${HOPE[(fullDays().size+st.day)%HOPE.length]}</b></p></div>`:""}
    ${stats||audio?`<div class="card"><h3>오늘의 말하기</h3>${stats}${audio}</div>`:""}
    <button class="btn" id="d-next">다음</button>`);
   const sg=daySug();
@@ -3773,7 +3796,7 @@ function onbResult(){const m=S.myScene,sc=MY_SCENES.find(x=>x.k===m.k),C=MY_CAUS
   STAGE_SET={secs:[["상황",0,40],["원인",40,85],["결과",85,100]],total:90};stage("힘든 부분 찾기 · 결과",100);
   view(`<span class="tag">${sc.icon} ${esc(sc.n)} · 결과</span>
    <h2 style="margin-top:12px">힘든 부분을 찾았어요</h2>
-   <div class="card"><p class="small">가장 힘든 부분</p><p class="big" style="margin-top:6px">${C.n}</p><p style="margin-top:10px;line-height:1.7">${fmt(C.t)}</p></div>
+   <div class="card"><p class="small">가장 힘든 부분</p><p class="big" style="margin-top:6px">${C.n}</p><p style="margin-top:10px;line-height:1.7">${fmt(C.t)}</p><p style="margin-top:12px;line-height:1.7"><b>💛 풀 수 있는 부분이에요.</b> 오늘부터 하나씩 같이 풀어 봐요.</p></div>
    <div class="card"><span class="tag">나에게 맞는 14일</span><p class="big" style="margin-top:10px">${TRACKS[k]}</p><p class="sub" style="margin-top:8px">${DX_WHY[k]}</p>
     ${LINES[k].map(([a,b])=>`<p style="margin-top:8px"><span class="tag">${a}</span> ${esc(b)}</p>`).join("")}</div>
    <p class="small" style="margin-top:12px">${esc(sc.n)} 상황 연습은 홈의 🎯 카드에서 언제든 시작해요.</p>
