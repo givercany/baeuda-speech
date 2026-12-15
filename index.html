@@ -237,7 +237,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:14px}
 .card.sos{border:2px solid var(--accent)}
 .daylist .opt.done{opacity:.7}.daylist .opt .tag{float:right}
 .steps{display:flex;gap:6px;margin-top:10px}.steps div{flex:1}.steps i{display:block;height:8px;border-radius:99px;background:var(--muted);overflow:hidden;position:relative}
-.steps i b{position:absolute;inset:0;width:0;background:var(--accent);transition:width .4s}.steps span{display:block;font-size:12px;color:var(--sub);margin-top:4px;text-align:center}.steps .now span{color:var(--accent);font-weight:700}
+.steps i b{position:absolute;inset:0;width:0;background:var(--accent);transition:width .4s}.steps span{display:block;font-size:12px;color:var(--sub);margin-top:4px;text-align:center}.steps .now span{color:var(--accent);font-weight:700}.steps .ph{text-align:center}.steps .ph span{font-size:14px;margin:0 0 6px}.steps .ph em{display:flex;gap:6px;justify-content:center;font-style:normal}.steps .ph u{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);box-sizing:border-box;background:transparent}.steps .ph u.on{background:var(--accent)}
 .orbbox{height:260px;display:flex;align-items:center;justify-content:center;margin:16px 0}
 .orb{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--surface),var(--accent) 140%);border:2px solid var(--accent);transform:scale(.55);display:flex;align-items:center;justify-content:center}
 .orb span{font-size:44px;font-weight:700;color:var(--text)}
@@ -2076,14 +2076,17 @@ function toast(t){sheet(`<p class="big">${esc(t)}</p><button class="btn" id="sh-
 let RUN=null,STAGE_SET=null;
 /* 진행 표시: 몸·마음·말 3칸 + 남은 시간 + 격려 한 줄 */
 const SECT={fullC:[["몸",8,30],["마음",30,50],["말",50,96]],full:[["몸",8,38],["마음",38,60],["말",60,96]],mini:[["몸",10,60],["말",60,96]],game:[["말하기",0,100]]};
+const PH={몸:2,마음:2,말:4};
 function stage(label,pct){
   const mt0=/^(몸|마음|말) · (\d+)\/(\d+) (.*)$/.exec(label);
-  $("run-stage").textContent=mt0?mt0[4]:label;
-  {let dd=$("run-dots");if(!dd){dd=document.createElement("div");dd.id="run-dots";dd.style.cssText="text-align:center;margin-top:8px;font-size:15px;color:#B85C38";$("run-steps").after(dd)}
-   const mt=/^(몸|마음|말) · (\d+)\/(\d+)/.exec(label);
-   dd.innerHTML=mt?`<b>${mt[1]} 단계 ${mt[2]}/${mt[3]}</b> <span style="letter-spacing:3px">${"●".repeat(+mt[2])}${"○".repeat(+mt[3]-mt[2])}</span>`:""}
+  let dd=$("run-dots");if(dd)dd.innerHTML="";
+  if(mt0){const cur=["몸","마음","말"].indexOf(mt0[1]);PH[mt0[1]]=+mt0[3];
+    $("run-stage").textContent="";
+    $("run-steps").innerHTML=["몸","마음","말"].map((n,k)=>{const tot=PH[n],f=k<cur?tot:k===cur?+mt0[2]:0;
+      return `<div class="ph${k===cur?" now":""}"><span>${k<cur?"✓ ":""}${n}</span><em>${Array.from({length:tot},(_,x)=>`<u class="${x<f?"on":""}"></u>`).join("")}</em></div>`}).join("");
+  }else $("run-stage").textContent=label;
   const mode=RUN?RUN.mode:"game",secs=STAGE_SET?STAGE_SET.secs:(mode==="full"&&T()!=="A"?SECT.fullC:SECT[mode])||SECT.game,total=STAGE_SET?STAGE_SET.total:mode==="full"?330:mode==="mini"?75:120;
-  $("run-steps").innerHTML=secs.map(([n,a,b])=>{const f=Math.max(0,Math.min(1,(pct-a)/(b-a)));const now=pct>=a&&pct<b;
+  if(!mt0)$("run-steps").innerHTML=secs.map(([n,a,b])=>{const f=Math.max(0,Math.min(1,(pct-a)/(b-a)));const now=pct>=a&&pct<b;
     return `<div class="${now?"now":""}"><i><b style="width:${f*100}%"></b></i><span>${f>=1?"✓ ":""}${n}</span></div>`}).join("");
   const left=Math.max(0,Math.round((100-pct)/100*total));
   const cheer=pct>=100?"모두 끝났어요!":pct>=85?"거의 다 왔어요. 마지막 한 걸음!":pct>=60?"절반 넘었어요. 이제 말하기만 남았어요.":pct>=35?"몸은 다 풀었어요. 잘하고 있어요.":"천천히 따라오면 돼요.";
@@ -2306,16 +2309,16 @@ function speechStepsB(st,next){
   const m=MISS()[st.day]||MISS()[1];let rec=null;
   const CHK={loud:"3미터 앞까지 닿은 느낌이었다",end:"끝에서 멈추고 마침표를 찍었다",pace:"쉬기로 한 곳에서 쉬었다",clear:"입 모양이 분명했다"};
   function lineCard(){return `<div class="card"><span class="small">오늘의 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(m.line).replace(/ \/ /g," <b style='color:var(--accent)'>/</b> ")}</p></div>`}
-  function first(){stage("말 · 원리",52);firstStep({m,sec:20,onNext:how})}
-  function how(){stage("말 · 방법",62);
+  function first(){stage("말 · 1/5 원리",52);firstStep({m,sec:20,onNext:how})}
+  function how(){stage("말 · 2/5 방법",62);
     timed({title:"이렇게 말해요",sec:20,body:`<span class="tag">방법</span><div style="margin-top:8px">${fmt(m.method)}</div><p class="sub" style="margin-top:12px">예시<br>${LN(m.example)}</p>`,onNext:practice,back:first})}
-  function practice(){stage("말 · 녹음 없이 연습",72);
+  function practice(){stage("말 · 3/5 녹음 없이 연습",72);
     timed({title:"소리 내어 2번",sec:30,btn:"연습했어요",body:`<p>방법대로 두 번.<br>틀려도 괜찮아요.</p>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:record,back:how})}
-  function record(){stage("말 · 녹음",82);
+  function record(){stage("말 · 4/5 녹음",82);
     view(`<span class="tag">오늘의 녹음</span><h2 style="margin-top:12px">${esc(m.success)}</h2>${lineCard()}<div id="b-rec"></div>`);
     recBlock($("b-rec"),{max:m.max||20,label:"녹음 시작",expect:m.line,back:practice,onDone:async r=>{rec=r;st.rec=r;
       if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);compare()}})}
-  function compare(){stage("말 · 어제와 비교",90);
+  function compare(){stage("말 · 5/5 어제와 비교",90);
     const b=voiceStats(rec);
     const prev=S.sessions.filter(x=>(x.track||"A")==="B"&&x.voice&&(x.voice.l2||x.voice.l)&&x.date!==st.date).slice(-1)[0];
     const pl=prev?(prev.voice.l2||prev.voice.l):null,pe=prev?(prev.voice.e2||prev.voice.e):null;
@@ -2541,26 +2544,26 @@ function clickQuiz(o){
 /* ============ 대화·관계 트랙 ============ */
 function speechStepsD(st,next){
   const m=MISS()[st.day]||MISS()[1],qz=m.quiz,recs=[];
-  function quiz(){stage("말 · 골라 보기",52);
+  function quiz(){stage("말 · 1/6 골라 보기",52);
   clickQuiz({items:quizItems({tag:"상대가 이렇게 말해요",bubble:m.say,q:"어떻게 답할까요?",ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo},st.day),
     more:esc(m.principle),src:m.evi?esc(m.evi):"",use:USES.D[st.day],onNext:how})}
   quiz();
-  function how(){stage("말 · 공식",62);
+  function how(){stage("말 · 2/6 공식",62);
     timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${LN(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${LN(m.example)}</p>`,onNext:practice,back:quiz})}
-  function practice(){stage("말 · 녹음 없이 연습",68);
+  function practice(){stage("말 · 3/6 녹음 없이 연습",68);
     timed({title:"소리 내어 2번",sec:25,btn:"연습했어요",body:`<div class="bubble">${esc(m.say)}</div><p class="sub" style="margin-top:12px">공식대로, 내 말로 두 번 답해 봐요.</p><p class="big" style="margin-top:8px;text-align:left">${LN(m.formula)}</p>`,onNext:()=>rec(0),back:how})}
-  function rec(n){stage("말 · 내 말로 답하기",80);
+  function rec(n){stage("말 · 4/6 내 말로 답하기",80);
     view(`<span class="tag">내 말로 답하기</span><div class="bubble">${esc(m.say)}</div>
      <p class="sub" style="margin-top:12px">${LN(m.formula)}</p><div id="d-rec"></div>`);
     recBlock($("d-rec"),{max:m.max||25,label:"답하기 (녹음)",back:practice,onDone:async r=>{recs[0]=r;st.rec=r;
       if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);check()}})}
-  function check(){stage("말 · 체크",80);
+  function check(){stage("말 · 5/6 체크",80);
     view(`<h2>스스로 체크해요</h2>${recs[0].url?`<audio controls src="${recs[0].url}"></audio>`:""}
      <label class="check"><input type="checkbox" id="dc1">${esc(m.success)}</label>
      <label class="check"><input type="checkbox" id="dc2">끝까지 말했다</label>
      <button class="btn" id="dc-go">다음</button>`);
     $("dc-go").onclick=()=>{st.dcheck=(+$("dc1").checked)+(+$("dc2").checked);next()}}
-  function done(){stage("말 · 나란히 듣기",92);
+  function done(){stage("말 · 6/6 나란히 듣기",92);
     if(!(recs[0].url&&recs[1].url))return next();
     view(`<h2>1차 → 2차</h2><div class="card"><p class="small">1차</p><audio controls src="${recs[0].url}"></audio><p class="small" style="margin-top:6px">2차</p><audio controls src="${recs[1].url}"></audio></div><button class="btn" id="dd-go">다음</button>`);
     $("dd-go").onclick=next}}
@@ -2860,11 +2863,11 @@ function runRoutine(mode,len){PREQ=null;
   realCheck(()=>guide(st,()=>tensionAsk(`Day ${st.day} 시작 전`,n=>{st.tBefore=n;
     (T()==="B"?bodyStepsB:T()==="A"?bodySteps:bodyStepsC)(()=>(st.len>=10?bodyExtra:(f=>f()))(()=>mindSteps(st,()=>{
       const mg=(MISS()[st.day]||{}).game;
-      if(mg==="stairs"){stage("말 · 소리 계단",60);runVoiceGame({kind:"stairs",st,onEnd:more})}
-      else if(mg==="prep"){stage("말 · PREP 60·30·10",52);runPrep({st,onEnd:more})}
+      if(mg==="stairs"){stage("말 · 1/1 소리 계단",60);runVoiceGame({kind:"stairs",st,onEnd:more})}
+      else if(mg==="prep"){stage("말 · 1/1 PREP 60·30·10",52);runPrep({st,onEnd:more})}
       else if(mg==="sim"){CHAIN=more;runSim((MISS()[st.day]||{}).sim||"talk")}
       else if(mg==="metoo"){CHAIN=more;runMetoo()}
-      else if(mg){stage("말 · 첫 문장 챌린지",64);runGame({st,onEnd:more})}
+      else if(mg){stage("말 · 1/1 첫 문장 챌린지",64);runGame({st,onEnd:more})}
       else if(T()==="B")speechStepsB(st,more);
       else if(T()==="D")speechStepsD(st,more);
       else speechSteps(st,more)})),false)})));
