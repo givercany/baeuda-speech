@@ -2054,7 +2054,7 @@ function renderHomeX(){const st=streakInfo();renderHomeQ();setTimeout(entryRev,5
   $("h-streak").innerHTML=`<div style="border-top:1px solid var(--line);padding-top:14px;text-align:left">
    <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">완료한 날 ${nd} / 14</b><span>🔥 연속 ${st.n}일</span></div>
    <div style="display:flex;gap:4px;margin:10px 0 8px">${Array.from({length:14},(_,i)=>i===13?`<span style="flex:1;text-align:center;font-size:18px;line-height:20px">🎁</span>`:`<span style="flex:1;height:10px;margin-top:5px;border-radius:5px;background:${i<nd?"#B85C38":"#E3D3C0"}"></span>`).join("")}</div>
-   ${full?`<p style="font-size:16px;line-height:1.6"><b>🎉 14일 성공! 선물이 열렸어요</b></p><button class="btn soft" id="h-gift" style="margin-top:8px">선물 열어 보기</button>`:`<p style="font-size:15.5px;line-height:1.6"><b>14일 성공하면, 선물이 기다리고 있어요!</b></p><p class="small" style="margin-top:4px">📈 변화 리포트 · 🎓 수료 카드 · 🔓 심화 과정</p>`}</div>`;
+   ${full?`<p style="font-size:16px;line-height:1.6"><b>🎉 14일 성공! 선물이 열렸어요</b></p><button class="btn soft" id="h-gift" style="margin-top:8px">선물 열어 보기</button>`:`<p style="font-size:15.5px;line-height:1.6"><b>14일 성공하면, 선물이 기다리고 있어요!</b></p>`}</div>`;
   if(full&&$("h-gift"))$("h-gift").onclick=()=>showReport()}
 const LEN_DESC={1:"바쁜 날 · 숨 쉬고 한 문장",5:"몸 · 마음 · 말 기본 루틴",10:"5분 루틴 + 몸 풀기 1분 + 같은 문장 3번 고치기",20:"10분 구성 + 내 고민 맞춤 게임 + 실전 시뮬레이션"};
 function drawLen(){const L=S.len||5,dt=doneToday();
