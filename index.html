@@ -3134,9 +3134,10 @@ function guide(st,next){
   view(`<span class="tag">${mini?"1분 루틴":"Day "+st.day+" / 14"}</span><h1 style="margin-top:12px">오늘의 목표</h1>
    <div class="card"><p class="big" style="text-align:left">${mini?"짧게라도 끝까지 하기":esc(m.success)}</p>
    <p class="sub" style="margin-top:8px">${mini?"1분 · 호흡 → 한 문장":`<b>오늘 총 5분</b><br>${C?"🫁 몸 1분 → 🧠 마음 1분 → 🗣 말 3분":"🫁 몸 2분 → 🧠 마음 1분 → 🗣 말 2분"}`}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</p></div>
-    ${mini?"":`<p class="small" style="margin-top:20px;text-align:center">매일 1%씩만 나아져도 1년 뒤엔 37배 성장해요.<br>오늘 5분은 그 1%예요.</p>`}
+    
    ${!mini&&worryLine()?`<div class="card" style="margin-top:12px"><span class="tag">💛 ${esc(S.name||"나")}님이 걱정한 부분</span><p style="margin-top:8px;line-height:1.7;text-align:left">${worryLine()}</p></div>`:""}
    ${mini?"":`<div class="card" style="margin-top:12px"><span class="tag">🎁 14일 마치면 받아요</span><p class="sub" style="margin-top:8px;text-align:left;line-height:1.9">📈 <b>변화 리포트</b> · 처음과 지금을 나란히 봐요<br>🎓 <b>배우다스피치 수료증</b> · 내 이름이 들어가요<br>🔓 <b>심화 과정</b> · 다음 단계가 열려요</p></div>`}
+   ${mini?"":`<p class="sub" style="margin-top:28px;text-align:center;line-height:1.7;font-weight:600">매일 1%씩만 나아져도 1년 뒤엔 37배 성장해요.<br>오늘 5분은 그 1%예요.</p>`}
    <button class="btn" id="gd-go">시작하기</button>`);
   $("gd-go").onclick=next}
 
