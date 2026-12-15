@@ -2090,10 +2090,14 @@ function stage(label,pct){
   if(mt0){const cur=["몸","마음","말"].indexOf(mt0[1]);PH[mt0[1]]=+mt0[3];
     cols=["몸","마음","말"].map((n,k)=>{const tot=PH[n];return{n,tot,f:k<cur?tot:k===cur?+mt0[2]:0,now:k===cur,done:k<cur}})}
   else if(secs.length>=2){
-    cols=secs.map(([n,a,b])=>{const P=PH[n]!==undefined&&["몸","마음","말"].includes(n),tot=P?PH[n]:1,fr=Math.max(0,Math.min(1,(pct-a)/(b-a))),now=pct>=a&&pct<b,done=fr>=1;
-      return{n,tot,f:done?tot:now?Math.max(1,Math.floor(fr*tot)):0,now,done}})}
-  else{const n=secs[0]?secs[0][0]:"진행",f=pct>=100?5:Math.max(1,Math.ceil(pct/20));
-    cols=[{n,tot:5,f,now:pct<100,done:pct>=100}]}
+    const nm=/(\d+)\s*\/\s*(\d+)/.exec(label);
+    cols=secs.map(([n,a,b])=>{const P=PH[n]!==undefined&&["몸","마음","말"].includes(n),fr=Math.max(0,Math.min(1,(pct-a)/(b-a))),now=pct>=a&&pct<b,done=fr>=1;
+      let tot=P?PH[n]:1,f;if(now&&nm&&n==="원인"){tot=+nm[2];f=+nm[1]}
+      else f=done?tot:now?Math.max(1,Math.floor(fr*tot)):0;
+      return{n,tot,f,now,done}})}
+  else{const n=secs[0]?secs[0][0]:"진행",nm=/(\d+)\s*\/\s*(\d+)/.exec(label);
+    let tot=5,f=pct>=100?5:Math.max(1,Math.ceil(pct/20));if(nm&&+nm[2]>=2&&+nm[2]<=8){tot=+nm[2];f=pct>=100?tot:+nm[1]}
+    cols=[{n,tot,f,now:pct<100,done:pct>=100}]}
   $("run-steps").innerHTML=cols.map(c=>`<div class="ph${c.now?" now":""}"><span>${c.done?"✓ ":""}${esc(c.n)}</span><em>${Array.from({length:c.tot},(_,x)=>`<u class="${x<c.f?"on":""}"></u>`).join("")}</em></div>`).join("");
   const left=Math.max(0,Math.round((100-pct)/100*total));
   const cheer=pct>=100?"모두 끝났어요!":pct>=85?"거의 다 왔어요. 마지막 한 걸음!":pct>=60?"절반 넘었어요. 이제 말하기만 남았어요.":pct>=35?"몸은 다 풀었어요. 잘하고 있어요.":"천천히 따라오면 돼요.";
