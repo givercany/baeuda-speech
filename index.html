@@ -3093,7 +3093,7 @@ async function libCompare(){const all=S.lib.weeks.flatMap((w,i)=>(w&&w.logs||[])
 let CHAIN=null,CHAIN_LABEL="",CHAIN_NEXT="";
 function chainEnd(){if(!CHAIN)return false;const f=CHAIN;CHAIN=null;
   document.querySelectorAll("#run .btn.again,#run .out,#run .more-cheer").forEach(x=>x.remove());
-  const b=document.createElement("button");b.className="btn";b.id="chain-next";b.textContent=CHAIN_LABEL||"다음";CHAIN_LABEL="";b.onclick=f;if(CHAIN_NEXT){const n=document.createElement("p");n.className="more-cheer";n.textContent="다음 연습: "+CHAIN_NEXT;$("run").appendChild(n);CHAIN_NEXT=""}$("run").appendChild(b);return true}
+  const b=document.createElement("button");b.className="btn";b.id="chain-next";b.textContent=CHAIN_LABEL||"다음";CHAIN_LABEL="";b.onclick=f;CHAIN_NEXT="";$("run").appendChild(b);return true}
 function bodyExtra(next){const fl=RUN&&RUN.mode==="full";if(!fl)STAGE_SET={secs:[["몸 풀기 1분",0,100]],total:60};stage(fl?`몸 · ${PH.몸}/${PH.몸} 목·턱 풀기`:"몸 풀기 1분",fl?36:5);
   motion({title:"목·턱·소리 풀기",desc:"원을 따라 천천히 움직여요. 아프면 작게 해요.",reps:1,
    phases:[{t:"고개를 오른쪽 어깨 쪽으로 기울이기",s:10,o:"in"},{t:"고개를 왼쪽 어깨 쪽으로 기울이기",s:10,o:"out"},{t:"입을 벌려 턱을 툭 떨어뜨리기",s:10,o:"mid"},{t:"입 다물고 “음~” 길게 허밍",s:15,o:"out"},{t:"허밍하며 음을 위아래로 미끄러지기",s:15,o:"out"}],
@@ -3527,14 +3527,12 @@ function runSim(k,opt){if(!S.help)return askHelp(()=>runSim(k,opt));if(!CHAIN)se
   const all=[g.first,...g.pool,g.last];
   view(`<span class="tag">실전 시뮬레이션</span><h2 style="margin-top:12px">${g.title}</h2>
    <div class="card"><p>${esc(g.set)}</p><p class="small" style="margin-top:8px">상대: ${g.who} · 질문 4개 · 질문마다 답을 녹음해요</p></div>
-   <p class="small" style="margin-top:14px">상대 성격</p><div class="chips" id="sm-lv">${SIM_LV.map(([v,n])=>`<button class="chip${(S.simLv||"mid")===v?" sel":""}" data-v="${v}">${n}</button>`).join("")}</div>
-   <p class="small" id="sm-lvd" style="margin-top:6px">${SIM_LVD[S.simLv||"mid"]}</p>
-   ${helpChips(()=>runSim(k))}
-   ${hasHQ()?"":`<button class="link" id="sm-hq">🔊 목소리가 어색하면 → 더 자연스러운 목소리 받기</button>`}
+   <button class="btn ghost" id="sm-set" style="margin-top:16px">⚙ 설정 · 상대 ${SIM_LV.find(x=>x[0]===(S.simLv||"mid"))[1]} · 난이도 ${["","쉬움","보통","어려움"][HELP()]||"쉬움"}</button>
    ${why({t:"뇌는 <b>처음 겪는 일</b>을 가장 무서워해요. 미리 여러 번 겪어 보면 ‘아는 일’이 되어 경보가 작아져요. 학교에서 소방 훈련을 미리 해 두면 진짜 불이 나도 덜 당황하는 것과 같아요.",use:"중요한 통화·면담 전에도 나올 질문을 적고 소리 내어 답해 보기."})}
    <button class="btn" id="sm-start">시작하기</button>`);
-  document.querySelectorAll("#sm-lv .chip").forEach(b=>b.onclick=()=>{S.simLv=b.dataset.v;save();document.querySelectorAll("#sm-lv .chip").forEach(x=>x.classList.toggle("sel",x===b));$("sm-lvd").textContent=SIM_LVD[b.dataset.v]});
-  $("sm-hq")&&($("sm-hq").onclick=openVoice);$("sm-start").onclick=()=>start(HELP()>=2);if(opt&&opt.auto)start(HELP()>=2);
+  $("sm-set").onclick=()=>{view(`<span class="tag">설정</span><h2 style="margin-top:12px">연습 상대를 고르세요</h2><div class="chips" id="sm-lv" style="margin-top:14px">${SIM_LV.map(([v,n])=>`<button class="chip${(S.simLv||"mid")===v?" sel":""}" data-v="${v}">${n}</button>`).join("")}</div><p class="sub" id="sm-lvd" style="margin-top:14px">${SIM_LVD[S.simLv||"mid"]}</p><div style="margin-top:28px">${helpChips(()=>runSim(k))}</div>${hasHQ()?"":`<button class="btn ghost" id="sm-hq" style="margin-top:20px">🔊 목소리가 어색하면 더 자연스러운 목소리 받기</button>`}<button class="btn" id="sm-back2">저장하고 돌아가기</button>`);
+    document.querySelectorAll("#sm-lv .chip").forEach(b=>b.onclick=()=>{S.simLv=b.dataset.v;save();document.querySelectorAll("#sm-lv .chip").forEach(x=>x.classList.toggle("sel",x===b));$("sm-lvd").textContent=SIM_LVD[b.dataset.v]});
+    $("sm-hq")&&($("sm-hq").onclick=openVoice);$("sm-back2").onclick=()=>runSim(k)};$("sm-start").onclick=()=>start(HELP()>=2);if(opt&&opt.auto)start(HELP()>=2);
   function start(real){
     let mid;
     if(real){const pr=shuffle(g.pool.filter(t=>t.press)),rest=shuffle(g.pool.filter(t=>!t.press));mid=shuffle([pr[0],rest[0]])}
@@ -3566,8 +3564,6 @@ function runSim(k,opt){if(!S.help)return askHelp(()=>runSim(k,opt));if(!CHAIN)se
       S.sims=S.sims||{};S.sims[k]=(S.sims[k]||0)+1;save();
       view(`<span class="tag">${g.title} 완료</span><h2 style="margin-top:12px">끝까지 해냈어요</h2>
        <div class="card">${turns.map((t,i)=>`<p class="small" style="margin-top:${i?12:0}px">${i+1}. ${esc(t.q)}</p>${recs[i]&&recs[i].url?`<audio controls src="${recs[i].url}"></audio>`:""}${real?`<p class="small" style="color:var(--accent);margin-top:2px">힌트 · ${esc(t.hint)}</p>`:""}`).join("")}</div>
-       <h3>스스로 체크</h3>
-       ${((SIM_X[k]||{}).c||["질문마다 끝까지 답했다","첫 문장에 결론(답)을 말했다","막혀도 멈췄다가 다시 이어 갔다"]).map(x=>`<label class="check"><input type="checkbox">${x}</label>`).join("")}
        `+`${keyCard(KEYG["sim_"+k])}<p class="more-cheer">${moreCheer()}</p>${CHAIN?"":(setNext("sim:"+k,g.title+" 시뮬레이션"),nextP(g.title+" 시뮬레이션"))}<button class="btn again" id="sm-again">${real?"다른 질문으로 다시":"한 번 더 (다른 질문)"}</button><button class="out" id="sm-out">${BL()}</button>`);
       $("sm-again").onclick=()=>runSim(k,{auto:1});$("sm-out").onclick=()=>show(BT());chainEnd()}}}
 $("p-sim").onclick=openSims;
@@ -3873,8 +3869,9 @@ const MY_CAUSE={
  b:{e:"🫁",n:"몸",t:"긴장하면 몸이 먼저 굳어요.\n몸이 풀려야 말이 나와요.\n그래서 숨부터 풀어요.",goal:"숨을 길게 내쉬고, 소리는 멀리 보내요"},
  m:{e:"💛",n:"마음",t:"‘어떻게 볼까’ 걱정이 커지면 말에 쓸 힘이 줄어요.\n그래서 걱정에서 ‘내가 전하려는 말’로 눈을 돌려요.",goal:"걱정은 내려놓고, 전하려는 말 한 가지만 생각해요"},
  s:{e:"🗣",n:"말",t:"무슨 말부터 할지 몰라서 막혀요.\n순서가 정해지면 긴장도 줄어요.\n그래서 결론 한 문장부터 정해요.",goal:"결론 한 문장부터 말해요"}};
-function myRx(c,sc){const conv=sc.conv,sim={sim:sc.sim,n:sc.n+" 실전"};
-  return c==="b"?[{p:"sos"},{p:"stairs"},sim]:c==="m"?[{p:"sos"},{p:conv?"scene":"role"},sim]:conv?[{p:"metoo"},{p:"scene"},sim]:[{p:"first"},{p:"prep"},sim]}
+function myRx(c,sc){const conv=sc.conv,sim={sim:sc.sim,n:sc.n+" 실전"},loud=["talk","meeting","customer","firstmeet"].includes(sc.k);
+  /* 원인 × 상황 → 해결책: 몸=숨+목소리, 마음=걱정 내려놓고 핵심 한 가지, 말=첫 문장·구조(고객 응대는 상대역 연기) */
+  return c==="b"?[{p:"sos"},{p:loud?"stairs":"ends"},sim]:c==="m"?[{p:"sos"},{p:conv?"scene":"prep"},sim]:sc.k==="customer"?[{p:"scene"},{p:"prep"},sim]:conv?[{p:"metoo"},{p:"scene"},sim]:[{p:"first"},{p:"prep"},sim]}
 function askScale(title,sub,cb,lab){if(!lab&&/자신 있어요/.test(title))lab=CONF;if(lab)return scale5(title,sub,lab,cb,true,[1,3,5,7,10]);view(`<h2>${title}</h2><p class="sub" style="margin-top:12px">${sub}</p><div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join("")}</div>`);
   let once=false;document.querySelectorAll(".scale button").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");setTimeout(()=>cb(+b.dataset.n),200)})}
 function myScene(){return S.myScene&&!S.myScene.done?S.myScene:null}
