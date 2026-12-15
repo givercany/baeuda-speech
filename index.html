@@ -2244,6 +2244,8 @@ const WHY={
  lip:{t:"입술을 떨며 소리를 내면 입 안에 바람 압력이 살짝 생겨요. 그 덕분에 목이 힘을 덜 쓰고도 소리가 나요. 빨대로 바람을 불 때 목이 편한 것과 같아요.",
   use:"목이 잠긴 아침, 긴 수업·통화 전에 15초.",
   src:"입술 떨기 같은 ‘반쯤 막힌 성도’ 운동은 목소리 훈련에서 널리 쓰여요 (Titze, 2006). 어지럽거나 불편하면 멈춰요."},
+ stretch:{t:"긴장하면 몸이 웅크려지고 가슴이 좁아져서 숨이 얕아져요. 두 팔을 위로 쭉 늘리면 갈비뼈 사이가 열리고 숨이 들어갈 자리가 넓어져요.<br>내쉬며 팔을 멀리 뻗으면 몸이 ‘안전해, 힘 빼도 돼’ 하고 알아차려요.",use:"오래 앉아 있었거나, 발표 전 몸이 굳었을 때."},
+ shoulder:{t:"긴장하면 어깨가 저절로 귀 쪽으로 올라가요. 이 힘이 목과 턱까지 굳게 만들어서 목소리가 떨리고 얇아져요.<br>일부러 어깨를 끝까지 올렸다가 툭 내려놓으면, 힘을 뺀 느낌이 더 또렷해져서 목과 어깨가 쉽게 풀려요. 근육은 한 번 꽉 쥐었다 놓으면 더 잘 풀린다고 알려져 있어요.",use:"말하기 직전, 컴퓨터 앞에서 어깨가 뭉쳤을 때."},
  ground:{t:"걱정은 대부분 ‘앞으로 일어날 일’이에요. 발바닥으로 바닥을 꾹 누르면 발바닥 감각이 뇌로 크게 올라가요. 그 신호를 따라가면 주의가 미래에서 <b>지금 여기</b>로 돌아와요.",use:"엘리베이터, 대기실, 무대 뒤에서 발바닥 꾹 3초."}};
 const BREATH456=[{t:"코로 들이마셔요",s:4,o:"in"},{t:"편안하게 멈춰요",s:5,o:"hold"},{t:"입으로 천천히 내쉬어요",s:6,o:"out"}];
 const BREATH46=[{t:"코로 들이마셔요",s:4,o:"in"},{t:"입으로 천천히 내쉬어요",s:6,o:"out"}];
@@ -2262,10 +2264,10 @@ function bodySteps(next,alt){
   motion({title:alt?"호흡 4-6":"호흡 4-5-6",desc:(alt?"4초 들이마시고 6초 내쉬는 호흡이에요. ":"4초 마시고 5초 멈추고 6초 내쉬는 호흡이에요. ")+"원이 커지면 들이마시고, 작아지면 내쉬어요.",phases:breath,reps:3,evi:BREATH_EVI,
    alt:alt?null:{label:"숨 멈춤 없이 하기 (4-6)",go:()=>bodySteps(next,true)},
    onNext:()=>{stage("몸 · 2/4 기지개 호흡",18);
-    motion({title:"기지개 호흡",desc:"두 팔을 위로 쭉 늘렸다가, 내쉬며 바깥쪽으로 멀리 뻗어내요.",reps:2,
+    motion({title:"기지개 호흡",desc:"두 팔을 위로 쭉 늘렸다가, 내쉬며 바깥쪽으로 멀리 뻗어내요.",reps:2,evi:why(WHY.stretch),
      phases:[{t:"마시면서 위로 늘리기",s:4,o:"in"},{t:"뱉으면서 바깥으로 뻗어내기",s:6,o:"out"}],
      onNext:()=>{stage("몸 · 3/4 어깨 호흡",26);
-      motion({title:"어깨 호흡",desc:"어깨를 귀 쪽으로 끌어올렸다가, 내쉬며 아래로 툭 내려놓아요.",reps:2,
+      motion({title:"어깨 호흡",desc:"어깨를 귀 쪽으로 끌어올렸다가, 내쉬며 아래로 툭 내려놓아요.",reps:2,evi:why(WHY.shoulder),
        phases:[{t:"마시면서 어깨 끌어올리기",s:4,o:"in"},{t:"뱉으면서 아래로 끌어내리기",s:6,o:"out"}],
        onNext:()=>{stage("몸 · 4/4 발바닥 꾹",34);
         motion({title:"발바닥 꾹 누르기",desc:"두 발바닥으로 바닥을 꾹 눌러요. 발바닥 느낌에만 집중해요.",reps:1,evi:why(WHY.ground),
@@ -2287,7 +2289,7 @@ function mindSteps(st,next){
   document.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{const g=SIG.find(x=>x[0]===b.dataset.sg),eg=EMO_G.find(x=>x[0]===g[0]);st.signal=g[0];st.emotions=[];
    document.querySelectorAll("[data-sg]").forEach(x=>x.style.background=x===b?"#F6E4D8":"");
    const r=$("sg-res");r.style.display="block";
-   r.innerHTML=`<div class="card"><p class="big" style="margin:0">${g[1]} ${esc(g[4])}</p></div><p class="small" style="margin-top:14px;text-align:left"><b>지금 가까운 감정 단어를 골라요</b> (여러 개 가능)</p><div class="chips" style="margin-top:12px">${eg[2].map(e=>`<button class="chip">${e}</button>`).join("")}</div>`;
+   r.innerHTML=`<div class="card"><p style="margin:0;font-size:16px;line-height:1.7;font-weight:600">${g[1]} ${esc(g[4])}</p></div><p class="small" style="margin-top:14px;text-align:left"><b>지금 가까운 감정 단어를 골라요</b> (여러 개 가능)</p><div class="chips" style="margin-top:12px">${eg[2].map(e=>`<button class="chip">${e}</button>`).join("")}</div>`;
    r.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{c.classList.toggle("sel");const t=c.textContent;st.emotions=st.emotions.includes(t)?st.emotions.filter(x=>x!==t):[...st.emotions,t]});
    const n=$("sg-go");n.disabled=false;n.style.opacity=1;r.scrollIntoView({behavior:"smooth",block:"nearest"})});
   function aff(){stage(`마음 · 2/2 오늘의 암시`,C?42:57);
