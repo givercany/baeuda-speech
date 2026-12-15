@@ -45,7 +45,7 @@ const txt=e=>e.innerText.trim().replace(/\s+/g,' ');
 for(let a=0;a<els.length;a++)for(let b=a+1;b<els.length;b++){const A=els[a],B=els[b];if(A.contains(B)||B.contains(A))continue;const r=A.getBoundingClientRect(),q=B.getBoundingClientRect();const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>4&&h>4&&txt(A)&&txt(B))out.push('글자 겹침: '+txt(A).slice(0,16)+' / '+txt(B).slice(0,16))}
 const seen={};els.filter(e=>/^(H1|H2|H3|P)$/.test(e.tagName)||e.classList.contains('tag')).forEach(e=>{const t=txt(e);if(t.length>=5)seen[t]=(seen[t]||0)+1});Object.entries(seen).forEach(([t,n])=>{if(n>1)out.push('같은 글 중복: '+t.slice(0,24))});
 const bs=[...document.querySelectorAll('#s-run button, #actbar button')].filter(vis);
-const back=bs.filter(b=>/^\s*←\s*이전/.test(b.innerText)).length,nxt=bs.filter(b=>/^\s*(다음|다음 연습|시작하기)/.test(b.innerText.trim())).length;
+const back=bs.filter(b=>/^\s*←\s*이전/.test(b.innerText)).length,nxt=bs.filter(b=>/^(다음|다음 문제|다음 연습[^\n]{0,12}|시작하기)\s*▶?$/.test(b.innerText.trim())).length;
 if(back>1)out.push('이전 버튼 '+back+'개 중복');if(nxt>1)out.push('다음 버튼 '+nxt+'개 중복');
 if(root.scrollWidth>390)out.push('가로 넘침 '+root.scrollWidth);
 return out}"""
