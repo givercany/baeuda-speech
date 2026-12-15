@@ -4858,8 +4858,9 @@ function page(){
  document.querySelector('#cc [data-s="cctab"]').addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(c)showTab(c.dataset.v)});
  q("cc-main").addEventListener("click",e=>{if(e.target.closest(".cc-chip"))autosave()});q("cc-nm").addEventListener("input",autosave);q("cc-out").addEventListener("click",e=>{const g=e.target.closest("[data-pgo]"),l=e.target.closest("[data-plib]");if(g){const it=PRAC.find(y=>y.k===g.dataset.pgo);if(it&&it.go){stopTimers();RUN=null;show("s-run");it.go()}}else if(l)goLib(+l.dataset.plib)});q("cc-ph").addEventListener("input",autosave);q("cc-job").addEventListener("input",autosave);q("cc-memo").addEventListener("input",autosave);q("cc-nadd").onclick=noteAdd;q("cc-nq").addEventListener("click",e=>{const c=e.target.closest("[data-q]");if(!c)return;const t=q("cc-note");t.value=(t.value?t.value+" ":"")+c.dataset.q});CUR=null;showTab(cl().length?"list":"cur");noteDraw();
  document.querySelector('#cc [data-s="ccf"]').addEventListener("click",e=>{const c=e.target.closest(".cc-chip");if(c)fdraw(c.dataset.v)})}
+const DIR_PW_OFF=true; /* 임시: 비밀번호 확인 끔 — 다시 켜려면 false */
 window.openCoach=function(){let ok=false;try{ok=sessionStorage.getItem("baeuda_coach")===OK}catch(e){}
- if(ok)return page();
+ if(ok||DIR_PW_OFF)return page();
  sheet(`<h2>디렉터 확인</h2><p class="sub">디렉터 코드를 입력해 주세요.</p><input type="password" id="cc-pw" autocomplete="off" style="width:100%;border:1.5px solid #e4d6c2;border-radius:12px;padding:12px;font:inherit;margin-top:8px"><p class="small" id="cc-m" style="color:#b85c38;margin-top:6px"></p><button class="btn" id="cc-ok">확인</button><button class="out" id="sh-x">닫기</button>`,()=>{q("sh-x").onclick=closeSheet;
   q("cc-ok").onclick=async()=>{try{var okp=(await sha(q("cc-pw").value.trim()))===OK}catch(e){var okp=false;q("cc-m").textContent="이 브라우저에서는 확인할 수 없어요."}if(okp){try{sessionStorage.setItem("baeuda_coach",OK)}catch(e){}closeSheet();page()}else q("cc-m").textContent="코드가 달라요."}})};
 /* 숨은 입구: 홈의 'Day' 표시를 4초 안에 7번 누르기 */
@@ -5161,6 +5162,21 @@ QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
 ["runPron","runAnalog","runDetour","runTopics","runActGame","runVoiceGame","runCourse"].forEach(n=>{const f=window[n];if(typeof f!=="function")return;
   window[n]=function(){const a=arguments;if(!S.help&&!CHAIN&&![...a].some(x=>x&&typeof x==="object"&&(x.onEnd||x.st)))return askHelp(()=>window[n].apply(null,a));return f.apply(this,a)}});
 applyHelp();
+
+/* 휴대폰 뒤로가기 = 앱 안에서 한 단계 뒤로 (앱이 꺼지지 않게) */
+(function(){try{history.replaceState({b:0},"");history.pushState({b:1},"")}catch(e){return}
+ addEventListener("popstate",()=>{let done=false;try{
+  const ov=document.getElementById("ov"),run=document.getElementById("run"),on=document.querySelector(".screen.on");
+  if(ov&&ov.classList.contains("on")){ov.classList.remove("on");done=true}
+  else if(on&&on.id==="s-run"){
+   const bk=[...document.querySelectorAll("#run #sp-back,#run #actbar button,#run button")].find(b=>b.offsetParent&&/^←\s*이전/.test(b.textContent.trim()));
+   if(bk)bk.click();else if(typeof HIST!=="undefined"&&HIST.length)goBack();else document.getElementById("run-exit").click();
+   done=true}
+  else if(on&&on.id!=="s-home"&&S&&S.onboarded){show(TABS.includes(on.id)?"s-home":(LAST_TAB||"s-home"));done=true}
+ }catch(e){}
+ if(done){try{history.pushState({b:1},"")}catch(e){}window.__armed=false}});
+ addEventListener("pointerdown",()=>{if(!window.__armed&&history.state&&history.state.b===0){try{history.pushState({b:1},"")}catch(e){}}window.__armed=true},true);
+})();
 </script>
 </body>
 </html>
