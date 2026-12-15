@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""배우다스피치 자동 검수 — 오류가 하나라도 있으면 종료코드 1 (배포 중단).
+사용: python3 tools/check.py          (정적 + 화면 점검)
+      python3 tools/check.py --static (정적 점검만, 빠름)
+"""
+import re, sys, os, json, subprocess
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HTML = open(os.path.join(ROOT, "index.html"), encoding="utf8").read()
+ERR = []
+
+def err(kind, msg):
+    ERR.append(f"[{kind}] {msg}")
+
+# ---------- 1. 정적 점검 ----------
+# 1-1 금지어 (서원 규칙: 고객 화면에 쓰면 안 되는 말)
+for w, why in [("시제품", "'시제품' 금지"), ("장면", "고객 화면엔 '상황'만 사용"), ("성공이란", "'성공이란' 문구 금지")]:
+    n = HTML.count(w)
+    if n:
+        err("금지어", f"'{w}' {n}건 — {why}")
+# 1-2 비밀값(키·비밀번호) 코드에 들어가면 안 됨
+for pat, name in [(r"sk-[A-Za-z0-9]{20,}", "OpenAI 키"), (r"service_role", "Supabase service_role"), (r"-----BEGIN [A-Z ]*PRIVATE KEY", "개인 키")]:
+    if re.search(pat, HTML):
+        err("비밀값", f"{name} 패턴 발견 — 코드에 넣으면 안 돼요")
+# 1-3 자바스크립트 문법
+js = "\n".join(re.findall(r"<script>([\s\S]*?)</script>", HTML))
+open("/tmp/_chk.js", "w", encoding="utf8").write("[...%s].forEach(s=>new Function(s))" % json.dumps(re.findall(r"<script>([\s\S]*?)</script>", HTML)))
+r = subprocess.run(["node", "/tmp/_chk.js"], capture_output=True, text=True)
+if r.returncode != 0:
+    err("문법", (r.stderr or r.stdout)[:300])
+# 1-4 밑줄 텍스트 버튼·취소선 금지
+if re.search(r"text-decoration\s*:\s*line-through", HTML):
+    err("디자인", "취소선(line-through) 금지")
+
+print(f"정적 점검 완료 · 오류 {len(ERR)}건")
+if "--static" in sys.argv:
+    for e in ERR: print(e)
+    sys.exit(1 if ERR else 0)
+
+# ---------- 2. 화면 점검 (실제로 눌러 보며) ----------
+from playwright.sync_api import sync_playwright
+CHK = r"""()=>{const out=[];const root=document.querySelector('.screen.on');if(!root)return out;
+const vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.height>0&&r.width>0&&s.display!=='none'&&s.visibility!=='hidden'};
+const els=[...root.querySelectorAll('h1,h2,h3,p,button,span.tag,label,.bubble,.opt,.chip')].filter(e=>vis(e)&&!e.closest('#actbar')&&!e.closest('#run-status')&&getComputedStyle(e).position!=='fixed');
+const txt=e=>e.innerText.trim().replace(/\s+/g,' ');
+for(let a=0;a<els.length;a++)for(let b=a+1;b<els.length;b++){const A=els[a],B=els[b];if(A.contains(B)||B.contains(A))continue;const r=A.getBoundingClientRect(),q=B.getBoundingClientRect();const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>4&&h>4&&txt(A)&&txt(B))out.push('글자 겹침: '+txt(A).slice(0,16)+' / '+txt(B).slice(0,16))}
+const seen={};els.filter(e=>/^(H1|H2|H3|P)$/.test(e.tagName)||e.classList.contains('tag')).forEach(e=>{const t=txt(e);if(t.length>=5)seen[t]=(seen[t]||0)+1});Object.entries(seen).forEach(([t,n])=>{if(n>1)out.push('같은 글 중복: '+t.slice(0,24))});
+const bs=[...document.querySelectorAll('#s-run button, #actbar button')].filter(vis);
+const back=bs.filter(b=>/^\s*←\s*이전/.test(b.innerText)).length,nxt=bs.filter(b=>/^\s*(다음|다음 연습|시작하기)/.test(b.innerText.trim())).length;
+if(back>1)out.push('이전 버튼 '+back+'개 중복');if(nxt>1)out.push('다음 버튼 '+nxt+'개 중복');
+if(root.scrollWidth>390)out.push('가로 넘침 '+root.scrollWidth);
+return out}"""
+INIT = "()=>{S.name='서원';S.track='A';S.onboarded=true;S.help=2;S.myScene={k:'interview',order:['m','b','s'],score:{b:1,m:3,s:1},rxi:0,conf:[{n:5,date:today()}],real:[],date:today(),done:false,when:'오늘',who:'윗사람',want:'떨려도 끝까지 말하기'};S.promise={date:today(),want:'x',done:false};save()}"
+FLOWS = {
+ "SOS": "runSOS()", "‘나도요’": "runMetoo()", "발음": "runPron()", "전화 시뮬레이션": "runSim('phone')",
+ "연인 시뮬레이션": "runSim('couple')", "가족 시뮬레이션": "runSim('family')", "면접 시뮬레이션": "runSim('interview')",
+ "나와의 약속": "startPromise()", "풀 루틴 A": "window.currentDay=()=>5;S.track='A';runRoutine('full',5)",
+ "풀 루틴 B": "window.currentDay=()=>5;S.track='B';runRoutine('full',10)", "1분 루틴": "runRoutine('mini',1)",
+}
+only = [a for a in sys.argv[1:] if not a.startswith("--")]
+with sync_playwright() as p:
+    kw = {"executable_path": "/usr/bin/google-chrome"} if os.path.exists("/usr/bin/google-chrome") else {}
+    b = p.chromium.launch(**kw, args=["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, permissions=["camera", "microphone"])
+    for name, js in FLOWS.items():
+        if only and name not in only: continue
+        pg = ctx.new_page(); pg.clock.install(); perr = []
+        pg.on("pageerror", lambda x: perr.append(str(x)[:100]))
+        pg.goto("file://" + os.path.join(ROOT, "index.html")); pg.clock.run_for(800)
+        pg.evaluate(INIT)
+        try: pg.evaluate("()=>{show('s-run');" + js + "}")
+        except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
+        found = set(); prevsig = None; prevsec = None
+        for step in range(40):
+            pg.clock.run_for(1500)
+            for x in pg.evaluate(CHK):
+                if x not in found: found.add(x); err("화면", f"{name} · {step}번째 화면 · {x}")
+            sig = pg.evaluate("()=>[...document.querySelectorAll('#run-steps .ph')].map(c=>c.querySelector('span').innerText.replace('✓ ','')+':'+c.querySelectorAll('u.on').length+'/'+c.querySelectorAll('u').length)")
+            if prevsig and sig:
+                pd = {x.split(':')[0]: x.split(':')[1] for x in prevsig}
+                for x in sig:
+                    k, v = x.split(':')
+                    if k in pd:
+                        a0, a1 = map(int, pd[k].split('/')); b0, b1 = map(int, v.split('/'))
+                        if a1 != b1: err("동그라미", f"{name} · {k} 전체 개수 {a1}→{b1} 바뀜")
+                        elif b0 - a0 > 1 and not name.startswith("풀 루틴 B"): err("동그라미", f"{name} · {k} {a0}→{b0} 점프")
+            prevsig = sig or prevsig
+            lt = pg.evaluate("document.getElementById('run-left')?document.getElementById('run-left').textContent:''")
+            m = re.search(r"약 (?:(\d+)분)? ?(?:(\d+)초)?", lt or "")
+            sec = (int(m.group(1) or 0) * 60 + int(m.group(2) or 0)) if m and (m.group(1) or m.group(2)) else None
+            if sec is not None and prevsec is not None and sec > prevsec + 40: err("남은 시간", f"{name} · {prevsec}초→{sec}초로 늘어남")
+            if sec is not None: prevsec = sec
+            ok = False
+            for sel in ["#run button.btn:visible:not([disabled])", "#run .opt:visible:not(.sel)", "#run button:visible:not(.link):not([disabled])", "#actbar button:visible"]:
+                loc = pg.locator(sel); n = loc.count()
+                for k in range(min(n, 5)):
+                    t = loc.nth(k).inner_text()
+                    if re.search("이전|나가기|뒤로|다시|바꾸기|한 번 더|설정|건너", t): continue
+                    try: loc.nth(k).click(timeout=600); ok = True; break
+                    except Exception: pass
+                if ok: break
+            if not ok: pg.clock.run_for(30000)
+        for e in perr[:2]: err("자바스크립트 오류", f"{name}: {e}")
+        print(f"  {name} 점검 끝")
+        pg.close()
+    b.close()
+
+print("\n===== 검수 결과 =====")
+if ERR:
+    for e in ERR: print("✗", e)
+    print(f"\n오류 {len(ERR)}건 — 배포를 멈춰요. 고친 뒤 다시 검수하세요.")
+    sys.exit(1)
+print("✓ 오류 0건 — 배포해도 좋아요.")

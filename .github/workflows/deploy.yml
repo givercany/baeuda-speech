@@ -11,7 +11,21 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: 자동 검수 (오류 있으면 배포 중단)
+        run: python3 tools/check.py
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages
