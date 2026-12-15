@@ -3176,12 +3176,54 @@ function daySug(){const L=[],qi=todayQ();
   if(revPick("",2).length)L.push({t:"지난번에 배운 원리, 기억나요?",s:"클릭 2문제 · 약 20초",b:"복습하기",go:()=>revQuiz(revPick("",2),"홈")});
   if(!myScene())L.push({t:"걱정되는 상황이 있나요?",s:"상황을 고르고 질문 5개에 답하면, 나에게 딱 맞는 연습을 드려요.",b:"상황 고르기",go:startMy});
   return L[Math.floor(Date.now()/864e5)%L.length]}
+/* ============ 성장 보이기: 내 문제 신호등 · 어제보다 한 줄 · 성장선 · 처음 vs 오늘 (폰 안에서만 계산, 같은 폰의 나와 비교) ============ */
+function vsOf(r){try{const v=voiceStats(r);if(!v)return null;return {loud:+v.loud.toFixed(4),end:v.end==null?null:+v.end.toFixed(2)}}catch(e){return null}}
+function pruneAud(){try{const A=S.sessions.filter(x=>x.aud);if(A.length<=15)return;A.slice(1,A.length-13).forEach(x=>{IDB.del(x.aud);delete x.aud});save()}catch(e){}}
+const SG_C={g:"#4a9d5b",y:"#d9a21b",r:"#c0392b",n:"#bfae9c"};
+function growthCards(rec,prev){
+  if(!rec||!rec.vs)return "";
+  const cur=rec.vs,pv=prev&&prev.vs;
+  const rel=(a,b)=>a!=null&&b?a/b:null;
+  const ch=[["소리 크기",rel(cur.loud,pv&&pv.loud),"어제보다 더 멀리 들려요"],["말끝 힘",rel(cur.end,pv&&pv.end),"끝까지 힘이 남았어요"]].filter(x=>x[1]!=null);
+  const best=ch.slice().sort((a,b)=>b[1]-a[1])[0];
+  let big,sub;
+  if(!pv)[big,sub]=["오늘이 첫 기록이에요","내일부터 어제의 나와 비교해요."];
+  else if(best&&best[1]>=1.05)[big,sub]=[`${best[0]} ↑ ${Math.min(99,Math.round((best[1]-1)*100))}%`,best[2]];
+  else[big,sub]=["어제와 비슷해요","꾸준히 하는 게 실력이에요."];
+  const bars=pv&&pv.loud?(()=>{const m=Math.max(cur.loud,pv.loud);return `<p class="small" style="margin-top:14px">소리 크기</p>`+[["어제",pv.loud,"var(--line)"],["오늘",cur.loud,"var(--accent)"]].map(([n,v,c])=>`<div class="cmp"><span style="width:36px;font-size:13px">${n}</span><i><b style="width:${Math.max(6,Math.round(v/m*100))}%;background:${c}"></b></i></div>`).join("")})():"";
+  const L=[];
+  L.push(pv&&pv.loud?(r=>({n:"소리 크기",c:r>=0.95?"g":r>=0.8?"y":"r",t:r>=1.05?"어제보다 커졌어요":r>=0.95?"어제만큼 또렷해요":r>=0.8?"어제보다 조금 작아요":"어제보다 작아요",p:"stairs"}))(cur.loud/pv.loud):{n:"소리 크기",c:"n",t:"첫 기록이에요 · 내일부터 비교해요",p:"stairs"});
+  if(rec.a&&rec.a.span>=8){const pm=rec.a.pauses/(rec.a.span/60);L.push({n:"쉬는 횟수",c:pm<=8?"g":pm<=14?"y":"r",t:pm<=8?`편안하게 쉬어요 (${rec.a.pauses}번)`:pm<=14?`조금 많아요 (${rec.a.pauses}번)`:`자주 끊겨요 (${rec.a.pauses}번)`,p:"flow"})}
+  if(cur.end!=null)L.push(pv&&pv.end?(r=>({n:"말끝 힘",c:r>=0.95?"g":r>=0.8?"y":"r",t:r>=1.05?"끝이 더 살아났어요":r>=0.95?"끝까지 비슷해요":r>=0.8?"끝이 조금 약해졌어요":"끝이 흐려졌어요",p:"ends"}))(cur.end/pv.end):{n:"말끝 힘",c:"n",t:"첫 기록이에요 · 내일부터 비교해요",p:"ends"});
+  const need=L.find(x=>x.c==="r")||L.find(x=>x.c==="y"),pr=need&&PRAC.find(x=>x.k===need.p);
+  return `<div class="card" style="margin-top:16px"><span class="small">어제보다</span><p class="big" style="margin-top:8px;text-align:left;font-size:22px">${big}</p><p class="sub" style="margin-top:6px">${sub}</p>${bars}</div>
+   <div class="card" style="margin-top:16px"><b>내 목소리 신호등</b><p class="small" style="margin-top:4px">방금 녹음을 살펴봤어요.</p>${L.map(x=>`<div style="display:flex;align-items:center;gap:12px;margin-top:14px"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:${SG_C[x.c]}"></span><div><b>${x.n}</b><br><span class="small">${x.t}</span></div></div>`).join("")}
+   ${pr?`<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><span class="small">지금 가장 필요한 연습</span><p class="big" style="margin-top:6px;text-align:left;font-size:18px">${esc(pr.name)}</p><button class="out" id="sg-go" data-k="${pr.k}" style="margin-top:10px;width:100%">연습하러 가기</button></div>`:""}
+   <p class="small" style="margin-top:14px">같은 폰으로 잰 나의 상대값이라 점수가 아니에요. 장소나 폰 거리가 달라지면 결과도 달라질 수 있어요.</p></div>`}
+function lineChart(title,arr){
+  const f=arr[0],pts=arr.map(v=>v/f*100),mn=Math.min(...pts,100)-5,mx=Math.max(...pts,100)+5,W=300,H=110;
+  const xy=pts.map((p,i)=>[10+i*(W-20)/Math.max(1,pts.length-1),H-10-(p-mn)/(mx-mn)*(H-20)]);
+  const last=Math.round(pts[pts.length-1]-100);
+  return `<p class="small" style="margin-top:16px">${title} · 처음 = 100</p><div class="card" style="padding:12px 8px"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><line x1="10" x2="${W-10}" y1="${xy[0][1]}" y2="${xy[0][1]}" stroke="#E3D3C3" stroke-dasharray="4 4"/><polyline points="${xy.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#B85C38" stroke-width="3" stroke-linejoin="round"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#B85C38"/>`).join("")}</svg><p class="big" style="margin-top:6px;text-align:center;font-size:18px">처음보다 ${last>=0?"+":""}${last}%</p></div>`}
+function growthLine(){
+  const A=S.sessions.filter(x=>x.vs),eE=A.filter(x=>x.vs.end!=null).slice(-14),eL=A.slice(-14);
+  if(A.length<2)return "";
+  let h="";
+  if(eE.length>=2)h+=lineChart("나의 말끝 힘",eE.map(x=>x.vs.end));
+  if(eL.length>=2)h+=lineChart("나의 소리 크기",eL.map(x=>x.vs.loud));
+  const au=S.sessions.filter(x=>x.aud);
+  h+=au.length>=2?`<button class="btn soft" id="gp-cmp" style="margin-top:12px">처음 → 오늘 이어 듣기</button>`:`<p class="small" style="margin-top:10px">설정에서 ‘비교용 녹음을 내 폰에 저장’을 켜면, 처음 목소리와 오늘 목소리를 이어서 들을 수 있어요.</p>`;
+  return h}
+async function growthCompare(){
+  const au=S.sessions.filter(x=>x.aud),f=au[0],l=au[au.length-1],a=await IDB.get(f.aud),b=await IDB.get(l.aud);
+  if(!a||!b){sheet(`<h2>녹음을 찾지 못했어요</h2><p class="sub" style="margin-top:8px">폰 저장 공간에서 지워졌을 수 있어요.</p><button class="btn ghost" id="sh-x">닫기</button>`,()=>{$("sh-x").onclick=closeSheet});return}
+  sheet(`<h2>처음과 오늘</h2><p class="small" style="margin-top:10px">처음 · ${esc(f.date)}</p><audio id="ca1" controls src="${URL.createObjectURL(a)}"></audio><p class="small" style="margin-top:10px">오늘 · ${esc(l.date)}</p><audio id="ca2" controls src="${URL.createObjectURL(b)}"></audio><button class="btn" id="ca-all" style="margin-top:14px">처음 → 오늘 이어 듣기</button><button class="out" id="sh-x" style="margin-top:8px">닫기</button>`,()=>{$("sh-x").onclick=closeSheet;$("ca-all").onclick=()=>{const x=$("ca1"),y=$("ca2");x.currentTime=0;y.pause();x.onended=()=>{y.currentTime=0;y.play()};x.play()}})}
 function finishRoutine(st){
   stopTimers();const already=st.mode==="full"&&doneToday();
   const a=st.rec&&!st.rec.norec?analyze(st.rec):null;
   const rec={date:st.date,day:st.day,mode:st.mode,len:st.len,tBefore:st.tBefore,tAfter:st.tAfter,emotions:st.emotions||[],signal:st.signal||"",voice:st.voice||null,a:a&&!a.na?a:null,aNa:a&&a.na?a.na:(st.rec&&st.rec.norec?"녹음 없이 진행":null)};
   const mm=MISS()[st.day]||MISS()[1];
-  rec.track=T();if(!already){S.sessions.push(rec);if(st.mode==="full"){S.realTasks=S.realTasks||[];S.realTasks.push({date:st.date,day:st.day,task:mm.real,result:null})}save()}
+  rec.track=T();rec.vs=vsOf(st.rec);const prevS=[...S.sessions].reverse().find(x=>x.vs&&x.date!==st.date);if(!already&&S.consent&&st.rec&&st.rec.blob&&rec.vs){rec.aud="day:"+st.date;IDB.put(rec.aud,st.rec.blob).then(pruneAud)}if(!already){S.sessions.push(rec);if(st.mode==="full"){S.realTasks=S.realTasks||[];S.realTasks.push({date:st.date,day:st.day,task:mm.real,result:null})}save()}
   stage("완료",100);
   const diff=st.tBefore-st.tAfter,si=streakInfo(),nd=currentDay();
   let stats="";
@@ -3196,13 +3238,14 @@ function finishRoutine(st){
     ${stats||audio?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="small" style="text-align:center">오늘의 말하기</p>${stats}${audio}</div>`:""}
     ${st.mode==="full"?`<p style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;text-align:center"><b>🌱 ${HOPE[(fullDays().size+st.day)%HOPE.length]}</b></p>`:""}
    </div>
+   ${growthCards(rec,prevS)}
    ${S.promise&&S.promise.date?`<p class="center" style="margin-top:14px;font-size:14px;line-height:1.7">🤝 약속 ${promiseKept()}번째 지킴</p>`:""}
    ${st.mode==="full"?`<div class="card" style="margin-top:16px"><span class="tag">🎯 오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real).replace(/\n/g,"<br>")}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
    <p class="sub" style="margin-top:24px;text-align:center">🌱 오늘 1% 쌓았어요.<br>이렇게 매일 연습하면 37배 성장해 있을 거예요.</p>
     <div class="card" style="margin-top:24px;border:2px solid var(--accent)"><span class="tag">📅 내일 할 연습</span><p style="margin-top:14px;font-size:14px;font-weight:700;color:var(--accent);text-align:center">${esc((tomorrow.match(/^Day \d+/)||[""])[0])}</p><p class="big" style="margin-top:6px;text-align:center;font-size:18px;color:var(--ink,#2F2A26)">${esc(tomorrow.replace(/^Day \d+[:·] ?/,""))}</p></div>
    <button class="btn" id="d-home">오늘 화면으로</button>`);
     const fin=f=>{const go=()=>{RUN=null;f()};needSurvey(st)&&!already?runSurvey(st.day,go):go()};
-  $("d-home").onclick=()=>fin(()=>show("s-home"))}
+  $("d-home").onclick=()=>fin(()=>show("s-home"));const sg=$("sg-go");if(sg)sg.onclick=()=>openPrac(sg.dataset.k)}
 /* ============ 첫 문장 챌린지 ============ */
 function runGameF({st,onEnd,standalone,type,item}){
   if(standalone){stopTimers();RUN=null;show("s-run");stage("첫 문장 챌린지",5)}
@@ -3284,13 +3327,14 @@ function renderProg(){const el=$("g-prog");if(!el)return;
   else h+=`<div class="card" style="margin-top:10px;background:var(--muted)"><p class="sub">🎯 내 상황을 등록하면, 처음 자신감과 지금 자신감이 여기에 나란히 쌓여요.</p><button class="btn soft" id="gp-my">상황 고르기</button></div>`;
   const rs=S.sessions.filter(x=>x.a&&x.a.span);
   if(rs.length>=2){const f=rs[0].a.span,l=rs[rs.length-1].a.span;h+=`<p class="small" style="margin-top:16px">끝까지 말한 시간 · 첫 녹음 → 최근 녹음</p><div class="hero" style="font-size:32px">${f}초 → ${l}초</div>`}
+  h+=growthLine();
   const ah=(S.ahLog||[]);if(ah.length>=2)h+=`<p class="small" style="margin-top:16px">‘음·어’ 버릇 · 첫 기록 → 최근</p><div class="hero" style="font-size:32px">${ah[0].n}번 → ${ah[ah.length-1].n}번</div>`;
   const real=(S.realTasks||[]).filter(t=>t.result==="done").length+(S.lib?S.lib.weeks.reduce((a,w)=>a+((w&&w.logs)||[]).length,0):0)+((S.sceneLog||[]).concat(cur?[cur]:[])).reduce((a,m)=>a+m.real.length,0);
   h+=`<p class="small" style="margin-top:16px">쌓인 연습</p><div class="stat">
    <div><span class="small">코스 완주</span><b>${sum(S.courses)}회</b></div><div><span class="small">게임 도전</span><b>${S.games.length}회</b></div>
    <div><span class="small">실전 시뮬레이션</span><b>${sum(S.sims)}회</b></div><div><span class="small">SOS 2분</span><b>${S.sosN||0}회</b></div>
    <div><span class="small">원리 퀴즈 푼 연습</span><b>${sum(S.qSeen)}번</b></div><div><span class="small">실전에서 써 본 횟수</span><b>${real}번</b></div></div>`;
-  el.innerHTML=h;const g=$("gp-my");if(g)g.onclick=()=>startMy()}
+  el.innerHTML=h;const g=$("gp-my");if(g)g.onclick=()=>startMy();const gc=$("gp-cmp");if(gc)gc.onclick=growthCompare}
 async function renderGrowth(){
   const si=streakInfo(),full=S.sessions.filter(s=>s.mode==="full");
   const drops=S.sessions.filter(s=>s.tBefore!=null&&s.tAfter!=null).map(s=>s.tBefore-s.tAfter);
