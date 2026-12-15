@@ -2082,14 +2082,18 @@ const PH={몸:2,마음:2,말:4};
 function stage(label,pct){
   const mt0=/^(몸|마음|말) · (\d+)\/(\d+) (.*)$/.exec(label);
   let dd=$("run-dots");if(dd)dd.innerHTML="";
-  if(mt0){const cur=["몸","마음","말"].indexOf(mt0[1]);PH[mt0[1]]=+mt0[3];
-    $("run-stage").textContent="";
-    $("run-steps").innerHTML=["몸","마음","말"].map((n,k)=>{const tot=PH[n],f=k<cur?tot:k===cur?+mt0[2]:0;
-      return `<div class="ph${k===cur?" now":""}"><span>${k<cur?"✓ ":""}${n}</span><em>${Array.from({length:tot},(_,x)=>`<u class="${x<f?"on":""}"></u>`).join("")}</em></div>`}).join("");
-  }else $("run-stage").textContent=label;
+  $("run-stage").textContent="";
   const mode=RUN?RUN.mode:"game",secs=STAGE_SET?STAGE_SET.secs:(mode==="full"&&T()!=="A"?SECT.fullC:SECT[mode])||SECT.game,total=STAGE_SET?STAGE_SET.total:mode==="full"?330:mode==="mini"?75:120;
-  if(!mt0)$("run-steps").innerHTML=secs.map(([n,a,b])=>{const f=Math.max(0,Math.min(1,(pct-a)/(b-a)));const now=pct>=a&&pct<b;
-    return `<div class="${now?"now":""}"><i><b style="width:${f*100}%"></b></i><span>${f>=1?"✓ ":""}${n}</span></div>`}).join("");
+  /* 모든 연습 진행 표시는 '동그라미 채우기' 하나로 통일: 칸마다 이름 + 동그라미 */
+  let cols;
+  if(mt0){const cur=["몸","마음","말"].indexOf(mt0[1]);PH[mt0[1]]=+mt0[3];
+    cols=["몸","마음","말"].map((n,k)=>{const tot=PH[n];return{n,tot,f:k<cur?tot:k===cur?+mt0[2]:0,now:k===cur,done:k<cur}})}
+  else if(secs.length>=2){
+    cols=secs.map(([n,a,b])=>{const P=PH[n]!==undefined&&["몸","마음","말"].includes(n),tot=P?PH[n]:1,fr=Math.max(0,Math.min(1,(pct-a)/(b-a))),now=pct>=a&&pct<b,done=fr>=1;
+      return{n,tot,f:done?tot:now?Math.max(1,Math.floor(fr*tot)):0,now,done}})}
+  else{const n=secs[0]?secs[0][0]:"진행",f=pct>=100?5:Math.max(1,Math.ceil(pct/20));
+    cols=[{n,tot:5,f,now:pct<100,done:pct>=100}]}
+  $("run-steps").innerHTML=cols.map(c=>`<div class="ph${c.now?" now":""}"><span>${c.done?"✓ ":""}${esc(c.n)}</span><em>${Array.from({length:c.tot},(_,x)=>`<u class="${x<c.f?"on":""}"></u>`).join("")}</em></div>`).join("");
   const left=Math.max(0,Math.round((100-pct)/100*total));
   const cheer=pct>=100?"모두 끝났어요!":pct>=85?"거의 다 왔어요. 마지막 한 걸음!":pct>=60?"절반 넘었어요. 이제 말하기만 남았어요.":pct>=35?"몸은 다 풀었어요. 잘하고 있어요.":"천천히 따라오면 돼요.";
   $("run-left").textContent=(pct>=100?"":left>=60?`남은 시간 약 ${Math.round(left/60)}분 · `:left>0?`남은 시간 약 ${left}초 · `:"")+cheer}
@@ -3074,7 +3078,7 @@ function repeat3(st,next){
     view(`<h2>세 번을 나란히 들어 봐요</h2><div class="card">${recs.map((r,i)=>`<p class="small" style="margin-top:${i?10:0}px">${R[i].h}</p>${r&&r.url?`<audio controls src="${r.url}"></audio>`:`<p class="sub">녹음 없이 진행</p>`}`).join("")}</div>
      <h3 style="margin-top:14px">가장 좋았던 건?</h3><div id="r3-best">${R.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join("")}</div>`);
     document.querySelectorAll("#r3-best .opt").forEach(b=>b.onclick=()=>{st.best3=+b.dataset.i;if(recs[2]&&!recs[2].norec)st.rec=recs[2];STAGE_SET=null;next()})}}
-function extraGame(next){const t=T(),m=MISS()[RUN?RUN.day:currentDay()]||{};
+function extraGame(next){const t=T(),m=MISS()[RUN?RUN.day:currentDay()]||{};STAGE_SET={secs:[["맞춤 게임",0,100]],total:300};
   CHAIN=null;const dummy={};
   if(t==="A"){stage("맞춤 게임 · 첫 문장",5);return runGame({st:dummy,onEnd:next})}
   if(t==="C"||t==="E"||t==="F"){stage("맞춤 게임 · PREP",5);return runPrep({st:dummy,onEnd:next})}
