@@ -2308,21 +2308,32 @@ function libSimilar(i){const D=S.libDone||{},rd=S.libRead||[],c=LIB[i][0],me=lib
 function libProg(i,v){const D=S.libDone||{},c=LIB[i][0],cat=LIB_CATS.find(x=>x[0]===c)||["","📚","도서관"],all=LIB.map((x,j)=>j).filter(j=>LIB_HIDE[j]===undefined&&LIB[j][0]===c),ok=all.filter(j=>D[j]&&D[j].v==="y").length,p=all.length?Math.round(ok*100/all.length):0;
   return `<div class="card" style="margin-top:12px"><span class="small">📈 ${cat[1]} ${esc(cat[2])} 해결</span><p style="margin-top:6px;font-size:15px"><b>${ok}개</b> 해결 · 전체 ${all.length}개</p><div style="margin-top:8px;height:8px;border-radius:6px;background:#EFE4D6;overflow:hidden"><div style="height:100%;width:${Math.max(p,ok?4:0)}%;background:var(--accent)"></div></div>${v!=="y"?`<p class="sub" style="margin-top:8px">내일 홈 화면에서 이 질문을 다시 알려 드릴게요.</p>`:""}</div>`}
 /* 도서관 질문마다 맞춤 따라 하기: 5단계를 한 화면에 하나씩, 시간에 맞춰 */
-function libRun(i){const x=LIB[i],P=LIB_PF(i),N=P[1].length;stopTimers();RUN=null;CHAIN=null;HIST.length=0;LASTK="lib";show("s-run");
+/* 몰입 난이도: 앱이 '네·조금·아직'을 보고 자동으로 한 칸씩 조절 + 1~5 계단으로 보여 줘요
+   '네' 3번 연속 → 한 칸 위 / '아직' 2번 연속 → 한 칸 아래 (대부분 성공, 가끔 실패하는 구간을 지켜요) */
+const LV_ADD=["","서서, 소리 내어 해요","핵심 문장을 30초 안에 말해요","녹음해서 한 번 들어 봐요","오늘 실제로 한 사람에게 써 봐요"];
+function lvNow(){S.lv=S.lv||{n:1,ok:0,bad:0};return S.lv.n}
+function lvStep(n){if(n<2)return "";return "🪜 "+n+"단계 도전\n"+LV_ADD.slice(1,n).map(t=>"✓ "+t).join("\n")+"\n지금까지 연습한 것을 이 조건으로 한 번 더 해요."}
+function lvCard(txt){const L=txt.split("\n"),c=L.filter(s=>/^✓/.test(s)).map(s=>s.replace(/^✓\s*/,""));
+  return `<div style="text-align:center;font-size:18px;font-weight:800;color:var(--accent)">${esc(L[0])}</div><p class="sub" style="margin-top:6px;text-align:center">${esc(L[L.length-1])}</p>${c.map(t=>`<div style="margin-top:8px;background:#F6E3D6;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:700;text-align:left">✓ ${esc(t)}</div>`).join("")}`}
+function lvLadder(n,msg){return `<div class="card" style="margin-top:12px"><span class="small">🪜 내 단계</span><div style="display:flex;gap:6px;align-items:flex-end;justify-content:center;margin-top:10px">${[1,2,3,4,5].map(k=>`<div style="width:44px;height:${10+k*9}px;border-radius:8px;background:${k<=n?"var(--accent)":"#EFE3D4"};color:${k<=n?"#fff":"#B8A698"};font-size:12px;font-weight:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px">${k}</div>`).join("")}</div>${msg?`<p style="margin-top:10px;font-weight:700;text-align:center">${msg}</p>`:""}${n<5?`<p class="sub" style="margin-top:6px;text-align:center">다음 단계: ${esc(LV_ADD[n])}</p>`:""}</div>`}
+function lvRecord(v){const L=S.lv||(S.lv={n:1,ok:0,bad:0}),n0=L.n;
+  if(v==="y"){L.ok++;L.bad=0;if(L.ok>=3&&L.n<5){L.n++;L.ok=0}}else if(v==="n"){L.bad++;L.ok=0;if(L.bad>=2&&L.n>1){L.n--;L.bad=0}}else L.bad=0;
+  save();return L.n>n0?`🎉 ${L.n}단계로 올라갔어요!`:L.n<n0?`한 칸 내려서 편하게 다시 쌓아요`:v==="y"?`${3-L.ok}번 더 성공하면 다음 단계예요`:""}
+function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat(lvStep(LVn)?[lvStep(LVn)]:[]),P0[2],P0[3]],N=P[1].length;stopTimers();RUN=null;CHAIN=null;HIST.length=0;LASTK="lib";show("s-run");
   try{$("run-stage").textContent=""}catch(e){}
   const dots=k=>`<div class="steps" style="margin:6px 0 16px"><div class="ph now"><em>${Array.from({length:N+1},(_,j)=>`<u class="${j<=k?"on":""}"></u>`).join("")}</em></div></div>`;
   const secOf=s=>{const m=/^\((\d+)(분|초)\)/.exec(s);return m?(+m[1])*(m[2]==="분"?60:1):0};
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
-    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px">${libBoxes(txt)}</div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next">${k===N-1?"다 했어요":"다음"}</button>`);
+    view(`${dots(k)}<span class="tag">${k+1} / ${N}${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px">${/^🪜/.test(txt)?lvCard(txt):libBoxes(txt)}</div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next">${k===N-1?"다 했어요":"다음"}</button>`);
     if(sec){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0){stopTimers();el.textContent="✓"}},250))}
     $("lr-next").onclick=()=>{stopTimers();step(k+1)}};
   const check=()=>{view(`${dots(N)}<h2>잘 되었나요?</h2><div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">✅ 확인</span><p style="margin-top:6px;line-height:1.8;font-size:15px;white-space:pre-line">${esc(P[2])}</p></div>
      ${[["y","네, 됐어요"],["s","조금 됐어요"],["n","아직이에요"]].map(([v,l])=>`<button class="opt" data-v="${v}">${l}</button>`).join("")}`);
-    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const v=b.dataset.v;S.libDone=S.libDone||{};S.libDone[i]={d:today(),v};save();setTimeout(()=>end(v),200)})};
-  const end=v=>{const t=x[5];view(`<h2>${v==="y"?"잘했어요! 👏":v==="s"?"조금씩 되고 있어요":"괜찮아요, 처음엔 다 그래요"}</h2>
+    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const v=b.dataset.v;S.libDone=S.libDone||{};S.libDone[i]={d:today(),v};const lm=lvRecord(v);save();setTimeout(()=>end(v,lm),200)})};
+  const end=(v,lm)=>{const t=x[5];view(`<h2>${v==="y"?"잘했어요! 👏":v==="s"?"조금씩 되고 있어요":"괜찮아요, 처음엔 다 그래요"}</h2>
      ${v!=="y"?`<div class="card" style="margin-top:12px"><span class="small">⚠️ 다음엔 이것만 조심해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px;white-space:pre-line">${esc(P[3])}</p></div>`:""}
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 오늘의 핵심 한 줄</span><p style="margin-top:6px;font-weight:700;font-size:15px;line-height:1.6">${esc(x[2])}</p></div>
-     ${libProg(i,v)}
+     ${lvLadder(S.lv.n,lm)}${libProg(i,v)}
      <button class="btn" id="lr-again">다시 하기</button>${(()=>{const j=libSimilar(i);return j<0?"":`<div class="card" style="margin-top:12px"><span class="small">👉 이어서 해 보면 좋은 질문</span><p style="margin-top:6px;font-weight:700;font-size:15px;line-height:1.5">${esc(LIB[j][1])}</p><button class="btn soft" id="lr-sim" data-j="${j}" style="margin-top:10px">이어서 해 보기 →</button></div>`})()}<button class="out" id="lr-lib" style="margin-top:10px;width:100%">도서관으로</button>`);
     $("lr-again").onclick=()=>libRun(i);$("lr-lib").onclick=()=>{show("s-lib");renderLib()};
     const m=$("lr-sim");m&&(m.onclick=()=>{const j=+m.dataset.j;S.libRead=S.libRead||[];if(!S.libRead.includes(j))S.libRead.push(j);save();LIBV.cat="";LIBV.open=j;LIBV.pg=0;LIBV.more=0;LIBV.why=0;show("s-lib");renderLib();window.scrollTo(0,0)})};
@@ -6896,7 +6907,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["money",q[0],q[1],q[2],q[3],k===3||k===4||k===9?"brag":""]);IMP[i]=5;LIB_W[i]=q[4];LIB_P[i]=[q[2]+" "+q[4].split("\n").filter(l=>!/^[▶■]|^전\)|^후\)/.test(l)).join(" "),q[5],q[6],q[7]]})})();
 
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="19.9";
+const APP_V="20.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
