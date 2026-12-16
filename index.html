@@ -3632,10 +3632,9 @@ function renderHome(){
   const d=currentDay(),dt=doneToday(),st=streakInfo();
   {const nm=esc(S.name||"나"),ds=[...doneDates()].sort(),last=ds[ds.length-1],gap=last?Math.round((new Date(today())-new Date(last))/864e5):null;
    const pick=a=>a[Math.floor(Math.random()*a.length)];let m;
-   if(!last)m=pick([`${nm}님, 첫 문장은 용기의 다른 이름이에요.`,`오늘 연 입이, 내일의 문을 열어요.`,`${nm}님의 목소리는 지금부터 시작돼요.`]);
-   else if(dt)m=pick([`오늘의 ${nm}님이 어제의 ${nm}님을 이겼어요.`,`해낸 하루는 사라지지 않아요.`,`오늘 한 말이, 내일의 자신감이 돼요.`]);
-   else if(gap>=2)m=pick([`돌아온 발걸음이 가장 멀리 가요, ${nm}님.`,`멈췄던 자리에서 목소리는 더 단단해져요.`,`${nm}님, 다시 온 오늘이 처음보다 강해요.`]);
-   else m=pick([`목소리는 쓰는 만큼 내 것이 돼요.`,`떨림은 지나가고, 한 말은 남아요.`,`${nm}님, 오늘 한 문장이 당신을 바꿔요.`,`말은 용기가 숨 쉬는 모양이에요.`,`작게 말해도 괜찮아요. 멈추지만 않으면.`,`${nm}님의 목소리를 기다리는 사람이 있어요.`]);
+   if(!last)m=pick([`${nm}님, 말 잘할 수 있어요.`,`${nm}님, 충분히 할 수 있어요.`]);
+   else if(dt)m=pick([`${nm}님, 오늘도 해냈어요.`,`${nm}님, 정말 잘했어요.`]);
+   else m=pick([`${nm}님, 말 잘할 수 있어요.`,`${nm}님, 오늘도 잘할 수 있어요.`,`${nm}님, 충분히 할 수 있어요.`]);
    $("h-hello").innerHTML=`<b>${m}</b>`;remindSync()}
   $("h-day").textContent=`Day ${d} / 14`;
   
@@ -3730,7 +3729,7 @@ function tickLeft(){const el=$("run-left");if(!el||!STG||!$("s-run").classList.c
   let txt;if(STG.custom!==null)txt=STG.custom;else{const now=performance.now();
     let rem=STEP?Math.max(0,(STEP.end-now)/1000)+STEP.tail:Math.max(0,STG.E-(now-STG.t)/1000);
     /* 단계가 바뀌어 남은 시간이 갑자기 줄어도 숫자는 부드럽게(최대 4배 속도로) 따라가요 */
-    if(SHOWN&&STG.pct<100){const dt=Math.min(2,(now-SHOWN.t)/1000),fl=SHOWN.v-dt;if(rem<fl)rem=Math.max(rem,SHOWN.v-dt*4);}
+    if(SHOWN&&STG.pct<100){const dt=Math.min(2,(now-SHOWN.t)/1000),fl=SHOWN.v-dt;if(rem<fl)rem=Math.max(rem,SHOWN.v-dt*1.5);else if(rem>SHOWN.v)rem=SHOWN.v-dt*0.5;}
     SHOWN={v:rem,t:now};
     const fmt=r=>{r=Math.ceil(r);if(r<60)return `${r}초`;const m=Math.floor(r/60),s=r%60;return s?`${m}분 ${s}초`:`${m}분`};
     const t=STG.pct>=100?"":rem<=0?"거의 다 끝났어요 · ":`남은 시간 약 ${fmt(rem)} · `;
@@ -4575,19 +4574,25 @@ function runRoutine(mode,len){PREQ=null;
 
 
 /* 영상 녹화: 시선·손짓 보기. 폰 안에서 바로 보고 끝 (저장하지 않음) */
-let VCAM=null;function releaseCam(){if(VCAM){VCAM.getTracks().forEach(t=>t.stop());VCAM=null}}
+let VCAM=null;function releaseCam(){if(VCAM){try{const c=document.getElementById("vb-c");c&&c.captureStream&&0}catch(e){}VCAM.getTracks().forEach(t=>t.stop());VCAM=null}}
 function videoBlock(el,{max,checks,back,onDone}){
   el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 찍은 영상은 이 폰 안에만 자동으로 저장돼요. 다른 곳으로 올라가지 않아요.</p>
-   <video id="vb-v" playsinline muted autoplay style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none"></video>
+   <canvas id="vb-c" style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none"></canvas>
    <div class="timer" id="vb-t" style="display:none">0:00</div>
    <button class="btn" id="vb-on">📹 카메라 켜기</button><button class="btn" id="vb-go" style="display:none">녹화 시작</button>
    <button class="link" id="vb-skip">영상 없이 소리 내어 하기</button></div>`;
   const q=id=>el.querySelector(id);let rec=null,chunks=[],t0=0,tick=null;
   q("#vb-skip").onclick=()=>{releaseCam();self(null)};
-  q("#vb-on").onclick=async()=>{try{VCAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});const v=q("#vb-v");v.srcObject=VCAM;v.style.display="block";q("#vb-on").style.display="none";q("#vb-go").style.display="block"}
+  /* 거울처럼 좌우를 뒤집어 그린 화면을 그대로 녹화해요 → 찍을 때와 다시 볼 때 좌우가 같아요 */
+  let MIRR=null;
+  q("#vb-on").onclick=async()=>{try{VCAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
+    const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.srcObject=VCAM;try{await v.play()}catch(e){}
+    const c=q("#vb-c"),x=c.getContext("2d");const draw=()=>{if(!VCAM||!c.isConnected)return;if(v.videoWidth){if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,0,0,c.width,c.height)}requestAnimationFrame(draw)};draw();
+    try{MIRR=new MediaStream([...c.captureStream(30).getVideoTracks(),...VCAM.getAudioTracks()])}catch(e){MIRR=null}
+    c.style.display="block";q("#vb-on").style.display="none";q("#vb-go").style.display="block"}
     catch(e){q("#vb-on").textContent="카메라를 쓸 수 없어요";q("#vb-on").disabled=true}};
   q("#vb-go").onclick=()=>{if(rec){rec.stop();return}
-    try{rec=new MediaRecorder(VCAM)}catch(e){releaseCam();return self(null)}
+    try{rec=new MediaRecorder(MIRR||VCAM)}catch(e){try{rec=new MediaRecorder(VCAM)}catch(e2){releaseCam();return self(null)}}
     chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     rec.onstop=async()=>{clearInterval(tick);const type=rec.mimeType||"video/webm";const blob=new Blob(chunks,{type});releaseCam();let ok=false;try{const k="vid:"+Date.now();ok=await IDB.put(k,{date:today(),type,blob});const all=await IDB.vids();for(const o of all.slice(20))await IDB.del(o.k);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}self(URL.createObjectURL(blob),ok,type)};
     rec.start();t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
@@ -4734,8 +4739,8 @@ function chainEnd(){if(!CHAIN)return false;const f=CHAIN;CHAIN=null;
   document.querySelectorAll("#run .btn.again,#run .out,#run .more-cheer").forEach(x=>x.remove());
   const b=document.createElement("button");b.className="btn";b.id="chain-next";b.textContent=CHAIN_LABEL||"다음";CHAIN_LABEL="";b.onclick=f;CHAIN_NEXT="";$("run").appendChild(b);return true}
 function bodyExtra(next){const fl=RUN&&RUN.mode==="full";if(!fl)STAGE_SET={secs:[["몸 풀기 1분",0,100]],total:60};stage(fl?`몸 · ${PH.몸}/${PH.몸} 목·턱 풀기`:"몸 풀기 1분",fl?36:5);
-  motion({title:"목·턱·소리 풀기",desc:"원을 따라 천천히 움직여요. 아프면 작게 해요.",reps:1,
-   phases:[{t:"고개를 오른쪽 어깨 쪽으로 기울이기",s:10,o:"in"},{t:"고개를 왼쪽 어깨 쪽으로 기울이기",s:10,o:"out"},{t:"입을 벌려 턱을 툭 떨어뜨리기",s:10,o:"mid"},{t:"입 다물고 “음~” 길게 허밍",s:15,o:"out"},{t:"허밍하며 음을 위아래로 미끄러지기",s:15,o:"out"}],
+  motion({title:"목·턱·소리 풀기",desc:"화면 글자대로 천천히 따라 해요. 아프면 작게 해요.",reps:1,
+   phases:[{t:"목: 고개만 오른쪽으로 기울여요 (어깨는 그대로)",s:10,o:"in"},{t:"목: 고개만 왼쪽으로 기울여요 (어깨는 그대로)",s:10,o:"out"},{t:"턱: 입을 벌려 턱을 툭 떨어뜨려요",s:10,o:"mid"},{t:"소리: 입 다물고 “음~” 길게 허밍해요",s:15,o:"out"},{t:"소리: 허밍하며 음을 위아래로 미끄러뜨려요",s:15,o:"out"}],
    evi:why({t:"목과 턱이 굳어 있으면 소리가 나가는 길이 좁아져요. 입을 다물고 “음~” 하면 입 안에 바람 압력이 살짝 생겨서, 성대가 힘을 덜 쓰고도 부드럽게 떨려요. 운동 전 스트레칭처럼, 말하기 전에 소리 길을 먼저 열어 주는 거예요.",use:"아침 첫 통화, 회의 직전 화장실에서 허밍 10초.",src:"허밍·입술 떨기처럼 입을 반쯤 막고 내는 소리는 목소리 훈련에서 널리 쓰여요 (Titze, 2006)."}),
    onNext:()=>{STAGE_SET=null;next()}})}
 function repeat3(st,next){
@@ -5388,11 +5393,24 @@ function setPreq(key,warm){const pool=PREQ_POOL[key];PREQ=pool?{key,pool,warm:!!
 /* 복습: 지난번 연습에서 푼 원리 문제를 다시 묻기 (새 연습 시작 · 홈 카드) */
 function qHistAdd(key,idxs){S.qHist=S.qHist||[];idxs.forEach(i=>{if(!S.qHist.some(e=>e.k===key&&e.i===i))S.qHist.push({k:key,i,r:0})});if(S.qHist.length>40)S.qHist=S.qHist.slice(-40);save()}
 function qHistFill(){return;if(S.qHist&&S.qHist.length)return;S.qHist=[];Object.keys(S.qSeen||{}).forEach(k=>{const c=S.qSeen[k]||0,pl=PREQ_POOL[k];if(c>0&&pl)S.qHist.push({k,i:(c-1)%pl.length,r:0})});if(S.qHist.length)save()}
-function revPick(excl,n){qHistFill();const h=(S.qHist||[]).map((e,t)=>({e,t})).filter(x=>x.e.k!==excl&&PREQ_POOL[x.e.k]&&PREQ_POOL[x.e.k][x.e.i]);
-  h.sort((a,b)=>(a.e.r||0)-(b.e.r||0)||b.t-a.t);const out=[],seenK={};
+/* 퀴즈는 같은 문제를 되풀이하지 않아요: 연습마다 아직 안 낸 문제부터, 다 내면 순서를 섞어 처음부터 */
+function qNextIdx(key,len,n){S.qUsed=S.qUsed||{};let u=S.qUsed[key]=(S.qUsed[key]||[]).filter(i=>i<len);let free=[...Array(len).keys()].filter(i=>!u.includes(i));
+  if(free.length<n){const last=u.slice(-1);u=S.qUsed[key]=[];free=[...Array(len).keys()].filter(i=>!last.includes(i)||len<=n)}
+  const pick=shuffle(free).slice(0,n);u.push(...pick);save();return pick}
+/* 원리 퀴즈 문제 고르기: 이 연습에서 아직 안 낸 문제 → 내 문제와 가까운 연습의 안 낸 문제 → 그래도 없으면 섞어서 다시 */
+function quizPairs(key,n){S.qUsed=S.qUsed||{};const out=[],keys=[key,...myQKeys().filter(k=>k!==key)];
+  for(const k of keys){const L=(PREQ_POOL[k]||[]).length,u=S.qUsed[k]||[];for(const i of shuffle([...Array(L).keys()].filter(i=>!u.includes(i)))){if(out.length>=n)break;out.push([k,i]);(S.qUsed[k]=S.qUsed[k]||[]).push(i)}if(out.length>=n)break}
+  if(out.length<n)qNextIdx(key,(PREQ_POOL[key]||[]).length,n-out.length).forEach(i=>out.push([key,i]));save();return out}
+/* 고객의 문제(내 상황·출발점)와 가까운 연습 */
+const REV_FB={talk:["c_pres","g_first","g_prep"],interview:["c_interview","g_prep","g_first"],meeting:["c_meeting","g_prep","c_ends"],firstmeet:["c_first","g_metoo","c_intro"],negotiate:["s_negotiate","c_ends","g_prep"],daily:["c_couple","c_family","c_emotion"],customer:["s_customer","c_express","s_phone"],phone:["s_phone","c_pron","c_fast"],A:["g_first","c_pres","x_b"],B:["c_loud","c_mono","c_ends"],C:["c_pron","c_fast","g_pron"],D:["c_first","c_intro","g_metoo"]};
+function myQKeys(){return ((S.myScene&&REV_FB[S.myScene.k])||REV_FB[S.track]||REV_FB.A).filter(k=>PREQ_POOL[k])}
+function revPick(excl,n){qHistFill();S.revSeen=S.revSeen||{};const t0=today(),rel=myQKeys();
+  const recent=x=>{const d=S.revSeen[x.e.k+":"+x.e.i];return d&&(new Date(t0)-new Date(d))/864e5<3};
+  const h=(S.qHist||[]).map((e,t)=>({e,t})).filter(x=>x.e.k!==excl&&PREQ_POOL[x.e.k]&&PREQ_POOL[x.e.k][x.e.i]&&!recent(x));
+  h.sort((a,b)=>(rel.includes(a.e.k)?0:1)-(rel.includes(b.e.k)?0:1)||(a.e.r||0)-(b.e.r||0)||b.t-a.t);const out=[],seenK={};
   for(const x of h){if(out.length>=n)break;if(seenK[x.e.k])continue;seenK[x.e.k]=1;out.push(x)}
   return out}
-function revQuiz(picks,label,common){const items=picks.map(x=>PREQ_POOL[x.e.k][x.e.i]),N=items.length;let k=0,streak=0;
+function revQuiz(picks,label,common){S.revSeen=S.revSeen||{};picks.forEach(x=>S.revSeen[x.e.k+":"+x.e.i]=today());save();const items=picks.map(x=>PREQ_POOL[x.e.k][x.e.i]),N=items.length;let k=0,streak=0;
   function ask(){const it=items[k],o=shuffle([[1,it[1]],[0,it[2]]]);
     sheet(`<span class="tag">🔁 ${common?"많은 분들이 힘들어하는 상황":label==="입장"?"지난 시간 복습":"지난번 복습"} · ${k+1} / ${N}</span>${(()=>{let n="";try{const kk=picks[k].e.k;n=libCourseName(kk)||(PRAC.find(x=>x.k===kk)||{}).name||""}catch(e){}return n?(common?`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ — 많은 분들이 겪는 문제예요</p>`:`<p class="small" style="margin-top:8px">📍 ‘${esc(n)}’ 연습에서 풀었던 문제</p>`):""})()}<h2 style="margin-top:10px">${esc(it[0])}</h2>
      ${o.map(([r,t])=>`<button class="opt" data-r="${r}">${esc(t)}</button>`).join("")}<div id="rv-fb"></div><button class="out" id="rv-skip">건너뛰기</button>`,()=>{
@@ -5414,8 +5432,7 @@ const PRAISE=["잘했어요! 👏 정확하게 기억하고 있어요","맞아�
 /* 첫 화면은 할 일 하나만: 복습 퀴즈는 오늘 연습을 끝낸 뒤에만 한 번 떠요 */
 function entryRev(){if(!S||!S.name||!S.track||!doneToday()||$("ov").classList.contains("on")||S.entryDay===today())return;
   const rp=revPick("",3);if(rp.length){S.entryDay=today();save();return revQuiz(rp,"입장")}
-  {const FB={talk:["c_pres","g_first","g_crowd"],interview:["c_interview","g_prep","g_exam"],meeting:["c_meeting","g_opin","g_prep"],firstmeet:["c_first","g_metoo","g_vibe"],negotiate:["s_negotiate","g_refused","g_ask"],daily:["c_couple","g_angry","g_listen"],customer:["s_customer","g_complaint","g_apol"],phone:["s_phone","g_phone","g_first"],A:["g_bodysig","g_belly","g_first"],B:["c_loud","g_mic","g_weak"],C:["g_prep","g_cut","g_first"],D:["c_first","g_metoo","g_listen"]};
-   const ks=(S.myScene&&FB[S.myScene.k])||FB[S.track]||FB.A,fp=ks.filter(k=>PREQ_POOL[k]&&PREQ_POOL[k][0]).slice(0,3).map(k=>({e:{k,i:0,r:0}}));
+  {const fp=shuffle(myQKeys()).slice(0,3).map(k=>({e:{k,i:qNextIdx(k,PREQ_POOL[k].length,1)[0],r:0}}));
    if(fp.length){S.entryDay=today();save();return revQuiz(fp,"입장",1)}}
   const items=entryItems();if(!items.length)return;let k=0,first=0,tried=false;const N=items.length;
   function ask(){const q=items[k];tried=false;
@@ -5435,7 +5452,7 @@ function renderHomeRev(){const el=$("h-rev");if(!el)return;const p=revPick("",2)
   $("h-revgo").onclick=()=>revQuiz(revPick("",2),"홈")}
 /* 말하기 시작 직전(첫 녹음 화면)에 시트로 퀴즈. 처음 하는 연습 3개 · 해 본 연습 1개 · SOS·1분 루틴은 생략 */
 function preQuiz(P){S.qSeen=S.qSeen||{};const seen=S.qSeen[P.key]||0;S.qSeen[P.key]=seen+1;save();
-  const idxs=seen||HELP()>=2?[seen%P.pool.length]:P.pool.slice(0,3).map((x,i)=>i),items=idxs.map(i=>P.pool[i]),N=items.length;qHistAdd(P.key,idxs);let k=0,streak=0;
+  const pairs=quizPairs(P.key,seen||HELP()>=2?1:3),items=pairs.map(([kk,i])=>PREQ_POOL[kk][i]),N=items.length;pairs.forEach(([kk,i])=>qHistAdd(kk,[i]));let k=0,streak=0;
   function warm(){sheet(`<span class="tag">말하기 전에 · 몸 먼저</span><h2 style="margin-top:10px">숨 길게 내쉬기 3번</h2><p class="sub" style="margin-top:12px">코로 4초 마시고, 입으로 6초 길게. 어깨는 툭 내려놓아요.</p><div class="timer" id="pq-t">20</div><button class="btn" id="pq-w">풀었어요</button>`,()=>{
     let end=performance.now()+20000;const tm=setInterval(()=>{const r=Math.ceil((end-performance.now())/1000);if(!$("pq-t")){clearInterval(tm);return}$("pq-t").textContent=Math.max(0,r);if(r<=0)clearInterval(tm)},250);
     $("pq-w").onclick=()=>{clearInterval(tm);ask()}})}
@@ -5992,7 +6009,7 @@ const SPECS=[
  w:{t:"배 쪽 근육을 쓰면 숨이 깊어지고, 길게 내쉬는 숨은 몸을 가라앉히는 신경을 켠다고 알려져 있어요. 숨이 넉넉하면 성대를 목 힘으로 붙잡을 필요가 줄어 소리가 덜 떨려요.",use:"발표, 전화, 노래, 잠들기 전."},key:"숨은 가슴이 아니라 배로, 말은 내쉬는 숨 위에."},
 {k:"throat",g:"body",prob:"말을 오래 하면 목이 아프고 쉬어요",name:"목 풀기 · 성대 쉬기",min:5,title:"목에 힘을 빼고 풀어 줘요",lead:"성대는 작은 근육이라 힘으로 쓰면 지치기 쉬워요. 풀고, 쉬고, 편한 높이로 말해요. 쉰 소리가 2주 넘게 이어지면 이비인후과 상담을 권해요.",ex:"오늘의 규칙 3개<br>1. 말 전에 허밍 30초<br>2. 헛기침 대신 물 한 모금 · 삼키기<br>3. 편한 높이로, 문장 사이 1초 쉬기",kw:"목 아파 쉬어 성대 허밍",
  how:["“음~” 허밍을 30초 해요","헛기침 대신 물 한 모금 마시고 삼켜요","편한 높이로 문장 사이를 1초 쉬며 말해요"],
- steps:[{k:"motion",t:"목·턱 풀기",p:"아프면 작게, 힘을 빼고 해요.",reps:1,ph:[{t:"고개를 오른쪽으로 기울이기",s:8,o:"in"},{t:"고개를 왼쪽으로 기울이기",s:8,o:"out"},{t:"입을 벌려 턱을 툭 떨어뜨리기",s:8,o:"mid"}],w:{t:"목과 턱이 굳으면 소리가 나가는 길이 좁아져요. 먼저 길을 열어 주면 성대가 덜 힘들어요."}},
+ steps:[{k:"motion",t:"목·턱 풀기",p:"아프면 작게, 힘을 빼고 해요.",reps:1,ph:[{t:"목: 고개만 오른쪽으로 기울여요 (어깨는 그대로)",s:8,o:"in"},{t:"목: 고개만 왼쪽으로 기울여요 (어깨는 그대로)",s:8,o:"out"},{t:"턱: 입을 벌려 턱을 툭 떨어뜨려요",s:8,o:"mid"}],w:{t:"목과 턱이 굳으면 소리가 나가는 길이 좁아져요. 먼저 길을 열어 주면 성대가 덜 힘들어요."}},
   {k:"motion",t:"허밍과 입술 털기",p:"소리는 작게, 간지러운 느낌이 나면 잘 되는 거예요.",reps:2,ph:[{t:"입 다물고 “음~” 허밍",s:15,o:"out"},{t:"입술을 “부르르” 털며 소리 내기",s:10,o:"mid"}],cheer:"좋아요! 허밍은 성대를 부드럽게 풀어 줘요."},
   {k:"rec",t:"편한 높이로 말하기",p:"목소리를 만들지 말고 편한 높이로, 천천히 말해요.",say:"안녕하세요. 오늘은 편안한 목소리로 천천히 말씀드릴게요.",max:30}],
  done:"목을 풀고 편하게 말했어요",checks:["말하는 동안 목에 힘이 덜 들어갔다","문장 사이에 1초씩 쉬었다","오늘 물을 충분히 마시기로 했다"],
@@ -6009,7 +6026,7 @@ const SPECS=[
  w:{t:"긴장하면 몸이 도망칠 준비를 하면서 근육이 팽팽해지고, 열을 식히려 땀이 나고, 침은 줄어요. 힘을 줬다 풀고 길게 내쉬면 몸을 가라앉히는 신경이 켜져요.",use:"발표 직전, 면접 대기, 소개팅, 전화 전."},key:"몸 신호는 고장이 아니라 준비다. 숨 길게, 힘 풀고 시작한다."},
 {k:"posture",g:"body",prob:"서 있는 자세·시선·손짓이 어색해요",name:"무대 자세 3점",min:5,title:"발·손·시선, 세 점만 정해요",lead:"몸을 어디에 둘지 정해 두면 어색함이 줄어요. 발은 땅에, 손은 배꼽 높이에, 시선은 사람에게 둬요.",ex:"발 · 어깨너비, 무릎 살짝 풀기<br>손 · 배꼽 높이에서 가볍게<br>시선 · 좌·중·우 사람에게 5초씩",kw:"자세 시선 손짓 제스처 무대 어색",
  how:["발을 어깨너비로 벌리고 무릎을 살짝 풀어요","손은 배꼽 높이에서 가볍게 모아요","좌·중·우 사람에게 5초씩 눈을 옮겨요"],
- steps:[{k:"motion",t:"서서 세 점 맞추기",p:"일어서서 해요. 천천히 따라 해요.",reps:1,ph:[{t:"발을 어깨너비로, 무릎은 살짝 풀어요",s:8,o:"in"},{t:"손을 배꼽 높이에서 가볍게 모아요",s:8,o:"mid"},{t:"왼쪽 사람에게 눈 5초",s:5,o:"mid"},{t:"가운데 사람에게 눈 5초",s:5,o:"mid"},{t:"오른쪽 사람에게 눈 5초",s:5,o:"out"}],cheer:"좋아요! 세 점이 잡히면 몸이 안정돼요."},
+ steps:[{k:"motion",t:"서서 자세 잡고 세 사람 보기",p:"일어서서 해요. 천천히 따라 해요.",reps:1,ph:[{t:"발을 어깨너비로, 무릎은 살짝 풀어요",s:8,o:"in"},{t:"손을 배꼽 높이에서 가볍게 모아요",s:8,o:"mid"},{t:"왼쪽 사람에게 눈 5초",s:5,o:"mid"},{t:"가운데 사람에게 눈 5초",s:5,o:"mid"},{t:"오른쪽 사람에게 눈 5초",s:5,o:"out"}],cheer:"좋아요! 세 점이 잡히면 몸이 안정돼요."},
   {k:"rec",t:"서서 말하기",p:"세 점을 지키며 시선을 옮기면서 말해요. (폰으로 영상을 찍어 보면 더 좋아요)",say:"안녕하세요. 저는 김서원입니다. 오늘은 세 가지를 말씀드리겠습니다.",max:30}],
  done:"세 점을 지키며 말했어요",checks:["발이 땅에 안정적으로 있었다","손이 배꼽 높이에 있었다","시선을 세 곳으로 옮겼다"],
  w:{t:"긴장하면 몸이 굳고 손을 어디 둘지 몰라 숨기기 쉬워요. 발·손·시선 세 곳을 정해 두면 몸이 해야 할 일이 생겨서 덜 어색해지고, 사람과 눈이 닿으면 연결감이 생겨요.",use:"발표, 강의, 행사 진행, 면접 입장."},key:"발은 땅, 손은 배꼽, 눈은 사람에게."},
@@ -6873,7 +6890,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["money",q[0],q[1],q[2],q[3],k===3||k===4||k===9?"brag":""]);IMP[i]=5;LIB_W[i]=q[4];LIB_P[i]=[q[2]+" "+q[4].split("\n").filter(l=>!/^[▶■]|^전\)|^후\)/.test(l)).join(" "),q[5],q[6],q[7]]})})();
 
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="19.7";
+const APP_V="19.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
