@@ -1819,7 +1819,7 @@ function libRevSummary(){S.libRev=S.libRev||{};const e=Object.entries(S.libRev),
   return {ok,fix:fx.length,txt:fx.map(([i,v])=>`#${+i+1} ${LIB[i][1]}\n→ ${v.m||"(메모 없음)"}`).join("\n\n")}}
 function libCourseName(k){if(k==="sos")return "긴장 풀기 2분";if(k==="tag"||SPEC_KEYS[k])return PRAC.find(x=>x.k===k).name;const c=COURSES.find(x=>x.k===k);return c?c.name:""}
 function libSearch(q){const toks=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!toks.length)return [];
-  const out=[];LIB.forEach((x,i)=>{let sc=0,ok=true;const hq=x[1].toLowerCase(),ha=x[2].toLowerCase(),hr=(x[3]+" "+(LIB_W[i]||"")+" "+(LIB_M[i]||x[4])+" "+(LIB_CATS.find(c=>c[0]===x[0])||[0,0,""])[2]).toLowerCase();
+  const out=[];LIB.forEach((x,i)=>{if(LIB_HIDE[i]!==undefined)return;let sc=0,ok=true;const hq=x[1].toLowerCase(),ha=x[2].toLowerCase(),hr=(x[3]+" "+(LIB_W[i]||"")+" "+(LIB_M[i]||x[4])+" "+(LIB_CATS.find(c=>c[0]===x[0])||[0,0,""])[2]).toLowerCase();
     for(const t of toks){const st=t.length>=3?t.slice(0,-1):t;let m=0;
       if(hq.includes(t))m=6;else if(ha.includes(t))m=4;else if(hr.includes(t))m=2;else if(hq.includes(st))m=3;else if(ha.includes(st))m=2;else if(hr.includes(st))m=1;
       if(!m){ok=false;break}sc+=m}
@@ -2176,8 +2176,8 @@ Object.assign(LIB_P,{
  ["(30초) 헛기침이 올라오면 물을 한 모금 마셔요.","(30초) 침을 천천히 삼켜요.","(1분) 하품하듯 입을 벌리고 \"하~\" 숨을 내쉬어요.","(1분) 가볍게 \"음~\" 허밍으로 목을 정리해요.","(1분) 하루 동안 헛기침 대신 이 순서를 써 본 횟수를 세어요."],
  "하루 헛기침 횟수가 줄면 성공이에요.","\"큼큼\" 세게 헛기침을 반복하는 거예요."]
 });
-/* 거의 같은 질문은 같은 연습으로 연결 */
-[[211,63],[213,61],[216,68],[219,51],[220,57],[221,54],[222,58],[223,58],[226,48],[236,67],[469,60],[470,125],[471,171],[480,481],[461,481],[580,56],[581,54],[585,56],[586,462],[587,68],[588,68],[592,115],[595,169],[598,51],[473,47],[474,164],[575,224],[578,162],[579,162],[590,162],[229,58]].forEach(([a,b])=>{if(!LIB_P[a])LIB_P[a]=LIB_P[b]});
+/* 도서관 중복 질문 합치기 (서원 지시 12/16): 같은 질문은 목록·검색에서 숨기고 남긴 질문으로 연결 */
+const LIB_HIDE={211:63,213:61,216:68,219:51,220:57,221:54,222:58,226:48,236:67,471:171,238:3,239:8};
 Object.assign(LIB_P,{
 0:["아주 오래전 사람에게 무리에서 밀려나는 건 생존의 위험이었어요. 그래서 뇌의 경보기(편도체)는 많은 시선을 지금도 위험 신호로 읽는다고 알려져 있어요. 경보가 울리면 몸은 싸우거나 도망칠 준비를 해요. 심장이 빨라지고, 숨이 얕아지고, 입이 말라요. 이건 고장이 아니라 몸이 열심히 일하는 거예요. 그래서 긴장을 없애려 하기보다 숨으로 경보의 크기를 줄이는 게 현실적이에요.",
  ["(1분) 4초 들이쉬고 6초 내쉬기를 5번 해요. 내쉬는 숨이 길면 몸의 브레이크(부교감신경)가 켜진다고 알려져 있어요.","(30초) \"나는 설렌다\"를 소리 내어 한 번 말해요. 긴장과 설렘은 몸 반응이 비슷해요.","(1분) 첫 문장 하나만 정해 소리 내어 3번 말해요. 예) \"안녕하세요, 오늘 ○○에 대해 말씀드릴 ○○입니다.\"","(1분) 거울 앞에서 첫 문장을 말하며 발바닥으로 바닥을 꾹 눌러요.","(1분) 가족이나 친구 1명 앞에서 첫 문장을 말해요."],
@@ -2255,17 +2255,17 @@ Object.assign(LIB_P,{
  ["(30초) \"대부분 모른다\"를 속으로 한 번 말해요.","(1분) 숨을 내쉬는 데 집중해요. 4초 들이쉬고 6초 내쉬기 3번.","(1분) 연습하는 모습을 영상으로 찍어요.","(1분) 친구에게 보여 주고 긴장이 보이는지 물어봐요.","(1분) 생각보다 덜 보인다는 걸 확인해요."],
  "영상에서 내 긴장이 생각보다 덜 보이면 성공이에요.","긴장을 숨기려고 표정을 굳히는 거예요."]
 });
-[[238,3],[239,8],[240,2],[243,5],[544,8],[545,60],[549,135]].forEach(([a,b])=>{if(!LIB_P[a])LIB_P[a]=LIB_P[b]});
+
 function libFlow(i){const w=(LIB_W[i]||"").split("\n")[0];if(!/^▶/.test(w))return "";const p=w.replace(/^▶\s*/,"").split(/\s*→\s*/);
   return `<div style="margin-top:10px">${p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:8px 12px;font-size:14px;font-weight:${n===p.length-1?700:500};text-align:center">${esc(s)}</div>`).join("")}</div>`}
 function libSents(t){const s=t.split(/(?<=[.?!])\s+/).filter(Boolean);return s.map(x=>`<p style="margin-top:8px;line-height:1.75;font-size:14px;color:#2B211C;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:var(--accent)">•</span>${esc(x)}</p>`).join("")}
 /* 도서관 질문마다 맞춤 따라 하기: 5단계를 한 화면에 하나씩, 시간에 맞춰 */
-function libRun(i){const x=LIB[i],P=LIB_P[i],N=P[1].length;stopTimers();RUN=null;CHAIN=null;HIST.length=0;LASTK="lib";show("s-run");
+function libRun(i){const x=LIB[i],P=LIB_PF(i),N=P[1].length;stopTimers();RUN=null;CHAIN=null;HIST.length=0;LASTK="lib";show("s-run");
   try{$("run-stage").textContent=""}catch(e){}
   const dots=k=>`<div class="steps" style="margin:6px 0 16px"><div class="ph now"><em>${Array.from({length:N+1},(_,j)=>`<u class="${j<=k?"on":""}"></u>`).join("")}</em></div></div>`;
   const secOf=s=>{const m=/^\((\d+)(분|초)\)/.exec(s);return m?(+m[1])*(m[2]==="분"?60:1):0};
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
-    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px"><p style="font-size:16px;line-height:1.8;font-weight:600">${esc(txt)}</p></div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next" style="margin-top:14px">${k===N-1?"다 했어요":"다음"}</button>`);
+    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px"><p style="font-size:16px;line-height:1.8;font-weight:600">${esc(txt)}</p></div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next">${k===N-1?"다 했어요":"다음"}</button>`);
     if(sec){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0){stopTimers();el.textContent="✓"}},250))}
     $("lr-next").onclick=()=>{stopTimers();step(k+1)}};
   const check=()=>{view(`${dots(N)}<h2>잘 되었나요?</h2><div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">✅ 확인</span><p style="margin-top:6px;line-height:1.8;font-size:15px">${esc(P[2])}</p></div>
@@ -2278,20 +2278,30 @@ function libRun(i){const x=LIB[i],P=LIB_P[i],N=P[1].length;stopTimers();RUN=null
     $("lr-again").onclick=()=>libRun(i);$("lr-lib").onclick=()=>{show("s-lib");renderLib()};
     const m=$("lr-more");m&&(m.onclick=()=>{t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
   step(0)}
-function libPCard(p){return `<div class="card" style="margin-top:10px"><span class="small">🛠 이렇게 연습해요 · 약 5분</span><div style="margin-top:8px;line-height:1.85;font-size:14px;color:#2B211C">${p[1].map((s,n)=>`<p style="margin-top:${n?10:0}px"><b>${n+1}.</b> ${esc(s)}</p>`).join("")}</div></div><div class="card" style="margin-top:10px;border-left:5px solid var(--accent)"><span class="small">✅ 잘 되고 있는지 확인해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[2])}</p></div><div class="card" style="margin-top:10px"><span class="small">⚠️ 자주 하는 실수</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[3])}</p></div>`}
-function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
-function renderLib(){if(LIBV._lo!==LIBV.open){LIBV._lo=LIBV.open;LIBV.pg=0}const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
+/* 손으로 쓴 맞춤 연습(LIB_P)이 없는 질문도, 그 질문의 설명·방법·전/후 예시로 맞춤 따라 하기를 만들어요 */
+function LIB_PF(i){if(LIB_P[i])return LIB_P[i];const x=LIB[i];if(!x)return null;
+  const w=LIB_W[i]||"";let bef="",aft="";
+  const mb=/전\)\s*([\s\S]*?)(?=\s*후\)|$)/.exec(w),ma=/후\)\s*([\s\S]*?)$/.exec(w);if(mb)bef=mb[1].trim();if(ma)aft=ma[1].trim();
+  let why=w?w.split("\n").filter(l=>!/^▶/.test(l)&&!/^■/.test(l)).join(" ").replace(/전\)[\s\S]*$/,"").trim():(x[3]+" "+(LIB_D[i]||"")).trim();
+  const ms=(LIB_M[i]||x[4]).split("|").map(s=>s.trim()).filter(Boolean);
+  const st=ms.slice();if(aft)st.push(`이렇게 직접 해 봐요: ${aft.replace(/^[“"]|[”"]$/g,"")}`);
+  const chk=aft?`이렇게 되면 성공이에요: ${aft}`:`마지막 단계(“${ms[ms.length-1]}”)까지 끝까지 했다면 성공이에요.`;
+  const mis=bef?`예전처럼 하는 거예요: ${bef}`:`세 가지를 한 번에 다 하려는 거예요. 하나씩 천천히 해요.`;
+  return LIB_P[i]=[why,st,chk,mis]}
+function libPCard(p){return `<div class="card" style="margin-top:10px"><span class="small">🛠 이렇게 연습해요 · ${(()=>{const t=p[1].reduce((a,s)=>{const m=/^\((\d+)(분|초)\)/.exec(s);return a+(m?(+m[1])*(m[2]==="분"?60:1):0)},0);return t?"약 "+Math.max(1,Math.round(t/60))+"분":p[1].length+"단계"})()}</span><div style="margin-top:8px;line-height:1.85;font-size:14px;color:#2B211C">${p[1].map((s,n)=>`<p style="margin-top:${n?10:0}px"><b>${n+1}.</b> ${esc(s)}</p>`).join("")}</div></div><div class="card" style="margin-top:10px;border-left:5px solid var(--accent)"><span class="small">✅ 잘 되고 있는지 확인해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[2])}</p></div><div class="card" style="margin-top:10px"><span class="small">⚠️ 자주 하는 실수</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[3])}</p></div>`}
+function libItem(i){if(LIB_HIDE[i]!==undefined)return "";const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
+function renderLib(){if(LIBV.open>=0&&LIB_HIDE[LIBV.open]!==undefined)LIBV.open=LIB_HIDE[LIBV.open];if(LIBV._lo!==LIBV.open){LIBV._lo=LIBV.open;LIBV.pg=0}const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
   const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;LIBV.pg=0;renderLib();window.scrollTo(0,0)});
     body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
     const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;LIBV.pg=0;renderLib();window.scrollTo(0,0)});
     const tp=$("lib-top");tp&&(tp.onclick=()=>{LIBV.cat="top";renderLib();window.scrollTo(0,0)});const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
     const fg=$("form-go");fg&&(fg.onclick=()=>{const t=fg.dataset.c;COURSES.find(x=>x.k===t)?runCourse(t):openPrac(t)});libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
-  if(LIBV.open>=0&&LIB_P[LIBV.open]&&LIBV.pg===1){const x=LIB[LIBV.open],t=x[5],P=LIB_P[LIBV.open];inp.style.display="none";$("lib-sub").style.display="none";
+  if(LIBV.open>=0&&LIB_PF(LIBV.open)&&LIBV.pg===1){const x=LIB[LIBV.open],t=x[5],P=LIB_PF(LIBV.open);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<div class="steps" style="margin:6px 0 12px"><div class="ph now"><em><u class="on"></u><u class="on"></u></em></div></div><h2 style="line-height:1.4">${esc(x[1])}</h2>${libPCard(P)}
      <p class="guide">👇 직접 해 보고 싶다면, ‘따라 하기’를 눌러 보세요. 한 단계씩 시간에 맞춰 안내해 드려요.</p>${REVIEW?libRevCard(LIBV.open):""}
      <div class="row"><button class="btn" id="lib-prev">← 이전</button><button class="btn" id="lib-do">🏋 따라 하기</button></div>`;bind();$("lib-prev").onclick=()=>{LIBV.pg=0;renderLib();window.scrollTo(0,0)};$("lib-do").onclick=()=>libRun(LIBV.open);return}
-  if(LIBV.open>=0&&LIB_P[LIBV.open]){const x=LIB[LIBV.open],P=LIB_P[LIBV.open];inp.style.display="none";$("lib-sub").style.display="none";
+  if(LIBV.open>=0&&LIB_PF(LIBV.open)){const x=LIB[LIBV.open],P=LIB_PF(LIBV.open);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<div class="steps" style="margin:6px 0 12px"><div class="ph now"><em><u class="on"></u><u></u></em></div></div>${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:14px;line-height:1.6">${esc(x[2])}</p></div>
      <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요? · 한눈에 보기</span>${libFlow(LIBV.open)}<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #D9CBB8">${libSents(P[0])}</div></div>
@@ -2468,8 +2478,8 @@ function renderHome(){
 const Q_SC={talk:["stage","tense","mind"],interview:["interview","logic","tense"],meeting:["work","logic","stage"],firstmeet:["talk","tense","love"],negotiate:["work","mind","talk"],daily:["talk","love","mind"],customer:["work","talk","voice"],phone:["tense","pron","voice"]};
 const Q_TR={A:["tense","mind","voice"],B:["logic","stage","mind"],C:["voice","pron"],D:["talk","mind","love"]};
 function todayQ(){S.libRead=S.libRead||[];const m=myScene(),cats=(m&&Q_SC[m.k])||Q_TR[T()]||Q_TR.A,seed=Math.floor(Date.now()/864e5)+(S.offset||0);
-  const pool=LIB.map((x,i)=>i).filter(i=>cats.includes(LIB[i][0])&&!S.libRead.includes(i));
-  const all=LIB.map((x,i)=>i).filter(i=>!S.libRead.includes(i));const use=pool.length?pool:all;return use.length?use[seed%use.length]:-1}
+  const pool=LIB.map((x,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&cats.includes(LIB[i][0])&&!S.libRead.includes(i));
+  const all=LIB.map((x,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&!S.libRead.includes(i));const use=pool.length?pool:all;return use.length?use[seed%use.length]:-1}
 function renderHomeQ(){const el=$("h-q"),i=todayQ();if(i<0){el.style.display="none";return}
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k);
   el.style.display="";el.innerHTML=`<span class="tag">📚 오늘의 한 질문</span><h3 style="margin-top:8px;line-height:1.45">${esc(LIB[i][1])}</h3><p class="sub" style="margin-top:10px">${sc?esc(sc.n)+" 준비에 도움이 돼요. ":""}1분이면 읽어요.</p><button class="btn soft" id="h-qgo" style="margin-top:8px">답 보러 가기</button>`;
@@ -5647,6 +5657,14 @@ QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
   window[n]=function(){const a=arguments;if(!S.help&&!CHAIN&&![...a].some(x=>x&&typeof x==="object"&&(x.onEnd||x.st)))return askHelp(()=>window[n].apply(null,a));return f.apply(this,a)}});
 applyHelp();
 
+
+/* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
+const APP_V="17.9";
+(function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
+  fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
+   if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
+  setTimeout(chk,1500);document.addEventListener("visibilitychange",chk);
+  try{const u=sessionStorage.getItem("baeuda_upd");if(u){sessionStorage.removeItem("baeuda_upd");setTimeout(()=>cheer(`<b>새 버전(v${u})으로 바꿨어요</b>`,2500),1200)}}catch(e){}})();
 /* 휴대폰 뒤로가기 = 앱 안에서 한 단계 뒤로 (앱이 꺼지지 않게)
    1순위: CloseWatcher(안드로이드 크롬 120+ · 뒤로 버튼/제스처를 앱이 직접 받음)
    2순위: 기록(history) 방식 — 크롬은 '누르지 않고 쌓은 기록'을 건너뛰므로 반드시 탭(click) 때만 쌓아요 */
