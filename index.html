@@ -2256,6 +2256,28 @@ Object.assign(LIB_P,{
  "영상에서 내 긴장이 생각보다 덜 보이면 성공이에요.","긴장을 숨기려고 표정을 굳히는 거예요."]
 });
 [[238,3],[239,8],[240,2],[243,5],[544,8],[545,60],[549,135]].forEach(([a,b])=>{if(!LIB_P[a])LIB_P[a]=LIB_P[b]});
+function libFlow(i){const w=(LIB_W[i]||"").split("\n")[0];if(!/^▶/.test(w))return "";const p=w.replace(/^▶\s*/,"").split(/\s*→\s*/);
+  return `<div style="margin-top:10px">${p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:8px 12px;font-size:14px;font-weight:${n===p.length-1?700:500};text-align:center">${esc(s)}</div>`).join("")}</div>`}
+function libSents(t){const s=t.split(/(?<=[.?!])\s+/).filter(Boolean);return s.map(x=>`<p style="margin-top:8px;line-height:1.75;font-size:14px;color:#2B211C;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:var(--accent)">•</span>${esc(x)}</p>`).join("")}
+/* 도서관 질문마다 맞춤 따라 하기: 5단계를 한 화면에 하나씩, 시간에 맞춰 */
+function libRun(i){const x=LIB[i],P=LIB_P[i],N=P[1].length;stopTimers();RUN=null;CHAIN=null;HIST.length=0;LASTK="lib";show("s-run");
+  try{$("run-stage").textContent=""}catch(e){}
+  const dots=k=>`<div class="steps" style="margin:6px 0 16px"><div class="ph now"><em>${Array.from({length:N+1},(_,j)=>`<u class="${j<=k?"on":""}"></u>`).join("")}</em></div></div>`;
+  const secOf=s=>{const m=/^\((\d+)(분|초)\)/.exec(s);return m?(+m[1])*(m[2]==="분"?60:1):0};
+  const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
+    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px"><p style="font-size:16px;line-height:1.8;font-weight:600">${esc(txt)}</p></div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next" style="margin-top:14px">${k===N-1?"다 했어요":"다음"}</button>`);
+    if(sec){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0){stopTimers();el.textContent="✓"}},250))}
+    $("lr-next").onclick=()=>{stopTimers();step(k+1)}};
+  const check=()=>{view(`${dots(N)}<h2>잘 되었나요?</h2><div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">✅ 확인</span><p style="margin-top:6px;line-height:1.8;font-size:15px">${esc(P[2])}</p></div>
+     ${[["y","네, 됐어요"],["s","조금 됐어요"],["n","아직이에요"]].map(([v,l])=>`<button class="opt" data-v="${v}">${l}</button>`).join("")}`);
+    document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const v=b.dataset.v;S.libDone=S.libDone||{};S.libDone[i]={d:today(),v};save();setTimeout(()=>end(v),200)})};
+  const end=v=>{const t=x[5];view(`<h2>${v==="y"?"잘했어요! 👏":v==="s"?"조금씩 되고 있어요":"괜찮아요, 처음엔 다 그래요"}</h2>
+     ${v!=="y"?`<div class="card" style="margin-top:12px"><span class="small">⚠️ 다음엔 이것만 조심해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(P[3])}</p></div>`:""}
+     <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 오늘의 핵심 한 줄</span><p style="margin-top:6px;font-weight:700;font-size:15px;line-height:1.6">${esc(x[2])}</p></div>
+     <button class="btn" id="lr-again" style="margin-top:16px">다시 하기</button>${t?`<button class="out" id="lr-more" style="margin-top:10px;width:100%">비슷한 연습 더 해 보기</button>`:""}<button class="out" id="lr-lib" style="margin-top:10px;width:100%">도서관으로</button>`);
+    $("lr-again").onclick=()=>libRun(i);$("lr-lib").onclick=()=>{show("s-lib");renderLib()};
+    const m=$("lr-more");m&&(m.onclick=()=>{t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
+  step(0)}
 function libPCard(p){return `<div class="card" style="margin-top:10px"><span class="small">🛠 이렇게 연습해요 · 약 5분</span><div style="margin-top:8px;line-height:1.85;font-size:14px;color:#2B211C">${p[1].map((s,n)=>`<p style="margin-top:${n?10:0}px"><b>${n+1}.</b> ${esc(s)}</p>`).join("")}</div></div><div class="card" style="margin-top:10px;border-left:5px solid var(--accent)"><span class="small">✅ 잘 되고 있는지 확인해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[2])}</p></div><div class="card" style="margin-top:10px"><span class="small">⚠️ 자주 하는 실수</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(p[3])}</p></div>`}
 function libItem(i){const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
 function renderLib(){if(LIBV._lo!==LIBV.open){LIBV._lo=LIBV.open;LIBV.pg=0}const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
@@ -2267,12 +2289,13 @@ function renderLib(){if(LIBV._lo!==LIBV.open){LIBV._lo=LIBV.open;LIBV.pg=0}const
     const fg=$("form-go");fg&&(fg.onclick=()=>{const t=fg.dataset.c;COURSES.find(x=>x.k===t)?runCourse(t):openPrac(t)});libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
   if(LIBV.open>=0&&LIB_P[LIBV.open]&&LIBV.pg===1){const x=LIB[LIBV.open],t=x[5],P=LIB_P[LIBV.open];inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<div class="steps" style="margin:6px 0 12px"><div class="ph now"><em><u class="on"></u><u class="on"></u></em></div></div><h2 style="line-height:1.4">${esc(x[1])}</h2>${libPCard(P)}
-     <p class="guide">👇 알았다면 이제 몸으로 해 봐요. 오른쪽 버튼을 누르면 바로 연습이 시작돼요.</p>${libGoal(t)}${REVIEW?libRevCard(LIBV.open):""}
-     <div class="row"><button class="btn" id="lib-prev">← 이전</button><button class="btn" id="lib-go">🏋 바로 해 보기</button></div>`;bind();$("lib-prev").onclick=()=>{LIBV.pg=0;renderLib();window.scrollTo(0,0)};return}
+     <p class="guide">👇 직접 해 보고 싶다면, ‘따라 하기’를 눌러 보세요. 한 단계씩 시간에 맞춰 안내해 드려요.</p>${REVIEW?libRevCard(LIBV.open):""}
+     <div class="row"><button class="btn" id="lib-prev">← 이전</button><button class="btn" id="lib-do">🏋 따라 하기</button></div>`;bind();$("lib-prev").onclick=()=>{LIBV.pg=0;renderLib();window.scrollTo(0,0)};$("lib-do").onclick=()=>libRun(LIBV.open);return}
   if(LIBV.open>=0&&LIB_P[LIBV.open]){const x=LIB[LIBV.open],P=LIB_P[LIBV.open];inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<div class="steps" style="margin:6px 0 12px"><div class="ph now"><em><u class="on"></u><u></u></em></div></div>${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="line-height:1.4">${esc(x[1])}</h2>
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 한 줄 결론</span><p style="margin-top:6px;font-weight:700;font-size:14px;line-height:1.6">${esc(x[2])}</p></div>
-     <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요?</span><p style="margin-top:6px;line-height:1.85;font-size:14px;color:#2B211C">${esc(P[0])}</p></div>
+     <div class="card" style="margin-top:10px"><span class="small">왜 그럴까요? · 한눈에 보기</span>${libFlow(LIBV.open)}<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #D9CBB8">${libSents(P[0])}</div></div>
+     <p class="guide">👇 어떻게 해결할지 궁금하다면, ‘연습 방법 보기’를 눌러 보세요.</p>
      <div class="row"><button class="btn" id="lib-back">← 목록</button><button class="btn" id="lib-next">연습 방법 보기 →</button></div>`;bind();$("lib-next").onclick=()=>{LIBV.pg=1;renderLib();window.scrollTo(0,0)};return}
   if(LIBV.open>=0){const x=LIB[LIBV.open],t=x[5],nm=libCourseName(t);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`${impTag(LIBV.open)?`<div style="margin-top:8px">${impTag(LIBV.open)}</div>`:""}<h2 style="margin-top:6px;line-height:1.4">${esc(x[1])}</h2>
@@ -5625,21 +5648,36 @@ QZ_MORE.H=QZ_MORE_H;USES.H=USES_H;
 applyHelp();
 
 /* 휴대폰 뒤로가기 = 앱 안에서 한 단계 뒤로 (앱이 꺼지지 않게)
-   크롬은 '화면을 한 번도 안 누르고' 쌓은 기록을 건너뛰어요 → 처음 누를 때 기록을 쌓아요 */
-(function(){let armed=false,warn=0,first=true;
- const arm=()=>{if(armed)return;armed=true;try{if(first){first=false;history.replaceState({b:0},"")}history.pushState({b:1},"")}catch(e){}};
- ["pointerdown","touchstart","click","keydown"].forEach(ev=>addEventListener(ev,arm,{capture:true,passive:true}));
- addEventListener("popstate",()=>{if(!armed)return;let done=false;try{
+   1순위: CloseWatcher(안드로이드 크롬 120+ · 뒤로 버튼/제스처를 앱이 직접 받음)
+   2순위: 기록(history) 방식 — 크롬은 '누르지 않고 쌓은 기록'을 건너뛰므로 반드시 탭(click) 때만 쌓아요 */
+function appBack(){/* true = 앱 안에서 처리함, false = 홈이라 나가도 됨 */
   const ov=document.getElementById("ov"),on=document.querySelector(".screen.on");
-  if(ov&&ov.classList.contains("on")){ov.classList.remove("on");done=true}
-  else if(on&&on.id==="s-run"){
+  if(ov&&ov.classList.contains("on")){try{closeSheet()}catch(e){ov.classList.remove("on")}return true}
+  if(on&&on.id==="s-run"){
    const bk=[...document.querySelectorAll("#run #sp-back,#run #actbar button,#run button")].find(b=>b.offsetParent&&/^←\s*이전/.test(b.textContent.trim()));
-   if(bk)bk.click();else if(typeof HIST!=="undefined"&&HIST.length)goBack();else document.getElementById("run-exit").click();
-   done=true}
-  else if(on&&on.id!=="s-home"&&S&&S.onboarded){show(TABS.includes(on.id)?"s-home":(LAST_TAB||"s-home"));done=true}
-  else if(Date.now()-warn>2500){warn=Date.now();cheer("<b>한 번 더 누르면 앱이 꺼져요</b>",2200);done=true}
- }catch(e){}
- if(done){try{history.pushState({b:1},"")}catch(e){}}});
+   if(bk)bk.click();else if(typeof HIST!=="undefined"&&HIST.length)goBack();else{const ex=document.getElementById("run-exit");ex?ex.click():show(LAST_TAB||"s-home")}
+   return true}
+  if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.open>=0){if(LIBV.pg===1){LIBV.pg=0}else{LIBV.open=-1}renderLib();window.scrollTo(0,0);return true}
+  if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.cat){LIBV.cat="";renderLib();window.scrollTo(0,0);return true}
+  if(on&&on.id!=="s-home"&&S&&S.onboarded){show(TABS.includes(on.id)?"s-home":(LAST_TAB||"s-home"));return true}
+  return false}
+(function(){let warn=0;
+ const atHome=()=>{warn=Date.now();cheer("<b>한 번 더 누르면 앱이 꺼져요</b>",2200)};
+ if(typeof CloseWatcher==="function"){
+  let cw=null;const make=()=>{try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;
+     let ok=false;try{ok=appBack()}catch(e){}
+     if(ok){make();return}
+     if(Date.now()-warn>2500){atHome();setTimeout(()=>{if(!cw)make()},2500)}}}catch(e){}};
+  make();
+  /* 탭할 때마다 감시자가 살아 있는지 확인(탭이 '허락'을 다시 채워 줘요) */
+  addEventListener("click",()=>{if(!cw)make()},{capture:true,passive:true});
+  return}
+ let need=true;
+ const arm=()=>{if(!need)return;need=false;try{if(!history.state||!history.state.b)history.replaceState({b:0},"");history.pushState({b:1},"")}catch(e){}};
+ ["click","keydown","pointerup","touchend"].forEach(ev=>addEventListener(ev,arm,{capture:true,passive:true}));
+ addEventListener("popstate",()=>{let ok=false;try{ok=appBack()}catch(e){}
+  if(!ok){if(Date.now()-warn>2500){atHome();ok=true}}
+  if(ok){need=true;try{history.pushState({b:1},"");need=false}catch(e){}}});
 })();
 </script>
 </body>
