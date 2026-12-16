@@ -17,6 +17,11 @@ for w, why in [("시제품", "'시제품' 금지"), ("장면", "고객 화면엔
     n = HTML.count(w)
     if n:
         err("금지어", f"'{w}' {n}건 — {why}")
+# 1-1b 숫자 뒤 단위 빠짐 (예: "2 중 1개") — 서원 지시: 이런 오타 절대 없게
+for m in re.finditer(r"\$\{[^}]{1,20}\} 중 \$\{", HTML):
+    err("글자", f"숫자 뒤 '개' 빠짐: …{HTML[m.start()-10:m.end()+10]}…")
+for m in re.finditer(r"[0-9] 중 [0-9]", re.sub(r"<script>[\s\S]*?</script>", "", HTML)):
+    err("글자", "숫자 뒤 단위 빠짐: " + m.group(0))
 # 1-2 비밀값(키·비밀번호) 코드에 들어가면 안 됨
 for pat, name in [(r"sk-[A-Za-z0-9]{20,}", "OpenAI 키"), (r"service_role", "Supabase service_role"), (r"-----BEGIN [A-Z ]*PRIVATE KEY", "개인 키")]:
     if re.search(pat, HTML):
@@ -48,6 +53,7 @@ const bs=[...document.querySelectorAll('#s-run button, #actbar button')].filter(
 const back=bs.filter(b=>/^\s*←\s*이전/.test(b.innerText)).length,nxt=bs.filter(b=>/^(다음|다음 문제|다음 연습[^\n]{0,12}|시작하기)\s*▶?$/.test(b.innerText.trim())).length;
 if(back>1)out.push('이전 버튼 '+back+'개 중복');if(nxt>1)out.push('다음 버튼 '+nxt+'개 중복');
 if(root.scrollWidth>390)out.push('가로 넘침 '+root.scrollWidth);
+{const T=root.innerText;[[/\d 중 \d/,'숫자 뒤 단위 빠짐'],[/[^\n ]  +[^\n ]/,'이중 띄어쓰기'],[/(?<!\.)\.\.(?!\.)/,'마침표 중복'],[/\\n|undefined|NaN|\[object/,'코드 글자 노출'],[/“”|““|””/,'따옴표 오류']].forEach(([re,m])=>{const x=re.exec(T);if(x)out.push(m+': '+T.slice(Math.max(0,x.index-12),x.index+14).replace(/\s+/g,' '))})}
 return out}"""
 INIT = "()=>{S.name='서원';S.track='A';S.onboarded=true;S.help=2;S.myScene={k:'interview',order:['m','b','s'],score:{b:1,m:3,s:1},rxi:0,conf:[{n:5,date:today()}],real:[],date:today(),done:false,when:'오늘',who:'윗사람',want:'떨려도 끝까지 말하기'};S.promise={date:today(),want:'x',done:false};save()}"
 FLOWS = {
