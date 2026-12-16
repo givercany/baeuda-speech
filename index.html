@@ -224,7 +224,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
   <h1>나의 성장</h1>
   <div class="card" id="g-sum"></div>
   <div class="card" id="g-prog"></div>
-  <div class="card"><h3>긴장도 변화 (루틴 전 → 후)</h3><p class="small">10점이 가장 긴장한 상태</p><div id="g-chart" style="margin-top:12px"></div></div>
+  <div class="card" style="display:none"><h3>긴장도 변화 (루틴 전 → 후)</h3><p class="small">10점이 가장 긴장한 상태</p><div id="g-chart" style="margin-top:12px"></div></div>
   <div class="card"><h3>말하기 기록</h3><div id="g-table" style="margin-top:8px"></div></div>
   <div class="card"><h3>같은 자기소개, 나란히 듣기</h3><p class="small">Day 1 · 7 · 14</p><div id="g-base" style="margin-top:8px"></div></div>
   <div class="card"><h3>14일 리포트 카드</h3><p class="sub" id="g-rep-t" style="margin-top:4px"></p><button class="btn soft" id="g-rep">리포트 보기</button></div>
@@ -4951,9 +4951,8 @@ function renderProg(){const el=$("g-prog");if(!el)return;
   const scenes=(S.sceneLog||[]).slice(-4);const cur=myScene();if(cur)scenes.push(cur);
   const bar=(lab,n,col)=>`<div class="cmp"><span style="width:36px;font-size:13px">${lab}</span><i><b style="width:${n*10}%;background:${col}"></b></i><span style="width:24px;text-align:right;font-weight:700">${n}</span></div>`;
   let h=`<h3>실력 변화 한눈에</h3>`;
-  if(scenes.length){h+=`<p class="small" style="margin-top:4px">내 상황 자신감 · 처음 → 지금</p>`+scenes.map(m=>{const sc=MY_SCENES.find(x=>x.k===m.k)||{icon:"🎯",n:"내 상황"},f=m.conf[0].n,l=m.conf[m.conf.length-1].n;
-    return `<div style="margin-top:12px"><b style="font-size:14px">${sc.icon} ${esc(sc.n)}</b> <span class="tag">${m.done?"해결 ✓":"진행 중"}</span>${bar("처음",f,"var(--line)")}${bar("지금",l,"var(--accent)")}</div>`}).join("")}
-  else h+=`<div class="card" style="margin-top:10px;background:var(--muted)"><p class="sub">🎯 내 상황을 등록하면, 처음 자신감과 지금 자신감이 여기에 나란히 쌓여요.</p><button class="btn soft" id="gp-my">상황 고르기</button></div>`;
+  /* '내 상황 자신감 처음→지금'은 위 '해결한 내 상황'과 겹쳐서 뺐어요 */
+  if(!scenes.length)h+=`<div class="card" style="margin-top:10px;background:var(--muted)"><p class="sub">🎯 내 상황을 등록하면, 처음 자신감과 지금 자신감이 여기에 나란히 쌓여요.</p><button class="btn soft" id="gp-my">상황 고르기</button></div>`;
   const rs=S.sessions.filter(x=>x.a&&x.a.span);
   if(rs.length>=2){const f=rs[0].a.span,l=rs[rs.length-1].a.span;h+=`<p class="small" style="margin-top:16px">끝까지 말한 시간 · 첫 녹음 → 최근 녹음</p><div class="hero" style="font-size:32px">${f}초 → ${l}초</div>`}
   h+=growthLine();
@@ -4961,10 +4960,8 @@ function renderProg(){const el=$("g-prog");if(!el)return;
    if(ks.length){const lab={y:"✓ 해결",s:"조금",n:"다시"};h+=`<p class="small" style="margin-top:16px">📚 도서관 따라 하기 · 해결한 질문</p><div class="hero" style="font-size:32px">${ok.length}개 <span style="font-size:15px;font-weight:600;color:var(--sub)">/ 해 본 질문 ${ks.length}개</span></div>`+ks.slice(0,5).map(i=>`<button class="opt gp-lq" data-i="${i}" style="text-align:left"><span class="tag">${lab[D[i].v]||""}</span> ${esc(LIB[i][1])}</button>`).join("")}}
   const ah=(S.ahLog||[]);if(ah.length>=2)h+=`<p class="small" style="margin-top:16px">‘음·어’ 버릇 · 첫 기록 → 최근</p><div class="hero" style="font-size:32px">${ah[0].n}번 → ${ah[ah.length-1].n}번</div>`;
   const real=(S.realTasks||[]).filter(t=>t.result==="done").length+(S.lib?S.lib.weeks.reduce((a,w)=>a+((w&&w.logs)||[]).length,0):0)+((S.sceneLog||[]).concat(cur?[cur]:[])).reduce((a,m)=>a+m.real.length,0);
-  h+=`<p class="small" style="margin-top:16px">쌓인 연습</p><div class="stat">
-   <div><span class="small">코스 완주</span><b>${sum(S.courses)}회</b></div><div><span class="small">게임 도전</span><b>${S.games.length}회</b></div>
-   <div><span class="small">실전 시뮬레이션</span><b>${sum(S.sims)}회</b></div><div><span class="small">SOS 2분</span><b>${S.sosN||0}회</b></div>
-   <div><span class="small">원리 퀴즈 푼 연습</span><b>${sum(S.qSeen)}번</b></div><div><span class="small">실전에서 써 본 횟수</span><b>${real}번</b></div></div>`;
+  /* '쌓인 연습' 6칸은 숫자 나열이라 뺐어요 */
+
   el.innerHTML=h;const g=$("gp-my");if(g)g.onclick=()=>startMy();const gc=$("gp-cmp");if(gc)gc.onclick=growthCompare}
 async function renderGrowth(){if(!window._gplq){window._gplq=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".gp-lq");if(!b)return;LIBV.cat="";LIBV.open=+b.dataset.i;LIBV.pg=0;show("s-lib");renderLib();window.scrollTo(0,0)})}
   const si=streakInfo(),full=S.sessions.filter(s=>s.mode==="full");
@@ -4972,7 +4969,7 @@ async function renderGrowth(){if(!window._gplq){window._gplq=1;document.addEvent
   const avg=drops.length?(drops.reduce((a,b)=>a+b,0)/drops.length).toFixed(1):"-";
   $("g-sum").innerHTML=`<div class="stat"><div><span class="small">연속 기록</span><b>${si.n}일</b></div><div><span class="small">완료한 날</span><b>${fullDays().size} / 14</b></div>
     <div><span class="small">루틴 후 긴장 변화 (평균)</span><b>${avg==="-"?"-":(avg>0?"-":"+")+Math.abs(avg)+"점"}</b></div><div><span class="small">해결한 내 상황</span><b>${S.solved||0}개</b></div></div>
-    <p class="small" style="margin-top:10px">추천 출발점: ${TRACKS[S.track]||"-"}</p>`;
+`;
   renderProg();
   const list=S.sessions.slice(-14);
   if(!list.length)$("g-chart").innerHTML=`<p class="sub">첫 루틴을 마치면 여기에 쌓여요.</p>`;
@@ -6876,7 +6873,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["money",q[0],q[1],q[2],q[3],k===3||k===4||k===9?"brag":""]);IMP[i]=5;LIB_W[i]=q[4];LIB_P[i]=[q[2]+" "+q[4].split("\n").filter(l=>!/^[▶■]|^전\)|^후\)/.test(l)).join(" "),q[5],q[6],q[7]]})})();
 
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="19.6";
+const APP_V="19.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
