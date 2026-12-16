@@ -477,11 +477,11 @@ const MISSIONS_E={
  6:{game:"prep",topic:"내가 잘 아는 것 하나 가르치기 (예: 라면 맛있게 끓이는 법)",title:"게임 · 미니 강의 60·30·10",real:"오늘 누군가에게 아는 것 하나를 10초로 가르쳐 보세요.",success:"10초 버전에도 핵심 한 문장 남기기"},
  7:{title:"복습: 2분 미니 강의",principle:"배운 것을 직접 꺼내 쓸 때 기억이 가장 단단해져요.\n질문 시작 → 핵심 한 문장 → 이야기 → 숫자 그림 → 핵심 다시. 6일 동안 익힌 걸 한 번에 써요.",evi:"다시 읽기보다 떠올려 꺼내 쓰기가 일주일 뒤 기억을 더 높였어요 (Roediger·Karpicke, 2006).",
   method:"질문으로 시작 → 핵심 한 문장 → 네 칸 이야기 → 숫자 하나를 그림으로 → 핵심 한 문장으로 끝.",example:"여러분, 오후만 되면 멍한 적 있으세요? (2초) 핵심은 하나입니다. 물은 목마르기 전에 마셔요. …",formula:"질문 → 핵심 → 이야기 → 숫자 그림 → 핵심",real:"오늘 2분짜리 이야기를 이 순서로 한 번 해 보세요.",success:"다섯 부분을 순서대로 2분 안에 말하기",max:120,intro:"E7",cmp:"E1"},
- 8:{title:"시선 3구역",video:true,principle:"사람은 눈을 맞춰 주는 상대에게 ‘나를 보고 있다’고 느끼도록 진화했어요. 무리에서 누가 나에게 관심을 두는지 아는 게 살아남는 데 중요했거든요.\n한 곳만 보면 나머지 청중은 ‘나는 빠졌구나’ 하고 느껴요.\n청중을 왼쪽·가운데·오른쪽으로 나누고, 한 문장마다 한 구역을 봐요.",evi:"눈 맞춤은 상대에게 관심·주의를 보여 주는 강한 신호예요 (Kleinke, 1986).",
+ 8:{title:"시선 3구역",video:true,vq:[{q:"영상에서 내 눈이 가장 오래 머문 곳은?",o:["왼쪽·가운데·오른쪽을 고르게","한쪽만 계속","바닥이나 원고","허공"],ok:0,tip:"한 문장이 끝날 때마다 다음 구역으로 옮겨요."}],principle:"사람은 눈을 맞춰 주는 상대에게 ‘나를 보고 있다’고 느끼도록 진화했어요. 무리에서 누가 나에게 관심을 두는지 아는 게 살아남는 데 중요했거든요.\n한 곳만 보면 나머지 청중은 ‘나는 빠졌구나’ 하고 느껴요.\n청중을 왼쪽·가운데·오른쪽으로 나누고, 한 문장마다 한 구역을 봐요.",evi:"눈 맞춤은 상대에게 관심·주의를 보여 주는 강한 신호예요 (Kleinke, 1986).",
   method:"폰 카메라 왼쪽·가운데·오른쪽에 청중이 있다고 정해요. 한 문장을 말하는 동안 한 구역만 보고, 마침표에서 다음 구역으로 옮겨요.",example:"(왼쪽) 여러분, 오후만 되면 멍한 적 있으세요? (가운데) 저도 그랬어요. (오른쪽) 그래서 물병을 책상에 올려 두었어요.",formula:"한 문장 = 한 구역 → 마침표에서 옮기기",real:"오늘 3명 이상과 이야기할 때 한 문장마다 다른 사람을 봐 주세요.",success:"세 구역을 한 번씩 다 보기",max:60,
   checks:["세 구역을 모두 봤다","문장 중간에 시선이 흔들리지 않았다"],
   quiz:{q:"청중 모두가 ‘나에게 말한다’고 느끼는 쪽은?",ok:"한 문장마다 왼쪽 → 가운데 → 오른쪽으로 옮기기",no:"가장 편한 한 사람만 계속 보기",why:"모든 구역이 한 번씩 ‘나를 봤다’를 느껴요.",whyNo:"보는 한 사람은 부담스럽고, 나머지는 빠진 느낌이 들어요."}},
- 9:{title:"손짓으로 말 그리기",video:true,principle:"말과 손짓은 뇌에서 함께 계획돼요. 그래서 손을 쓰면 말도 더 술술 나와요.\n듣는 사람은 귀로 듣고 눈으로 손을 보면서 두 번 이해해요.\n크기·순서·비교를 말할 때 손으로 그려 줘요.",evi:"말에 손짓이 함께 있을 때 듣는 사람의 이해가 더 좋았어요 (Hostetter, 2011, 여러 연구를 모은 분석).",
+ 9:{title:"손짓으로 말 그리기",video:true,vq:[{q:"영상에서 내 손은 주로 어디에 있었나요?",o:["배꼽 높이에서 움직였다","주머니나 등 뒤에 숨겼다","얼굴·머리를 만졌다","가만히 아래로 내렸다"],ok:0,tip:"손은 배꼽 높이에 두고, 숫자·크기를 손으로 그려요."}],principle:"말과 손짓은 뇌에서 함께 계획돼요. 그래서 손을 쓰면 말도 더 술술 나와요.\n듣는 사람은 귀로 듣고 눈으로 손을 보면서 두 번 이해해요.\n크기·순서·비교를 말할 때 손으로 그려 줘요.",evi:"말에 손짓이 함께 있을 때 듣는 사람의 이해가 더 좋았어요 (Hostetter, 2011, 여러 연구를 모은 분석).",
   method:"손을 배꼽 높이에 두고 시작해요. ‘첫째·둘째’는 손가락으로, ‘크다·작다’는 두 손 간격으로, ‘전·후’는 왼쪽에서 오른쪽으로 그려요.",example:"방법은 두 가지예요. (손가락 하나) 첫째, 물병을 눈에 보이게. (손가락 둘) 둘째, 알람을 맞춰요. 그러면 오후가 (왼쪽 → 오른쪽) 이렇게 달라져요.",formula:"순서 = 손가락 / 크기 = 손 간격 / 변화 = 왼쪽 → 오른쪽",real:"오늘 무언가를 설명할 때 손으로 크기나 순서를 그려 보세요.",success:"손짓 세 가지를 모두 써 보기",max:60,
   checks:["손이 배꼽 높이에서 움직였다","순서·크기·변화 중 2가지 이상을 손으로 그렸다"],
   quiz:{q:"설명이 더 잘 들어오는 쪽은?",ok:"“두 가지예요” 하며 손가락 둘을 펴기",no:"두 손을 뒤로 모으고 가만히 말하기",why:"귀와 눈, 두 길로 같은 정보가 들어와요.",whyNo:"손을 숨기면 말에만 기대야 해서 청중이 놓치기 쉬워요."}},
@@ -519,7 +519,7 @@ const MISSIONS_F={
  6:{game:"prep",topic:"팀원에게 이번 주 목표 하나 전하기",title:"게임 · 브리핑 60·30·10",real:"오늘 무언가를 전달할 때 10초 버전으로 말해 보세요.",success:"10초 버전에도 목표 한 문장 남기기"},
  7:{title:"복습: 1분 브리핑",principle:"배운 것을 직접 꺼내 쓸 때 기억이 가장 단단해져요.\n편한 낮은 음 → 짧은 결론 → 얼버무림 없이 → 끝 내리고 멈추기. 6일 동안 익힌 걸 한 번에 써요.",evi:"다시 읽기보다 떠올려 꺼내 쓰기가 일주일 뒤 기억을 더 높였어요 (Roediger·Karpicke, 2006).",
   method:"결론 → 이유 하나 → 다음 행동, 1분. 모든 문장의 끝을 내려요.",example:"이번 주 목표는 재방문 고객 20명입니다. 지난달 재방문이 가장 큰 매출을 냈기 때문입니다. 내일까지 각자 연락할 고객 5명을 정해 주세요.",formula:"결론 → 이유 → 다음 행동",real:"오늘 짧은 지시나 보고를 이 순서로 해 보세요.",success:"1분 브리핑을 끝까지 말하기",max:70,intro:"F7",cmp:"F1"},
- 8:{title:"넓게 서기",video:true,principle:"어깨를 펴고 두 발을 골반 너비로 서면 가슴이 열려 숨이 더 깊이 들어가요. 숨이 깊으면 소리도 안정돼요.\n보는 사람에게는 ‘자리를 지키는 사람’으로 보여요.\n다만 ‘2분 자세로 호르몬이 바뀐다’는 주장은 다시 해 봤을 때 확인되지 않았어요. 우리는 숨과 소리를 위해 서요.",evi:"넓은 자세로 호르몬이 바뀐다는 효과는 큰 규모로 다시 실험했을 때 나타나지 않았어요 (Ranehill 외, 2015).",
+ 8:{title:"넓게 서기",video:true,vq:[{q:"영상에서 내 몸무게는 주로 어디에 실렸나요?",o:["두 발에 고르게","한쪽 발에 기댔다","앞뒤로 흔들렸다","잘 모르겠다"],ok:0,tip:"두 발을 골반 너비로 놓고 발바닥 전체로 바닥을 눌러요."}],principle:"어깨를 펴고 두 발을 골반 너비로 서면 가슴이 열려 숨이 더 깊이 들어가요. 숨이 깊으면 소리도 안정돼요.\n보는 사람에게는 ‘자리를 지키는 사람’으로 보여요.\n다만 ‘2분 자세로 호르몬이 바뀐다’는 주장은 다시 해 봤을 때 확인되지 않았어요. 우리는 숨과 소리를 위해 서요.",evi:"넓은 자세로 호르몬이 바뀐다는 효과는 큰 규모로 다시 실험했을 때 나타나지 않았어요 (Ranehill 외, 2015).",
   method:"두 발을 골반 너비로, 무게는 양발에 똑같이. 어깨를 귀 쪽으로 올렸다가 뒤로 돌려 툭 내려요. 손은 배꼽 높이에 두고 말해요.",example:"(넓게 서서) 오늘 회의 시작하겠습니다.",formula:"발 골반 너비 → 어깨 뒤로 툭 → 손은 배꼽 높이",real:"오늘 일어서서 말할 일이 있으면 발부터 골반 너비로 놓아 보세요.",success:"말하는 동안 자세 지키기",max:40,
   checks:["두 발에 무게가 똑같이 실렸다","어깨가 올라가지 않았다"],
   quiz:{q:"숨과 소리가 더 안정되는 자세는?",ok:"두 발 골반 너비, 어깨 툭 내려놓기",no:"한쪽 다리에 기대고 팔짱 끼기",why:"가슴이 열려야 숨이 깊이 들어가요.",whyNo:"한쪽으로 기울고 팔짱을 끼면 가슴이 눌려 숨이 얕아져요."}},
@@ -2256,6 +2256,8 @@ Object.assign(LIB_P,{
  "영상에서 내 긴장이 생각보다 덜 보이면 성공이에요.","긴장을 숨기려고 표정을 굳히는 거예요."]
 });
 
+function libBoxes(t){const p=t.split(/(?<=[.?!])\s+/).map(s=>s.trim()).filter(Boolean);
+  return p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:10px 12px;font-size:15px;font-weight:${n===p.length-1?700:500};text-align:center;line-height:1.6">${esc(s)}</div>`).join("")}
 function libFlow(i){const w=(LIB_W[i]||"").split("\n")[0];if(!/^▶/.test(w))return "";const p=w.replace(/^▶\s*/,"").split(/\s*→\s*/);
   return `<div style="margin-top:10px">${p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:8px 12px;font-size:14px;font-weight:${n===p.length-1?700:500};text-align:center">${esc(s)}</div>`).join("")}</div>`}
 function libSents(t){const s=t.split(/(?<=[.?!])\s+/).filter(Boolean);return s.map(x=>`<p style="margin-top:8px;line-height:1.75;font-size:14px;color:#2B211C;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:var(--accent)">•</span>${esc(x)}</p>`).join("")}
@@ -2265,7 +2267,7 @@ function libRun(i){const x=LIB[i],P=LIB_PF(i),N=P[1].length;stopTimers();RUN=nul
   const dots=k=>`<div class="steps" style="margin:6px 0 16px"><div class="ph now"><em>${Array.from({length:N+1},(_,j)=>`<u class="${j<=k?"on":""}"></u>`).join("")}</em></div></div>`;
   const secOf=s=>{const m=/^\((\d+)(분|초)\)/.exec(s);return m?(+m[1])*(m[2]==="분"?60:1):0};
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
-    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px"><p style="font-size:16px;line-height:1.8;font-weight:600">${esc(txt)}</p></div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next">${k===N-1?"다 했어요":"다음"}</button>`);
+    view(`${dots(k)}<span class="tag">${k+1}/${N}단계${sec?` · ${sec>=60?Math.round(sec/60)+"분":sec+"초"}`:""}</span><h2 style="margin-top:12px;line-height:1.4">${esc(x[1])}</h2><div class="card" style="margin-top:12px">${libBoxes(txt)}</div>${sec?`<div class="timer" id="lr-t">${sec}</div>`:""}<button class="btn" id="lr-next">${k===N-1?"다 했어요":"다음"}</button>`);
     if(sec){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0){stopTimers();el.textContent="✓"}},250))}
     $("lr-next").onclick=()=>{stopTimers();step(k+1)}};
   const check=()=>{view(`${dots(N)}<h2>잘 되었나요?</h2><div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">✅ 확인</span><p style="margin-top:6px;line-height:1.8;font-size:15px">${esc(P[2])}</p></div>
@@ -2274,7 +2276,7 @@ function libRun(i){const x=LIB[i],P=LIB_PF(i),N=P[1].length;stopTimers();RUN=nul
   const end=v=>{const t=x[5];view(`<h2>${v==="y"?"잘했어요! 👏":v==="s"?"조금씩 되고 있어요":"괜찮아요, 처음엔 다 그래요"}</h2>
      ${v!=="y"?`<div class="card" style="margin-top:12px"><span class="small">⚠️ 다음엔 이것만 조심해요</span><p style="margin-top:6px;line-height:1.8;font-size:14px">${esc(P[3])}</p></div>`:""}
      <div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">📌 오늘의 핵심 한 줄</span><p style="margin-top:6px;font-weight:700;font-size:15px;line-height:1.6">${esc(x[2])}</p></div>
-     <button class="btn" id="lr-again" style="margin-top:16px">다시 하기</button>${t?`<button class="out" id="lr-more" style="margin-top:10px;width:100%">비슷한 연습 더 해 보기</button>`:""}<button class="out" id="lr-lib" style="margin-top:10px;width:100%">도서관으로</button>`);
+     <button class="btn" id="lr-again">다시 하기</button>${t?`<button class="out" id="lr-more" style="margin-top:10px;width:100%">비슷한 연습 더 해 보기</button>`:""}<button class="out" id="lr-lib" style="margin-top:10px;width:100%">도서관으로</button>`);
     $("lr-again").onclick=()=>libRun(i);$("lr-lib").onclick=()=>{show("s-lib");renderLib()};
     const m=$("lr-more");m&&(m.onclick=()=>{t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
   step(0)}
@@ -2292,10 +2294,10 @@ function libPCard(p){return `<div class="card" style="margin-top:10px"><span cla
 function libItem(i){if(LIB_HIDE[i]!==undefined)return "";const x=LIB[i],t=impTag(i);return `<button class="opt lib-i" data-i="${i}" style="text-align:center">${t?t+"<br>":""}${esc(x[1])}</button>`}
 function renderLib(){if(LIBV.open>=0&&LIB_HIDE[LIBV.open]!==undefined)LIBV.open=LIB_HIDE[LIBV.open];if(LIBV._lo!==LIBV.open){LIBV._lo=LIBV.open;LIBV.pg=0}const body=$("lib-body"),inp=$("lib-q"),q=inp.value;{const hq=$("h-q");if(hq)hq.dataset.hide=(LIBV.cat||LIBV.open>=0||q)?"1":""}
   if(!inp._b){inp._b=1;inp.addEventListener("input",()=>{LIBV.open=-1;renderLib()})}
-  const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;LIBV.pg=0;renderLib();window.scrollTo(0,0)});
-    body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
+  const bind=()=>{body.querySelectorAll(".lib-i").forEach(b=>b.onclick=()=>{NAV.push(navSnap("s-lib"));LIBV.open=+b.dataset.i;LIBV.more=0;LIBV.why=0;LIBV.pg=0;renderLib();window.scrollTo(0,0)});
+    body.querySelectorAll(".lib-c").forEach(b=>b.onclick=()=>{NAV.push(navSnap("s-lib"));LIBV.cat=b.dataset.c;renderLib();window.scrollTo(0,0)});
     const bk=$("lib-back");bk&&(bk.onclick=()=>{LIBV.open=-1;LIBV.pg=0;renderLib();window.scrollTo(0,0)});
-    const tp=$("lib-top");tp&&(tp.onclick=()=>{LIBV.cat="top";renderLib();window.scrollTo(0,0)});const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
+    const tp=$("lib-top");tp&&(tp.onclick=()=>{NAV.push(navSnap("s-lib"));LIBV.cat="top";renderLib();window.scrollTo(0,0)});const bc=$("lib-cats");bc&&(bc.onclick=()=>{LIBV.cat="";renderLib();window.scrollTo(0,0)});
     const fg=$("form-go");fg&&(fg.onclick=()=>{const t=fg.dataset.c;COURSES.find(x=>x.k===t)?runCourse(t):openPrac(t)});libRevBind();const go=$("lib-go");go&&(go.onclick=()=>{const t=LIB[LIBV.open][5];t==="sos"?runSOS():(t==="tag"||SPEC_KEYS[t])?openPrac(t):runCourse(t)})};
   if(LIBV.open>=0&&LIB_PF(LIBV.open)&&LIBV.pg===1){const x=LIB[LIBV.open],t=x[5],P=LIB_PF(LIBV.open);inp.style.display="none";$("lib-sub").style.display="none";
     body.innerHTML=`<div class="steps" style="margin:6px 0 12px"><div class="ph now"><em><u class="on"></u><u class="on"></u></em></div></div><h2 style="line-height:1.4">${esc(x[1])}</h2>${libPCard(P)}
@@ -2324,7 +2326,9 @@ function renderLib(){if(LIBV.open>=0&&LIB_HIDE[LIBV.open]!==undefined)LIBV.open=
   const cc=LIBV.cat==="top"?["top","⭐","가장 많이 힘들어하는 질문"]:LIB_CATS.find(c=>c[0]===LIBV.cat);$("lib-sub").textContent=`${cc[1]} ${cc[2]} · 궁금한 질문을 눌러요`;
   body.innerHTML=`<button class="btn soft" id="lib-cats" style="margin-top:10px">← 분류 다시 고르기</button>`+(LIBV.cat!=="top"?formCard(LIBV.cat):"")+LIB.map((x,i)=>i).filter(i=>LIBV.cat==="top"?IMP[i]>=3:LIB[i][0]===LIBV.cat).sort((a,b)=>(IMP[b]||1)-(IMP[a]||1)||a-b).map(libItem).join("");bind()}
 
-function show(id){try{const e=$("run-status");if(e&&id!=="s-run")e.style.display="none"}catch(_){};if(typeof TABS!=="undefined"&&TABS.includes(id))LASTK="";if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;if(id!=="s-run"||!$("s-run").classList.contains("on")){document.body.classList.remove("sp-A","sp-B");STG=null;STEP=null;SHOWN=null;DONEPH=new Set();GSEQ=0;PHP=null;EXTRA_LEFT=0;Object.assign(PH,{몸:2,마음:2,말:4})}STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+var NAV=[],NAVBACK=false;
+function navSnap(sid){return {id:sid,lib:sid==="s-lib"&&typeof LIBV!=="undefined"?{open:LIBV.open,pg:LIBV.pg||0,cat:LIBV.cat}:null}}
+function show(id){try{const cur=document.querySelector(".screen.on");if(!NAVBACK&&cur&&cur.id!==id&&typeof TABS!=="undefined"&&TABS.includes(cur.id)&&S&&S.onboarded){const t=NAV[NAV.length-1];if(!t||t.id!==cur.id||cur.id==="s-lib")NAV.push(navSnap(cur.id));if(NAV.length>40)NAV.shift()}}catch(_){}NAVBACK=false;try{const e=$("run-status");if(e&&id!=="s-run")e.style.display="none"}catch(_){};if(typeof TABS!=="undefined"&&TABS.includes(id))LASTK="";if(TABS.includes(id))CTX=null;if(TABS.includes(id)&&S&&S.name&&!S.track){if(S.myScene)S.myScene=null;id="s-hello";$("hl-name").textContent=`${S.name}님, 반가워요`}if(id==="s-run"&&!$("s-run").classList.contains("on"))HIST=[];if(TABS.includes(id))LAST_TAB=id;if(id!=="s-run"||!$("s-run").classList.contains("on")){document.body.classList.remove("sp-A","sp-B");STG=null;STEP=null;SHOWN=null;DONEPH=new Set();GSEQ=0;PHP=null;EXTRA_LEFT=0;Object.assign(PH,{몸:2,마음:2,말:4})}STAGE_SET=null;try{releaseCam()}catch(e){}document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   const tabbed=TABS.includes(id);
   $("tabs").classList.toggle("on",tabbed);
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
@@ -2754,7 +2758,7 @@ function speechSteps(st,next){
    timed({title:"먼저 소리 내어 2번",sec:tm.pr,btn:"연습했어요",body:`<p>녹음 없이 편하게 두 번.<br>막히면 “잠시만요” 하고 다시.</p>`,extra:todayLine,onNext:rec,back:how})}
   function rec(){stage("말 · 4/4 녹음",tm.s[3]);
    view(`<h2>이제 녹음해요</h2>${todayLine}${m.intro?`<p class="small" style="margin-top:6px">이 녹음은 Day 1 출발점 녹음과 나란히 비교하는 기록이에요.</p>`:""}<div id="sp-rec"></div>`);
-   if(m.video)return videoBlock($("sp-rec"),{max:m.max||60,checks:m.checks,back:practice,onDone:()=>next()});
+   if(m.video)return videoBlock($("sp-rec"),{max:m.max||60,checks:(m.vq||[]).concat(m.checks),back:practice,onDone:()=>next()});
    recBlock($("sp-rec"),{max:m.max||tm.rec,back:practice,onDone:async r=>{st.rec=r;if(m.intro&&!r.norec&&S.consent&&!doneToday())await IDB.put("intro-"+m.intro,r.blob);
      if(m.cmp){const old=await IDB.get("intro-"+m.cmp);if(old&&r.url){view(`<h2>Day 1의 나와 나란히</h2><div class="card"><p class="small">Day 1</p><audio controls src="${URL.createObjectURL(old)}"></audio><p class="small" style="margin-top:10px">오늘</p><audio controls src="${r.url}"></audio></div><p class="sub">무엇이 달라졌는지 하나만 찾아보세요.</p><button class="btn" id="cmp-go">다음</button>`);$("cmp-go").onclick=next;return}}
      next()}})}
@@ -3423,7 +3427,11 @@ function videoBlock(el,{max,checks,back,onDone}){
       if(url){const pl=$("vb-pl"),mb=$("vb-mute");mb.onclick=()=>{pl.muted=!pl.muted;mb.textContent=pl.muted?"🔊 소리 켜고 보기":"🔇 소리 끄고 몸만 보기";pl.currentTime=0;pl.play()}}
       $("vb-seen").onclick=()=>ask(0)};
     const ask=k=>{if(k>=list.length)return fin();
-      view(`${dots(k+1)}<span class="tag">질문 ${k+1}/${list.length}</span><h2 style="margin-top:12px">이 말이 맞았나요?</h2><p class="big" style="margin-top:14px;text-align:left;font-size:18px">${esc(list[k])}</p>
+      const it=list[k];
+      if(typeof it==="object"){view(`${dots(k+1)}<span class="tag">질문 ${k+1}/${list.length}</span><h2 style="margin-top:12px;line-height:1.45">${esc(it.q)}</h2>
+       ${it.o.map((l,j)=>`<button class="opt" data-j="${j}">${esc(l)}</button>`).join("")}`);
+       document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const j=+b.dataset.j;ans[k]=j===it.ok?"y":"n";if(j!==it.ok&&it.tip)cheer(`<b>${esc(it.tip)}</b>`,2600);setTimeout(()=>ask(k+1),j===it.ok?180:900)});return}
+      view(`${dots(k+1)}<span class="tag">질문 ${k+1}/${list.length}</span><h2 style="margin-top:12px">이 말이 맞았나요?</h2><p class="big" style="margin-top:14px;text-align:left;font-size:18px">${esc(it)}</p>
        ${[["y","네, 그랬어요"],["s","조금 그랬어요"],["n","아직이에요"]].map(([v,l])=>`<button class="opt" data-v="${v}">${l}</button>`).join("")}`);
       document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");ans[k]=b.dataset.v;setTimeout(()=>ask(k+1),180)})};
     const fin=()=>{
@@ -3431,7 +3439,7 @@ function videoBlock(el,{max,checks,back,onDone}){
       S.vchk=S.vchk||[];const prev=S.vchk.filter(x=>x.d!==today()).slice(-1)[0];S.vchk.push({d:today(),pct});S.vchk=S.vchk.slice(-12);save();
       const first=list.findIndex((c,i)=>ans[i]!=="y");
       view(`${dots(list.length+1)}<div class="card"><span class="small">오늘의 영상 체크</span><p class="big" style="margin-top:8px;text-align:left;font-size:24px">${n} 중 ${yes}개 됐어요</p>${prev?`<p class="sub" style="margin-top:8px">지난번 ${prev.pct}% → 오늘 <b>${pct}%</b>${pct>prev.pct?" ↑":pct<prev.pct?"":" · 비슷해요"}</p>`:`<p class="sub" style="margin-top:8px">오늘이 첫 기록이에요. 다음 영상부터 비교해요.</p>`}</div>
-       ${first>=0?`<div class="card" style="margin-top:14px"><span class="small">다음엔 한 가지만</span><p class="big" style="margin-top:8px;text-align:left;font-size:18px">${esc(list[first])}</p><p class="small" style="margin-top:6px">한 번에 다 고치지 않아도 돼요.</p></div>`:`<div class="card" style="margin-top:14px"><p class="big" style="text-align:left;font-size:18px">모두 됐어요! 이 느낌을 기억해 두세요.</p></div>`}
+       ${first>=0?`<div class="card" style="margin-top:14px"><span class="small">다음엔 한 가지만</span><p class="big" style="margin-top:8px;text-align:left;font-size:18px">${esc(typeof list[first]==="object"?(list[first].tip||list[first].q):list[first])}</p><p class="small" style="margin-top:6px">한 번에 다 고치지 않아도 돼요.</p></div>`:`<div class="card" style="margin-top:14px"><p class="big" style="text-align:left;font-size:18px">모두 됐어요! 이 느낌을 기억해 두세요.</p></div>`}
        <button class="btn" id="vb-done">다음</button>`);
       $("vb-done").onclick=()=>{if(url)try{URL.revokeObjectURL(url)}catch(e){}onDone({video:!!url})}};
     if(!list.length){view(`<h2>잘 봤어요!</h2>${url?`<video controls playsinline src="${url}" style="width:100%;border-radius:14px"></video>`:""}<button class="btn" id="vb-done">다음</button>`);$("vb-done").onclick=()=>{if(url)try{URL.revokeObjectURL(url)}catch(e){}onDone({video:!!url})};return}
@@ -3777,6 +3785,8 @@ function renderProg(){const el=$("g-prog");if(!el)return;
   const rs=S.sessions.filter(x=>x.a&&x.a.span);
   if(rs.length>=2){const f=rs[0].a.span,l=rs[rs.length-1].a.span;h+=`<p class="small" style="margin-top:16px">끝까지 말한 시간 · 첫 녹음 → 최근 녹음</p><div class="hero" style="font-size:32px">${f}초 → ${l}초</div>`}
   h+=growthLine();
+  {const D=S.libDone||{},ks=Object.keys(D).map(Number).filter(i=>LIB[i]).sort((x,y)=>(D[y].d||"").localeCompare(D[x].d||"")),ok=ks.filter(i=>D[i].v==="y");
+   if(ks.length){const lab={y:"✓ 해결",s:"조금",n:"다시"};h+=`<p class="small" style="margin-top:16px">📚 도서관 따라 하기 · 해결한 질문</p><div class="hero" style="font-size:32px">${ok.length}개 <span style="font-size:15px;font-weight:600;color:var(--sub)">/ 해 본 질문 ${ks.length}개</span></div>`+ks.slice(0,5).map(i=>`<button class="opt gp-lq" data-i="${i}" style="text-align:left"><span class="tag">${lab[D[i].v]||""}</span> ${esc(LIB[i][1])}</button>`).join("")}}
   const ah=(S.ahLog||[]);if(ah.length>=2)h+=`<p class="small" style="margin-top:16px">‘음·어’ 버릇 · 첫 기록 → 최근</p><div class="hero" style="font-size:32px">${ah[0].n}번 → ${ah[ah.length-1].n}번</div>`;
   const real=(S.realTasks||[]).filter(t=>t.result==="done").length+(S.lib?S.lib.weeks.reduce((a,w)=>a+((w&&w.logs)||[]).length,0):0)+((S.sceneLog||[]).concat(cur?[cur]:[])).reduce((a,m)=>a+m.real.length,0);
   h+=`<p class="small" style="margin-top:16px">쌓인 연습</p><div class="stat">
@@ -3784,7 +3794,7 @@ function renderProg(){const el=$("g-prog");if(!el)return;
    <div><span class="small">실전 시뮬레이션</span><b>${sum(S.sims)}회</b></div><div><span class="small">SOS 2분</span><b>${S.sosN||0}회</b></div>
    <div><span class="small">원리 퀴즈 푼 연습</span><b>${sum(S.qSeen)}번</b></div><div><span class="small">실전에서 써 본 횟수</span><b>${real}번</b></div></div>`;
   el.innerHTML=h;const g=$("gp-my");if(g)g.onclick=()=>startMy();const gc=$("gp-cmp");if(gc)gc.onclick=growthCompare}
-async function renderGrowth(){
+async function renderGrowth(){if(!window._gplq){window._gplq=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".gp-lq");if(!b)return;LIBV.cat="";LIBV.open=+b.dataset.i;LIBV.pg=0;show("s-lib");renderLib();window.scrollTo(0,0)})}
   const si=streakInfo(),full=S.sessions.filter(s=>s.mode==="full");
   const drops=S.sessions.filter(s=>s.tBefore!=null&&s.tAfter!=null).map(s=>s.tBefore-s.tAfter);
   const avg=drops.length?(drops.reduce((a,b)=>a+b,0)/drops.length).toFixed(1):"-";
@@ -5659,7 +5669,7 @@ applyHelp();
 
 
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="17.9";
+const APP_V="18.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -5675,14 +5685,21 @@ function appBack(){/* true = 앱 안에서 처리함, false = 홈이라 나가�
    const bk=[...document.querySelectorAll("#run #sp-back,#run #actbar button,#run button")].find(b=>b.offsetParent&&/^←\s*이전/.test(b.textContent.trim()));
    if(bk)bk.click();else if(typeof HIST!=="undefined"&&HIST.length)goBack();else{const ex=document.getElementById("run-exit");ex?ex.click():show(LAST_TAB||"s-home")}
    return true}
-  if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.open>=0){if(LIBV.pg===1){LIBV.pg=0}else{LIBV.open=-1}renderLib();window.scrollTo(0,0);return true}
+  if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.open>=0&&LIBV.pg===1){LIBV.pg=0;renderLib();window.scrollTo(0,0);return true}
+  /* 그 밖의 모든 화면: 지나온 화면으로 한 단계씩 */
+  while(NAV.length){const p=NAV.pop();if(!p||p.id==="s-run")continue;
+    if(p.id===on.id&&!(p.lib&&on.id==="s-lib"))continue;
+    if(p.lib&&on.id==="s-lib"&&p.lib.open===LIBV.open&&(p.lib.open>=0||p.lib.cat===LIBV.cat))continue;
+    if(p.lib){LIBV.open=p.lib.open;LIBV.cat=p.lib.cat;LIBV._lo=p.lib.open;LIBV.pg=p.lib.pg}
+    NAVBACK=true;show(p.id);if(p.id==="s-lib")renderLib();window.scrollTo(0,0);return true}
+  if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.open>=0){LIBV.open=-1;renderLib();window.scrollTo(0,0);return true}
   if(on&&on.id==="s-lib"&&typeof LIBV!=="undefined"&&LIBV.cat){LIBV.cat="";renderLib();window.scrollTo(0,0);return true}
-  if(on&&on.id!=="s-home"&&S&&S.onboarded){show(TABS.includes(on.id)?"s-home":(LAST_TAB||"s-home"));return true}
+  if(on&&on.id!=="s-home"&&S&&S.onboarded){NAVBACK=true;show("s-home");return true}
   return false}
 (function(){let warn=0;
  const atHome=()=>{warn=Date.now();cheer("<b>한 번 더 누르면 앱이 꺼져요</b>",2200)};
  if(typeof CloseWatcher==="function"){
-  let cw=null;const make=()=>{try{cw=new CloseWatcher();cw.onclose=()=>{cw=null;
+  let cw=null;const make=()=>{try{if(cw){const o=cw;cw=null;try{o.onclose=null;o.destroy()}catch(e){}}const me=new CloseWatcher();cw=me;me.onclose=()=>{if(cw!==me)return;cw=null;
      let ok=false;try{ok=appBack()}catch(e){}
      if(ok){make();return}
      if(Date.now()-warn>2500){atHome();setTimeout(()=>{if(!cw)make()},2500)}}}catch(e){}};
