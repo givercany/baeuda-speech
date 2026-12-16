@@ -40,5 +40,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
+      - name: 업로드 반영 대기 (GitHub 일시 오류 대응)
+        run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v4
