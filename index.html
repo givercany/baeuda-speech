@@ -340,7 +340,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 #s-run #run .mbox .mbox-t,#s-run #run .mbox .mbox-t b,#s-run #run .mbox .mbox-t li,#s-run #run .mbox .mbox-t p{color:#3A2A22!important}
 #s-run #run .mbox .mbox-t b.mhn{color:#B85C38!important}
 .mex{margin-top:12px!important;font-size:17px!important;line-height:1.7!important}.pz{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:10px;background:#F6E3D6;color:#B85C38;font-size:13px;font-weight:700}
-.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}.rsec.jmp{cursor:pointer;padding:4px 6px}#lib-q{padding-right:8px!important}#lib-q::placeholder{font-size:12.5px;letter-spacing:-.4px}.mbox.orbbox{display:flex!important;align-items:center;justify-content:center;height:200px!important;border:0!important;background:none!important;padding:0!important;margin:14px 0 2px}.mbox.orbbox .orb,.mbox.orbbox .mpic{margin-left:auto;margin-right:auto}.mbox .mbox-t.gd{font-size:18px;line-height:1.8}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
+.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}.mbox .mbox-t.gd{font-size:16px!important;line-height:1.6}#s-run #run .mbox .mhl li{font-size:15px}.fit1{white-space:nowrap!important;overflow:hidden}.rsec.jmp{cursor:pointer;padding:4px 6px}#lib-q{padding-right:8px!important}#lib-q::placeholder{font-size:12.5px;letter-spacing:-.4px}.mbox.orbbox{display:flex!important;align-items:center;justify-content:center;height:200px!important;border:0!important;background:none!important;padding:0!important;margin:14px 0 2px}.mbox.orbbox .orb,.mbox.orbbox .mpic{margin-left:auto;margin-right:auto}.mbox .mbox-t.gd{font-size:18px;line-height:1.8}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
 .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -2350,11 +2350,15 @@ Object.assign(LIB_P,{
  "영상에서 내 긴장이 생각보다 덜 보이면 성공이에요.","긴장을 숨기려고 표정을 굳히는 거예요."]
 });
 
-function libBoxes(t){if(/^SAY:/.test(t))return `<p class="big" data-lab="말할 문장 · 3번">“${esc(t.slice(4))}”</p>`;
+function libGoal(c){const a=String(c).split("\n"),t=a[0].split(/(?<=[.?!])\s/)[0];let m;
+  if(/^이렇게 말할 수 있으면/.test(t))return "아래 순서대로 끝까지 말하기";if(/^마지막 단계까지/.test(t))return "마지막 단계까지 끝까지 하기";
+  if(m=/^(.*)할 수 있으면 성공이에요\.?$/.exec(t))return m[1]+"하기";if(m=/^(.*[가-힣])하면 성공이에요\.?$/.exec(t))return m[1]+"하기";
+  return t.replace(/\s*성공이에요\.?$/,"").replace(/[.]$/,"")}
+function libBoxes(t,lab){if(/^SAY:/.test(t))return `<p class="big" data-lab="말할 문장 · 3번">“${esc(t.slice(4))}”</p>`;
   const em=/^([\s\S]*?)\s*예\)\s*([\s\S]+)$/.exec(t);if(em){const ex=em[2].trim().replace(/[.]$/,""),q=/^["“]([^"”]+)["”]$/.exec(ex);
-    return (em[1].trim()?libBoxes(em[1].trim()):"")+(q?`<p class="big sayq mex" data-lab="예시 · 말할 문장">“${esc(q[1])}”</p>`:`<div class="mbox ex2" style="margin-top:12px"><span class="tag">예시</span><div class="mbox-t">${esc(ex)}</div></div>`)}
+    return (em[1].trim()?libBoxes(em[1].trim(),lab):"")+(q?`<p class="big sayq mex" data-lab="예시 · 말할 문장">“${esc(q[1])}”</p>`:`<div class="mbox ex2" style="margin-top:12px"><span class="tag">예시</span><div class="mbox-t">${esc(ex)}</div></div>`)}
   const p=t.split(/(?<=[.?!])\s+/).map(s=>s.trim()).filter(Boolean);
-  return `<span class="tag lbl">할 일</span>`+p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:10px 12px;font-size:15px;font-weight:${n===p.length-1?700:500};text-align:center;line-height:1.6">${esc(s)}</div>`).join("")}
+  return `<span class="tag lbl">${lab||"할 일"}</span>`+p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:10px 12px;font-size:15px;font-weight:${n===p.length-1?700:500};text-align:center;line-height:1.6">${esc(s)}</div>`).join("")}
 function libFlow(i){const w=(LIB_W[i]||"").split("\n")[0];if(!/^▶/.test(w))return "";const p=w.replace(/^▶\s*/,"").split(/\s*→\s*/);
   return `<div style="margin-top:10px">${p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:8px 12px;font-size:14px;font-weight:${n===p.length-1?700:500};text-align:center">${esc(s)}</div>`).join("")}</div>`}
 /* 도서관 1쪽: 왜 그럴까요? → 흐름 → 쉽게 말하면 → 근거 카드 → 안 돼요/돼요 */
@@ -2412,9 +2416,15 @@ function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat
   STG=null;const lfmt=r=>{r=Math.ceil(r);if(r<60)return `${r}초`;const m=Math.floor(r/60),q=r%60;return q?`${m}분 ${q}초`:`${m}분`},setLeft=r=>{const now=performance.now();if(LSH&&r>0){const fl=LSH.v-Math.min(2,(now-LSH.t)/1000);if(r<fl)r=fl}LSH={v:r,t:now};const e=$("run-left"),t=r>0?`남은 시간 약 ${lfmt(r)}`:"";if(e&&e.textContent!==t)e.textContent=t};let LSH=null;
   /* 녹음·촬영은 마지막 말하기 단계 한 곳에만 (말하는 단계가 없으면 마지막 단계) */
   const SAYRE=/말해|말하|소리 내어|읽어|녹음|외쳐|SAY:/,RECI=(()=>{for(let j=N-1;j>=0;j--)if(SAYRE.test(P[1][j]))return j;return N-1})();
+  const start=()=>{stopTimers();const tot=P[1].reduce((a,z)=>a+(secOf(z)||30),0)+20;setLeft(tot);
+    view(`${dots(-1)}<span class="tag">도서관 연습</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(libGoal(P[2]))}</h2>
+     <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${Math.max(1,Math.round(tot/60))}분</b></div></div>
+     <div class="mbox"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(x[2])}</div></div>
+     <div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t"><ul class="mhl">${P[1].filter(z=>!/^🪜/.test(z)).map(z=>`<li>${esc(cut(z.replace(/^\(\d+(분|초)\)\s*/,""))[0])}</li>`).join("")}</ul></div></div>
+     <button class="btn" id="lr-go">시작</button>`);$("lr-go").onclick=()=>step(0)};
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
     {const tail=P[1].slice(k+1).reduce((a,z)=>a+(secOf(z)||30),0)+20,cur=sec||30,t0=performance.now();setLeft(cur+tail);timers.push(setInterval(()=>setLeft(Math.max(0,cur-(performance.now()-t0)/1000)+tail),500))}
-    const last=k===N-1,recHere=k===RECI,[ti,rest]=cut(txt);view(`${dots(k)}<h2>${esc(ti)}</h2>${sec&&!recHere?`<p class="sub">${sec>=60?Math.round(sec/60)+"분":sec+"초"} 동안 해요</p>`:""}${rest?`<div class="card" style="margin-top:12px">${/^🪜/.test(rest)?lvCard(rest):libBoxes(rest)}</div>`:""}${sec&&!recHere?`<div class="timer" id="lr-t">${sec}</div>`:""}${recHere?`<div id="lr-r" style="margin-top:12px"></div>`:""}<button class="btn" id="lr-next">다음</button>`);
+    const last=k===N-1,recHere=k===RECI,[ti,rest]=cut(txt);view(`${dots(k)}<h2>${esc(ti)}</h2>${sec&&!recHere?`<p class="sub">${sec>=60?Math.round(sec/60)+"분":sec+"초"} 동안 해요</p>`:""}${rest?`<div class="card" style="margin-top:12px">${/^🪜/.test(rest)?lvCard(rest):libBoxes(rest,/^(차례대로 따라 해요|이 문장을 소리 내어 말해요)$/.test(ti)?"할 일":"💡 이유")}</div>`:""}${sec&&!recHere?`<div class="timer" id="lr-t">${sec}</div>`:""}${recHere?`<div id="lr-r" style="margin-top:12px"></div>`:""}<button class="btn" id="lr-next">다음</button>`);
     /* 마지막 단계: 연습실과 같은 녹음·촬영 */
     if(recHere)recBlock($("lr-r"),{max:Math.max(30,Math.min(120,sec||60)),label:"말하기",onDone:()=>{stopTimers();step(k+1)}});
     if(sec&&!recHere){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0)el.textContent="✓"},250))}
@@ -2430,7 +2440,7 @@ function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat
      ${sim<0?"":`<div class="card" style="margin-top:12px"><span class="small">👉 이어서 해 보면 좋은 질문</span><p style="margin-top:6px;font-weight:700;font-size:15px;line-height:1.5">${esc(LIB[sim][1])}</p><button class="opt" id="lr-sim" data-j="${sim}" style="margin-top:10px">이어서 해 보기 →</button></div>`}<button class="opt" id="lr-again" style="margin-top:12px">같은 연습 다시 하기</button>`})+`<button class="btn" id="lr-lib">끝내기</button>`);
     $("lr-again").onclick=()=>libRun(i);$("lr-lib").onclick=()=>{show("s-lib");renderLib()};
     const m=$("lr-sim");m&&(m.onclick=()=>{const j=+m.dataset.j;S.libRead=S.libRead||[];if(!S.libRead.includes(j))S.libRead.push(j);save();LIBV.cat="";LIBV.open=j;LIBV.pg=0;LIBV.more=0;LIBV.why=0;show("s-lib");renderLib();window.scrollTo(0,0)})};
-  step(0)}
+  start()}
 Object.assign(LIB_P,{
 12:["대화는 상대가 바로 반응해 주고, 내가 할 말이 한 문장씩만 필요해요. 발표는 반응 없이 혼자 길게 이어 가야 하고, 여러 시선이 한꺼번에 와서 뇌가 '평가받는 자리'로 읽어요. 그래서 같은 사람인데도 말이 막혀요. 발표를 대화처럼 바꾸면 뇌가 덜 긴장한다고 알려져 있어요.",
  ["(1분) 발표 주제로 청중에게 던질 질문 하나를 정해요. 예) \"여러분, 오늘 아침 몇 시에 일어나셨어요?\"","(1분) 그 질문을 첫 문장으로 소리 내어 3번 말해요.","(1분) 청중 중 한 사람의 얼굴을 떠올리고, 그 사람에게 말하듯 다음 문장을 말해요.","(1분) 문장이 끝날 때마다 다른 한 사람에게 시선을 옮기며 3문장을 말해요.","(1분) 처음부터 끝까지 이어서 말하고 녹음해 들어요."],
@@ -3869,7 +3879,7 @@ function titleLab(t){t=String(t||"").replace(/\s+/g," ").trim();
   if(/괜찮아요|아쉬|아직이에요/.test(t))return "";
   if(/맞혔|했어요!|해냈|됐어요|잘했|완료|성공|👏|🎉|마쳤어요|끝났어요|좋아요!|붙었어요|올라갔어요|늘었어요|줄었어요/.test(t))return "🎉 잘했어요";
   if(/[?？]$|골라요|골라 봐요|고르세요|골라 주세요/.test(t))return "🤔 골라요";
-  if(/(하기|말하기|되기|만들기|찾기|풀기|익히기|넘기기)$/.test(t))return "🎯 오늘의 목표";
+  if(/(하기|말하기|되기|만들기|찾기|풀기|익히기|넘기기)$/.test(t))return "🎯 목표";
   if(/들어요|들어 봐요|들어 보세요/.test(t))return "👂 들어요";
   if(/녹음해|녹음을 /.test(t))return "🎤 녹음해요";
   if(/소리 내어|말해요|말해 봐요|외쳐요|불러요|대답해요|인사해요|전해요|물어봐요|답해요/.test(t))return "🗣 말해요";
@@ -3941,13 +3951,14 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
    else if(kh)kh.remove();
    const h=[...run.children].find(n=>(n.tagName==="H2"||n.tagName==="H1")&&n.id!=="kl-h")||run.querySelector(":scope>div.center>h1,:scope>div.center>h2,:scope>div:not(.card):not(#actbar)>h2:first-child"),end=!!run.querySelector(".btn.again,#lr-again");
    run.querySelectorAll(".tb").forEach(n=>{if(n!==h&&n.id!=="kl-h")n.classList.remove("tb","nolab")});
-   if(h){h.classList.add("tb");h.classList.toggle("nolab",end);const tt=h.textContent.trim(),tl=titleLab(tt);h.classList.toggle("nolab",end||!tl);if(tl)h.dataset.tl=tl;else delete h.dataset.tl}if(kh&&kl)kh.classList.toggle("solo",!h)}
+   if(h){h.classList.add("tb");h.classList.toggle("nolab",end);const tt=h.textContent.trim(),tl=h.dataset.ftl||titleLab(tt);h.classList.toggle("nolab",end||!tl);if(tl)h.dataset.tl=tl;else delete h.dataset.tl}if(kh&&kl)kh.classList.toggle("solo",!h)}
   if(bar!==run.lastElementChild)run.appendChild(bar);
   run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16+(RSTAT_ON()?52:0):0)+"px";
   RSTAT_SYNC(bar);
   if(!tidyObs)tidyObs=new MutationObserver(ms=>{tidyRun();try{guideTo(ms)}catch(_){}});
   try{markSay(run)}catch(_){}
   try{boxify(run)}catch(_){}
+  try{fit1(run)}catch(_){}
   tidyObs.observe(run,{childList:true,subtree:true})}
 /* 길 안내: 다음에 할 일로 눈과 화면을 데려가요 (서원 지시) */
 const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(_){return false}};
@@ -3960,6 +3971,7 @@ function guideTo(ms){const run=$("run");if(!run||!$("s-run").classList.contains(
 function hiSay(h){h=String(h||"");return h.replace(/[“"]([^“”"<]{2,}?)[”"]/g,(m,t,o)=>/\(\s*$/.test(h.slice(0,o))||/^\s*\)/.test(h.slice(o+m.length))?m:`<span class="sayin">🗣 “${t}”</span>`)}
 /* 입으로 말할 문장은 늘 같은 테두리 상자 · 안내 글은 상자 밖 */
 /* 모든 연습 화면 통일: 따라 할 글은 '할 일' 칸, 순서 목록은 '이렇게 해요' 칸, 이름표는 가운데 */
+function fit1(run){run.querySelectorAll(".mbox-t.gd,.mhl li,h2.tb[data-ftl],h1.tb").forEach(e=>{e.style.fontSize="";e.classList.add("fit1");let fs=parseFloat(getComputedStyle(e).fontSize);const min=fs*.8;while(e.scrollWidth>e.clientWidth+1&&fs>min){fs-=.5;e.style.fontSize=fs+"px"}if(e.scrollWidth>e.clientWidth+1){e.style.fontSize="";e.classList.remove("fit1")}})}
 function boxify(run){if(run.querySelector(".celeb")||run.querySelector("#d-home"))return;
   const mk=(lab,inner)=>{const d=document.createElement("div");d.className="mbox";d.innerHTML=`<span class="tag">${lab}</span><div class="mbox-t"></div>`;return d};
   run.querySelectorAll("p.big").forEach(p=>{if(p.classList.contains("sayq")||p.dataset.lab||p.closest(".mbox,.endmore,.keyline,.ex,.sayq,label,button")||p.querySelector("input,textarea,button,audio,video,svg,.sayq"))return;
@@ -3968,7 +3980,7 @@ function boxify(run){if(run.querySelector(".celeb")||run.querySelector("#d-home"
     const raw=p.textContent.replace(/\s+/g," ").trim();if(!p.querySelector("br,b,span,ul")&&(run.querySelector(".rb-go,.rb-t")||/(습니다|입니다|합니다|됩니다|드립니다|니까\?|하세요|주세요)[.!?]?[”"]?$/.test(raw))){p.textContent="“"+raw.replace(/^[“"]+|[”"]+$/g,"")+"”";p.classList.add("sayq","mex");p.dataset.lab="말할 문장";return}
     const d=mk("할 일");p.parentNode.insertBefore(d,p);const box=d.querySelector(".mbox-t");while(p.firstChild)box.appendChild(p.firstChild);p.remove()});
   run.querySelectorAll(".todo").forEach(td=>{if(td.closest(".mbox"))return;const items=[...td.querySelectorAll("p")].map(x=>{const c=x.cloneNode(true);c.querySelectorAll("b").forEach((b,i)=>{if(i===0&&/^\d+\.?$/.test(b.textContent.trim()))b.remove()});return c.innerHTML.trim()}).filter(Boolean);if(!items.length)return;
-    const d=mk("이렇게 해요");d.querySelector(".mbox-t").innerHTML=`<ul class="mhl">${items.map(x=>`<li>${x}</li>`).join("")}</ul>`;td.parentNode.replaceChild(d,td)})}
+    const d=mk("👣 순서");d.querySelector(".mbox-t").innerHTML=`<ul class="mhl">${items.map(x=>`<li>${x}</li>`).join("")}</ul>`;td.parentNode.replaceChild(d,td)})}
 function markSay(run){const Q=/^[“"][^“”"]{2,}[”"]$/;
   run.querySelectorAll("p,b,div,span,h3").forEach(n=>{if(n.classList.contains("sayq")||[...n.children].some(c=>c.tagName!=="BR")||n.closest("button,.opt,.chip,.subchip,details,.why,#actbar,.keyline,.sayq,.no-say,textarea,[data-nosay]"))return;
     const t=(n.textContent||"").trim();if(!Q.test(t))return;
@@ -4105,12 +4117,12 @@ function mindSteps(st,next){
   $("sg-go").onclick=()=>{stopTimers();aff()}}
 function speechSteps(st,next){
   const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G","H"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
-  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="sub" style="margin-top:10px;font-size:13px;line-height:1.6"><b>예)</b><br>${LN(m.example)}</p>`:""}</div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<div class="mbox" style="margin-top:10px"><span class="tag">예시</span><div class="mbox-t" style="font-weight:500;font-size:14.5px">${LN(m.example)}</div></div>`:""}</div>`;
   function first(){stage("말 · 1/4 원리",tm.s[0]);firstStep({m,sec:tm.p,onNext:how})}
   function how(){stage("말 · 2/4 방법",tm.s[1]);
    timed({title:"말하는 방법을 읽어요",sec:tm.m,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">${exSay(m.example)}</p>`,onNext:practice,back:first})}
   function practice(){stage("말 · 3/4 녹음 없이 연습",tm.s[2]);
-   timed({title:"소리 내어 2번 말해요",sec:tm.pr,btn:"다음",body:`<p>녹음 없이 편하게 두 번.<br>막히면 “잠시만요” 하고 다시.</p>`,extra:todayLine,onNext:rec,back:how})}
+   timed({title:"소리 내어 2번 말해요",sec:tm.pr,btn:"다음",body:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">녹음 없이 편하게 두 번 말해요.<br>막히면 “잠시만요” 하고 다시 해요.</div></div>`,extra:todayLine,onNext:rec,back:how})}
   function rec(){stage("말 · 4/4 녹음",tm.s[3]);
    view(`<h2>소리 내어 말하고 녹음해요</h2>${todayLine}${m.intro?`<p class="small" style="margin-top:6px">이 녹음은 Day 1 출발점 녹음과 나란히 비교하는 기록이에요.</p>`:""}<div id="sp-rec"></div>`);
    if(m.video)return videoBlock($("sp-rec"),{max:m.max||60,checks:(m.vq||[]).concat(m.checks),back:practice,onDone:()=>next()});
@@ -4160,7 +4172,7 @@ function speechStepsB(st,next){
   function how(){stage("말 · 2/5 방법",62);
     timed({title:"말하는 방법을 읽어요",sec:20,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">${exSay(m.example)}</p>`,onNext:practice,back:first})}
   function practice(){stage("말 · 3/5 녹음 없이 연습",72);
-    timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<p>방법대로 두 번.<br>틀려도 괜찮아요.</p>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:record,back:how})}
+    timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">방법대로 두 번 말해요.<br>틀려도 괜찮아요.</div></div>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:record,back:how})}
   function record(){stage("말 · 4/5 녹음",82);
     view(`<span class="tag">오늘의 녹음</span><h2 style="margin-top:12px">${esc(m.success)}</h2>${lineCard()}<div id="b-rec"></div>`);
     recBlock($("b-rec"),{max:m.max||20,label:"녹음",expect:m.line,back:practice,onDone:async r=>{rec=r;st.rec=r;
@@ -4988,12 +5000,12 @@ function guide(st,next){
    :C?[["몸","1분","호흡 2번 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","3분",m.game==="sim"?"실전 시뮬레이션: 발표 + 청중 질문 4개":m.game?"PREP 게임: 같은 이야기를 60초 → 30초 → 10초로 줄여 말하기":`${m.title}: 원리 → 방법 → 연습 → 녹음`]]
    :[["몸","2분","호흡 3번 → 기지개 → 어깨 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","2분",m.game?"첫 문장 챌린지: 말하고, 팁 하나 보고, 다시 도전":`${m.title}: 원리 → 방법 → 연습 → 녹음`]];
   const GG={intro:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",ask:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",meet:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",stairs:"작은 소리부터 큰 소리까지 골라 쓰는 법을 익혀요.",prep:"결론부터 말하고 짧게 줄이는 법을 익혀요.",sim:"실제 상황처럼 말하고 질문에 답해 봐요.",metoo:"상대와 닮은 점을 찾아 대화를 이어 가는 법을 익혀요."};
-  const GA={1:"쉬운 주제로 끝까지 말해 본 경험이 하나 생겨요.",2:"이름 뒤에 1초 쉬어서 상대가 내 이름을 듣게 돼요.",4:"단어 3개만으로 자기소개를 이어 가는 법을 익혀요.",5:"부탁을 한 문장으로 분명하게 말하는 법을 익혀요.",7:"말이 막혀도 멈췄다가 다시 이어 가는 법을 익혀요.",8:"짧고 분명하게 거절하는 법을 익혀요.",10:"가장 강한 의견 하나를 첫 문장에 넣는 법을 익혀요.",11:"‘지금 어디쯤인지’부터 말하는 보고 순서를 익혀요.",13:"갑작스러운 질문에 아는 것부터 답하는 법을 익혀요.",14:"14일 동안 달라진 내 말하기를 귀로 확인해요."};
+  const GA={1:"끝까지 말해 본 경험이 하나 생겨요.",2:"이름 뒤에 1초 쉬어서 상대가 내 이름을 듣게 돼요.",4:"단어 3개만으로 자기소개를 이어 가는 법을 익혀요.",5:"부탁을 한 문장으로 분명하게 말하는 법을 익혀요.",7:"말이 막혀도 멈췄다가 다시 이어 가는 법을 익혀요.",8:"짧고 분명하게 거절하는 법을 익혀요.",10:"가장 강한 의견 하나를 첫 문장에 넣는 법을 익혀요.",11:"‘지금 어디쯤인지’부터 말하는 보고 순서를 익혀요.",13:"갑작스러운 질문에 아는 것부터 답하는 법을 익혀요.",14:"14일 동안 달라진 내 말하기를 귀로 확인해요."};
   const gain=mini?"짧게라도 오늘 연습을 이어 가요.":(T()==="A"?GA[st.day]:(GAINX[T()]||{})[st.day])||GG[m.game]||`오늘은 ‘${esc(m.title.replace(/^(게임 · |복습: |종합: )/,""))}’ 연습을 해요.`;
   stage("오늘의 길잡이",4);
   view(`<span class="tag">${mini?"1분 루틴":"Day "+st.day+" / 14"}</span><h1 style="margin-top:12px">${mini?"짧게라도 끝까지 하기":esc(m.success)}</h1>
-   <div class="mbox"><span class="tag">예상 시간</span><div class="mbox-t gd">${mini?"<b>오늘 총 1분</b><br>🫁 호흡 → 🗣 한 문장":`<b>오늘 총 ${st.len>=20?20:st.len>=10?10:5}분</b><br>${C?"🫁 몸 1분 → 🧠 마음 1분 → 🗣 말 3분":"🫁 몸 2분 → 🧠 마음 1분 → 🗣 말 2분"}`}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</div></div>
-   <div class="mbox"><span class="tag">오늘 얻는 것</span><div class="mbox-t gd">${gain}</div></div>
+   <div class="mbox"><span class="tag">⏱ 시간</span><div class="mbox-t gd">${mini?"<b>1분</b> · 🫁 호흡 → 🗣 한 문장":`<b>${st.len>=20?20:st.len>=10?10:5}분</b> · ${C?"🫁 몸 1 → 🧠 마음 1 → 🗣 말 3":"🫁 몸 2 → 🧠 마음 1 → 🗣 말 2"}${st.len>=10?" → 더 하기 "+(st.len>=20?15:5):""}`}</div></div>
+   <div class="mbox"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${gain}</div></div>
    <button class="btn" id="gd-go">시작</button>`);
   $("gd-go").onclick=next}
 
@@ -5276,7 +5288,7 @@ function openPack(id){const p=PACKS[id],ps=packState(id),next=p.days.findIndex((
 function runPack(id,i){
   const p=PACKS[id],m=p.days[i];stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["몸",0,25],["말",25,100]],total:200};Object.assign(PH,{몸:1,말:4});
   const tag=`${p.title} · ${i+1}일차`;
-  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula)}</p><p class="sub" style="margin-top:10px;font-size:13px;line-height:1.6"><b>예)</b><br>${LN(m.example)}</p></div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula)}</p><div class="mbox" style="margin-top:10px"><span class="tag">예시</span><div class="mbox-t" style="font-weight:500;font-size:14.5px">${LN(m.example)}</div></div></div>`;
   stage("몸 · 1/1 몸 풀기",2);
   motion({title:"숨 길게 내쉬기",desc:"원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,evi:BREATH_EVI,onNext:why});
   function why(){stage("말 · 1/4 원리",30);
@@ -5284,7 +5296,7 @@ function runPack(id,i){
   function how(){stage("말 · 2/4 방법",45);
     timed({title:"말하는 방법을 읽어요",sec:20,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${esc(m.method)}</div></div>`,extra:todayLine,onNext:practice,back:why})}
   function practice(){stage("말 · 3/4 녹음 없이 연습",60);
-    timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<p>녹음 없이 편하게 두 번.<br>내 이야기로 ○○을 채워요.</p>`,extra:todayLine,onNext:rec,back:how})}
+    timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">녹음 없이 편하게 두 번 말해요.<br>내 이야기로 ○○을 채워요.</div></div>`,extra:todayLine,onNext:rec,back:how})}
   function rec(){stage("말 · 4/4 녹음",78);
     view(`<h2>소리 내어 말하고 녹음해요</h2>${todayLine}<div id="pk-rec"></div>`);
     recBlock($("pk-rec"),{max:m.max||40,back:practice,onDone:done})}
@@ -6168,8 +6180,8 @@ function specSecs(sp){return Math.max(sp.min*60,sp.steps.reduce((a,x)=>a+(x.sec|
 function flowAfter(k){const c=window.CUR_COURSE;if(!c)return 0;const i=c.steps.findIndex(x=>x.p===k);if(i<0)return 0;return c.steps.slice(i+1).reduce((a,x)=>{const q=SPECS.find(y=>y.k===x.p);return a+(q?specSecs(q):60)},0)}
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow=!!(sp.flow&&CHAIN);if(!inFlow)SHOWN=null;STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:specSecs(sp),after:inFlow?flowAfter(sp.k):0};const vals=[];
   stage(sp.name,5);
-  view(`<span class="tag">${esc(sp.name)} · 약 ${sp.min}분</span><h2 style="margin-top:12px">${esc(sp.title)}</h2>
-   <div class="mbox g-guide" style="margin-top:12px"><span class="tag">오늘 얻는 것</span><div class="mbox-t">${sp.lead}</div></div>${sp.how?`<div class="mbox"><span class="tag">이렇게 해요</span><div class="mbox-t"><ul class="mhl">${sp.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div></div>`:""}${sp.caution?`<p class="small" style="margin-top:10px;text-align:left;color:var(--sub)">⚠️ 이것만 조심해요 · ${sp.caution.map(esc).join(" · ")}</p>`:""}${exBox(sp.ex,"예시")}<button class="btn" id="sx-go">시작</button>`);
+  view(`<span class="tag">${esc(sp.name)}</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(sp.title)}</h2>
+   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${sp.min}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t">${sp.lead}</div></div>${sp.how?`<div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t"><ul class="mhl">${sp.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div></div>`:""}${sp.caution?`<p class="small" style="margin-top:10px;text-align:left;color:var(--sub)">⚠️ 이것만 조심해요 · ${sp.caution.map(esc).join(" · ")}</p>`:""}${exBox(sp.ex,"예시")}<button class="btn" id="sx-go">시작</button>`);
   $("sx-go").onclick=()=>step(0);
   const fill=x=>String(x||"").replace(/\{(\d+)\}/g,(m,d)=>esc(vals[d]||"…"));
   if(sp.flow&&CHAIN)step(0);
@@ -7126,7 +7138,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="23.0";
+const APP_V="23.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
