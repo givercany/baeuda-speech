@@ -2397,9 +2397,11 @@ function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat
   const secOf=s=>{const m=/^\((\d+)(분|초)\)/.exec(s);return m?(+m[1])*(m[2]==="분"?60:1):0};
   /* 남은 시간: 지금 단계의 남은 초 + 뒤 단계들(시간 없는 단계는 30초) + 확인 20초 */
   STG=null;const lfmt=r=>{r=Math.ceil(r);if(r<60)return `${r}초`;const m=Math.floor(r/60),q=r%60;return q?`${m}분 ${q}초`:`${m}분`},setLeft=r=>{const now=performance.now();if(LSH&&r>0){const fl=LSH.v-Math.min(2,(now-LSH.t)/1000);if(r<fl)r=fl}LSH={v:r,t:now};const e=$("run-left"),t=r>0?`남은 시간 약 ${lfmt(r)}`:"";if(e&&e.textContent!==t)e.textContent=t};let LSH=null;
+  /* 녹음·촬영은 마지막 말하기 단계 한 곳에만 (말하는 단계가 없으면 마지막 단계) */
+  const SAYRE=/말해|말하|소리 내어|읽어|녹음|외쳐|SAY:/,RECI=(()=>{for(let j=N-1;j>=0;j--)if(SAYRE.test(P[1][j]))return j;return N-1})();
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
     {const tail=P[1].slice(k+1).reduce((a,z)=>a+(secOf(z)||30),0)+20,cur=sec||30,t0=performance.now();setLeft(cur+tail);timers.push(setInterval(()=>setLeft(Math.max(0,cur-(performance.now()-t0)/1000)+tail),500))}
-    const last=k===N-1,recHere=last||window.LIB_REC==="all"||((window.LIB_REC||"say")==="say"&&/말해|말하|소리 내어|읽어|녹음|외쳐|SAY:/.test(s)),[ti,rest]=cut(txt);view(`${dots(k)}<h2>${esc(ti)}</h2>${sec&&!recHere?`<p class="sub">${sec>=60?Math.round(sec/60)+"분":sec+"초"} 동안 해요</p>`:""}${rest?`<div class="card" style="margin-top:12px">${/^🪜/.test(rest)?lvCard(rest):libBoxes(rest)}</div>`:""}${sec&&!recHere?`<div class="timer" id="lr-t">${sec}</div>`:""}${recHere?`<div id="lr-r" style="margin-top:12px"></div>`:""}<button class="btn" id="lr-next">다음</button>`);
+    const last=k===N-1,recHere=k===RECI,[ti,rest]=cut(txt);view(`${dots(k)}<h2>${esc(ti)}</h2>${sec&&!recHere?`<p class="sub">${sec>=60?Math.round(sec/60)+"분":sec+"초"} 동안 해요</p>`:""}${rest?`<div class="card" style="margin-top:12px">${/^🪜/.test(rest)?lvCard(rest):libBoxes(rest)}</div>`:""}${sec&&!recHere?`<div class="timer" id="lr-t">${sec}</div>`:""}${recHere?`<div id="lr-r" style="margin-top:12px"></div>`:""}<button class="btn" id="lr-next">다음</button>`);
     /* 마지막 단계: 연습실과 같은 녹음·촬영 */
     if(recHere)recBlock($("lr-r"),{max:Math.max(30,Math.min(120,sec||60)),label:"말하기",onDone:()=>{stopTimers();step(k+1)}});
     if(sec&&!recHere){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0)el.textContent="✓"},250))}
@@ -5797,9 +5799,8 @@ function showRx(first){const m=myScene();if(!m)return startMy();show("s-run");
     <div class="sub" style="margin-top:10px">${rx.map((s,i)=>`<div style="margin-top:16px">${i+1}. <b>${esc(stepName(s))}</b><br><span class="small">${esc(STEPD(s))}</span></div>`).join("")}</div>
     <p class="small" style="margin-top:10px">원하는 모습 · ${esc(m.want)}</p></div>
    <p class="small">이 연습으로 안 풀리면, 다음엔 ${alts.map(a=>a.n).join(" → ")} 순서로 바꿔 드려요.</p>
-   <button class="btn" id="rx-go">연습 시작</button><button class="out" id="rx-redo">상황·원인 다시 정하기</button><button class="out" id="rx-later">나중에 할게요</button>`);$("rx-redo").onclick=()=>startMy();
-  {const w=document.createElement("div");w.style.cssText="margin-top:14px";w.innerHTML=`<button class="out" id="rx-why" style="width:100%">왜 다시 정하나요?</button><div id="rx-whyc" class="card" style="display:none;margin-top:10px"><p class="small">다시 정해도 좋은 때</p><p style="margin-top:8px;line-height:1.7;font-size:14px">1. 연습해 보니 다른 게 더 힘들다고 느껴질 때<br>2. 걱정되는 상황이 바뀌었을 때<br>3. 2주쯤 지나 내가 달라졌다고 느껴질 때</p><p class="small" style="margin-top:12px">왜 도움이 될까요?</p><p style="margin-top:8px;line-height:1.7;font-size:14px">사람마다 말이 어려운 이유가 달라요. 몸이 먼저 굳는 사람, 마음이 먼저 불안한 사람, 말할 거리가 안 정리되는 사람이 있어요. 이유가 맞으면 연습이 훨씬 쉬워지고, 안 맞으면 힘만 들어요. 그래서 달라졌다고 느끼면 언제든 다시 정하는 게 좋아요. 다시 정해도 지금까지 한 연습 기록은 그대로 남아요.</p></div>`;const bx=document.querySelector("#run #rx-later");if(bx&&bx.parentNode)bx.parentNode.appendChild(w);$("rx-why").onclick=()=>{const c=$("rx-whyc");c.style.display=c.style.display==="none"?"block":"none"}}
-  $("rx-go").onclick=runRx;$("rx-later").onclick=()=>show("s-home")}
+   <button class="btn" id="rx-go">연습 시작</button>`);
+  $("rx-go").onclick=runRx}
 function runRx(){const m=myScene();if(!m)return;if(!m.when||!m.who||!m.want){show("s-run");return askDetail(m,runRx)}const sc=MY_SCENES.find(s=>s.k===m.k),c=m.order[m.rxi],C=MY_CAUSE[c];
   const st0=myRx(c,sc),i=COURSES.findIndex(x=>x.k==="my"),obj={k:"my",icon:"🎯",name:"내 상황 연습",sub:"",min:9,goal:C.goal,steps:st0[0].p==="sos"?st0:[{warm:"calm"}].concat(st0),hidden:1,preq:"x_"+c,onDone:rxDone};
   if(i>=0)COURSES[i]=obj;else COURSES.push(obj);runCourse("my")}
@@ -7052,7 +7053,7 @@ S.forEach(sp=>{sp.flow=true});const BMP={bm_catcow:["cat","cat","cat","child","r
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="21.7";
+const APP_V="21.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
