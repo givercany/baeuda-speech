@@ -62,6 +62,7 @@ body.runF #run .fb{--text:#3B2A21;--sub:#5E4A3F;--accent:#B85C38}body.runF #run 
 body.runF #run .card,body.runF #run .opt{border-color:transparent}body.runF #run .orb{border-color:#fff}
 body.runF #run>.tag,body.runF #run>.center>.tag{background:rgba(255,255,255,.22);color:#fff}
 #s-run #run .tb,#s-run #run .nowbar{background:#fff;border-radius:18px;padding:14px 14px 16px;margin-top:0;font-size:20px;font-weight:800;line-height:1.38;word-break:keep-all;box-shadow:0 5px 0 rgba(70,30,10,.28)}
+#s-run #run .tb[data-tl]::before{content:attr(data-tl)!important}
 #s-run #run .tb::before,#s-run #run .nowbar small{content:"지금 할 일";display:block;width:fit-content;margin:0 auto 8px;background:#B85C38;color:#fff;font-size:12px;font-weight:800;line-height:1.5;border-radius:999px;padding:2px 11px;opacity:1}
 #s-run #run .tb.nolab::before{display:none}#s-run #run #kl-h{display:none}#s-run #run #kl-h.solo,body.sp-B #s-run #run #kl-h{display:block}
 #s-run #run .nowbar b{font-size:20px;font-weight:800;margin-top:0;color:#2B211C}
@@ -3917,7 +3918,7 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
    else if(kh)kh.remove();
    const h=[...run.children].find(n=>(n.tagName==="H2"||n.tagName==="H1")&&n.id!=="kl-h")||run.querySelector(":scope>div.center>h1,:scope>div.center>h2,:scope>div:not(.card):not(#actbar)>h2:first-child"),end=!!run.querySelector(".btn.again,#lr-again");
    run.querySelectorAll(".tb").forEach(n=>{if(n!==h&&n.id!=="kl-h")n.classList.remove("tb","nolab")});
-   if(h){h.classList.add("tb");h.classList.toggle("nolab",end)}if(kh&&kl)kh.classList.toggle("solo",!h)}
+   if(h){h.classList.add("tb");h.classList.toggle("nolab",end);const tt=h.textContent.trim(),tl=/괜찮아요|아쉬|아직이에요/.test(tt)?"":/맞혔|했어요!|해냈|됐어요|잘했|완료|성공|👏|🎉|마쳤어요|끝났어요|좋아요!|붙었어요|올라갔어요|늘었어요|줄었어요/.test(tt)?"🎉 잘했어요":/[?？]\s*$|골라요|골라 봐요|고르세요/.test(tt)?"🤔 골라요":/(읽어요|읽어 봐요|살펴봐요|확인해요)\s*$/.test(tt)?"👀 읽어요":"👉 따라 해요";h.classList.toggle("nolab",end||!tl);if(tl)h.dataset.tl=tl;else delete h.dataset.tl}if(kh&&kl)kh.classList.toggle("solo",!h)}
   if(bar!==run.lastElementChild)run.appendChild(bar);
   run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16+(RSTAT_ON()?52:0):0)+"px";
   RSTAT_SYNC(bar);
@@ -3966,7 +3967,7 @@ function motion({title,desc,phases,reps,evi,alt,onNext}){
   let i=0,rep=0,left=0,end=0;const L0=$("run-stage").textContent;
   phases=phases.map(mtFix);title=MT_NAME[title]||title;reps=reps||1;
   /* 틀 F 동작 화면: 훈련 이름 → 지금 할 일 → 그림 → 남은 초 → 도움말 한 줄 → 세트 수 → 왜 할까요 */
-  view(`<span class="tag">${esc(title)}</span><div class="nowbar"><small>지금 할 일</small><b id="ph-t"></b></div>
+  view(`<span class="tag">${esc(title)}</span><div class="nowbar"><small>👉 따라 해요</small><b id="ph-t"></b></div>
    <div class="mbox"><div class="mpic" id="m-pic"></div><div class="orb" id="orb" style="display:none"><span id="orb-n0"></span></div></div>
    <p class="msec" id="m-sec"><b id="orb-n"></b><small>초</small></p><p class="mhl" id="ph-h"></p><p class="mcnt" id="ph-rep"></p>
    <button class="btn" id="m-skip">다음</button>
@@ -7084,7 +7085,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="22.2";
+const APP_V="22.3";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
