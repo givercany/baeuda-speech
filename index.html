@@ -291,8 +291,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
   <h1>도서관</h1>
   <p class="small" id="lib-sub">왜 그런지 알면, 고치는 길이 보여요</p>
   <div class="card" id="h-q" style="display:none"></div>
-  <input type="text" id="lib-q" placeholder="궁금한 걸 검색해 보세요" autocomplete="off">
-  <p class="small" id="lib-qex" style="margin-top:8px;text-align:left;padding-left:6px">예시) 긴장, 목소리, 발음, 발표</p>
+  <input type="text" id="lib-q" placeholder="궁금한 걸 검색해 보세요 예시) 긴장, 목소리, 발음, 발표" autocomplete="off">
   <div id="lib-body"></div>
 </section>
 
@@ -341,7 +340,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 #s-run #run .mbox .mbox-t,#s-run #run .mbox .mbox-t b,#s-run #run .mbox .mbox-t li,#s-run #run .mbox .mbox-t p{color:#3A2A22!important}
 #s-run #run .mbox .mbox-t b.mhn{color:#B85C38!important}
 .mex{margin-top:12px!important;font-size:17px!important;line-height:1.7!important}.pz{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:10px;background:#F6E3D6;color:#B85C38;font-size:13px;font-weight:700}
-.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
+.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}#lib-q{padding-right:8px!important}#lib-q::placeholder{font-size:12.5px;letter-spacing:-.4px}.mbox.orbbox{display:flex!important;align-items:center;justify-content:center;height:200px!important;border:0!important;background:none!important;padding:0!important;margin:14px 0 2px}.mbox.orbbox .orb,.mbox.orbbox .mpic{margin-left:auto;margin-right:auto}.mbox .mbox-t.gd{font-size:18px;line-height:1.8}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
 .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -4002,7 +4001,7 @@ function motion({title,desc,phases,reps,evi,alt,onNext}){
   phases=phases.map(mtFix);title=MT_NAME[title]||title;reps=reps||1;
   /* 틀 F 동작 화면: 훈련 이름 → 지금 할 일 → 그림 → 남은 초 → 도움말 한 줄 → 세트 수 → 왜 할까요 */
   view(`<span class="tag">${esc(title)}</span><div class="nowbar"><small>👉 따라 해요</small><b id="ph-t"></b></div>
-   <div class="mbox"><div class="mpic" id="m-pic"></div><div class="orb" id="orb" style="display:none"><span id="orb-n0"></span></div></div>
+   <div class="mbox orbbox"><div class="mpic" id="m-pic"></div><div class="orb" id="orb" style="display:none"><span id="orb-n0"></span></div></div>
    <p class="msec" id="m-sec"><b id="orb-n"></b><small>초</small></p><p class="mhl" id="ph-h"></p><p class="mcnt" id="ph-rep"></p>
    <button class="btn" id="m-skip">다음</button>
    ${evi?`<details class="whyd"><summary>💡 왜 할까요?</summary>${evi}</details>`:""}`);
@@ -4948,12 +4947,11 @@ function repeat3(st,next){
   R[2].tip=hasW?"색칠한 단어만 두 배 천천히, 끝 글자까지 말해요. 나머지는 그대로예요.":"가장 중요한 단어 하나를 골라요. 그 단어만 두 배 천천히, 끝 글자까지 말해요. 나머지는 그대로예요.";
   STAGE_SET={secs:[["1번",0,30],["2번",30,60],["3번",60,85],["비교",85,100]],total:240,after:(st.len>=20?600:0)};
   view(`<span class="tag">같은 문장 3번 고치기</span><h2 style="margin-top:12px">같은 문장을 3번, 하나씩 고쳐 말해요</h2>
-   <div class="card"><span class="small">오늘 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(line)}</p></div>
    ${why({t:"실력은 그냥 많이 하는 것보다 <b>한 번에 하나씩 고치며</b> 다시 할 때 늘어요. 뇌는 방금 한 것과 고친 것의 차이를 비교하면서 새 길을 단단하게 만들어요. 그래서 매번 고칠 점을 딱 하나만 드려요.",use:"발표 연습도 ‘처음부터 끝까지 3번’ 대신 ‘한 부분만 고치며 3번’.",src:"약한 곳을 골라 피드백을 받으며 반복하는 ‘의도적 연습’이 실력을 키웠어요 (Ericsson 외, 1993)."})}
    <button class="btn" id="r3-go">1번째 시작</button>`);
   stage("3번 고치기",2);$("r3-go").onclick=()=>round(0);
   function round(i){stage("3번 고치기 · "+(i+1)+"번",i*30+5);
-    view(`<div class="r3lad">${R.map((x,k)=>`<div class="${k===i?"on":k<i?"dn":""}">${k<i?"✓ ":""}${k+1}번째<br>${x.s}</div>`).join("")}</div><h2>${R[i].t}</h2><p class="big sayq" data-lab="말할 문장">${sayOf(i)}</p><div class="card r3how"><span class="tag">${R[i].lab}</span><p>${R[i].tip}</p>${R[i].ex?`<div class="exl"><b>예)</b> ${R[i].ex}</div>`:""}</div><div id="r3-rec" class="${i?"noguide":""}"></div>${i?`<button class="link" id="r3-back">← 이전 단계</button>`:""}`);
+    view(`<div class="r3lad">${R.map((x,k)=>`<div class="${k===i?"on":k<i?"dn":""}">${k<i?"✓ ":""}${k+1}번째<br>${x.s}</div>`).join("")}</div><h2>${R[i].t}</h2><p class="big sayq" data-lab="말할 문장">${sayOf(i)}</p>${i?`<div class="card r3how"><span class="tag">${R[i].lab}</span><p>${R[i].tip}</p>${R[i].ex?`<div class="exl"><b>예)</b> ${R[i].ex}</div>`:""}</div>`:""}<div id="r3-rec" class="${i?"noguide":""}"></div>${i?`<button class="link" id="r3-back">← 이전 단계</button>`:""}`);
     if(i)$("r3-back").onclick=()=>round(i-1);
     recBlock($("r3-rec"),{max:30,label:(i+1)+"번째 녹음",expect:line,onDone:r=>{recs[i]=r;i<2?round(i+1):cmp()}})}
   function cmp(){stage("3번 고치기 · 비교",92);
@@ -4983,10 +4981,13 @@ function guide(st,next){
   const steps=mini?[["몸","30초","원을 따라 4-5-6 호흡 2번"],["말","30초","“오늘 나는 ○○을 할 거야.” 소리 내어 한 문장"]]
    :C?[["몸","1분","호흡 2번 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","3분",m.game==="sim"?"실전 시뮬레이션: 발표 + 청중 질문 4개":m.game?"PREP 게임: 같은 이야기를 60초 → 30초 → 10초로 줄여 말하기":`${m.title}: 원리 → 방법 → 연습 → 녹음`]]
    :[["몸","2분","호흡 3번 → 기지개 → 어깨 → 바닥에 몸 맡기기"],["마음","1분","신호등 색과 감정 고르기 → 되고 싶은 모습 말하기 → 오늘의 목표 읽기"],["말","2분",m.game?"첫 문장 챌린지: 말하고, 팁 하나 보고, 다시 도전":`${m.title}: 원리 → 방법 → 연습 → 녹음`]];
+  const GG={intro:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",ask:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",meet:"첫 문장에 목적을 넣어 말하는 법을 익혀요.",stairs:"작은 소리부터 큰 소리까지 골라 쓰는 법을 익혀요.",prep:"결론부터 말하고 짧게 줄이는 법을 익혀요.",sim:"실제 상황처럼 말하고 질문에 답해 봐요.",metoo:"상대와 닮은 점을 찾아 대화를 이어 가는 법을 익혀요."};
+  const GA={1:"쉬운 주제로 끝까지 말해 본 경험이 하나 생겨요.",2:"이름 뒤에 1초 쉬어서 상대가 내 이름을 듣게 돼요.",4:"단어 3개만으로 자기소개를 이어 가는 법을 익혀요.",5:"부탁을 한 문장으로 분명하게 말하는 법을 익혀요.",7:"말이 막혀도 멈췄다가 다시 이어 가는 법을 익혀요.",8:"짧고 분명하게 거절하는 법을 익혀요.",10:"가장 강한 의견 하나를 첫 문장에 넣는 법을 익혀요.",11:"‘지금 어디쯤인지’부터 말하는 보고 순서를 익혀요.",13:"갑작스러운 질문에 아는 것부터 답하는 법을 익혀요.",14:"14일 동안 달라진 내 말하기를 귀로 확인해요."};
+  const gain=mini?"짧게라도 오늘 연습을 이어 가요.":(T()==="A"&&GA[st.day])||GG[m.game]||`오늘은 ‘${esc(m.title.replace(/^(게임 · |복습: |종합: )/,""))}’ 연습을 해요.`;
   stage("오늘의 길잡이",4);
   view(`<span class="tag">${mini?"1분 루틴":"Day "+st.day+" / 14"}</span><h1 style="margin-top:12px">${mini?"짧게라도 끝까지 하기":esc(m.success)}</h1>
-   <div class="card"><p class="sub">${mini?"1분 · 호흡 → 한 문장":`<b>오늘 총 5분</b><br>${C?"🫁 몸 1분 → 🧠 마음 1분 → 🗣 말 3분":"🫁 몸 2분 → 🧠 마음 1분 → 🗣 말 2분"}`}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</p></div>
-    
+   <div class="mbox"><span class="tag">예상 시간</span><div class="mbox-t gd">${mini?"<b>오늘 총 1분</b><br>🫁 호흡 → 🗣 한 문장":`<b>오늘 총 ${st.len>=20?20:st.len>=10?10:5}분</b><br>${C?"🫁 몸 1분 → 🧠 마음 1분 → 🗣 말 3분":"🫁 몸 2분 → 🧠 마음 1분 → 🗣 말 2분"}`}${st.len>=10?`<br>+ 몸 풀기 1분 · 같은 문장 3번 고치기 4분`:""}${st.len>=20?`<br>+ 맞춤 게임 5분 · 실전 시뮬레이션 5분`:""}</div></div>
+   <div class="mbox"><span class="tag">오늘 얻는 것</span><div class="mbox-t gd">${gain}</div></div>
    <button class="btn" id="gd-go">시작</button>`);
   $("gd-go").onclick=next}
 
@@ -5089,14 +5090,14 @@ function runGameF({st,onEnd,standalone,type,item}){
   const pool=SCENES.filter(x=>!type||x.type===type);
   const sc=item?{scene:esc(item.q),purpose:item.purpose,example:item.parts[0][1]}:pool[Math.floor(Math.random()*pool.length)];const g={date:today(),scene:sc.scene,tries:[]};
   view(`<span class="tag">첫 문장 챌린지</span><h2 style="margin-top:12px">${sc.scene}</h2>
-   <div class="card"><span class="small">말할 목적</span><p style="font-weight:600;margin-top:4px">${sc.purpose}</p></div>
+   <div class="mbox"><span class="tag">말할 목적</span><div class="mbox-t gd">${sc.purpose}</div></div>
    ${why({t:"듣는 사람의 뇌는 첫 문장을 듣고 ‘무슨 이야기인지’ 담을 상자를 먼저 만들어요. 첫 문장에 목적이 들어 있으면, 뒤의 말이 그 상자에 착착 들어가요. 목적이 늦게 나오면 상대는 끝까지 ‘그래서 뭐지?’ 하며 들어요. 그래서 오늘은 <b>말하고 → 팁 하나 보고 → 바로 다시</b> 해요. 방금 한 걸 곧바로 고쳐 말하면, 그 길이 몸에 더 빨리 새겨져요.",use:"전화 첫마디, 회의 첫 발언, 단톡방 첫 줄에도 “목적부터”.",src:"글의 주제를 먼저 들은 사람들이 같은 글을 훨씬 잘 이해하고 기억했어요 (Bransford·Johnson, 1972)."})}
    <button class="btn" id="g-go">도전하기</button><button class="link" id="g-other">다른 상황</button>`);
   $("g-other").onclick=()=>runGame({st,onEnd,standalone,type});
   $("g-go").onclick=()=>attempt(1);
   function attempt(n){
     if(!st)stage(n+"차 도전",n===1?25:65);
-    view(`<span class="tag">${n}차 도전</span><h2 style="margin-top:12px">${sc.scene}</h2>${n===2?`<div class="card"><span class="small">팁</span><p style="margin-top:4px">첫 문장에 목적을 넣어요: “오늘은 ○○을 ○○하겠습니다.”</p>${exBox(sc.example)}</div>`:""}<div id="g-rec"></div>`);
+    view(`<span class="tag">${n}차 도전</span><h2 style="margin-top:12px">${sc.scene}</h2>${n===2?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 말해요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p>`:""}<div id="g-rec"></div>`);
     recBlock($("g-rec"),{max:20,label:"말하기 (녹음)",onDone:r=>{g.tries[n-1]={rec:r};check(n)}})}
   function check(n){
     const t=g.tries[n-1];
@@ -5107,7 +5108,7 @@ function runGameF({st,onEnd,standalone,type,item}){
     $("c-go").onclick=()=>{t.score=(+$("c1").checked)+(+$("c2").checked);if(n===1)tip();else result()}}
   function tip(){
     if(!st)stage("팁 보기",50);
-    view(`<h2>팁 하나만 바꿔서 다시!</h2><div class="card"><p>첫 문장에 <b>목적</b>을 넣어 보세요.</p><p class="big" style="margin-top:12px">“오늘은 ○○을<br>○○하겠습니다.”</p><p class="sub" style="margin-top:10px">예) ${sc.example}</p></div><button class="btn" id="t-go">바로 다시 도전</button>`);
+    view(`<h2>팁 하나만 바꿔서 다시!</h2><div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 보세요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p><button class="btn" id="t-go">바로 다시 도전</button>`);
     $("t-go").onclick=()=>attempt(2)}
   function result(){
     if(!st)stage("결과",100);
@@ -7119,7 +7120,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="22.7";
+const APP_V="22.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
