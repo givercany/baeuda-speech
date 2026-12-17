@@ -27,7 +27,7 @@ h1{font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .lenpick button.sel{background:#fff;color:#8A3E1F;box-shadow:0 2px 6px rgba(120,70,40,.18)}
 .sayq{display:block;background:#fff;border:2.5px solid #B85C38;border-radius:16px;padding:10px 12px 12px;margin:10px 0 0!important;text-align:center!important;font-weight:800;line-height:1.5;color:#2B211C!important;word-break:keep-all}.sayq::before{content:"🗣 " attr(data-lab);display:block;width:max-content;max-width:100%;margin:0 auto 6px;background:#F6E3D6;color:#B85C38;font-size:11.5px;font-weight:800;line-height:1.5;border-radius:99px;padding:2px 10px}
 body.runF #run .card.sayhost{background:transparent;box-shadow:none;border:0;padding:0}body.runF #run .card.sayhost>p:not(.sayq),body.runF #run .card.sayhost>p:not(.sayq) b{color:#fff;text-align:center}
-.sayq mark,.exl mark{white-space:nowrap;background:#FFD9A8;border-radius:6px;padding:0 5px;color:#2B211C}.exl{margin-top:10px;background:#FBF6EF;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:#4A3A30;text-align:left}.exl>b{color:#B85C38}
+.sayin{display:inline-block;background:#fff;border:2px solid #B85C38;border-radius:10px;padding:1px 8px;margin:2px 1px;font-weight:800;color:#2B211C;line-height:1.5}.sayq mark,.exl mark{white-space:nowrap;background:#FFD9A8;border-radius:6px;padding:0 5px;color:#2B211C}.exl{margin-top:10px;background:#FBF6EF;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:#4A3A30;text-align:left}.exl>b{color:#B85C38}
 .r3lad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.r3lad div{background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:8px 4px;font-size:12px;text-align:center;line-height:1.4;word-break:keep-all}.r3lad div.on{background:#fff;color:#8F4428;font-weight:800;box-shadow:0 3px 0 #8F4428}.noguide .rb-guide{display:none}body.runF #run .card.r3how{padding:12px 14px}.r3how{margin-top:10px;text-align:left}.r3how>p{margin-top:8px;font-size:14px;line-height:1.65}
 #s-run #run>.tb.celeb::before{display:none}#s-run #run>h2.celeb{font-size:24px!important;padding:16px 12px!important}.celeb .cel-e{display:block;font-size:40px;line-height:1.2;margin-bottom:4px}.celeb small{display:block;margin-top:6px;font-size:14px;font-weight:500;color:#5E4A3F}
 body.runF #run .card .useln,.useln{margin-top:8px;font-size:15px;line-height:1.6;text-align:left!important}.useln>b{display:inline-block;min-width:52px;color:#B85C38}body:has(#run .celeb) #cheer{display:none!important}.endmore{margin-top:14px}.endmore>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:14.5px;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:14px;padding:12px}.endmore>summary::-webkit-details-marker{display:none}.endmore[open]>summary{opacity:.8}
@@ -3901,6 +3901,8 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
   if(!tidyObs)tidyObs=new MutationObserver(()=>tidyRun());
   try{markSay(run)}catch(_){}
   tidyObs.observe(run,{childList:true,subtree:true})}
+/* 안내 글 속에 섞인 말할 문장은 테두리 칩으로 구분해요 */
+function hiSay(h){h=String(h||"");return h.replace(/[“"]([^“”"<]{2,}?)[”"]/g,(m,t,o)=>/\(\s*$/.test(h.slice(0,o))||/^\s*\)/.test(h.slice(o+m.length))?m:`<span class="sayin">🗣 “${t}”</span>`)}
 /* 입으로 말할 문장은 늘 같은 테두리 상자 · 안내 글은 상자 밖 */
 function markSay(run){const Q=/^[“"][^“”"]{2,}[”"]$/;
   run.querySelectorAll("p,b,div,span,h3").forEach(n=>{if(n.classList.contains("sayq")||[...n.children].some(c=>c.tagName!=="BR")||n.closest("button,.opt,.chip,.subchip,details,.why,#actbar,.keyline,.sayq,.no-say,textarea,[data-nosay]"))return;
@@ -6031,11 +6033,16 @@ PRAC.push(
  {k:"magic",prob:"부탁이나 제안이 어려워요",name:"사건 → 행동 → 이득",how:["내가 겪은 짧은 일 하나","상대에게 바라는 행동 하나","상대가 얻는 이득으로 끝내기"],w:{t:"뇌는 설명보다 이야기에 먼저 귀를 열어요. 짧은 사건, 할 일 하나, 상대의 이득으로 끝내면 ‘해 주면 나도 좋다’는 판단이 빨라져요.",use:"업무 부탁, 가족 역할 나누기, 손님 안내.",src:"Dale Carnegie Magic Formula"},go:()=>runMagic()});
 /* 이름표 붙이기 (외운 이야기를 덩어리별 이름표로 기억) */
 function runTag(){LASTK="tag";stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["예시",0,20],["이름표 짓기",20,55],["말하기",55,100]],total:300};
-  const SAMPLE=[["안녕하세요 저는 전교회장 후보 기호 4번 서원입니다.","소개"],["저의 첫 번째 공약은 명탐정 코난이 돼서 여러분의 분실물을 찾아 드리는 겁니다. 분실물의 이름이 있는 내용은 제가 꼭 직접 가져다 드리겠습니다.","명탐정 코난"],["저의 두 번째 공약은 4월의 봄날 함께 즐기는 피구 데이입니다. 10월까지 대회를 기다리는 게 힘들다고들 하셔서, 4월에 그 열정을 즐기도록 피구 대회를 열겠습니다.","피구 대회"],["믿고 맡겨 주시면 기호 4번, 여러분을 사랑하고 학교를 위해 최선을 다하겠습니다.","마무리"]];
+  const SAMPLE_ALL={gen:[["안녕하세요 저는 전교회장 후보 기호 4번 서원입니다.","소개"],["저의 첫 번째 공약은 명탐정 코난이 돼서 여러분의 분실물을 찾아 드리는 겁니다. 분실물의 이름이 있는 내용은 제가 꼭 직접 가져다 드리겠습니다.","명탐정 코난"],["저의 두 번째 공약은 4월의 봄날 함께 즐기는 피구 데이입니다. 10월까지 대회를 기다리는 게 힘들다고들 하셔서, 4월에 그 열정을 즐기도록 피구 대회를 열겠습니다.","피구 대회"],["믿고 맡겨 주시면 기호 4번, 여러분을 사랑하고 학교를 위해 최선을 다하겠습니다.","마무리"]],
+   interview:[["안녕하세요, 지원자 서원입니다. 저는 사람의 긴장을 풀어 주는 사람입니다.","소개"],["지난 3년 동안 스피치 수업에서 200명이 넘는 수강생의 첫 발표를 도왔습니다.","200명 첫 발표"],["떨던 수강생이 마지막 날 웃으며 발표를 끝냈을 때 이 일의 힘을 알았습니다.","웃는 마지막 날"],["입사하면 고객 앞에서도 같은 힘을 보여 드리겠습니다. 감사합니다.","마무리 약속"]],
+   firstmeet:[["안녕하세요, 서원이에요. 오늘 처음 왔어요.","인사"],["제주에서 사람들 말하기를 돕는 일을 해요.","제주 말하기"],["요즘은 아침마다 바닷가를 걸어요. 여기 계신 분들은 주말에 뭐 하세요?","바닷가 산책"]],
+   talk:[["여러분, 오늘 딱 하나만 가져가세요. 숨이 먼저입니다.","숨이 먼저"],["떨릴 때 말을 고치려 하면 더 떨립니다. 숨을 길게 내쉬면 몸이 먼저 가라앉아요.","길게 내쉬기"],["실제로 한 수강생은 발표 전 숨 세 번으로 첫 문장을 끝까지 말했어요.","숨 세 번"],["오늘 발표 전에 딱 세 번만 내쉬어 보세요. 감사합니다.","오늘 세 번"]],
+   meeting:[["결론부터 말씀드리면, 일정은 금요일까지 가능합니다.","금요일 가능"],["지금 자료 정리는 80% 끝났습니다.","80%"],["남은 건 숫자 확인 하나라서, 목요일까지 받으면 됩니다.","목요일 숫자"],["확인 부탁드립니다. 감사합니다.","부탁"]]};
+  const SAMPLE=SAMPLE_ALL[CTX]||SAMPLE_ALL.gen,SNAME={gen:"전교회장 연설",interview:"면접 자기소개",firstmeet:"처음 만나는 자리 자기소개",talk:"발표 시작",meeting:"회의 보고"}[SAMPLE_ALL[CTX]?CTX:"gen"];
   stage("이름표 붙이기",5);
   view(`<span class="tag">이름표 붙이기 · 약 5분</span><h2 style="margin-top:12px">외운 이야기는 ‘이름표’로 기억해요</h2>
    <p class="sub g-guide" style="margin-top:6px">이야기를 덩어리로 나누고, 덩어리마다 그림이 떠오르는 이름표를 붙여요. 말할 때는 이름표만 떠올리면 돼요.</p>
-   ${exBox(SAMPLE.map(s=>`<span class="tag">${esc(s[1])}</span> ${esc(s[0])}`).join("<br><br>"),"예시 · 전교회장 연설")}
+   ${exBox(SAMPLE.map(s=>`<span class="tag">${esc(s[1])}</span> ${esc(s[0])}`).join("<br><br>"),"예) "+SNAME)}
    <button class="btn" id="tg-go">연습하기</button>`);
   $("tg-go").onclick=input;
   function group(a,n){const o=[];let i=0;for(let g=0;g<n;g++){const sz=Math.ceil((a.length-i)/(n-g));o.push(a.slice(i,i+sz).join(" "));i+=sz}return o}
@@ -6084,12 +6091,12 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");STAGE_SET={s
     const nx=()=>{if(s.cheer)cheer(s.cheer,2600);step(i+1)};
     if(s.k==="card"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.ex?exBox(s.ex,s.exh||"예)"):""}<button class="btn" id="sx-n">다음</button>`);$("sx-n").onclick=nx}
     else if(s.k==="motion"){motion({title:s.t,desc:s.p,reps:s.reps||1,phases:s.ph,evi:s.w?why(s.w):undefined,onNext:nx})}
-    else if(s.k==="timed"){timed({title:s.t,sec:s.sec,btn:"다음",body:`<p class="big">${s.b}</p>`,onNext:nx})}
+    else if(s.k==="timed"){timed({title:s.t,sec:s.sec,btn:"다음",body:`<p class="big">${hiSay(s.b)}</p>`,onNext:nx})}
     else if(s.k==="write"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.f.map((f,n)=>`<div class="card" style="margin-top:10px"><p class="small">${esc(f[0])}</p><input type="text" id="sx-f${n}" maxlength="60" placeholder="${esc(f[1])}" autocomplete="off" style="margin-top:6px"></div>`).join("")}<p class="small" id="sx-m" style="margin-top:6px;color:var(--accent)"></p><button class="btn" id="sx-n">다음</button>`);
       $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="빈칸을 모두 채워 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
     else if(s.k==="pick"){view(`<h2>${s.t}</h2><p class="sub g-guide" style="margin-top:6px">${s.p}</p>${s.o.map((o,n)=>`<button class="btn ghost" data-n="${n}" style="margin-top:8px">${esc(o.n)}</button>`).join("")}`);
       document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const o=s.o[+b.dataset.n];motion({title:o.t,desc:o.p,reps:o.reps||2,phases:o.ph,evi:o.w?why(o.w):undefined,onNext:nx})})}
-    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?exBox(fill(s.say),"이렇게 말해요",1):""}<div id="sx-r"></div>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
+    else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?`<p class="big sayq" data-lab="말할 문장">“${String(fill(s.say)).replace(/^[“"]+|[”"]+$/g,"")}”</p>`:""}<div id="sx-r"></div>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
 }}
   function end(){stage(sp.name+" · 돌아보기",100);S.games.push({kind:sp.k,date:today()});save();
     view(`<h2>${sp.done}</h2>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}${keyCard(sp.key)}<p class="more-cheer">${moreCheer()}</p><button class="btn again" id="sx-a">한 번 더</button><button class="out" id="sx-o">${BL()}</button>`);
@@ -7016,7 +7023,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["rel",q[0],q[1],q[2],q[3],""]);LIB_D[i]=q[4].split("\n")[0].replace("▶ ","");LIB_W[i]=q[4];LIB_P[i]=[q[2],q[5],q[6],q[7]];LIB_EX[i]=q[8]});
  ONE.rel=["이름 · 관심 · 인정", "사람은 자기를 알아봐 주는 사람에게 마음을 열어요", [["이름을 불러요", "“○○ 님, 안녕하세요”"], ["상대 이야기를 물어요", "내 이야기보다 질문 하나 먼저"], ["구체적으로 인정해요", "“아까 그 정리, 덕분에 쉬웠어요”"]], ["처음 만난 사람", "가족", "동료"]];const at=LIB_CATS.findIndex(c=>c[0]==="talk");LIB_CATS.splice(at+1,0,["rel","👥","인간관계"])})();/*REL_END*/
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="21.1";
+const APP_V="21.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
