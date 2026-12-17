@@ -27,6 +27,10 @@ h1{font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.01em}h2{font
 .lenpick button.sel{background:#fff;color:#8A3E1F;box-shadow:0 2px 6px rgba(120,70,40,.18)}
 .sayq{display:block;background:#fff;border:2.5px solid #B85C38;border-radius:16px;padding:10px 12px 12px;margin:10px 0 0!important;text-align:center!important;font-weight:800;line-height:1.5;color:#2B211C!important;word-break:keep-all}.sayq::before{content:"🗣 " attr(data-lab);display:block;width:max-content;max-width:100%;margin:0 auto 6px;background:#F6E3D6;color:#B85C38;font-size:11.5px;font-weight:800;line-height:1.5;border-radius:99px;padding:2px 10px}
 body.runF #run .card.sayhost{background:transparent;box-shadow:none;border:0;padding:0}body.runF #run .card.sayhost>p:not(.sayq),body.runF #run .card.sayhost>p:not(.sayq) b{color:#fff;text-align:center}
+.sayq mark,.exl mark{white-space:nowrap;background:#FFD9A8;border-radius:6px;padding:0 5px;color:#2B211C}.exl{margin-top:10px;background:#FBF6EF;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.6;color:#4A3A30;text-align:left}.exl>b{color:#B85C38}
+.r3lad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.r3lad div{background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:8px 4px;font-size:12px;text-align:center;line-height:1.4;word-break:keep-all}.r3lad div.on{background:#fff;color:#8F4428;font-weight:800;box-shadow:0 3px 0 #8F4428}.noguide .rb-guide{display:none}body.runF #run .card.r3how{padding:12px 14px}.r3how{margin-top:10px;text-align:left}.r3how>p{margin-top:8px;font-size:14px;line-height:1.65}
+#s-run #run>.tb.celeb::before{display:none}#s-run #run>h2.celeb{font-size:24px!important;padding:16px 12px!important}.celeb .cel-e{display:block;font-size:40px;line-height:1.2;margin-bottom:4px}.celeb small{display:block;margin-top:6px;font-size:14px;font-weight:500;color:#5E4A3F}
+body.runF #run .card .useln,.useln{margin-top:8px;font-size:15px;line-height:1.6;text-align:left!important}.useln>b{display:inline-block;min-width:52px;color:#B85C38}body:has(#run .celeb) #cheer{display:none!important}.endmore{margin-top:14px}.endmore>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:14.5px;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:14px;padding:12px}.endmore>summary::-webkit-details-marker{display:none}.endmore[open]>summary{opacity:.8}
 .saybox{margin-top:16px;border:2px dashed #D9B39B;border-radius:16px;padding:14px 16px;background:#FFFBF6;text-align:left}.saybox span{display:block;font-size:12.5px;font-weight:800;color:#B85C38;letter-spacing:.2px}.saybox b{display:block;margin-top:6px;font-size:19px;line-height:1.45;color:#2B211C}
 .lensteps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:12px}.lensteps i{font-style:normal;background:#F6E6DA;color:#7A3A1E;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}.lensteps em{font-style:normal;color:#C79A80;font-size:12px}
 .keyline{background:#fff;border:2px solid var(--accent,#b85c38);border-radius:18px;padding:16px 18px;margin:12px 0;text-align:left}.keyline p{font-size:16px;font-weight:700;line-height:1.5;margin-top:10px;word-break:keep-all}.keyline p.small{font-size:13px;font-weight:400;margin-top:8px;color:var(--sub,#7a6a60)}
@@ -4859,7 +4863,10 @@ function bodyExtra(next){const fl=RUN&&RUN.mode==="full";if(!fl)STAGE_SET={secs:
    onNext:()=>{STAGE_SET=null;next()}})}
 function repeat3(st,next){
   const m=MISS()[st.day]||MISS()[1],line=m.formula||m.example||"오늘 나는 끝까지 말할 거야.",recs=[];
-  const R=[{h:"1번째 · 그대로",tip:"생각하지 말고, 지금 나오는 대로 말해요."},{h:"2번째 · 숨 먼저",tip:"말하기 전에 코로 숨 한 번. 내쉬면서 첫 단어를 시작해요."},{h:"3번째 · 핵심 단어 천천히",tip:"가장 중요한 단어 하나만 두 배 천천히. 마지막 글자까지 또렷하게."}];
+  const R=[{h:"1번째 · 그대로",s:"그대로",t:"지금 나오는 대로 그대로 말해요",lab:"이번에 할 것",tip:"생각하지 말고, 지금 나오는 대로 말해요. 고치지 않아도 돼요.",ex:""},{h:"2번째 · 숨 먼저",s:"숨 먼저",t:"숨을 한 번 쉬고 말해요",lab:"1번째와 달라진 곳",tip:"색칠한 곳에서 코로 숨을 한 번 쉬어요. 내쉬면서 첫 단어를 시작해요. 나머지는 그대로예요.",ex:"<mark>(코로 숨 한 번)</mark> “안녕하세요.”"},{h:"3번째 · 핵심 단어 천천히",s:"핵심 단어 천천히",t:"핵심 단어 하나만 두 배 천천히 말해요",lab:"2번째와 달라진 곳",tip:"",ex:"평소 “산책에” → 이번 “<mark>산 ~ 책 ~</mark> 에”"}];
+  const bare=esc(line.replace(/^[“"]+|[”"]+$/g,"")),li=bare.lastIndexOf("○○"),hasW=li>=0;
+  const sayOf=i=>i===1?`<mark>(코로 숨 한 번)</mark> “${bare}”`:"“"+(i===2&&hasW?bare.slice(0,li)+"<mark>○ ~ ○ ~</mark>"+bare.slice(li+2):bare)+"”";
+  R[2].tip=hasW?"색칠한 단어만 두 배 천천히, 끝 글자까지 말해요. 나머지는 그대로예요.":"가장 중요한 단어 하나를 골라요. 그 단어만 두 배 천천히, 끝 글자까지 말해요. 나머지는 그대로예요.";
   STAGE_SET={secs:[["1번",0,30],["2번",30,60],["3번",60,85],["비교",85,100]],total:240,after:(st.len>=20?600:0)};
   view(`<span class="tag">같은 문장 3번 고치기</span><h2 style="margin-top:12px">같은 문장을 3번, 하나씩 고쳐 말해요</h2>
    <div class="card"><span class="small">오늘 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(line)}</p></div>
@@ -4867,7 +4874,7 @@ function repeat3(st,next){
    <button class="btn" id="r3-go">1번째 시작</button>`);
   stage("3번 고치기",2);$("r3-go").onclick=()=>round(0);
   function round(i){stage("3번 고치기 · "+(i+1)+"번",i*30+5);
-    view(`<span class="tag">${R[i].h}</span><div class="card"><p class="big" style="text-align:left">${esc(line)}</p></div><div class="fb ok"><b>이번엔 이것만</b><p>${R[i].tip}</p></div><div id="r3-rec"></div>${i?`<button class="link" id="r3-back">← 이전 단계</button>`:""}`);
+    view(`<div class="r3lad">${R.map((x,k)=>`<div class="${k===i?"on":k<i?"dn":""}">${k<i?"✓ ":""}${k+1}번째<br>${x.s}</div>`).join("")}</div><h2>${R[i].t}</h2><p class="big sayq" data-lab="말할 문장">${sayOf(i)}</p><div class="card r3how"><span class="tag">${R[i].lab}</span><p>${R[i].tip}</p>${R[i].ex?`<div class="exl"><b>예)</b> ${R[i].ex}</div>`:""}</div><div id="r3-rec" class="${i?"noguide":""}"></div>${i?`<button class="link" id="r3-back">← 이전 단계</button>`:""}`);
     if(i)$("r3-back").onclick=()=>round(i-1);
     recBlock($("r3-rec"),{max:30,label:(i+1)+"번째 녹음",expect:line,onDone:r=>{recs[i]=r;i<2?round(i+1):cmp()}})}
   function cmp(){stage("3번 고치기 · 비교",92);
@@ -4976,7 +4983,13 @@ function finishRoutine(st){
   else if(rec.aNa)stats=`<p class="sub">측정 보류: ${esc(rec.aNa)}</p>`;
   const audio=st.rec&&st.rec.url?`<audio controls src="${st.rec.url}"></audio>`:"";
   const tomorrow=nd>=14&&doneToday()&&fullDays().size>=14?"14일을 모두 마쳤어요! 나의 성장에서 변화 리포트와 배우다스피치 수료증를 받고, 심화 과정을 열어 보세요.":`Day ${Math.min(14,fullDays().size+1)}: ${(MISS()[Math.min(14,fullDays().size+1)]||{}).title}`;
-  view(`${keyCard(keyOf(T(),st.day))}<p class="center sub" style="margin-top:12px">${st.mode==="mini"?"1분 루틴 완료":"Day "+st.day+" 완료"}${already?" · 오늘 기록은 이미 저장됐어요":""}</p>
+  const kT=keyOf(T(),st.day);keyCard(kT);const useW=(()=>{const r=String(mm.real||"").replace(/\s*\n\s*/g," ").trim();let m=/^(.{2,40}?(?:[가-힣]면|때|전에|뒤에|전,))\s+(.+)$/.exec(r);if(!m){const k=/^(.{2,30}?(?:에서|에게))\s+(.+)$/.exec(r);if(k&&k[2].length>=9)m=k}if(m)return[m[1].replace(/,$/,""),m[2]];const n=/^(오늘|이번 주에)\s+(.+)$/.exec(r);return n?[n[1]==="오늘"?"오늘 한 번":"이번 주에 한 번",n[2].replace(/^한 번은\s+/,"").replace(/\s한 번은\s/," ")]:["오늘 한 번",r]})();const exT=(MISS()[st.day]||{}).example||"";
+  view(`<h2 class="celeb" data-nosplit="1"><span class="cel-e">🎉</span>오늘도 해냈어요!<small>연속 ${si.n}일 성공${st.tBefore>st.tAfter?` · 긴장도 ${st.tBefore} → ${st.tAfter}`:""}</small></h2>
+   <p class="center" style="margin-top:14px;font-size:15px;line-height:1.6">나에게 박수를 3번 치고, 소리 내어 말해 줘요.</p>
+   <p class="big" data-lab="말할 문장 · 1번">“${esc(S.name||"나")}, 오늘도 해냈어. 잘했어.”</p>
+   ${st.mode==="full"?`<div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${esc(useW[0])}</p><p class="useln"><b>무엇을</b>${esc(useW[1])}</p>${exT?`<div class="exl"><b>예)</b> “${esc(exT.replace(/^[“"]+|[”"]+$/g,"").replace(/\s*\/\s*/g,"” (1초 쉼) “"))}”</div>`:""}</div>`:""}
+   <details class="endmore"><summary>📈 오늘 기록 보기 (변화 · 녹음 · 내일 연습)</summary>
+   ${kT?`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(kT)}</p></div>`:""}
    <div class="card"><h3 style="text-align:center;font-size:16px">📈 오늘의 변화 · 연속 ${si.n}일 성공!</h3>
     <div class="center" style="margin-top:14px"><span class="small">긴장도</span><div class="hero">${st.tBefore} → ${st.tAfter}</div>${st.tBefore>st.tAfter&&st.tBefore>0?`<p style="font-size:15px;margin-top:6px"><b>${st.tBefore-st.tAfter}점 · ${Math.round((st.tBefore-st.tAfter)/st.tBefore*100)}% 줄었어요</b></p>`:""}<div style="margin:12px 0 4px;text-align:left"><p class="small">시작 전</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#D4503E;width:${Math.max(3,st.tBefore*10)}%"></div></div><p class="small" style="margin-top:8px">끝난 뒤</p><div style="height:12px;border-radius:6px;background:#E3D3C0"><div style="height:12px;border-radius:6px;background:#4C9A5F;width:${Math.max(3,st.tAfter*10)}%"></div></div></div></div>
     ${stats||audio?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><p class="small" style="text-align:center">오늘의 말하기</p>${stats}${audio}</div>`:""}
@@ -4984,9 +4997,9 @@ function finishRoutine(st){
    </div>
    ${growthCards(rec,prevS)}
    ${S.promise&&S.promise.date?`<p class="center" style="margin-top:14px;font-size:14px;line-height:1.7">🤝 약속 ${promiseKept()}번째 지킴</p>`:""}
-   ${st.mode==="full"?`<div class="card" style="margin-top:16px"><span class="tag">🎯 오늘 실전에서 써 보기</span><p class="big" style="margin-top:10px;text-align:left">${esc(mm.real).replace(/\n/g,"<br>")}</p><p class="small" style="margin-top:6px">내일 한 번만 물어볼게요.</p></div>`:""}
    <p class="sub" style="margin-top:24px;text-align:center">🌱 오늘 1% 쌓았어요.<br>이렇게 매일 연습하면 37배 성장해 있을 거예요.</p>
     <div class="card" style="margin-top:24px;border:2px solid var(--accent)"><span class="tag">📅 내일 할 연습</span><p style="margin-top:14px;font-size:14px;font-weight:700;color:var(--accent);text-align:center">${esc((tomorrow.match(/^Day \d+/)||[""])[0])}</p><p class="big" style="margin-top:6px;text-align:center;font-size:18px;color:var(--ink,#2F2A26)">${esc(tomorrow.replace(/^Day \d+[:·] ?/,""))}</p></div>
+   </details>
    <button class="btn" id="d-home">끝내기</button>`);
     const fin=f=>{const go=()=>{RUN=null;f()};needSurvey(st)&&!already?runSurvey(st.day,go):go()};
   $("d-home").onclick=()=>fin(()=>show("s-home"));const sg=$("sg-go");if(sg)sg.onclick=()=>openPrac(sg.dataset.k)}
@@ -7003,7 +7016,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["rel",q[0],q[1],q[2],q[3],""]);LIB_D[i]=q[4].split("\n")[0].replace("▶ ","");LIB_W[i]=q[4];LIB_P[i]=[q[2],q[5],q[6],q[7]];LIB_EX[i]=q[8]});
  ONE.rel=["이름 · 관심 · 인정", "사람은 자기를 알아봐 주는 사람에게 마음을 열어요", [["이름을 불러요", "“○○ 님, 안녕하세요”"], ["상대 이야기를 물어요", "내 이야기보다 질문 하나 먼저"], ["구체적으로 인정해요", "“아까 그 정리, 덕분에 쉬웠어요”"]], ["처음 만난 사람", "가족", "동료"]];const at=LIB_CATS.findIndex(c=>c[0]==="talk");LIB_CATS.splice(at+1,0,["rel","👥","인간관계"])})();/*REL_END*/
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="20.9";
+const APP_V="21.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
