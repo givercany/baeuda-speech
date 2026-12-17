@@ -2429,7 +2429,7 @@ function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat
     if(recHere)recBlock($("lr-r"),{max:Math.max(30,Math.min(120,sec||60)),label:"말하기",onDone:()=>{stopTimers();step(k+1)}});
     if(sec&&!recHere){const end=performance.now()+sec*1000;timers.push(setInterval(()=>{const r=Math.max(0,Math.ceil((end-performance.now())/1000)),el=$("lr-t");if(!el)return;el.textContent=r;if(r<=0)el.textContent="✓"},250))}
     $("lr-next").onclick=()=>{stopTimers();step(k+1)}};
-  const check=()=>{stopTimers();setLeft(20);view(`${dots(N)}<h2>잘 되었는지 골라요</h2><div class="card" style="margin-top:12px;border-left:5px solid var(--accent)"><span class="small">✅ 확인</span><p style="margin-top:6px;line-height:1.8;font-size:15px;white-space:pre-line">${esc(P[2])}</p></div>
+  const check=()=>{stopTimers();setLeft(20);view(`${dots(N)}<h2>잘 되었는지 골라요</h2><div class="mbox" style="margin-top:12px"><span class="tag">✅ 확인</span><div class="mbox-t" style="white-space:pre-line">${esc(P[2])}</div></div>
      ${[["y","네, 됐어요"],["s","조금 됐어요"],["n","아직이에요"]].map(([v,l])=>`<button class="opt" data-v="${v}">${l}</button>`).join("")}`);
     document.querySelectorAll("#run .opt").forEach(b=>b.onclick=()=>{if(lockGroup(b))return;b.classList.add("sel");const v=b.dataset.v;S.libDone=S.libDone||{};S.libDone[i]={d:today(),v};const lm=lvRecord(v);save();setTimeout(()=>end(v,lm),200)})};
   const end=(v,lm)=>{setLeft(0);const sim=libSimilar(i);
@@ -4112,7 +4112,7 @@ function mindSteps(st,next){
   function aff(){stage(`마음 · 2/2 오늘의 암시`,C?42:57);
     const nm=esc(S.name||"나"),dl=declLines();
     timed({title:dl?"아래 두 문장을 소리 내어 말해요":"이 문장을 소리 내어 말해요",sec:C?40:25,btn:"다음",
-     body:dl?`<p>눈을 감고 그려 보세요. <b>${esc(dl.vis)}.</b></p><p class="big" data-lab="말할 문장 ① · ${C?3:2}번">“${nm}, ${esc(dl.id)}”</p><p class="big" data-lab="말할 문장 ② · 1번">“${esc(dl.goal)}”</p>`:`<p>내 이름을 불러 줘요.</p><p class="big" data-lab="말할 문장 · ${C?3:2}번">“${nm}, ${esc(AFFS()[st.day]||AFFS()[1])}”</p>`,
+     body:dl?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">눈을 감고 그려 보세요.<br>${esc(dl.vis)}.</div></div><p class="big" data-lab="말할 문장 ① · ${C?3:2}번">“${nm}, ${esc(dl.id)}”</p><p class="big" data-lab="말할 문장 ② · 1번">“${esc(dl.goal)}”</p>`:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">내 이름을 불러 줘요.</div></div><p class="big" data-lab="말할 문장 · ${C?3:2}번">“${nm}, ${esc(AFFS()[st.day]||AFFS()[1])}”</p>`,
      extra:why(WHY.name),onNext:next})}
   $("sg-go").onclick=()=>{stopTimers();aff()}}
 function speechSteps(st,next){
@@ -7138,7 +7138,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="23.5";
+const APP_V="23.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
