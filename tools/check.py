@@ -55,7 +55,7 @@ if(back>1)out.push('이전 버튼 '+back+'개 중복');if(nxt>1)out.push('다음
 if(root.scrollWidth>390)out.push('가로 넘침 '+root.scrollWidth);
 {const T=root.innerText;[[/\d 중 \d/,'숫자 뒤 단위 빠짐'],[/[^\n ]  +[^\n ]/,'이중 띄어쓰기'],[/(?<!\.)\.\.(?!\.)/,'마침표 중복'],[/\\n|undefined|NaN|\[object/,'코드 글자 노출'],[/“”|““|””/,'따옴표 오류']].forEach(([re,m])=>{const x=re.exec(T);if(x)out.push(m+': '+T.slice(Math.max(0,x.index-12),x.index+14).replace(/\s+/g,' '))})}
 return out}"""
-INIT = "()=>{S.name='서원';S.track='A';S.onboarded=true;S.help=2;S.myScene={k:'interview',order:['m','b','s'],score:{b:1,m:3,s:1},rxi:0,conf:[{n:5,date:today()}],real:[],date:today(),done:false,when:'오늘',who:'윗사람',want:'떨려도 끝까지 말하기'};S.promise={date:today(),want:'x',done:false};save()}"
+INIT = "()=>{S.name='서원';S.track='A';S.onboarded=true;S.help=2;S.myScene={k:'interview',order:['m','b','s'],score:{b:1,m:3,s:1},rxi:0,conf:[{n:5,date:today()}],real:[],date:today(),done:false,when:'오늘',who:'윗사람',want:'떨려도 끝까지 말하기'};S.promise={date:today(),want:'x',done:false};S.lv={pron:3};S.lvl={n:3,ok:1,bad:0};save()}"
 FLOWS = {
  "SOS": "runSOS()", "‘나도요’": "runMetoo()", "발음": "runPron()", "비유 말하기": "runAnalog()", "주제 뽑기": "runTopics()",
  "태그": "runTag()", "돌려 말하기": "runDetour()", "나와의 약속": "startPromise()", "처방 보기": "showRx(true)",
