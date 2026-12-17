@@ -3619,7 +3619,7 @@ function analyze(r){
   return out}
 
 /* 녹음 UI 블록: 녹음 가능하면 녹음, 아니면 '소리 내어 말하기'로 대체 */
-function recBlock(el,opts){const {max=60,label="녹음",onDone,expect,back}=opts;const vidOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&opts.video!==false);
+function recBlock(el,opts){const {max=60,onDone,expect,back}=opts,label="녹음";/* 버튼 이름은 어디서나 녹음·촬영으로 통일 */const vidOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&opts.video!==false);
   if(PREQ&&!PREQ.used){const P=PREQ;P.used=true;if(HELP()<3)setTimeout(()=>preQuiz(P),60)}
   el.innerHTML=`<p class="guide rb-guide">👇 아래 <b>‘${esc(label)}’</b> 버튼을 눌러요.<br>누른 뒤 바로 소리 내어 말하면 돼요.</p><div class="card center"><div class="timer rb-t">0:00</div><div class="meter"><i class="rb-m"></i></div><div class="rb-two" data-keep="1"><button class="btn rb-go">🎤 ${esc(label)}</button>${vidOK?`<button class="btn rb-vid">🎥 촬영</button>`:""}</div><p class="small rb-msg" style="margin-top:8px">최대 ${max}초</p></div>${back?'<button class="link rb-back">← 이전 단계</button>':""}`;
   const q=c=>el.querySelector(c),go=q(".rb-go");
@@ -6965,7 +6965,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["money",q[0],q[1],q[2],q[3],k===3||k===4||k===9?"brag":""]);IMP[i]=5;LIB_W[i]=q[4];LIB_P[i]=[q[2]+" "+q[4].split("\n").filter(l=>!/^[▶■]|^전\)|^후\)/.test(l)).join(" "),q[5],q[6],q[7]]})})();
 
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="20.5";
+const APP_V="20.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
