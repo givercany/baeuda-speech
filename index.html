@@ -3851,9 +3851,20 @@ function splitEnd(){const run=$("run"),kl=run.querySelector(".keyline"),bar=$("a
   A()}
 
 
+/* 예전 방식 연습의 끝 화면도 같은 공식으로: 축하 → 보상 → 오늘 쓸 곳 → 나머지 접기 (코스 중간에는 하지 않아요) */
+function celebWrap(run){if(CHAIN||run.querySelector(".celeb")||!run.querySelector(".more-cheer"))return;const kl=run.querySelector(".keyline"),h=run.querySelector("h2");if(!kl||!h)return;
+  const c=kl.cloneNode(true);c.querySelectorAll(".tag,button,small").forEach(x=>x.remove());const key=c.textContent.replace(/이 한 줄만 기억하고, 오늘 한 번 써 보세요\.?/,"").replace(/\s+/g," ").trim();if(!key)return;
+  const kids=[...run.children].filter(n=>n.id!=="actbar"),btns=kids.filter(n=>n.tagName==="BUTTON"),rest=kids.filter(n=>n.tagName!=="BUTTON"&&n!==h&&!n.classList.contains("more-cheer"));
+  let small=h.textContent.replace(/\s+/g," ").trim();if(/확인해요|^결과|봐요$|해요$/.test(small)||small.length<6)small="";run.querySelectorAll(".more-cheer").forEach(x=>x.remove());h.remove();
+  const box=document.createElement("div");box.innerHTML=celebEnd({title:"끝까지 해냈어요!",small,when:"오늘 한 번",what:key,sum:"📈 오늘 기록 보기 (결과 · 핵심 · 더 연습하기)",more:" "});
+  const det=box.querySelector(".endmore");kl.classList.remove("keyline");kl.classList.add("card");rest.forEach(n=>det.appendChild(n));
+  /* 아래에는 [끝내기] 하나만 크게, 나머지 버튼은 접힌 기록 안으로 */
+  const out=btns.slice().reverse().find(b=>b.classList.contains("out"))||btns[btns.length-1];btns.forEach(b=>{if(b===out)return;b.className="opt";b.style.marginTop="10px";det.appendChild(b)});
+  if(out){out.className="btn";out.style.cssText=""}
+  [...box.childNodes].forEach(n=>run.insertBefore(n,out||null))}
 function view(html){const run=$("run");
   if(!NOPUSH&&$("s-run").classList.contains("on")){const old=[...run.childNodes].filter(n=>n.id!=="actbar"||n.childNodes.length);if(old.some(n=>n.nodeType===1&&n.id!=="actbar")){if(tidyObs)tidyObs.disconnect();HIST.push(old);if(HIST.length>40)HIST.shift()}}
-  NOPUSH=false;run.textContent="";run.insertAdjacentHTML("beforeend",html);window.scrollTo(0,0);tidyRun();try{splitEnd()}catch(e){}}
+  NOPUSH=false;run.textContent="";run.insertAdjacentHTML("beforeend",html);try{celebWrap(run)}catch(e){}window.scrollTo(0,0);tidyRun();try{splitEnd()}catch(e){}}
 function lockGroup(b){if(b.dataset.once)return true;const box=b.closest(".scale")||b.closest("#q-opts")||b.parentNode;box.querySelectorAll("button").forEach(x=>x.dataset.once=1);return false}
 function goBack(){try{releaseCam()}catch(e){}stopTimers();try{speechSynthesis.cancel()}catch(e){}
   if(!HIST.length){CHAIN=null;show(LAST_TAB);return}
@@ -4880,7 +4891,7 @@ function celebEnd(o){const q=x=>esc(String(x||"").replace(/[.]\s*$/,""));
    <div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${q(o.when)}</p><p class="useln"><b>무엇을</b>${q(o.what)}</p>${o.ex?`<div class="exl"><b>예)</b> ${o.ex}</div>`:""}</div>
    ${o.more?`<details class="endmore"><summary>${esc(o.sum||"📈 오늘 기록 보기")}</summary>${o.more}</details>`:""}`}
 function chainEnd(){if(!CHAIN)return false;const f=CHAIN;CHAIN=null;
-  document.querySelectorAll("#run .btn.again,#run .out,#run .more-cheer").forEach(x=>x.remove());
+  document.querySelectorAll("#run .btn.again,#run .out,#run .endx,#run .more-cheer").forEach(x=>x.remove());
   const b=document.createElement("button");b.className="btn";b.id="chain-next";b.textContent=CHAIN_LABEL||"다음";CHAIN_LABEL="";b.onclick=f;CHAIN_NEXT="";$("run").appendChild(b);return true}
 function bodyExtra(next){const fl=RUN&&RUN.mode==="full";if(!fl)STAGE_SET={secs:[["몸 풀기 1분",0,100]],total:60};stage(fl?`몸 · ${PH.몸}/${PH.몸} 목·턱 풀기`:"몸 풀기 1분",fl?36:5);
   motion({title:"목 풀기",desc:"",reps:1,
@@ -5648,8 +5659,8 @@ function runCourse(k){LASTK=k;const c=COURSES.find(x=>x.k===k);window.CUR_COURSE
     S.courses=S.courses||{};S.courses[k]=(S.courses[k]||0)+1;save();
     if(c.onDone)return c.onDone();
     const ck=KEYG["course_"+k]||COURSE_KEYS[k]||"";keyCard(ck);setNext("course:"+k,c.name+" 코스");
-    view(celebEnd({title:"코스를 끝까지 해냈어요!",small:`${c.name} · 연습 ${c.steps.length}개 · ${S.courses[k]}번째`,when:"오늘 한 번",what:ck||c.goal,sum:"📈 오늘 기록 보기 (핵심 · 내일 연습)",
-      more:`${ck?`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(ck)}</p></div>`:""}${nextP(c.name+" 코스")}`})+`<button class="btn again" id="cs-again">같은 코스 다시</button><button class="out" id="cs-out">${BL()}</button>`);
+    view(celebEnd({title:"코스를 끝까지 해냈어요!",small:`${c.name} · 연습 ${c.steps.length}개 · ${S.courses[k]}번째`,when:"오늘 한 번",what:ck||c.goal,sum:"📈 오늘 기록 보기 (핵심 · 내일 연습 · 다시 하기)",
+      more:`${ck?`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(ck)}</p></div>`:""}${nextP(c.name+" 코스")}<button class="opt endx" id="cs-again" style="margin-top:10px">같은 코스 다시</button>`})+`<button class="btn endx" id="cs-out">${BL()}</button>`);
     $("cs-again").onclick=()=>runCourse(k);$("cs-out").onclick=()=>show(BT())}}
 /* ============ 내 상황 해결하기 (서원 지시: 니즈를 정확히 → 분명한 해결책 → 해결됐는지 확인) ============
    ① 상황 등록(무엇·언제·누구 앞·원하는 모습) ② 원인 진단(몸·마음·말 중 막힌 곳) ③ 처방 1개 + 대안 2개
@@ -6129,8 +6140,8 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow
   function end(){stage(sp.name+" · 돌아보기",100);S.games.push({kind:sp.k,date:today()});save();
     if(sp.flow&&CHAIN){const f=CHAIN;return f()}
     keyCard(sp.key);const exS=sp.ex&&!/<br|<\/|→/.test(sp.ex)&&/^[“"]/.test(sp.ex)?sp.ex:"";
-    view(celebEnd({title:"끝까지 해냈어요!",small:sp.done,when:"오늘 한 번 · "+String(sp.w.use||"").replace(/[.]\s*$/,""),what:sp.key,ex:exS,sum:"📈 오늘 기록 보기 (체크 · 왜 도움이 될까요)",
-      more:`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(sp.key)}</p></div>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}`})+`<button class="btn again" id="sx-a">한 번 더</button><button class="out" id="sx-o">${BL()}</button>`);
+    view(celebEnd({title:"끝까지 해냈어요!",small:sp.done,when:"오늘 한 번 · "+String(sp.w.use||"").replace(/[.]\s*$/,""),what:sp.key,ex:exS,sum:"📈 오늘 기록 보기 (체크 · 핵심 · 한 번 더)",
+      more:`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(sp.key)}</p></div>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}<button class="opt endx" id="sx-a" style="margin-top:10px">한 번 더</button>`})+`<button class="btn endx" id="sx-o">${BL()}</button>`);
     $("sx-a").onclick=()=>runSpec(sp);$("sx-o").onclick=()=>show(BT());chainEnd()}}
 const SPECS=[
 {k:"rumi",g:"mind",prob:"실수한 뒤에도 그 상황이 계속 떠올라요",name:"실수 되감기 끊기",min:4,title:"자꾸 떠오르는 상황을 한 줄로 마무리해요",lead:"곱씹을수록 답은 안 나오고 기분만 가라앉는다고 알려져 있어요. 사실 한 줄과 다음 행동 한 줄로 닫아요.",ex:"사실 · 발표 중 숫자를 틀렸다<br>다음 행동 · 숫자는 슬라이드에 적어 둔다<br>다음 말 · “이 수치는 정확히 12%입니다.”",kw:"실수 곱씹 후회 반성 자책",
@@ -7066,7 +7077,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="21.9";
+const APP_V="22.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
