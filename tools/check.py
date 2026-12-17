@@ -35,6 +35,10 @@ if r.returncode != 0:
 # 1-4 밑줄 텍스트 버튼·취소선 금지
 if re.search(r"text-decoration\s*:\s*line-through", HTML):
     err("디자인", "취소선(line-through) 금지")
+# 1-5 입력칸 안내 글(placeholder): 괄호 짝이 안 맞거나 '(예)'로 쓴 것 금지
+for ph in set(re.findall(r'placeholder="([^"$]*)"', HTML)):
+    if ph.count("(") != ph.count(")") - len(re.findall(r"예\)", ph)) or "(예)" in ph:
+        err("오타", "입력칸 안내 글 괄호 오류: " + ph)
 
 print(f"정적 점검 완료 · 오류 {len(ERR)}건")
 if "--static" in sys.argv:
