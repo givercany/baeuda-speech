@@ -4987,7 +4987,7 @@ function finishRoutine(st){
   view(`<h2 class="celeb" data-nosplit="1"><span class="cel-e">🎉</span>오늘도 해냈어요!<small>연속 ${si.n}일 성공${st.tBefore>st.tAfter?` · 긴장도 ${st.tBefore} → ${st.tAfter}`:""}</small></h2>
    <p class="center" style="margin-top:14px;font-size:15px;line-height:1.6">나에게 박수를 3번 치고, 소리 내어 말해 줘요.</p>
    <p class="big" data-lab="말할 문장 · 1번">“${esc(S.name||"나")}, 오늘도 해냈어. 잘했어.”</p>
-   ${st.mode==="full"?`<div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${esc(useW[0])}</p><p class="useln"><b>무엇을</b>${esc(useW[1])}</p>${exT?`<div class="exl"><b>예)</b> “${esc(exT.replace(/^[“"]+|[”"]+$/g,"").replace(/\s*\/\s*/g,"” (1초 쉼) “"))}”</div>`:""}</div>`:""}
+   ${st.mode==="full"?`<div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${esc(useW[0])}</p><p class="useln"><b>무엇을</b>${esc(useW[1])}</p>${exT?`<div class="exl"><b>예)</b> “${exT.replace(/^[“"]+|[”"]+$/g,"").split("/").map(x=>x.replace(/^[\s“"]+|[\s”"]+$/g,"")).filter(Boolean).map(esc).join("” (1초 쉼) “")}”</div>`:""}</div>`:""}
    <details class="endmore"><summary>📈 오늘 기록 보기 (변화 · 녹음 · 내일 연습)</summary>
    ${kT?`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(kT)}</p></div>`:""}
    <div class="card"><h3 style="text-align:center;font-size:16px">📈 오늘의 변화 · 연속 ${si.n}일 성공!</h3>
