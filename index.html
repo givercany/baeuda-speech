@@ -335,7 +335,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 .ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.lstep{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:6px 2px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font:inherit;font-size:12px;cursor:pointer}.lstep b{font-size:12px;font-weight:700;word-break:keep-all}.lstep span{font-size:15px}.lstep.open{color:var(--text)}.lstep.sel{border-color:var(--accent);background:var(--accent);color:#fff}.lstep:disabled{opacity:.5;cursor:default}.lw{color:var(--accent);background:#FBEDE6;padding:1px 6px;border-radius:6px}.lb{display:inline-block;min-width:64px;border-bottom:2px solid var(--accent);margin:0 2px}
 .ex{background:#fff;border:1.5px solid var(--accent);border-left-width:5px;border-radius:12px;padding:16px 16px;margin-top:14px;color:#2B211C;font-size:14px;line-height:2.1;font-weight:500}.exh{display:block;font-size:13px;font-weight:800;color:var(--accent);margin-bottom:4px}.hintc .ex{margin-top:8px}
 .mex{margin-top:12px!important;font-size:17px!important;line-height:1.7!important}.pz{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:10px;background:#F6E3D6;color:#B85C38;font-size:13px;font-weight:700}
-.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:left;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}.mbox .tag{display:inline-block!important;white-space:nowrap}.mbox .mbox-t{display:block!important;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
+.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:left;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#F1E3D6!important;color:#5E4A3F!important}.mbox .mbox-t{display:block!important;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
 .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -3855,6 +3855,20 @@ function splitEnd(){const run=$("run"),kl=run.querySelector(".keyline"),bar=$("a
 
 
 /* 예전 방식 연습의 끝 화면도 같은 공식으로: 축하 → 보상 → 오늘 쓸 곳 → 나머지 접기 (코스 중간에는 하지 않아요) */
+/* 제목 상자 이름표: 제목의 행동에 맞춰 자연스럽게 바뀌어요 */
+function titleLab(t){t=String(t||"").replace(/\s+/g," ").trim();
+  if(/괜찮아요|아쉬|아직이에요/.test(t))return "";
+  if(/맞혔|했어요!|해냈|됐어요|잘했|완료|성공|👏|🎉|마쳤어요|끝났어요|좋아요!|붙었어요|올라갔어요|늘었어요|줄었어요/.test(t))return "🎉 잘했어요";
+  if(/[?？]$|골라요|골라 봐요|고르세요|골라 주세요/.test(t))return "🤔 골라요";
+  if(/(하기|말하기|되기|만들기|찾기|풀기|익히기|넘기기)$/.test(t))return "🎯 오늘의 목표";
+  if(/들어요|들어 봐요|들어 보세요/.test(t))return "👂 들어요";
+  if(/녹음해|녹음을 /.test(t))return "🎤 녹음해요";
+  if(/소리 내어|말해요|말해 봐요|외쳐요|불러요|대답해요|인사해요|전해요|물어봐요|답해요/.test(t))return "🗣 말해요";
+  if(/적어요|써요|써 봐요|채워요|적어 봐요/.test(t))return "✏️ 적어요";
+  if(/읽어요|읽어 봐요|살펴봐요|확인해요|봐요$/.test(t))return "👀 읽어요";
+  if(/들이마셔|내쉬어|숨을|숨 /.test(t))return "🌬 숨 쉬어요";
+  if(/정해요|떠올려요|생각해요|상상해요|느껴요|찾아요|세어요/.test(t))return "💭 떠올려요";
+  return "👉 따라 해요"}
 function celebWrap(run){if(CHAIN||run.querySelector(".celeb")||!run.querySelector(".more-cheer"))return;const kl=run.querySelector(".keyline"),h=run.querySelector("h2");if(!kl||!h)return;
   const c=kl.cloneNode(true);c.querySelectorAll(".tag,button,small").forEach(x=>x.remove());const key=c.textContent.replace(/이 한 줄만 기억하고, 오늘 한 번 써 보세요\.?/,"").replace(/\s+/g," ").trim();if(!key)return;
   const kids=[...run.children].filter(n=>n.id!=="actbar"),btns=kids.filter(n=>n.tagName==="BUTTON"),rest=kids.filter(n=>n.tagName!=="BUTTON"&&n!==h&&!n.classList.contains("more-cheer"));
@@ -3918,7 +3932,7 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
    else if(kh)kh.remove();
    const h=[...run.children].find(n=>(n.tagName==="H2"||n.tagName==="H1")&&n.id!=="kl-h")||run.querySelector(":scope>div.center>h1,:scope>div.center>h2,:scope>div:not(.card):not(#actbar)>h2:first-child"),end=!!run.querySelector(".btn.again,#lr-again");
    run.querySelectorAll(".tb").forEach(n=>{if(n!==h&&n.id!=="kl-h")n.classList.remove("tb","nolab")});
-   if(h){h.classList.add("tb");h.classList.toggle("nolab",end);const tt=h.textContent.trim(),tl=/괜찮아요|아쉬|아직이에요/.test(tt)?"":/맞혔|했어요!|해냈|됐어요|잘했|완료|성공|👏|🎉|마쳤어요|끝났어요|좋아요!|붙었어요|올라갔어요|늘었어요|줄었어요/.test(tt)?"🎉 잘했어요":/[?？]\s*$|골라요|골라 봐요|고르세요/.test(tt)?"🤔 골라요":/(읽어요|읽어 봐요|살펴봐요|확인해요)\s*$/.test(tt)?"👀 읽어요":"👉 따라 해요";h.classList.toggle("nolab",end||!tl);if(tl)h.dataset.tl=tl;else delete h.dataset.tl}if(kh&&kl)kh.classList.toggle("solo",!h)}
+   if(h){h.classList.add("tb");h.classList.toggle("nolab",end);const tt=h.textContent.trim(),tl=titleLab(tt);h.classList.toggle("nolab",end||!tl);if(tl)h.dataset.tl=tl;else delete h.dataset.tl}if(kh&&kl)kh.classList.toggle("solo",!h)}
   if(bar!==run.lastElementChild)run.appendChild(bar);
   run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16+(RSTAT_ON()?52:0):0)+"px";
   RSTAT_SYNC(bar);
@@ -7085,7 +7099,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="22.3";
+const APP_V="22.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
