@@ -3945,6 +3945,7 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
   RSTAT_SYNC(bar);
   if(!tidyObs)tidyObs=new MutationObserver(ms=>{tidyRun();try{guideTo(ms)}catch(_){}});
   try{markSay(run)}catch(_){}
+  try{boxify(run)}catch(_){}
   tidyObs.observe(run,{childList:true,subtree:true})}
 /* 길 안내: 다음에 할 일로 눈과 화면을 데려가요 (서원 지시) */
 const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(_){return false}};
@@ -3956,6 +3957,16 @@ function guideTo(ms){const run=$("run");if(!run||!$("s-run").classList.contains(
 /* 안내 글 속에 섞인 말할 문장은 테두리 칩으로 구분해요 */
 function hiSay(h){h=String(h||"");return h.replace(/[“"]([^“”"<]{2,}?)[”"]/g,(m,t,o)=>/\(\s*$/.test(h.slice(0,o))||/^\s*\)/.test(h.slice(o+m.length))?m:`<span class="sayin">🗣 “${t}”</span>`)}
 /* 입으로 말할 문장은 늘 같은 테두리 상자 · 안내 글은 상자 밖 */
+/* 모든 연습 화면 통일: 따라 할 글은 '할 일' 칸, 순서 목록은 '이렇게 해요' 칸, 이름표는 가운데 */
+function boxify(run){if(run.querySelector(".celeb")||run.querySelector("#d-home"))return;
+  const mk=(lab,inner)=>{const d=document.createElement("div");d.className="mbox";d.innerHTML=`<span class="tag">${lab}</span><div class="mbox-t"></div>`;return d};
+  run.querySelectorAll("p.big").forEach(p=>{if(p.classList.contains("sayq")||p.dataset.lab||p.closest(".mbox,.endmore,.keyline,.ex,.sayq,label,button")||p.querySelector("input,textarea,button,audio,video,svg,.sayq"))return;
+    const t=p.textContent.replace(/\s+/g,"").trim();if(t.length<6||/^[\p{Extended_Pictographic}\s]+$/u.test(t))return;
+    /* 소리 내어 말할 문장이면 '할 일'이 아니라 '말할 문장' 상자로 */
+    const raw=p.textContent.replace(/\s+/g," ").trim();if(!p.querySelector("br,b,span,ul")&&(run.querySelector(".rb-go,.rb-t")||/(습니다|입니다|합니다|됩니다|드립니다|니까\?|하세요|주세요)[.!?]?[”"]?$/.test(raw))){p.textContent="“"+raw.replace(/^[“"]+|[”"]+$/g,"")+"”";p.classList.add("sayq","mex");p.dataset.lab="말할 문장";return}
+    const d=mk("할 일");p.parentNode.insertBefore(d,p);const box=d.querySelector(".mbox-t");while(p.firstChild)box.appendChild(p.firstChild);p.remove()});
+  run.querySelectorAll(".todo").forEach(td=>{if(td.closest(".mbox"))return;const items=[...td.querySelectorAll("p")].map(x=>{const c=x.cloneNode(true);c.querySelectorAll("b").forEach((b,i)=>{if(i===0&&/^\d+\.?$/.test(b.textContent.trim()))b.remove()});return c.innerHTML.trim()}).filter(Boolean);if(!items.length)return;
+    const d=mk("이렇게 해요");d.querySelector(".mbox-t").innerHTML=`<ul class="mhl">${items.map(x=>`<li>${x}</li>`).join("")}</ul>`;td.parentNode.replaceChild(d,td)})}
 function markSay(run){const Q=/^[“"][^“”"]{2,}[”"]$/;
   run.querySelectorAll("p,b,div,span,h3").forEach(n=>{if(n.classList.contains("sayq")||[...n.children].some(c=>c.tagName!=="BR")||n.closest("button,.opt,.chip,.subchip,details,.why,#actbar,.keyline,.sayq,.no-say,textarea,[data-nosay]"))return;
     const t=(n.textContent||"").trim();if(!Q.test(t))return;
@@ -5262,7 +5273,7 @@ function runPack(id,i){
   function why(){stage("말 · 1/4 원리",30);
     timed({title:m.title,sec:15,body:`<span class="tag">원리</span><p style="margin-top:8px">${esc(m.principle)}</p>`,onNext:how})}
   function how(){stage("말 · 2/4 방법",45);
-    timed({title:"말하는 방법을 읽어요",sec:20,body:`<span class="tag">방법</span><p style="margin-top:8px">${esc(m.method)}</p>`,extra:todayLine,onNext:practice,back:why})}
+    timed({title:"말하는 방법을 읽어요",sec:20,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${esc(m.method)}</div></div>`,extra:todayLine,onNext:practice,back:why})}
   function practice(){stage("말 · 3/4 녹음 없이 연습",60);
     timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<p>녹음 없이 편하게 두 번.<br>내 이야기로 ○○을 채워요.</p>`,extra:todayLine,onNext:rec,back:how})}
   function rec(){stage("말 · 4/4 녹음",78);
@@ -7106,7 +7117,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="22.6";
+const APP_V="22.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
