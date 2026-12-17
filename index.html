@@ -340,7 +340,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 #s-run #run .mbox .mbox-t,#s-run #run .mbox .mbox-t b,#s-run #run .mbox .mbox-t li,#s-run #run .mbox .mbox-t p{color:#3A2A22!important}
 #s-run #run .mbox .mbox-t b.mhn{color:#B85C38!important}
 .mex{margin-top:12px!important;font-size:17px!important;line-height:1.7!important}.pz{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:10px;background:#F6E3D6;color:#B85C38;font-size:13px;font-weight:700}
-.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}.mbox .mbox-t.gd{font-size:16px!important;line-height:1.6}#s-run #run .mbox .mhl li{font-size:15px}.fit1{white-space:nowrap!important;overflow:hidden}.rsec.jmp{cursor:pointer;padding:4px 6px}#lib-q{padding-right:8px!important}#lib-q::placeholder{font-size:12.5px;letter-spacing:-.4px}.mbox.orbbox{display:flex!important;align-items:center;justify-content:center;height:200px!important;border:0!important;background:none!important;padding:0!important;margin:14px 0 2px}.mbox.orbbox .orb,.mbox.orbbox .mpic{margin-left:auto;margin-right:auto}.mbox .mbox-t.gd{font-size:18px;line-height:1.8}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
+.mbox{display:block!important;flex:0 0 auto!important;min-height:0!important;height:auto!important;width:100%;box-sizing:border-box;text-align:center;border-radius:14px;padding:12px 14px;background:#fff;border:1.5px solid #F1D9C8}.mbox+.mbox{margin-top:12px}#s-run #run p.sayq{font-size:16px!important;line-height:1.6!important}#s-run #run .rb-two .btn{width:78px;height:78px;font-size:13px}#s-run #run .rb-two{gap:14px;margin-top:6px}#s-run #run .card .timer{font-size:26px;margin:4px 0 6px}.mbox .mbox-t.gd{font-size:16px!important;line-height:1.6}#s-run #run .mbox .mhl li{font-size:15px}.fit1{white-space:nowrap!important;overflow:hidden}.rsec.jmp{cursor:pointer;padding:4px 6px}#lib-q{padding-right:8px!important}#lib-q::placeholder{font-size:12.5px;letter-spacing:-.4px}.mbox.orbbox{display:flex!important;align-items:center;justify-content:center;height:200px!important;border:0!important;background:none!important;padding:0!important;margin:14px 0 2px}.mbox.orbbox .orb,.mbox.orbbox .mpic{margin-left:auto;margin-right:auto}.mbox .mbox-t.gd{font-size:18px;line-height:1.8}#s-run #run .mbox .tag{display:inline-block!important;white-space:nowrap;background:#B85C38!important;color:#fff!important;font-size:13px!important;font-weight:800!important;padding:4px 12px!important;opacity:1!important}.mbox .mhl{text-align:left}.mbox .mbox-t{display:block!important;text-align:center;margin-top:8px;font-size:16px;line-height:1.7;font-weight:700;color:#3A2A22}.mbox.ex2{background:#F6E3D6;border-color:#F6E3D6}.mbox.ex2 .mbox-t{font-weight:500;font-size:15px}.guide{margin-top:14px;padding:10px 12px;border-radius:12px;background:#FBEDE6;color:#2B211C;font-size:14px;line-height:1.6}.rb-guide{margin-top:12px}.ckfb{margin:6px 2px 0;padding:8px 12px;border-radius:10px;background:#EEF3EC;color:#2F4A2C;font-size:13px;line-height:1.6}body.h3 .why,body.h3 .g-guide{display:none}
 .chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .scale button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
@@ -2356,7 +2356,7 @@ function libGoal(c){const a=String(c).split("\n"),t=a[0].split(/(?<=[.?!])\s/)[0
   return t.replace(/\s*성공이에요\.?$/,"").replace(/[.]$/,"")}
 function libBoxes(t,lab){if(/^SAY:/.test(t))return `<p class="big" data-lab="말할 문장 · 3번">“${esc(t.slice(4))}”</p>`;
   const em=/^([\s\S]*?)\s*예\)\s*([\s\S]+)$/.exec(t);if(em){const ex=em[2].trim().replace(/[.]$/,""),q=/^["“]([^"”]+)["”]$/.exec(ex);
-    return (em[1].trim()?libBoxes(em[1].trim(),lab):"")+(q?`<p class="big sayq mex" data-lab="예시 · 말할 문장">“${esc(q[1])}”</p>`:`<div class="mbox ex2" style="margin-top:12px"><span class="tag">예시</span><div class="mbox-t">${esc(ex)}</div></div>`)}
+    return (em[1].trim()?libBoxes(em[1].trim(),lab):"")+(q?`<p class="big sayq mex" data-lab="예시">“${esc(q[1])}”</p>`:`<div class="mbox ex2" style="margin-top:12px"><span class="tag">예시</span><div class="mbox-t">${esc(ex)}</div></div>`)}
   const p=t.split(/(?<=[.?!])\s+/).map(s=>s.trim()).filter(Boolean);
   return `<span class="tag lbl">${lab||"할 일"}</span>`+p.map((s,n)=>`${n?`<div style="text-align:center;color:var(--accent);font-size:14px;line-height:1.2">↓</div>`:""}<div style="background:${n===p.length-1?"#F6E3D6":"#FBF6EF"};border-radius:10px;padding:10px 12px;font-size:15px;font-weight:${n===p.length-1?700:500};text-align:center;line-height:1.6">${esc(s)}</div>`).join("")}
 function libFlow(i){const w=(LIB_W[i]||"").split("\n")[0];if(!/^▶/.test(w))return "";const p=w.replace(/^▶\s*/,"").split(/\s*→\s*/);
@@ -4117,10 +4117,10 @@ function mindSteps(st,next){
   $("sg-go").onclick=()=>{stopTimers();aff()}}
 function speechSteps(st,next){
   const m=MISS()[st.day]||MISS()[1],C=["C","E","F","G","H"].includes(T()),tm=C?{p:20,m:20,pr:40,rec:90,s:[52,60,70,82]}:{p:15,m:15,pr:30,rec:60,s:[64,70,78,88]};
-  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<div class="mbox" style="margin-top:10px"><span class="tag">예시</span><div class="mbox-t" style="font-weight:500;font-size:14.5px">${LN(m.example)}</div></div>`:""}</div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula||m.example)}</p>${m.formula&&m.example?`<p class="big sayq mex" data-lab="예시">${exSay(m.example)}</p>`:""}</div>`;
   function first(){stage("말 · 1/4 원리",tm.s[0]);firstStep({m,sec:tm.p,onNext:how})}
   function how(){stage("말 · 2/4 방법",tm.s[1]);
-   timed({title:"말하는 방법을 읽어요",sec:tm.m,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">${exSay(m.example)}</p>`,onNext:practice,back:first})}
+   timed({title:"말하는 방법을 읽어요",sec:tm.m,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시">${exSay(m.example)}</p>`,onNext:practice,back:first})}
   function practice(){stage("말 · 3/4 녹음 없이 연습",tm.s[2]);
    timed({title:"소리 내어 2번 말해요",sec:tm.pr,btn:"다음",body:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">녹음 없이 편하게 두 번 말해요.<br>막히면 “잠시만요” 하고 다시 해요.</div></div>`,extra:todayLine,onNext:rec,back:how})}
   function rec(){stage("말 · 4/4 녹음",tm.s[3]);
@@ -4170,7 +4170,7 @@ function speechStepsB(st,next){
   function lineCard(){return `<div class="card"><span class="small">오늘의 문장</span><p class="big" style="margin-top:8px;text-align:left">${esc(m.line).replace(/ \/ /g," <b style='color:var(--accent)'>/</b> ")}</p></div>`}
   function first(){stage("말 · 1/5 원리",52);firstStep({m,sec:20,onNext:how})}
   function how(){stage("말 · 2/5 방법",62);
-    timed({title:"말하는 방법을 읽어요",sec:20,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">${exSay(m.example)}</p>`,onNext:practice,back:first})}
+    timed({title:"말하는 방법을 읽어요",sec:20,body:`<div class="mbox"><span class="tag">방법</span><div class="mbox-t">${fmt(m.method)}</div></div><p class="big sayq mex" data-lab="예시">${exSay(m.example)}</p>`,onNext:practice,back:first})}
   function practice(){stage("말 · 3/5 녹음 없이 연습",72);
     timed({title:"소리 내어 2번 말해요",sec:30,btn:"다음",body:`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">방법대로 두 번 말해요.<br>틀려도 괜찮아요.</div></div>`+lineCard().replace('class="card"','style="margin-top:12px"'),onNext:record,back:how})}
   function record(){stage("말 · 4/5 녹음",82);
@@ -5115,7 +5115,7 @@ function runGameF({st,onEnd,standalone,type,item}){
   $("g-go").onclick=()=>attempt(1);
   function attempt(n){
     if(!st)stage(n+"차 도전",n===1?25:65);
-    view(`<span class="tag">${n}차 도전</span><h2 style="margin-top:12px">${sc.scene}</h2>${n===2?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 말해요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p>`:""}<div id="g-rec"></div>`);
+    view(`<span class="tag">${n}차 도전</span><h2 style="margin-top:12px">${sc.scene}</h2>${n===2?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 말해요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p>`:""}<div id="g-rec"></div>`);
     recBlock($("g-rec"),{max:20,label:"말하기 (녹음)",onDone:r=>{g.tries[n-1]={rec:r};check(n)}})}
   function check(n){
     const t=g.tries[n-1];
@@ -5126,7 +5126,7 @@ function runGameF({st,onEnd,standalone,type,item}){
     $("c-go").onclick=()=>{t.score=(+$("c1").checked)+(+$("c2").checked);if(n===1)tip();else result()}}
   function tip(){
     if(!st)stage("팁 보기",50);
-    view(`<h2>팁 하나만 바꿔서 다시!</h2><div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 보세요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시 · 말할 문장">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p><button class="btn" id="t-go">바로 다시 도전</button>`);
+    view(`<h2>팁 하나만 바꿔서 다시!</h2><div class="mbox"><span class="tag">할 일</span><div class="mbox-t">첫 문장에 <b>목적</b>을 넣어 보세요.<br>“오늘은 ○○을 ○○하겠습니다.”</div></div><p class="big sayq mex" data-lab="예시">“${String(sc.example).replace(/^[“"]+|[”"]+$/g,"")}”</p><button class="btn" id="t-go">바로 다시 도전</button>`);
     $("t-go").onclick=()=>attempt(2)}
   function result(){
     if(!st)stage("결과",100);
@@ -5288,7 +5288,7 @@ function openPack(id){const p=PACKS[id],ps=packState(id),next=p.days.findIndex((
 function runPack(id,i){
   const p=PACKS[id],m=p.days[i];stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["몸",0,25],["말",25,100]],total:200};Object.assign(PH,{몸:1,말:4});
   const tag=`${p.title} · ${i+1}일차`;
-  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula)}</p><div class="mbox" style="margin-top:10px"><span class="tag">예시</span><div class="mbox-t" style="font-weight:500;font-size:14.5px">${LN(m.example)}</div></div></div>`;
+  const todayLine=`<div class="card" style="margin-top:12px"><p class="big" data-lab="말할 문장" style="font-size:15px;line-height:1.55">${LN(m.formula)}</p><p class="big sayq mex" data-lab="예시">${exSay(m.example)}</p></div>`;
   stage("몸 · 1/1 몸 풀기",2);
   motion({title:"숨 길게 내쉬기",desc:"원이 커지면 들이마시고, 작아지면 길게 내쉬어요.",phases:BREATH46,reps:3,evi:BREATH_EVI,onNext:why});
   function why(){stage("말 · 1/4 원리",30);
@@ -7138,7 +7138,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="23.1";
+const APP_V="23.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
