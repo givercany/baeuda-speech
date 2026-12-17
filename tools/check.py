@@ -94,6 +94,9 @@ with sync_playwright() as p:
         found = set(); prevsig = None; prevsec = None; prevrr = 0
         for step in range(40):
             pg.clock.run_for(1500)
+            if os.environ.get("DUMP"):
+                for x in pg.evaluate(os.environ["DUMP"]): print("DUMP|"+name+"|"+x)
+                if os.environ.get("SHOT") and (os.environ.get("SHOTALL") or pg.evaluate("()=>!!document.querySelector('#run .sayq')")): pg.screenshot(path=os.environ["SHOT"]+"/"+str(abs(hash(name))%9999)+"_"+str(step)+".png")
             for x in pg.evaluate(CHK):
                 if x not in found: found.add(x); err("화면", f"{name} · {step}번째 화면 · {x}")
             sig = pg.evaluate("()=>[...document.querySelectorAll('#run-steps .ph')].map(c=>c.querySelector('span').innerText.replace('✓ ','')+':'+c.querySelectorAll('u.on').length+'/'+c.querySelectorAll('u').length)")
