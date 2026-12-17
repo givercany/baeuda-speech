@@ -135,7 +135,8 @@ with sync_playwright() as p:
             for sel in ["#run button.btn:visible:not([disabled])", "#run .opt:visible:not(.sel)", "#run button:visible:not(.link):not([disabled])", "#actbar button:visible"]:
                 loc = pg.locator(sel); n = loc.count()
                 for k in range(min(n, 5)):
-                    t = loc.nth(k).inner_text()
+                    try: t = loc.nth(k).inner_text(timeout=1500)
+                    except Exception: continue
                     if re.search("이전|나가기|뒤로|다시|바꾸기|한 번 더|설정|건너", t): continue
                     try: loc.nth(k).click(timeout=600); ok = True; break
                     except Exception: pass
