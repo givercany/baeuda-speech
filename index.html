@@ -58,15 +58,15 @@ body.runF #run .card .useln,.useln{margin-top:8px;font-size:15px;line-height:1.6
 .rdots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:150px}.rdots u{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;text-decoration:none}.rdots u.on{background:#fff}
 body.runF{background:#A8522F linear-gradient(180deg,#C0623D,#A04C2C) fixed}
 body.runF #s-run{--text:#fff;--sub:#FFE9DC;--line:rgba(255,255,255,.4);--warn:#FFE9A8;--accent:#FFE3C2;color:#fff}body.runF #run .todo{background:#FFFAF3;border-radius:16px;padding:10px 14px}
-body.runF #run :is(.card,.todo,.opt,.pcard,.chip,.subchip,.keyline,.guide,.why,.ex,.saybox,.link,.out,.check,.orb,.tb,.nowbar,.phnext,textarea,input,select){--text:#3B2A21;--sub:#5E4A3F;--line:#E6D8C8;--warn:#A23B2A;--accent:#B85C38;color:#3B2A21}
+body.runF #run .fb{--text:#3B2A21;--sub:#5E4A3F;--accent:#B85C38}body.runF #run :is(.card,.todo,.bubble,.lstep,.scale button,.opt,.pcard,.chip,.subchip,.keyline,.guide,.why,.ex,.saybox,.link,.out,.check,.orb,.tb,.nowbar,.phnext,textarea,input,select){--text:#3B2A21;--sub:#5E4A3F;--line:#E6D8C8;--warn:#A23B2A;--accent:#B85C38;color:#3B2A21}
 body.runF #run .card,body.runF #run .opt{border-color:transparent}body.runF #run .orb{border-color:#fff}
-body.runF #run>.tag{background:rgba(255,255,255,.22);color:#fff}
-#s-run #run>.tb,#s-run #run .nowbar{background:#fff;border-radius:18px;padding:14px 14px 16px;margin-top:0;font-size:20px;font-weight:800;line-height:1.38;word-break:keep-all;box-shadow:0 5px 0 rgba(70,30,10,.28)}
-#s-run #run>.tb::before,#s-run #run .nowbar small{content:"지금 할 일";display:block;width:fit-content;margin:0 auto 8px;background:#B85C38;color:#fff;font-size:12px;font-weight:800;line-height:1.5;border-radius:999px;padding:2px 11px;opacity:1}
-#s-run #run>.tb.nolab::before{display:none}
+body.runF #run>.tag,body.runF #run>.center>.tag{background:rgba(255,255,255,.22);color:#fff}
+#s-run #run .tb,#s-run #run .nowbar{background:#fff;border-radius:18px;padding:14px 14px 16px;margin-top:0;font-size:20px;font-weight:800;line-height:1.38;word-break:keep-all;box-shadow:0 5px 0 rgba(70,30,10,.28)}
+#s-run #run .tb::before,#s-run #run .nowbar small{content:"지금 할 일";display:block;width:fit-content;margin:0 auto 8px;background:#B85C38;color:#fff;font-size:12px;font-weight:800;line-height:1.5;border-radius:999px;padding:2px 11px;opacity:1}
+#s-run #run .tb.nolab::before{display:none}#s-run #run #kl-h{display:none}#s-run #run #kl-h.solo,body.sp-B #s-run #run #kl-h{display:block}
 #s-run #run .nowbar b{font-size:20px;font-weight:800;margin-top:0;color:#2B211C}
-#s-run #run>.tb+p,#s-run #run>.tb+.sub{margin-top:14px;font-size:14px}
-#s-run #run>.tb+.keyline{margin-top:16px}
+#s-run #run .tb+p,#s-run #run .tb+.sub{margin-top:14px;font-size:14px}
+#s-run #run .tb+.keyline{margin-top:16px}
 body.runF #run .btn{background:#FFF1E4;color:#8A3A1C}body.runF #run .btn:active{background:#F6DFCB}
 body.runF #run .btn.bar-back,body.runF #run #sp-back{background:#fff;color:#2B211C}
 body.runF #run .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
@@ -3892,9 +3892,9 @@ function tidyRun(){const run=$("run");if(!run)return;if(tidyObs)tidyObs.disconne
    if(kl){if(!kh){kh=document.createElement("h2");kh.id="kl-h";kh.className="tb";kh.textContent="오늘의 핵심을 읽어요"}
      if(run.firstElementChild!==kh)run.insertBefore(kh,run.firstElementChild);if(kh.nextElementSibling!==kl)kh.after(kl)}
    else if(kh)kh.remove();
-   const h=[...run.children].find(n=>(n.tagName==="H2"||n.tagName==="H1")&&n.id!=="kl-h"),end=!!run.querySelector(".btn.again,#lr-again");
+   const h=[...run.children].find(n=>(n.tagName==="H2"||n.tagName==="H1")&&n.id!=="kl-h")||run.querySelector(":scope>div.center>h1,:scope>div.center>h2,:scope>div:not(.card):not(#actbar)>h2:first-child"),end=!!run.querySelector(".btn.again,#lr-again");
    run.querySelectorAll(".tb").forEach(n=>{if(n!==h&&n.id!=="kl-h")n.classList.remove("tb","nolab")});
-   if(h){h.classList.add("tb");h.classList.toggle("nolab",end)}}
+   if(h){h.classList.add("tb");h.classList.toggle("nolab",end)}if(kh&&kl)kh.classList.toggle("solo",!h)}
   if(bar!==run.lastElementChild)run.appendChild(bar);
   run.style.paddingBottom=(bar.offsetHeight?bar.offsetHeight+16+(RSTAT_ON()?52:0):0)+"px";
   RSTAT_SYNC(bar);
@@ -4733,7 +4733,7 @@ function videoBlock(el,{max,checks,back,onDone}){
       const n=list.length,yes=ans.filter(v=>v==="y").length,pts=ans.reduce((a,v)=>a+(v==="y"?1:v==="s"?0.5:0),0),pct=n?Math.round(pts/n*100):0;
       S.vchk=S.vchk||[];const prev=S.vchk.filter(x=>x.d!==today()).slice(-1)[0];S.vchk.push({d:today(),pct});S.vchk=S.vchk.slice(-12);save();
       const first=list.findIndex((c,i)=>ans[i]!=="y");
-      view(`${dots(list.length+1)}<div class="card"><span class="small">오늘의 영상 체크</span><p class="big" style="margin-top:8px;text-align:left;font-size:24px">${n}개 중 ${yes}개 됐어요</p>${prev?`<p class="sub" style="margin-top:8px">지난번 ${prev.pct}% → 오늘 <b>${pct}%</b>${pct>prev.pct?" ↑":pct<prev.pct?"":" · 비슷해요"}</p>`:`<p class="sub" style="margin-top:8px">오늘이 첫 기록이에요. 다음 영상부터 비교해요.</p>`}</div>
+      view(`${dots(list.length+1)}<h2>체크 결과를 확인해요</h2><div class="card"><span class="small">오늘의 영상 체크</span><p class="big" style="margin-top:8px;text-align:left;font-size:24px">${n}개 중 ${yes}개 됐어요</p>${prev?`<p class="sub" style="margin-top:8px">지난번 ${prev.pct}% → 오늘 <b>${pct}%</b>${pct>prev.pct?" ↑":pct<prev.pct?"":" · 비슷해요"}</p>`:`<p class="sub" style="margin-top:8px">오늘이 첫 기록이에요. 다음 영상부터 비교해요.</p>`}</div>
        ${first>=0?`<div class="card" style="margin-top:14px"><span class="small">다음엔 한 가지만</span><p class="big" style="margin-top:8px;text-align:left;font-size:18px">${esc(typeof list[first]==="object"?(list[first].tip||list[first].q):list[first])}</p><p class="small" style="margin-top:6px">한 번에 다 고치지 않아도 돼요.</p></div>`:`<div class="card" style="margin-top:14px"><p class="big" style="text-align:left;font-size:18px">모두 됐어요! 이 느낌을 기억해 두세요.</p></div>`}
        <button class="btn" id="vb-done">다음</button>`);
       $("vb-done").onclick=()=>{if(url)try{URL.revokeObjectURL(url)}catch(e){}onDone({video:!!url})}};
@@ -4750,7 +4750,7 @@ function openSelfVideo(backFn){stopTimers();RUN=null;show("s-run");STAGE_SET={se
    <button class="link" id="sv-x">← 나가기</button>`);
   $("sv-x").onclick=()=>{releaseCam();back()};
   document.querySelectorAll("[data-sec]").forEach(b=>b.onclick=()=>{const mx=+b.dataset.sec;
-    view(`<div id="sv-box"></div>`);
+    view(`<h2>영상으로 내 모습을 찍어요</h2><div id="sv-box"></div>`);
     videoBlock($("sv-box"),{max:mx,back:()=>openSelfVideo(backFn),checks:["어깨가 올라가 있지 않았다","시선이 한 곳에 머물렀다","손과 몸이 편해 보였다","말 끝을 또렷하게 마쳤다","표정이 굳지 않았다"],onDone:()=>{stage("내 모습 보기",100);
       view(`<h2>잘 봤어요!</h2><p class="sub g-guide" style="margin-top:6px">고칠 점은 한 가지만 골라요. 한 번에 다 고치지 않아도 돼요.</p>
        <div class="card" style="margin-top:12px"><p class="small">오늘 좋았던 점 한 가지</p><input type="text" id="sv-a" maxlength="60" placeholder="예) 시선이 안정적이었다" autocomplete="off"><p class="small" style="margin-top:10px">다음에 고칠 점 한 가지</p><input type="text" id="sv-b" maxlength="60" placeholder="예) 말 끝을 또렷하게" autocomplete="off"></div>
@@ -5354,7 +5354,7 @@ function runSim(k,opt){if(!S.help)return askHelp(()=>runSim(k,opt));if(!CHAIN)se
     const lv=S.simLv||"mid";
     function turn(i,again){const t=turns[i];stage(`실전 · ${i+1}/${turns.length}`,15+i/turns.length*75);
       const qq=(lv==="easy"&&!again?pick(SIM_WARM,1)[0]+" ":"")+t.q;
-      view(`<span class="tag">${g.who} ${i+1}/${turns.length}${t.press?" · 압박 질문":""}${again?" · 다시":""}</span><div class="bubble">${esc(qq)}</div><button class="link" id="sm-hear">🔊 다시 듣기</button>
+      view(`<span class="tag">${g.who} ${i+1}/${turns.length}${t.press?" · 압박 질문":""}${again?" · 다시":""}</span><h2 style="margin-top:12px">질문을 듣고 답을 녹음해요</h2><div class="bubble">${esc(qq)}</div><button class="link" id="sm-hear">🔊 다시 듣기</button>
        ${HELP()<3?`<button class="btn ghost" id="sm-hint" style="margin-top:14px">💡 힌트 보기</button><div class="card hintc" id="sm-hintc" style="display:none"><b class="exh">힌트</b><p style="margin-top:4px;font-weight:600">${esc(t.hint)}</p>${exBox((SIM_EX[t.q]||[]).map(x=>"“"+esc(x)+"”").join("<br>"),"이렇게 말해요")}</div>`:`<p class="sub" style="margin-top:8px">막히면 “잠시 생각해 보겠습니다” 하고 2초 쉬어도 돼요.</p>`}<div id="sm-rec"></div>`);
       if($("sm-hint"))$("sm-hint").onclick=()=>{const c=$("sm-hintc"),on=c.style.display==="none";c.style.display=on?"block":"none";$("sm-hint").textContent=on?"💡 힌트 접기":"💡 힌트 보기"};
       const tn={easy:"warm",mid:"natural",hard:"cold"}[lv];speak(qq,{tone:tn});$("sm-hear").onclick=()=>speak(qq,{tone:tn});
@@ -5863,7 +5863,7 @@ function runPron(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["입 �
   function slow(){stage("발음 게임 · 끊어서 천천히",35);
     timed({title:"끊어서 천천히 읽어요",sec:25,btn:"정확하게 했어요",back:runPron,body:`<p class="big" style="text-align:left;line-height:1.8">${esc(L.cut).replace(/ \/ /g," <b style='color:var(--accent)'>/</b> ")}</p><p class="sub" style="margin-top:12px">/ 마다 멈추고, 한 덩어리씩 또박또박 2번.<br>포인트 · ${esc(L.tip)}</p>`,onNext:()=>rec(0)})}
   function rec(i){stage(i?"발음 게임 · 빠르게":"발음 게임 · 보통 속도",i?80:60);
-    view(`<span class="tag">${i?"2 · 빠르게 (정확함은 그대로)":"1 · 보통 속도"}</span><div class="card"><p class="big" style="text-align:left;line-height:1.7">${esc(L.t)}</p></div><div id="pn-rec"></div>`);
+    view(`<span class="tag">${i?2:1} / 2</span><h2 style="margin-top:12px">${i?"빠르게, 정확함은 그대로 읽어요":"보통 속도로 소리 내어 읽어요"}</h2><div class="card"><p class="big" style="text-align:left;line-height:1.7">${esc(L.t)}</p></div><div id="pn-rec"></div>`);
     recBlock($("pn-rec"),{max:20,label:i?"빠르게 녹음":"보통 속도 녹음",expect:L.t,back:i?()=>rec(0):slow,onDone:r=>{recs[i]=r;i?end():rec(1)}})}
   function end(){stage("발음 게임 · 결과",100);
     const au=recs.map((r,i)=>r&&r.url?`<p class="small" style="margin-top:${i?8:0}px">${i?"빠르게":"보통 속도"}</p><audio controls src="${r.url}"></audio>`:"").join("");
@@ -5956,7 +5956,7 @@ function runDetour(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["말�
 /* ③ 즉석 질문 1분 + 신호등 + 음·어 세기 */
 function runTopics(){stopTimers();RUN=null;show("s-run");STAGE_SET={secs:[["답하기",0,55],["음·어 세기",55,100]],total:200};
   const q=TT_Q[Math.floor(Math.random()*TT_Q.length)];stage("즉석 질문 1분",5);
-  view(`<span class="tag">즉석 질문 · 1~2분</span><div class="bubble">${esc(q)}</div><button class="link" id="tt-hear">🔊 다시 듣기</button>
+  view(`<span class="tag">즉석 질문 · 1~2분</span><h2 style="margin-top:12px">질문을 듣고 바로 답해요</h2><div class="bubble">${esc(q)}</div><button class="link" id="tt-hear">🔊 다시 듣기</button>
    <p class="sub g-guide" style="margin-top:10px">준비 없이 바로 답해요. 초록이 되면 1분, 노랑은 마무리 준비, 빨강이면 끝맺어요.</p>
    <div class="card center" id="tt-light" style="transition:background .3s"><p class="hero" id="tt-l" style="font-size:24px;color:var(--text)">⚪ 대기</p><p class="small" id="tt-s">녹음을 누르면 신호가 켜져요</p></div><div id="tt-rec"></div>`);
   speak(q);$("tt-hear").onclick=()=>speak(q);
@@ -7016,7 +7016,7 @@ applyHelp();
  Q.forEach((q,k)=>{const i=base+k;LIB.push(["rel",q[0],q[1],q[2],q[3],""]);LIB_D[i]=q[4].split("\n")[0].replace("▶ ","");LIB_W[i]=q[4];LIB_P[i]=[q[2],q[5],q[6],q[7]];LIB_EX[i]=q[8]});
  ONE.rel=["이름 · 관심 · 인정", "사람은 자기를 알아봐 주는 사람에게 마음을 열어요", [["이름을 불러요", "“○○ 님, 안녕하세요”"], ["상대 이야기를 물어요", "내 이야기보다 질문 하나 먼저"], ["구체적으로 인정해요", "“아까 그 정리, 덕분에 쉬웠어요”"]], ["처음 만난 사람", "가족", "동료"]];const at=LIB_CATS.findIndex(c=>c[0]==="talk");LIB_CATS.splice(at+1,0,["rel","👥","인간관계"])})();/*REL_END*/
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="21.0";
+const APP_V="21.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};

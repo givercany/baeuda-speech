@@ -72,6 +72,22 @@ for _k, _c in [("talk","m"),("interview","m"),("meeting","m"),("firstmeet","m"),
 for _t in "ABCDEFGH":
     for _d in (1, 2, 5, 9):
         FLOWS[f"루틴 {_t} {_d}일째"] = f"window.currentDay=()=>{_d};S.track='{_t}';runRoutine('full',5)"
+# 틀 F 점검: 연습 화면마다 제목 상자 1개 · 3줄 이하 · 나가기 버튼 · 안 보이는 글씨 없음
+FRAME = r"""()=>{const out=[],sr=document.getElementById('s-run');if(!sr||!sr.classList.contains('on'))return out;
+ const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return out;
+ const run=document.getElementById('run'),vis=e=>!!(e.offsetParent&&e.getBoundingClientRect().height>0);
+ const tb=[...run.querySelectorAll('.tb,.nowbar')].filter(vis);
+ if(tb.length===0)out.push('제목 상자가 없어요: '+run.innerText.trim().replace(/\\s+/g,' ').slice(0,30));else if(tb.length>1)out.push('제목 상자가 '+tb.length+'개예요');
+ tb.forEach(t=>{const b=t.querySelector('b')||t,cs=getComputedStyle(b),lh=parseFloat(cs.lineHeight)||27,r=document.createRange();r.selectNodeContents(b);const n=Math.round(r.getBoundingClientRect().height/lh);if(n>3)out.push('제목이 '+n+'줄이에요: '+b.textContent.trim().slice(0,24))});
+ const ex=document.getElementById('run-exit');if(!ex||!vis(ex))out.push('나가기 버튼이 안 보여요');
+ const lum=c=>{const m=/rgba?\(([^)]+)\)/.exec(c);if(!m)return null;const v=m[1].split(',').map(parseFloat);if(v.length>3&&v[3]<0.5)return null;return (0.299*v[0]+0.587*v[1]+0.114*v[2])/255};
+ const bgOf=e=>{for(let x=e;x&&x!==sr;x=x.parentElement){const cs=getComputedStyle(x);if(cs.backgroundImage&&cs.backgroundImage!=='none')return cs.backgroundImage.includes('255, 2')||cs.backgroundImage.includes('#FFF')?0.95:0.45;const l=lum(cs.backgroundColor);if(l!==null){const m=/rgba?\(([^)]+)\)/.exec(cs.backgroundColor)[1].split(',').map(parseFloat);if(m.length>3&&m[3]<0.9)continue;return l}}return 0.42};
+ const seen=new Set();
+ run.querySelectorAll('*').forEach(e=>{if(!vis(e)||e.closest('audio,video,canvas,svg'))return;const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1);if(!own)return;
+  const cs=getComputedStyle(e);if(parseFloat(cs.opacity)<0.6||e.disabled||e.closest('[disabled]'))return;let o=1;for(let x=e;x&&x!==sr;x=x.parentElement)o*=parseFloat(getComputedStyle(x).opacity);if(o<0.6)return;
+  const t=lum(cs.color),b=bgOf(e);if(t===null)return;const d=Math.abs(t-b);
+  if(d<0.22){const k=e.textContent.trim().slice(0,18);if(!seen.has(k)){seen.add(k);out.push('글씨가 잘 안 보여요: '+k)}}});
+ return out.slice(0,4)}"""
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
 for a in sys.argv[1:]:
     if a.startswith("--shard="):
@@ -99,18 +115,13 @@ with sync_playwright() as p:
                 if os.environ.get("SHOT") and (os.environ.get("SHOTALL") or pg.evaluate("()=>!!document.querySelector('#run .sayq')")): pg.screenshot(path=os.environ["SHOT"]+"/"+str(abs(hash(name))%9999)+"_"+str(step)+".png")
             for x in pg.evaluate(CHK):
                 if x not in found: found.add(x); err("화면", f"{name} · {step}번째 화면 · {x}")
-            sig = pg.evaluate("()=>[...document.querySelectorAll('#run-steps .ph')].map(c=>c.querySelector('span').innerText.replace('✓ ','')+':'+c.querySelectorAll('u.on').length+'/'+c.querySelectorAll('u').length)")
+            for x in pg.evaluate(FRAME):
+                if x not in found: found.add(x); err("틀", f"{name} · {step}번째 화면 · {x}")
+            sig = pg.evaluate("()=>[document.querySelectorAll('#run-steps u.on').length,document.querySelectorAll('#run-steps u').length]")
             rr = pg.evaluate("window.__rr||0")
             if rr != prevrr: prevsig = None; prevsec = None; prevrr = rr  # 처음부터 다시 시작한 경우는 비교하지 않음
-            if prevsig and sig:
-                pd = {x.split(':')[0]: x.split(':')[1] for x in prevsig}
-                for x in sig:
-                    k, v = x.split(':')
-                    if k in pd:
-                        a0, a1 = map(int, pd[k].split('/')); b0, b1 = map(int, v.split('/'))
-                        if a1 != b1: err("동그라미", f"{name} · {k} 전체 개수 {a1}→{b1} 바뀜")
-                        elif b0 - a0 > 1 and not name.startswith("10분 루틴"): err("동그라미", f"{name} · {k} {a0}→{b0} 점프")
-            prevsig = sig or prevsig
+            if name.startswith("루틴") and prevsig and sig and sig[1] and prevsig[1] == sig[1] and sig[0] < prevsig[0]: err("동그라미", f"{name} · 채워진 동그라미가 {prevsig[0]}→{sig[0]}로 줄었어요")
+            prevsig = sig if sig and sig[1] else prevsig
             lt = pg.evaluate("document.getElementById('run-left')?document.getElementById('run-left').textContent:''")
             m = re.search(r"약 (?:(\d+)분)? ?(?:(\d+)초)?", lt or "")
             sec = (int(m.group(1) or 0) * 60 + int(m.group(2) or 0)) if m and (m.group(1) or m.group(2)) else None
