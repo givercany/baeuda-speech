@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="24.9";
+const APP_V="25.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7470,6 +7470,8 @@ const B={
  CRABUP:{h:[20,80],n:[34,88],p:[82,88],G:[[[100,92],[104,116]],[[102,92],[106,116]]],A:[[[30,102],[28,117]],[[40,70],[46,52]]],side:1,floor:120},
  SQUAT:{h:[62,48],n:[62,70],p:[62,108],G:[[[30,94],[44,134]],[[94,94],[80,134]]],A:[[[46,100],[54,134]],[[78,100],[70,134]]]},
  SQUATUP:{h:[62,48],n:[62,70],p:[62,108],G:[[[30,94],[44,134]],[[94,94],[80,134]]],A:[[[40,82],[56,92]],[[84,82],[68,92]]]},
+ LEGSUP:{h:[18,108],n:[34,110],p:[84,111],G:[[[88,86],[90,58]],[[90,86],[92,58]]],A:[[[50,116],[66,117]],[[52,116],[68,118]]],side:1,floor:120},
+ KNEEL:{h:[60,40],n:[60,62],p:[60,100],G:[[[44,118],[70,118]],[[76,118],[96,118]]],floor:120},
  DEADBUG:{h:[20,108],n:[36,110],p:[82,111],G:[[[86,86],[110,86]],[[88,86],[112,86]]],A:[[[38,94],[40,76]],[[40,94],[42,76]]],side:1,floor:120},
  DEADBUG2:{h:[20,108],n:[36,110],p:[82,111],G:[[[86,86],[110,86]],[[104,108],[128,112]]],A:[[[38,94],[40,76]],[[22,112],[6,112]]],side:1,floor:120}
 };
@@ -7546,7 +7548,7 @@ function face(b,ang,m,e){const r=(dx,dy)=>{const t=-ang*Math.PI/180;return [b.h[
  if(e==="squint")s+=`<path d="M${e1[0]-3} ${e1[1]-1} L${e1[0]+3} ${e1[1]+1} M${e2[0]+3} ${e2[1]-1} L${e2[0]-3} ${e2[1]+1}" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`;
  return s}
 /* 소품 */
-const split2=t=>{if(t.length<=7)return [t];const m=t.length/2;let best=-1;[...t].forEach((c,i)=>{if(c===" "&&(best<0||Math.abs(i-m)<Math.abs(best-m)))best=i});if(best<2)best=Math.ceil(m);return [t.slice(0,best).trim(),t.slice(best).trim()]};
+const split2=t=>{if(t.length<=7)return [t];const m=t.length/2;let best=-1;[...t].forEach((c,i)=>{const j=c==="·"?i+1:i;if((c===" "||c==="·")&&(best<0||Math.abs(j-m)<Math.abs(best-m)))best=j});if(best<2)best=Math.ceil(m);return [t.slice(0,best).trim(),t.slice(best).trim()]};
 const tx=(t,x,y,s,c,a)=>`<text x="${x}" y="${y}" font-size="${s||10}" font-weight="700" fill="${c||T}" text-anchor="${a||"middle"}">${t}</text>`;
 const arr=(d,c)=>`<path d="${d}" stroke="${c||L}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#bfah)"/>`;
 const O={
@@ -7603,7 +7605,7 @@ const O={
  note:()=>`<rect x="110" y="6" width="34" height="40" rx="5" fill="#fff" stroke="${L}" stroke-width="2.2"/><path d="M116 18 l3 3 l6 -7 M116 30 l3 3 l6 -7" stroke="${C}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M129 19 L139 19 M129 31 L139 31" stroke="${L}" stroke-width="2"/>`,
  stop:()=>`<circle cx="126" cy="24" r="16" fill="#fff" stroke="${C}" stroke-width="2.6"/><path d="M118 32 L134 16" stroke="${C}" stroke-width="2.6"/>`,
  scan:()=>arr("M104 8 L104 132"),
- scale:(J,t)=>{const v=+t||4;return [1,2,3,4,5,6,7].map(i=>`<rect x="${92+(i-1)*7.6}" y="${48-i*5}" width="6" height="${i*5}" rx="1.5" fill="${i===v?C:L}" opacity="${i===v?1:.5}"/>`).join("")+tx(v+"단계",118,62,10,C)},
+ scale:(J,t)=>{const v=parseInt(t)||4,lab=/\D/.test(t||"")?t:v+"단계";return [1,2,3,4,5,6,7].map(i=>`<rect x="${92+(i-1)*7.6}" y="${48-i*5}" width="6" height="${i*5}" rx="1.5" fill="${i===v?C:L}" opacity="${i===v?1:.5}"/>`).join("")+tx(lab,118,62,10,C)},
  siren:()=>`<path d="M92 60 q14 -4 20 -20 t20 -30" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`,
  stairs:()=>`<path d="M92 56 L104 56 L104 44 L116 44 L116 32 L128 32 L128 20 L140 20" stroke="${L}" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
  trio:()=>[["몸",96],["마음",116],["말",136]].map(([t,x],i)=>`<circle cx="${x}" cy="30" r="9" fill="${i?L:C}"/>`+tx(t,x,50,9,C)).join(""),
@@ -7634,6 +7636,11 @@ const O={
  x:()=>`<path d="M112 10 L140 38 M140 10 L112 38" stroke="${C}" stroke-width="3.6" stroke-linecap="round"/>`,
  ok:()=>`<circle cx="126" cy="24" r="15" fill="none" stroke="${C}" stroke-width="3.4"/>`,
  under:()=>`<path d="M48 84 L68 84" stroke="${C}" stroke-width="2.6"/>`,
+ wallR:()=>`<rect x="96" y="20" width="8" height="100" rx="3" fill="${L}" opacity=".6"/>`,
+ claps:(J)=>{const h=J.arms[1][1];return `<path d="M${h[0]-14} ${h[1]-14} l-5 -5 M${h[0]+12} ${h[1]-14} l5 -5 M${h[0]-2} ${h[1]-18} l0 -7" stroke="${C}" stroke-width="2.4" stroke-linecap="round"/>`},
+ cloud2:()=>`<path d="M104 30 q0 -12 12 -10 q4 -10 16 -4 q12 0 10 12 q4 10 -8 10 l-24 0 q-10 0 -6 -8 z" fill="#fff" stroke="${L}" stroke-width="2"/>`,
+ five:()=>[0,1,2,3,4].map(i=>`<circle cx="${100+i*10}" cy="16" r="4" fill="${i<5?C:L}"/>`).join("")+tx("보이는 것 5",122,34,9.5,C),
+ box4:()=>`<rect x="106" y="8" width="36" height="36" rx="3" fill="none" stroke="${C}" stroke-width="2.4"/>`+tx("4",124,7,9,C)+tx("4",146,30,9,C)+tx("4",124,54,9,C)+tx("4",100,30,9,C),
  pair:()=>""
 };
 function scene(spec){let [bodyArms,...ov]=spec.split("+");let flip=false;if(bodyArms.includes("~")){flip=true;bodyArms=bodyArms.replace("~","")}
@@ -7877,7 +7884,95 @@ gl_openq:["ST.fwd+m:open+b:어땠어요?","ST+you+yb:음… 좋았어요","ST.on
 gl_gratvisit:["ST.write+paper+heart","ST.card+card+m:open+b:○○야","ST.card+card+m:open+you+tgt"]
 };
 
-function bfList(k,how){const m=BMAP[k]||TMAP[k];if(!m||!how||m.length!==how.length)return "";
+const MMAP={
+sos:["ST+m:open+out+t:4번","ST.chest+m:open+b:나는 설렌다","ST+m:open+b:첫 문장"],
+mini:["ST+in+t:2번","ST+m:open+b:오늘 한 문장"],
+analog:["ST+th:단어!","ST.fwd+m:open+b:○○는 ___ 같다","ST+m:open+clock+t:30초"],
+rumi:["ST.write+paper","ST.write+paper+th:다음엔…","ST+press+m:open+b:다음엔 이렇게!"],
+gaze:["ST+five","ST+th:가져갈 한 가지","ST.fwd+m:open+you"],
+crit:["ST+in+t:4초·6초","ST.chest+m:open+b:맞아요","ST.fwd+m:open+b:다만…"],
+tiny:["ST+th:가장 작은 한마디","ST+m:open+b:안녕하세요","ST.fwd+m:open+you"],
+perf:["ST+th:핵심 한 문장","ST+th:더듬어도 OK","ST+m:open+t:끝까지"],
+senior:["ST+fw+up","ST.fwd+m:open+b:결론부터요","ST.one+m:open+b:이유는 하나"],
+cmp:["ST+th:목소리 크기","ST.write+paper+th:어제보다 ↑","ST.write+paper+ok"],
+crowd:["ST.write+paper+th:이번 주 도전","ST+m:open+b:한마디!","ST.write+paper+ok"],
+brag:["ST.write+paper+b:30%","ST.write+paper+heads","ST.chest+m:open+b:저는 ~했습니다"],
+worry:["ST.write+paper+th:걱정","ST.write+paper+th:준비 한 줄","ST+clock+t:하루 10분"],
+swallow:["ST.write+paper","ST.chest+m:open+b:제 생각엔…","ST.fwd+m:open+b:어떨까요?"],
+decline:["ST.chest+m:smile+b:고마워요","ST.open+m:open+b:이번엔 어려워요","ST.fwd+m:open+b:대신 ~할게요"],
+ignored:["ST.write+paper","ST.write+paper+th:원하는 것","ST.fwd+m:open+b:의견 듣고 싶어요"],
+qinfo:["ST+m:open+out","ST+th:궁금한 건…","ST.fwd+m:open+b:그건요…"],
+apol:["ST+th:죄송합니다…","ST+x+b:죄송해요","ST.chest+m:smile+b:고마워요"],
+myvoice:["ST+phone+t:10초","ST+phone+heart","ST+m:open+phone+t:천천히"],
+fbfear:["ST+th:듣고 싶은 것","ST.fwd+m:open+you+b:이건 어땠어요?","ST.write+paper"],
+accent:["ST.write+paper+nums","ST+m:open+t:또박또박","ST+m:smile+calm"],
+young:["ST.write+paper+b:3년·100명","ST.fwd+m:open+b:100명과 함께","ST+m:open+t:낮게 천천히"],
+label:["ST.write+paper+x+b:나는 못해","ST.write+paper+b:나는 아직 연습 중","ST+m:smile+t:한 가지만"],
+faces:["ST+m:open+out+heads","ST+aud+tgt","ST.fwd+m:open+you"],
+vibe:["ST+th:짧은 한 문장","ST.fwd+m:open+b:어떠세요?","ST+you+yb:좋아요"],
+ask:["ST.chest+m:open+b:제가 이해한 건…","ST.fwd+m:open+b:이 부분은요?","ST.one+m:open+b:정리하면…"],
+unknown:["ST.chest+m:open+b:잘 모르겠어요","ST.fwd+m:open+b:확인해 볼게요","ST.one+m:open+b:내일까지요"],
+emo:["ST+m:open+out","ST.cup+cup","ST+press+m:open+b:다시 말할게요"],
+exam:["ST+th:시작 문장","ST.one+m:open+nums","ST+th:마무리 문장"],
+rebound:["ST.write+paper","ST.write+paper+th:배운 점","ST+m:open+you"],
+timeeat:["ST.fwd+m:open+b:3분만요","ST.one+m:open+b:핵심은…","ST+stop"],
+worth:["ST.write+paper+th:내 경험","ST.write+paper+heart","ST.fwd+m:open+you"],
+introv:["ST.write+paper+e:closed+t:5분","ST.fwd+m:open+you","ST.cup+cup+t:5분 쉬기"],
+recover:["ST.cup+cup","ST+in+t:4번","WALK"],
+selftalk:["ST.write+paper+th:난 왜 이래","ST.chest+th:괜찮아, 친구야","ST.chest+m:smile+b:괜찮아"],
+trust:["ST.one+m:open+b:~입니다","ST.fwd+m:open+b:근거는 하나","ST+m:open+low"],
+read:["ST+t:3초","ST+heads+tgt","ST.fwd+m:open+you"],
+expert:["ST.write+paper+nums","ST.one+m:open+you+b:가장 중요한 건","ST.chest+m:open+you+b:정리하면…"],
+deadline:["ST+clock","ST.one+m:open+b:핵심은…","ST.fwd+m:open+b:근거는 하나"],
+wait:["SIT.knees+press","SIT.knees+in+t:4초·6초","SIT.knees+th:첫 문장"],
+strong:["ST+fw","ST+m:open+out+t:낮게","ST+t:한 박자"],
+refused:["ST.write+paper","ST.write+paper+th:배운 점","ST+up+th:다음 행동"],
+fail:["ST.write+paper+ok","ST.write+paper+th:고칠 점","ST+up+th:다음 준비"],
+thanks:["ST+th:누구에게?","ST.fwd+m:open+you+b:그때 도움됐어요","ST.chest+m:smile+you+b:덕분에요"],
+hate:["ST.chest+m:open+you+b:그럴 수 있죠","ST.fwd+m:open+you+b:다만…","ST.open+m:smile+you+b:어떠세요?"],
+impress:["ST+th:궁금한 점","ST.fwd+m:smile+you+b:어디서 오셨어요?","ST.chest+m:smile+you"],
+bm_child:["KNEEL","CHILD","CHILD+m:open+out","CHILD+th:걱정 보내기"],
+bm_legsup:["SITF+wallR","LEGSUP+wallR","LEGSUP+wallR+m:open+out","LEGSUP+wallR+e:closed"],
+bm_savasana:["LIE","LIE+scan","LIE+e:closed+calm","LIE+in"],
+bm_nadi:["SIT.nose","SIT.nose+in+t:4초","SIT~.nose+out+t:6초","SIT.nose+t:5회"],
+bm_bhramari:["SIT.knees+shdown","SIT.knees+m:hum+hum+t:6~8초","SIT.knees+m:hum+hum+t:5번","SIT.ribs+hum"],
+bm_zhan:["ST+fw+knee","ST.round","ST.round+calm","ST.belly+glow"],
+bm_bodyscan:["SIT.knees+e:closed+in","LIE+scan","SIT.knees+e:closed+scan","SIT.knees+e:closed+glow"],
+bm_walkmed:["ST+feet","WALK+t:천천히","WALK+in","ST+in"],
+bm_box:["SIT.knees+m:open+out","SIT.knees+box4","SIT.knees+box4+th:1·2·3·4","SIT.knees+m:open+out+t:6초"],
+bm_b478:["SIT.knees+m:line","SIT.knees+t:4·7·8","SIT.knees+t:4회","SIT.knees+calm"],
+bm_g54321:["ST+m:open+out","ST+five","ST.chest+th:4가지 느끼기","ST+th:소리·냄새·맛"],
+bm_countbreath:["SIT.knees+up+e:closed","SIT.knees+e:closed+th:1·2·3…10","SIT.knees+e:closed+in","SIT.knees+e:closed+cloud2"],
+bm_rain:["SIT.knees+in+th:지금 감정","SIT.chest+th:화가 나 있네","SIT.chest+th:괜찮아","SIT.belly+glow"],
+bm_sound:["SIT.knees+e:closed","SIT.knees+e:closed+hum","SIT.knees+e:closed+far","SIT.knees+e:closed+calm"],
+bm_freedance:["ST+music+e:closed","DANCE.round+music","DANCE.up+shakeall","ST.round+calm"],
+bm_nidra:["LIE+e:closed+b:쉬는 시간","LIE+e:closed+scan","LIE+e:closed+scan","LIE+e:closed+in"],
+bm_laughyoga:["ST.rub+claps+m:wide+b:호호하하","ST+m:wide+haha","ST+m:smile+in","ST+mirror+m:smile"],
+bm_gratitude:["ST.up+in","FOLD+th:고마운 일","ST.up+tilt+th:또 하나","ST~.up+tilt"],
+bm_routine5:["ST+shroll","ST+in+t:4초·6초","ST+th:오늘의 마음","ST+m:open+b:오늘 한 문장"],
+mv_mzrepeat:["ST.fwd+m:open+you+b:안경 썼네요","ST+you+yb:안경 썼네요","ST+m:smile+haha"],
+mv_magicif:["ST+m:open+b:한 문장","ST+th:어디·누구·언제","ST.fwd+m:open+b:이 일을 하고 싶어요"],
+mv_circles:["ST+e:closed+calm","ST+clock+t:30초","ST+th:생각이네"],
+mv_status:["ST+x","ST.both+you","ST+calm"],
+mv_failcheer:["ST.out+m:wide+b:실수했어요!","ST+heads+claps","ST+x"],
+mv_recordlisten:["ST+phone","ST+phone+heart","ST+phone+th:고칠 점 하나"],
+dn_tango:["WALK+t:한 걸음 2초","ST+press","WALK+tgt"],
+dn_authentic:["ST+e:closed+calm","DANCE.round+e:closed","ST+e:big"],
+dn_eolssu:["DANCE.out+m:smile","DANCE.out+in","DANCE.up+m:smile+haha"],
+dn_freezedance:["DANCE.up+stop","DANCE.one+m:open+b:멈춰서 말해요","DANCE.out+m:smile+haha"],
+gl_cyclic:["SIT.knees+shdown","SIT.knees+in+t:들이쉬기 2번","SIT.knees+m:open+out+glow","SIT.knees+calm"],
+gl_reappraise:["ST+x+calm","ST.both+m:wide+b:신나!","ST.chest+glow"],
+gl_expwrite:["ST.write+paper+x+b:맞춤법","ST.write+paper+clock+t:3분","ST.write+paper+heart"],
+gl_lovingkind:["SIT.chest+e:closed","SIT.chest+m:open+b:평안하기를","SIT.knees+stop"],
+gl_selfcomp:["ST+x+b:난 왜 이래","ST.chest+glow","ST.chest+m:open+b:괜찮아"],
+gl_woop:["ST.write+paper+chain:소원·결과·장애물·계획","ST.write+paper+th:만약 ~면","ST.write+paper"],
+gl_ladder:["ST+stairs+t:한 칸","ST+stairs","ST.write+paper+ok"],
+gl_stop:["ST+stop","ST+m:open+out","ST.one+m:open+b:이렇게 할게요"],
+gl_label:["ST.chest+m:open+b:나는 ~하다","ST.chest+th:불안·설렘·걱정","ST.one+m:open+scale:6점"]
+};
+(()=>{for(let i=1;i<=20;i++)MMAP["mono"+i]=["ST.card+card","ST.chest+shup","ST.both+m:wide+e:big","ST+m:open+phone+chain:기·승·전·결"]})();
+
+function bfList(k,how){const m=BMAP[k]||TMAP[k]||MMAP[k];if(!m||!how||m.length!==how.length)return "";
   return `<div class="bfl">${how.map((h,i)=>`<div class="bfr">${BF.svg(m[i])}<p><b>${i+1}</b>${esc(h)}</p></div>`).join("")}</div>`}
 (()=>{const st=document.createElement("style");st.textContent=`.bfl{margin-top:6px}.bfr{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 0;border-top:1px solid #EFE3D6}.bfr:first-child{border-top:0}.bfr svg{width:88px;height:84px;flex:none;background:#FBF4EA;border-radius:12px}.bfr p{margin:0;font-size:14.5px;line-height:1.5;text-align:left!important}#run .mbox .mbox-t .bfr p,#ov-body .bfr p{text-align:left!important}.bfr p b{display:inline-block;min-width:20px;height:20px;border-radius:999px;background:#B85C38;color:#fff;font-size:12px;text-align:center;line-height:20px;margin-right:6px}`;document.head.appendChild(st)})();
 
