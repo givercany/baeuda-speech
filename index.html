@@ -271,17 +271,20 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
   <div id="p-res"></div>
   <button class="btn ghost" id="p-more" style="margin-top:16px">더 많은 연습 보기 ▾</button>
   <div id="p-morebox" style="display:none">
-  <h3 style="margin-top:16px">실전 · 다른 코스</h3>
-  <div class="row3"><button class="pcard" id="p-sim"><b>🎭 실전 시뮬레이션</b><span>상대가 묻고 내가 답해요</span></button>
-   <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접 7일 · 발표 D-3 · 자기소개 3일</span></button></div>
-  <div class="ctabs" id="p-course" style="margin-top:8px"></div>
-  <h3 style="margin-top:20px">다음 단계</h3>
-  <div class="row3">
-   <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·강의 · 리더 목소리 · 대화 리드 · 기버</span></button>
+  <h3 class="mh"><span class="mn">1</span>실전 연습</h3>
+  <div class="m3"><button class="pcard" id="p-sim"><b>🎭 실전 대화</b><span>상대가 묻고 답해요</span></button>
+   <button class="pcard" id="p-pack"><b>📅 단기 팩</b><span>면접·발표 D-day</span></button>
+   <button class="pcard" id="p-my"><b>🎯 내 상황 맞춤</b><span>질문 5개로 처방</span></button></div>
+  <h3 class="mh"><span class="mn">2</span>코스로 하기</h3>
+  <div id="p-course"></div>
+  <h3 class="mh"><span class="mn">3</span>하나씩 골라 하기</h3>
+  <div class="m3" id="p-lg"><button class="pcard" data-m="b"><b>🫁 몸</b><span>숨·자세·목소리</span></button><button class="pcard" data-m="m"><b>🧠 마음</b><span>걱정·자책·두려움</span></button><button class="pcard" data-m="t"><b>🗣 말</b><span>구조·대화·표현</span></button></div>
+  <div id="p-list"></div>
+  <h3 class="mh"><span class="mn">4</span>다음 단계</h3>
+  <div class="m3 m2">
+   <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·리더 목소리·대화 리드</span></button>
    <button class="pcard" id="p-lib"><b>🕊 해방 단계</b><span>4주 실전 챌린지</span></button>
   </div>
-  <h3 style="margin-top:20px">하나씩 골라 하기</h3>
-  <div id="p-list"></div>
   </div>
   <details class="evi" id="p-test" style="display:none"><summary>테스트 도구</summary><p class="small" style="margin-top:4px">날짜를 넘겨 연속 기록과 Day 진행을 확인해요. <span id="p-date"></span></p>
     <div class="row"><button class="btn ghost" id="p-next">다음 날로 이동</button><button class="btn ghost" id="p-skip2">이틀 건너뛰기</button></div><button class="btn ghost" id="p-rep">리포트 카드 미리보기</button></details>
@@ -5526,7 +5529,7 @@ const PRAC=[
   w:{t:"실전이 어려운 건 상대 말이 <b>예상과 다르게</b> 오기 때문이에요. 즉흥으로 주고받는 연습을 하면 ‘모르는 상황’을 견디는 힘이 커져요. 놀이터에서 넘어져 본 아이가 덜 무서워하는 것과 같아요.",use:"회의·면접에서 예상 못 한 질문 — “좋은 질문이네요” 하고 2초 쉬기.",src:"즉흥 연기 수업을 들은 사람들의 사회 불안이 줄고, 불확실함을 더 잘 견뎠어요 (Felsman 외, 2020)."},go:()=>runActGame("scene")},
  {k:"mini",prob:"바빠서 5분도 어려워요",name:"1분 루틴",how:["호흡 2번","오늘 할 한 문장 소리 내어"],
   w:{t:"습관은 크기보다 <b>매일 같은 시간</b>이 만들어요. 양치처럼 짧아도 매일 하면 뇌가 ‘원래 하는 일’로 저장해요.",use:"아침 커피 내리는 동안, 출근 엘리베이터 안에서.",src:"새 습관이 자동이 되기까지 평균 약 66일 걸렸고, 하루쯤 빠져도 크게 무너지지 않았어요 (Lally 외, 2010)."},go:()=>runRoutine("mini")}];
-function renderPracList(){
+function renderPracList(){if(typeof renderPick==="function")return renderPick();
   $("p-list").innerHTML=PRAC.map(x=>`<button class="prob" data-k="${x.k}"><span class="q">${esc(x.prob)}</span><span class="a">→ ${esc(x.name)}</span></button>`).join("");
   document.querySelectorAll("#p-list .prob").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
 const PFR={"sos":["숨을 길게 내쉬고 첫 문장 하나 말하기",2,"떨릴 때 2분 안에 몸을 가라앉히는 순서"],"first":["첫 문장에 ‘무엇을 하려는지’ 넣어 말하기",2,"첫 문장에 목적을 넣어 말하는 법"],"prep":["같은 이야기를 60초 → 30초 → 10초로 줄이기",3,"결론부터 말하고 짧게 줄이는 법"],"stairs":["1미터 → 3미터 → 10미터로 소리 보내기",2,"작은 소리부터 큰 소리까지 골라 쓰는 법"],"ends":["문장 5개를 마지막 글자까지 또렷하게 말하기",2,"말끝까지 숨을 남겨 또렷하게 맺는 법"],"pace":["같은 문장을 빠르게 · 보통 · 천천히 말하기",2,"쉼표에서 쉬어 속도를 조절하는 법"],"pron":["잰말 한 문장을 또박또박 끝까지 말하기",2,"입을 크게 움직여 또렷하게 말하는 법"],"metoo":["상대 말에서 단어 하나 잡고 질문 붙이기",3,"닮은 점을 찾아 대화를 잇는 법"],"dice":["같은 문장을 감정 3가지로 다르게 말하기",2,"감정에 따라 목소리를 바꾸는 법"],"role":["같은 대사를 역할 3가지로 다르게 말하기",2,"자리에 맞게 말투를 바꾸는 법"],"sub":["같은 말을 속마음 3가지로 다르게 말하기",2,"오해 없이 마음을 말투에 담는 법"],"scene":["상대역 대사에 멈추지 않고 끝까지 답하기",3,"상대 말에 바로 답하는 힘"],"analog":["5초마다 뜨는 단어로 30초 동안 비유 말하기",2,"생각보다 말을 먼저 꺼내는 힘"],"detour":["방해 단어가 떠도 결론으로 돌아오기",2,"끊겨도 다시 이어 가는 법"],"topics":["준비 없이 질문에 1분 답하기",3,"‘음·어’를 줄이고 바로 답하는 법"],"wsn":["무엇 → 그래서 → 이제 순서로 답하기",2,"갑작스러운 질문에 순서대로 답하는 법"],"magic":["사건 → 행동 → 이득 순서로 부탁하기",2,"상대 이득으로 끝내는 부탁의 순서"],"tag":["덩어리마다 이름표를 붙여 외우지 않고 말하기",5,"이름표만 떠올려 끝까지 말하는 법"]};
@@ -5722,10 +5725,7 @@ const stepName=st=>st.p==="sos"?"숨 풀기 2분":st.warm?(st.warm==="voice"?"�
 const P_PROB={bodycond:"몸이 굳고 목이 조여요",tag:"외운 내용이 말하다 보면 까맣게 지워져요",sos:"발표·면접 직전인데 긴장이 너무 돼요",pres:"발표 때 떨려서 머리가 하얘져요",interview:"면접 질문에 말이 길어지고 막혀요",meeting:"회의에서 하고 싶은 말을 길게 헤매요",intro:"자기소개가 어색하고 기억에 안 남아요",first:"처음 만난 사람과 대화가 뚝뚝 끊겨요",couple:"가까운 사람에게 서운함을 말하기 어려워요",family:"가족과 말하면 자꾸 다투게 돼요",cowork:"동료에게 부탁·거절하기가 어려워요",loud:"목소리가 작아서 자꾸 다시 말해 달라고 해요",pron:"발음이 뭉개져서 못 알아듣는다고 해요",fast:"말이 너무 빨라서 상대가 못 따라와요",ends:"말끝이 흐려져서 자신 없어 보여요",mono:"내 말투가 밋밋하고 재미없게 들려요",express:"표현이 딱딱해서 감정이 안 전해져요",emotion:"마음은 있는데 감정이 전달이 안 돼요",misread:"그런 뜻이 아닌데 말투 때문에 오해받아요"};
 const P_CH=[["🎤","말하기 직전","sos"],["🏷","외운 내용이 안 떠올라요","tag"]];
 function renderCourses(){if(typeof renderMap==="function")renderMap();const rest=COURSES.filter(c=>!c.hidden&&!P_CH.some(x=>x[2]===c.k));
-  $("p-course").innerHTML=`<button class="ctab my" data-c="my"><b>🎯 내 상황 맞춤 연습</b><span>상황 고르기 → 힘든 부분 찾기 → 연습하기</span></button>`+
-   `<div class="subs">${rest.map(c=>`<button class="subchip" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><span>${esc(P_PROB[c.k]||c.goal)}</span></button>`).join("")}</div>`;
-  document.querySelectorAll("#p-course .subchip").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
-  document.querySelector('#p-course .ctab.my').onclick=()=>myScene()?showRx(false):startMy();
+  if(typeof renderMore==="function")renderMore(rest);
   const m=myScene(),sc=m&&MY_SCENES.find(x=>x.k===m.k),TK={A:"pres",B:"meeting",C:"loud",D:"first"},ck=TK[T()]||"pres",c=COURSES.find(x=>x.k===ck);
   $("p-chips").innerHTML=P_CH.filter(x=>sc||x[2]!==ck).map(x=>{const c=COURSES.find(y=>y.k===x[2]);return `<button class="subchip" data-c="${x[2]}"><b>${x[0]} ${x[1]}</b><span>${esc(P_PROB[x[2]])}</span></button>`}).join("");
   document.querySelectorAll("#p-chips .subchip").forEach(b=>b.onclick=()=>b.dataset.c==="sos"?runSOS():b.dataset.c==="tag"?openPrac("tag"):runCourse(b.dataset.c));
@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="24.3";
+const APP_V="24.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7283,6 +7283,45 @@ function libGroups(){const cats=LIB_CATS.filter(c=>c[0]!=="money"),used=new Set(
 .gbar{height:12px;border-radius:6px;background:#E3D3C0;margin-top:16px;overflow:hidden}.gbar i{display:block;height:100%;background:#B85C38;border-radius:6px}.gbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:6px}
 .gpred{background:#FBF4EA;border-radius:14px;padding:14px;margin-top:14px;line-height:1.7;font-size:15px}
 .lchip{display:inline-block;background:#F3E3D3;color:#8A4A2B;border-radius:999px;padding:0 9px;font-size:.85em;font-weight:700;margin-right:6px;line-height:1.7;vertical-align:baseline}`;document.head.appendChild(st)})();
+
+/* ===== v24.4 더 많은 연습: 4칸 정리 · 묶음 · 중복 합치기 ===== */
+const MC_G=[["😰","긴장을 많이 해요",["bodycond","mv_body","mv_mind","mh_body","mv_dance"]],["🗣","말하는 게 어려워요",["intro","loud","pron","fast","ends","mono","express","mv_act","mv_play"]],["🤝","관계가 어려워요",["first","couple","family","cowork","emotion","misread","mv_talk"]]];
+const MC_SKIP=["pres","interview","meeting"];
+function renderMore(rest){const el=$("p-course");if(!el)return;const L=rest.filter(c=>!MC_SKIP.includes(c.k)),used=new Set(MC_G.flatMap(g=>g[2])),extra=L.filter(c=>!used.has(c.k));
+  el.innerHTML=MC_G.map((g,i)=>{const cs=g[2].map(k=>L.find(c=>c.k===k)).filter(Boolean).concat(i===1?extra:[]);if(!cs.length)return "";
+    return `<details class="mgrp"><summary>${g[0]} ${g[1]}<span>${cs.length}개</span></summary>${cs.map(c=>`<button class="mit" data-c="${c.k}"><b>${c.icon} ${esc(c.name)}</b><small>${esc(P_PROB[c.k]||c.goal)}</small></button>`).join("")}</details>`}).join("");
+  el.querySelectorAll(".mit").forEach(b=>b.onclick=()=>runCourse(b.dataset.c));
+  const my=$("p-my");if(my)my.onclick=()=>myScene()?showRx(false):startMy()}
+/* 하나씩 골라 하기: 몸·마음·말 → 작은 묶음 → 같은 고민은 하나로 */
+const PK_SUB={b:[["숨 쉬기",/숨|호흡|헐떡|딸꾹|가슴이 답답/],["목소리·발음",/목소리|발음|소리|혀|입술|입을|턱|목이|톤|울림|말끝|음 계단|높낮이|갈라|삑|마이크|감기|헛기침|성대/],["자세·움직임",/./]],
+  m:[["긴장·두려움",/무서|두려|떨|불안|걱정|긴장|겁|하얘|얼어|피해|잠이/],["자책·자신감",/탓|자책|자신|부끄|싫|비교|가치|성격|위축|쪼그라|작아|무시|믿|미움|눌려|쑥스|이름표|내성/],["감정·회복",/./]],
+  t:[["구조·설명",/길|장황|두서|설명|보고|결론|정리|숫자|설득|첫|마무리|시작|틀|외운|까먹|막막|이야기|대본|읽|강의|진행|소개|음…|습관어|단어|꼬여|끊/],["대화·관계",/대화|상대|듣|질문|부탁|거절|사과|감사|칭찬|화가|화났|갈등|모임|피드백|협상|요청|항의|되묻|끼어|침묵|스몰|술|아이|눈치|마음/],["표현·말투",/./]]};
+function pkMain(x){if(x.g==="body"||x.g==="voice")return "b";if(x.g==="mind")return "m";if(x.g==="talk")return "t";
+  return /목소리|발음|말끝|빨라/.test(x.prob)?"b":/하얘|바빠/.test(x.prob)?"m":"t"}
+function pkSim(a,b){const g=t=>{t=t.replace(/[^가-힣a-z0-9]/gi,"");const r=new Set();for(let i=0;i<t.length-1;i++)r.add(t.slice(i,i+2));return r};const A=g(a),B=g(b);let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.max(1,Math.min(A.size,B.size))}
+const PK_MERGE=[["갑자기 지목되면 머리가 하얘져요","갑자기 질문받으면 머리가 하얘져요","갑자기 말하라고 하면 머리가 하얘져요","갑자기 질문받으면 말이 꼬여요"],["떨려서 머리가 하얘져요","말하기 전에 머리가 하얘져요"],["말을 오래 하면 목이 아프고 쉬어요","오래 말하면 목이 아프고 지쳐요","목이 뻣뻣하고 쉽게 쉬어요","목이 조이고 쉽게 쉬어요"],["손짓이 어색해요","말할 때 손이 어색해요","손을 둘 곳이 없어요","손짓이 어색해서 손을 어디 둘지 몰라요"],["어깨가 말리고 목이 앞으로 나와요","구부정하고 목이 앞으로 나가요","어깨가 말려서 굽은 자세가 신경 쓰여요"],["내 목소리가 싫어요","녹음한 내 목소리가 어색해요","내 목소리가 마음에 들지 않아요"],["목소리가 떨려요","숨이 얕고 목소리가 떨려요"],["목소리에 힘이 없어요","목소리가 얕고 힘이 안 실려요","배에 힘이 없어서 목소리가 안 나와요","몸은 풀렸는데 말에 힘이 안 실려요"],["대본을 읽으면 책 읽는 것처럼 들려요","대본을 읽으면 딱딱해요","읽는 것처럼 말해요"],["말투가 단조로워요","늘 같은 말투로만 말해요","말투가 늘 한 가지예요","말투가 밋밋하다는 말을 들어요","말이 밋밋하고 생생하지 않아요","말에 질감이 없고 밋밋해요","말에 강약이 없어 밋밋해요","목소리 높낮이가 밋밋해요"],["이야기가 재미없다는 말을 들어요","이야기가 재미없어요","말에 이야기가 없어요","이야기를 재미있게 들려주지 못해요"],["아이에게 말할 때 소리를 지르게 돼요","아이에게 소리 지르고 후회돼요"],["말이 빨라져요","말이 너무 빨라요","마음이 급해서 말이 빨라요"],["화났을 때 말이 거칠게 나와요","화가 나면 말이 공격적으로 나가요","화가 나면 바로 말이 나가요"],["사람 많은 자리가 무서워 피해요","사람 앞이 무서워서 피하게 돼요"],["눈 맞춤이 어려워요","눈을 못 맞추고 어색해요"],["몸이 굳어서 움직이지 못해요","몸이 굳어서 말도 딱딱해요","사람들 앞에서 몸이 굳어요"],["갑자기 숨이 가쁘고 긴장돼요","긴장하면 숨이 가쁘고 진정이 안 돼요"],["속마음을 말로 꺼내기 어려워요","속마음을 말로 하기 어려워요"],["말이 자꾸 끊기고 더듬어요","말하다 끊기면 다시 못 이어 가요","말을 이어 가지 못해요"],["외운 내용이 말하다 보면 까맣게 지워져요","외운 내용이 자꾸 까먹어요"],["말이 길고 장황해요","말이 길어지고 결론이 없어요"],["서 있으면 다리가 불안하고 흔들려요","말하는 동안 몸이 흔들려요","다리가 흔들려 말이 불안해요","서 있으면 몸이 흔들리고 불안해요","발이 땅에 붙지 않고 불안해요"],["표정이 굳고 무표정해요","표정이 굳어서 차가워 보여요"],["거절·부탁이 미안해서 못 해요","부탁이나 제안이 어려워요"]];
+let PK_M="";
+function renderPick(){const el=$("p-list");if(!el)return;
+  document.querySelectorAll("#p-lg .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
+  if(!PK_M){el.innerHTML=`<p class="small" style="text-align:center;margin-top:10px">몸 · 마음 · 말 중 하나를 눌러요</p>`;return}
+  const lead={};PK_MERGE.forEach(g=>g.slice(1).forEach(p=>lead[p]=g[0]));
+  const byP={};PRAC.filter(x=>x.prob).forEach(x=>{const k=lead[x.prob]||x.prob;(byP[k]=byP[k]||[]).push(x)});
+  Object.keys(byP).forEach(k=>{const L=byP[k],i=L.findIndex(x=>x.prob===k);if(i>0)L.unshift(L.splice(i,1)[0])});
+  const heads=Object.keys(byP).map(k=>byP[k][0]);
+  const subs=PK_SUB[PK_M].map(s=>[s[0],[]]);
+  heads.filter(x=>pkMain(x)===PK_M).forEach(x=>{const i=PK_SUB[PK_M].findIndex(s=>s[1].test(x.prob));subs[i<0?2:i][1].push(x)});
+  el.innerHTML=subs.filter(s=>s[1].length).map(([n,L])=>{const grp=L.map(x=>byP[lead[x.prob]||x.prob]);
+    return `<details class="mgrp"><summary>${n}<span>${grp.length}개</span></summary>${grp.map(g=>`<div class="pkr"><button class="mit" data-k="${g[0].k}"><b>${esc(g[0].prob)}</b><small>→ ${esc(g[0].name)}</small></button>${g.length>1?`<details class="pkm"><summary>비슷한 연습 ${g.length-1}개 더</summary>${g.slice(1).map(y=>`<button class="mit sm" data-k="${y.k}"><small>→ ${esc(y.name)}</small></button>`).join("")}</details>`:""}</div>`).join("")}</details>`}).join("");
+  el.querySelectorAll(".mit[data-k]").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
+setTimeout(()=>{try{renderCourses();renderPick()}catch(e){}},0);
+(()=>{const st=document.createElement("style");st.textContent=`h3.mh{text-align:center;margin-top:22px}.mn{display:inline-block;background:#B85C38;color:#fff;border-radius:999px;min-width:22px;padding:0 7px;font-size:13px;line-height:22px;margin-right:6px;vertical-align:2px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.m3.m2{grid-template-columns:1fr 1fr}.m3 .pcard{padding:12px 4px;min-height:0;text-align:center!important}.m3 .pcard b,.m3 .pcard span{display:block;text-align:center}.m3 .pcard b{font-size:14px}.m3 .pcard span{font-size:11px}
+#p-lg .pcard.on{background:#B85C38;border-color:#B85C38}#p-lg .pcard.on b,#p-lg .pcard.on span{color:#fff}
+details.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 14px}details.mgrp[open]{border:2px solid #B85C38}
+details.mgrp>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}details.mgrp>summary::-webkit-details-marker{display:none}
+details.mgrp>summary span{font-weight:400;font-size:13px;color:var(--sub)}details.mgrp>summary span::after{content:" ▾"}details.mgrp[open]>summary span::after{content:" ▴"}
+.mit{display:block;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;font:inherit;color:inherit;cursor:pointer}.mit b{font-size:14px;font-weight:600}.mit small{display:block;color:#B85C38;font-size:12px;margin-top:3px}
+.mit.sm{border-top:0;padding:4px 0 4px 12px}.pkm>summary{font-size:12px;color:var(--sub);padding:0 0 10px;cursor:pointer}`;document.head.appendChild(st)})();
 
 </script>
 </body>
