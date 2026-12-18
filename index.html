@@ -5203,7 +5203,7 @@ async function renderGrowth(){if(!window._gplq){window._gplq=1;document.addEvent
   const avg=drops.length?(drops.reduce((a,b)=>a+b,0)/drops.length).toFixed(1):"-";
   if(typeof growthCard==="function"){$("g-sum").innerHTML=growthCard(si,avg);bindGrowth()}
   renderProg();
-  const list=S.sessions.slice(-14);
+  const list=S.sessions.filter(s=>s.tBefore!=null).slice(-14);
   if(!list.length)$("g-chart").innerHTML=`<p class="sub">첫 루틴을 마치면 여기에 쌓여요.</p>`;
   else{const w=34,h=120,W=list.length*w+10;
     $("g-chart").innerHTML=`<svg viewBox="0 0 ${W} ${h+28}" width="100%" style="max-height:180px" role="img" aria-label="날짜별 루틴 전후 긴장도">`+list.map((s,i)=>{const x=i*w+8,b=s.tBefore/10*h,a=s.tAfter/10*h;
@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="25.7";
+const APP_V="25.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8075,7 +8075,7 @@ function pwRender(){const g=$("g-pow");if(g){const A=S.pw||[],L=A[A.length-1];
     <div id="pw-gt" style="margin-top:14px">${pwTodayHTML()}</div>
     <button class="btn soft" id="pw-start" style="margin-top:10px">${left>0?`다시 진단하기 · 추천일까지 ${left}일`:"다시 진단할 때예요"}</button>`;pwBindToday($("pw-gt"))}
   const b=$("pw-start");if(b)b.onclick=pwStartDiag}
-  const t=$("p-pwtoday");if(t){if(pwLast()){t.style.display="";t.innerHTML=pwTodayHTML();pwBindToday(t)}else{t.style.display="";t.innerHTML=`<p style="text-align:center"><b>나의 7가지 힘, 아직 모르면</b></p><p class="small" style="text-align:center;margin-top:4px">14문항 진단하면 매일 맞춤 5분을 짜 줘요</p><button class="btn soft" id="pw-start2" style="margin-top:10px">진단 시작</button>`;$("pw-start2").onclick=pwStartDiag}}
+  const t=null;if(t){if(pwLast()){t.style.display="";t.innerHTML=pwTodayHTML();pwBindToday(t)}else{t.style.display="";t.innerHTML=`<p style="text-align:center"><b>나의 7가지 힘, 아직 모르면</b></p><p class="small" style="text-align:center;margin-top:4px">14문항 진단하면 매일 맞춤 5분을 짜 줘요</p><button class="btn soft" id="pw-start2" style="margin-top:10px">진단 시작</button>`;$("pw-start2").onclick=pwStartDiag}}
   const box=$("p-pwl");if(box){const c=window.PW_SEL||"";document.querySelectorAll("#p-pw .pwchip").forEach(b=>b.classList.toggle("on",b.dataset.c===c));
    box.innerHTML=c?`<p class="small" style="margin:8px 0 2px">${esc(POW[PWK[c]].d)}</p>`+PRAC.filter(x=>PW[x.k]===c).map(x=>`<button class="pwst" data-k="${x.k}"><span class="pwtx"><b>${esc(x.name)}</b><small>${esc(x.prob)}</small></span><span class="pwmin">${PK_MIN[x.k]||3}분</span></button>`).join(""):"";
    box.querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}}
@@ -8098,6 +8098,115 @@ function pwRender(){const g=$("g-pow");if(g){const A=S.pw||[],L=A[A.length-1];
   if(typeof renderGrowth==="function"){const _rg=renderGrowth;renderGrowth=async function(){const r=await _rg.apply(this,arguments);pwRender();return r}}
   if(typeof openPrac==="function"){const _op=openPrac;openPrac=function(k){_op(k);const c=PW[k],h=document.querySelector("#ov-body h2");if(c&&h&&!document.querySelector("#ov-body .pwtag")){const s=document.createElement("div");s.className="pwtag";s.style.marginTop="6px";s.innerHTML=`<span class="pwchip on">${pwLab(c)} 키우기</span>`;h.after(s)}}}
   pwRender()})();
+
+/* ============ v25.8 서원 확정: 2분 진단(14문항·5칸·반대 문항·일치 확인) 첫 시작 · 오늘 하나로 · 연습실 3길 · 14일 결과 리포트 ============ */
+const PWQ={A:[["-","말하기 전에 숨이 차거나 목소리가 떨렸다"],["+","떨릴 때 숨을 길게 내쉬어 나를 가라앉혔다"]],
+ C:[["-","말을 다 하고 나서야 '너무 빨랐네, 몸이 굳어 있었네' 하고 뒤늦게 알아챘다"],["+","말하는 중에 상대 표정과 분위기를 보고 말을 맞췄다"]],
+ R:[["-","말하다 한 번 실수하면 그 뒤로 계속 흔들렸다"],["+","속상하거나 화가 나도 숨 한 번 고르고 차분하게 말했다"]],
+ F:[["-","'남들이 나를 어떻게 볼까' 생각하다 할 말을 놓쳤다"],["+","말할 기회가 오면 피하지 않고 먼저 말을 꺼냈다"]],
+ O:[["-","갑자기 질문받으면 말이 길어지거나 결론 없이 끝났다"],["+","결론부터 짧게 말했다"]],
+ S:[["-","상대가 내 생각과 다른 말을 하면 끝까지 듣기 전에 반박하고 싶었다"],["+","상대 말을 끝까지 듣고 '그렇구나' 하고 먼저 받아 줬다"]],
+ X:[["-","자리나 상대가 달라져도 늘 같은 말투와 속도로 말했다"],["+","감정과 상황을 살려 생생하게 말했다"]]};
+const PWO=[["A",0],["O",1],["C",0],["S",1],["R",0],["X",1],["F",0],["A",1],["O",0],["C",1],["S",0],["R",1],["X",0],["F",1]];
+const PWA=["전혀","드물게","가끔","자주","거의 늘"];
+function pwWeak(L){const r=pwRank(L.s);return L.w&&PWK[L.w]!=null?L.w:r[6]}
+function pwStrong(L){const w=pwWeak(L);return pwRank(L.s).filter(c=>c!==w).slice(0,2)}
+function pwStartDiag(after){const a=[];let i=0;
+  const step=()=>{const [c,j]=PWO[i],q=PWQ[c][j][1];sheet(`<div style="text-align:center"><span class="tag">2분 진단 · 나의 7가지 힘</span></div><p class="small" style="margin-top:14px">${i+1} / 14 · 최근 2주 동안</p><div class="pwbar"><i style="width:${(i+1)/14*100}%"></i></div>
+    <h3 style="margin-top:12px;line-height:1.5;font-size:18px">${esc(q)}</h3>
+    <div class="pwsc5">${PWA.map((t,n)=>`<button data-n="${n+1}"${a[i]===n+1?' class="on"':""}>${t}</button>`).join("")}</div>
+    ${i?`<button class="link" id="pw-back" style="width:100%;margin-top:12px">← 앞 문항</button>`:""}${i===0?`<p class="small" style="text-align:center;margin-top:12px">정답은 없어요. 최근 2주의 나를 떠올려 주세요.</p>`:""}<button class="link" id="pw-x" style="width:100%">나중에 하기</button>`,()=>{
+    document.querySelectorAll("#ov-body .pwsc5 button").forEach(b=>b.onclick=()=>{a[i]=+b.dataset.n;if(++i<14)step();else done()});
+    const bk=$("pw-back");if(bk)bk.onclick=()=>{i--;step()};$("pw-x").onclick=()=>{closeSheet();if(typeof after==="function")after()}})};
+  const done=()=>{const v={},s={},flag=[];PWO.forEach(([c,j],k)=>{(v[c]=v[c]||[])[j]=PWQ[c][j][0]==="+"?a[k]:6-a[k]});
+    POW.forEach(p=>{const x=v[p.c];s[p.c]=Math.round((1+((x[0]+x[1])/2-1)*9/4)*10)/10;if(Math.abs(x[0]-x[1])>=3)flag.push(p.c)});
+    S.pw=S.pw||[];if(S.pw.length&&S.pw[S.pw.length-1].d===today())S.pw.pop();S.pw.push({d:today(),s,flag,v:2});save();pwRender();if(typeof renderHome==="function")try{renderHome()}catch(_){}pwResult(after)};step()}
+function pwResult(after){const L=pwLast(),r=pwRank(L.s),min=L.s[r[6]],tie=r.filter(c=>Math.abs(L.s[c]-min)<.05);
+  const body=()=>{const w=pwWeak(L),st=pwStrong(L);return `<div class="pwsw"><div><small>💪 강점</small><b>${st.map(c=>pwLab(c)+" "+L.s[c]).join("<br>")}</b></div><div><small>🌱 키울 힘</small><b>${pwLab(w)} ${L.s[w]}</b></div></div>
+   ${tie.length>1&&!L.w?`<div class="pwtie"><b>점수가 같아요. 먼저 키우고 싶은 힘은?</b><div>${tie.map(c=>`<button data-c="${c}">${pwLab(c)}</button>`).join("")}</div></div>`:""}
+   ${(L.flag||[]).map(c=>`<div class="pwwarn">🔍 <b>${pwLab(c)}</b>은 두 답이 많이 달라요. 상황에 따라 달라지는 힘이에요. 2주 뒤 다시 재면 더 정확해져요.</div>`).join("")}`};
+  sheet(`<div style="text-align:center"><span class="tag">결과</span><h2 style="margin-top:10px">${esc(S.name||"나")}님의 7가지 힘</h2></div>${pwRadar([[L.s,"rgba(192,112,74,.25)","#C0704A"]])}<div id="pw-rb">${body()}</div>
+   <button class="btn" id="pw-first" style="margin-top:14px">첫 5분 바로 시작</button><button class="link" id="pw-x" style="width:100%">홈으로</button><p class="small" style="text-align:center">연습할수록 기록이 쌓여 결과가 더 정확해져요</p>`,()=>{
+   const bind=()=>document.querySelectorAll("#pw-rb .pwtie button").forEach(b=>b.onclick=()=>{L.w=b.dataset.c;save();$("pw-rb").innerHTML=body();bind();pwRender();try{renderHome()}catch(_){}});bind();
+   $("pw-first").onclick=()=>{closeSheet();pwRunToday()};$("pw-x").onclick=()=>{closeSheet();if(typeof after==="function")after();else show("s-home")}})}
+function pwToday(){const L=pwLast();if(!L)return null;const pick=[pwWeak(L),...pwStrong(L)],day=pwDays("2026-01-01",today());
+  return pick.map((c,j)=>{let C=PRAC.filter(x=>PW[x.k]===c&&!/^mono/.test(x.k));const lim=j?2:3,sh=C.filter(x=>(PK_MIN[x.k]||3)<=lim),sh3=C.filter(x=>(PK_MIN[x.k]||3)<=3);if(sh.length>=3)C=sh;else if(sh3.length>=3)C=sh3;const x=C[(day+j*7)%C.length];return {x,c,kind:j?"강점":"키울 힘"}})}
+function pwRunToday(){const T=pwToday();if(!T)return pwStartDiag();const ck="pw_today",min=T.reduce((a,t)=>a+(PK_MIN[t.x.k]||3),0);
+  const c={g:"stage",k:ck,icon:"⭐",name:"오늘의 "+min+"분",sub:"7가지 힘 처방",min,goal:pwLab(T[0].c)+" 키우기 + 강점 2개",hidden:true,steps:T.map(t=>({p:t.x.k})),
+   onDone:()=>{const d=currentDay(),first=!doneToday();if(first){S.sessions.push({date:today(),day:d,mode:"full",track:T_(),pw:1,ks:T.map(t=>t.x.k)});save()}
+    view(celebEnd({title:"오늘 연습, 해냈어요!",small:first?`Day ${d} / 14 완료`:"오늘 한 번 더",when:"오늘 말할 일이 생기면",what:pwLab(T[0].c)+" 연습한 것 한 번 써 보기",sum:"📈 내 기록 보기",more:`<button class="opt endx" id="pw-grow" style="margin-top:10px">나의 성장 보기</button>`})+`<button class="btn endx" id="pw-out">홈으로</button>`);
+    $("pw-out").onclick=()=>show("s-home");$("pw-grow").onclick=()=>{show("s-growth");renderGrowth()}}};
+  const i=COURSES.findIndex(x=>x.k===ck);if(i<0)COURSES.push(c);else COURSES[i]=c;T.forEach(t=>{if(typeof pkTry==="function")pkTry(t.x.k)});closeSheet();runCourse(ck)}
+function T_(){try{return T()}catch(_){return S.track||"A"}}
+function pwBindToday(root){if(!root)return;root.querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));root.querySelectorAll(".pw-go").forEach(b=>b.onclick=pwRunToday)}
+/* 오늘 탭: 오늘의 5분 = 7가지 힘 처방 하나로 */
+function pwHome(){const L=pwLast(),card=$("h-start")&&$("h-start").closest(".card");if(!card)return;const lr=card.querySelector(".lenrow"),ld=$("h-lendesc");
+  if(!L){if(lr)lr.style.display="";if(ld)ld.style.display="";$("h-start").onclick=window._hStart0;
+    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>2분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">2분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
+  if(lr)lr.style.display="none";if(ld)ld.style.display="none";const T=pwToday(),min=T.reduce((a,t)=>a+(PK_MIN[t.x.k]||3),0),dt=doneToday();
+  $("h-title").textContent=`오늘의 ${min}분`;
+  $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"키울 힘 1개 + 강점 2개"}</p>`+T.map((t,i)=>`<button class="pwst" data-k="${t.x.k}"><span class="pwnum">${i+1}</span><span class="pwtx"><b>${esc(t.x.name)}</b><span class="pwchip${i?"":" on"}">${pwLab(t.c)} · ${t.kind}</span></span><span class="pwmin">${PK_MIN[t.x.k]||3}분</span></button>`).join("");
+  $("h-benefit").querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));
+  $("h-start").textContent=dt?"한 번 더 하기":`▶ 오늘의 ${min}분 시작`;$("h-start").onclick=pwRunToday;
+  if(!$("h-rec")){const b=document.createElement("button");b.className="link";b.id="h-rec";b.style.marginTop="10px";b.textContent="🎤 오늘의 한마디 녹음 루틴 (Day 1·7·14 비교용)";b.onclick=()=>runRoutine("full",S.len||5);card.after(b)}}
+/* 14일 결과 리포트 */
+function pwRepData(){const A=S.pw||[],F=A[0],L=A[A.length-1],T=S.sessions.filter(s=>s.tBefore!=null&&s.tAfter!=null);
+  const av=k=>T.length?Math.round(T.reduce((a,s)=>a+s[k],0)/T.length*10)/10:null;
+  const up=F&&L&&F!==L?POW.map(p=>[p.c,Math.round((L.s[p.c]-F.s[p.c])*10)/10]).filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]):[];
+  return {F,L,up,days:fullDays().size,tb:av("tBefore"),ta:av("tAfter"),from:F?F.d:"",to:today()}}
+async function pwReport(){const r=pwRepData();if(!r.L)return pwStartDiag();const two=r.F!==r.L,f=d=>d.slice(5).replace("-","/");
+  let aud="";for(const k of [1,14]){const b=S.consent&&typeof IDB!=="undefined"?await IDB.get("intro-"+k):null;aud+=b?`<div><small>Day ${k} 자기소개</small><audio controls src="${URL.createObjectURL(b)}"></audio></div>`:`<div><small>Day ${k} 자기소개</small><span class="small">${k===1?"녹음이 없어요":"Day 14에 녹음해요"}</span></div>`}
+  sheet(`<div style="text-align:center"><span class="tag">배우다스피치 ${r.days>=14?"14일":"중간"} 리포트</span><h2 style="margin-top:10px">${esc(S.name||"나")}님, ${two?"이만큼 컸어요":"지금 나의 7가지 힘"}</h2><p class="small" style="margin-top:4px">${f(r.from)} → ${f(r.to)} · 연습 ${r.days}일</p></div>
+   ${pwRadar(two?[[r.F.s,"none","#C9A893",1],[r.L.s,"rgba(192,112,74,.25)","#C0704A"]]:[[r.L.s,"rgba(192,112,74,.25)","#C0704A"]])}
+   ${two?`<p class="small" style="text-align:center">┅ 처음 &nbsp; <b style="color:#C0704A">━ 지금</b></p>`:`<p class="small" style="text-align:center">14일 뒤 다시 진단하면 전과 지금이 겹쳐 보여요</p>`}
+   ${r.up.slice(0,3).map(([c,v])=>`<div class="pwch"><span>${pwLab(c)}</span><b>${r.F.s[c]} → ${r.L.s[c]} ▲${v}</b></div>`).join("")}
+   ${r.tb!=null?`<div class="pwch"><span>연습 전후 긴장 (10점 중, 평균)</span><b>${r.tb} → ${r.ta}</b></div>`:""}
+   <div class="pwau">${aud}</div>
+   <button class="btn" id="rp-save" style="margin-top:14px">이미지로 저장 · 공유</button><button class="btn soft" id="rp-dir">디렉터에게 보내고 피드백 받기</button>${two?"":`<button class="btn soft" id="rp-re">다시 진단하기</button>`}<button class="link" id="rp-x" style="width:100%">닫기</button>`,()=>{
+   $("rp-x").onclick=closeSheet;$("rp-dir").onclick=()=>{closeSheet();showSurveyText()};const re=$("rp-re");if(re)re.onclick=()=>pwStartDiag();$("rp-save").onclick=()=>pwRepImage(r)})}
+function pwRepImage(r){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d"),F="'Noto Sans KR','Apple SD Gothic Neo',sans-serif";
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,H);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 34px ${F}`;g.fillText("배우다스피치 리포트",W/2,90);
+  g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${S.name||"나"}님의 7가지 힘`,W/2,170);g.fillStyle="#8A6A58";g.font=`400 32px ${F}`;g.fillText(`${r.from} → ${r.to} · 연습 ${r.days}일`,W/2,225);
+  const cx=W/2,cy=600,R=280,pt=(i,v)=>[cx+R*v/10*Math.sin(2*Math.PI*i/7),cy-R*v/10*Math.cos(2*Math.PI*i/7)];
+  g.strokeStyle="#E6D6C6";g.lineWidth=2;[2,4,6,8,10].forEach(k=>{g.beginPath();POW.forEach((_,i)=>{const [x,y]=pt(i,k);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()});
+  const poly=(s,fill,st,dash)=>{g.beginPath();POW.forEach((p,i)=>{const [x,y]=pt(i,s[p.c]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.setLineDash(dash?[14,10]:[]);if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=st;g.lineWidth=6;g.stroke();g.setLineDash([])};
+  if(r.F!==r.L)poly(r.F.s,null,"#C9A893",1);poly(r.L.s,"rgba(192,112,74,.25)","#C0704A");
+  g.fillStyle="#5A4034";g.font=`700 30px ${F}`;POW.forEach((p,i)=>{const [x,y]=pt(i,12.4);g.fillText(PWN[i]+" "+p.n,x,y+10)});
+  let y=1010;g.textAlign="left";g.font=`500 36px ${F}`;const row=(a,b)=>{g.fillStyle="#3A2A22";g.fillText(a,120,y);g.textAlign="right";g.fillStyle="#C0704A";g.fillText(b,W-120,y);g.textAlign="left";y+=66};
+  if(r.up.length)r.up.slice(0,3).forEach(([c,v])=>row(pwLab(c),`${r.F.s[c]} → ${r.L.s[c]} ▲${v}`));else{const w=pwWeak(r.L),st=pwStrong(r.L);row("💪 강점",st.map(c=>POW[PWK[c]].n).join(" · "));row("🌱 키울 힘",POW[PWK[w]].n)}
+  if(r.tb!=null)row("연습 전후 긴장 (평균)",`${r.tb} → ${r.ta}`);
+  g.textAlign="center";g.fillStyle="#8A6A58";g.font=`400 28px ${F}`;g.fillText("제주 배우다스피치 · 몸 · 마음 · 말",W/2,H-50);
+  cv.toBlob(async b=>{const file=new File([b],"baeuda-report.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"배우다스피치 리포트"});return}}catch(_){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="baeuda-report.png";document.body.appendChild(a);a.click();a.remove()},"image/png")}
+(()=>{window._hStart0=$("h-start")&&$("h-start").onclick;
+  const st=document.createElement("style");st.textContent=`.pwsc5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}.pwsc5 button{padding:14px 0;border-radius:12px;border:0;background:#F1E4D6;font-size:14px;font-weight:700;color:#3A2A22}.pwsc5 button.on{background:#C0704A;color:#fff}
+   .pwtie{background:#fff;border:1px solid #E3D3C0;border-radius:12px;padding:12px;margin-top:10px;text-align:center}.pwtie div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.pwtie button{padding:11px 4px;border-radius:10px;border:0;background:#F1E4D6;font-weight:700;color:#3A2A22}
+   .pwwarn{background:#FFF6EC;border:1px dashed #C0704A;border-radius:12px;padding:9px 11px;font-size:13.5px;margin-top:8px;line-height:1.5}
+   .pwhint{background:#FFF6EC;border:1px dashed #C0704A;border-radius:14px;padding:12px;margin:12px 0 4px;text-align:center}.pwhint .btn{margin-top:8px}
+   .pwau{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.pwau div{background:#fff;border:1px solid #E3D3C0;border-radius:12px;padding:8px;text-align:center}.pwau small{display:block;font-size:12px;color:#8A7A6C;margin-bottom:4px}.pwau audio{width:100%;height:32px}
+   #p-seg{display:grid;grid-template-columns:1fr 1fr;background:#EADBCB;border-radius:12px;padding:4px;margin-top:16px}#p-seg button{border:0;background:none;padding:10px;border-radius:9px;font-size:15px;font-weight:700;color:#6B5A4E}#p-seg button.on{background:#fff;color:#3A2A22}`;document.head.appendChild(st);
+  /* 첫 화면 */
+  const wl=document.querySelector("#s-welcome h1");if(wl)wl.textContent="14일, 하루 5분";const ws=document.querySelector("#s-welcome .sub");if(ws)ws.innerHTML="먼저 2분, 내 말하기 힘 7가지를 알아봐요.<br>정답은 없어요. 최근 2주의 나를 떠올려 주세요.";
+  const bl=$("b-login");if(bl){bl.textContent="2분 진단 시작";const old=bl.onclick;bl.onclick=()=>{const hadTrack=!!S.track,n=$("in-name").value.trim(),c=$("in-code").value.trim();if(!n||!ACCESS_CODES.includes(c))return old();
+    $("code-err").style.display="none";S.name=n;S.code=c;S.track=S.track||"A";S.onboarded=true;save();show("s-home");try{renderHome()}catch(_){}if(!(S.pw||[]).length)pwStartDiag()}}
+  /* 연습실: 검색 · 고민으로 · 힘으로 */
+  const pr=$("s-practice"),h1=pr&&pr.querySelector("h1");
+  if(pr&&h1&&!$("p-seg")){const hide=el=>{if(el)el.style.display="none"};const h3of=el=>{let p=el&&el.previousElementSibling;return p&&p.tagName==="H3"?p:null};
+    ["p-today","p-pwtoday"].forEach(id=>hide($(id)));[$("p-chips"),$("p-grp")].forEach(el=>{hide(h3of(el));hide(el)});hide($("p-list"));
+    const ph=[...pr.querySelectorAll("h3")].find(h=>h.textContent.trim()==="어떤 힘을 키울까요?");hide(ph);hide(h3of($("p-map")));
+    const box=document.createElement("div");box.id="p-find";const q=$("p-q"),qc=$("p-qc"),rs=$("p-res");
+    const seg=document.createElement("div");seg.id="p-seg";seg.innerHTML=`<button data-t="a" class="on">고민으로 찾기</button><button data-t="b">힘으로 찾기</button>`;
+    const pa=document.createElement("div");pa.id="p-panA";const pb=document.createElement("div");pb.id="p-panB";pb.style.display="none";
+    [q,qc,rs].forEach(e=>e&&box.appendChild(e));box.appendChild(seg);[$("p-map"),$("p-top")].forEach(e=>e&&pa.appendChild(e));[$("p-pw"),$("p-pwl")].forEach(e=>e&&pb.appendChild(e));box.appendChild(pa);box.appendChild(pb);
+    const anchor=[$("h-lib"),$("h-next"),$("h-iv")].filter(Boolean).pop()||h1;anchor.after(box);if(q)q.style.marginTop="12px";
+    seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{seg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));pa.style.display=b.dataset.t==="a"?"":"none";pb.style.display=b.dataset.t==="b"?"":"none";
+      if(b.dataset.t==="b"&&!window.PW_SEL){const L=pwLast();window.PW_SEL=L?pwWeak(L):"A";pwRender()}})}
+  /* 오늘 탭·성장 탭 연결 */
+  if(typeof renderHome==="function"){const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{pwHome()}catch(e){console.error(e)}return r}}
+  if(typeof renderGrowth==="function"){const _rg2=renderGrowth;renderGrowth=async function(){const r=await _rg2.apply(this,arguments);const b=$("g-rep"),t=$("g-rep-t");
+    if(b&&t&&pwLast()){const left=14-fullDays().size,h=b.closest(".card").querySelector("h3");if(h)h.textContent="14일 결과 리포트";t.textContent=left>0?`지금까지 결과를 미리 볼 수 있어요 · 완주까지 ${left}일`:"14일 완주! 저장해서 나눠 보세요";b.style.display="";b.textContent="리포트 보기";b.onclick=pwReport}return r}}
+  pwRender();try{if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
 </script>
 </body>
 </html>
