@@ -5541,7 +5541,7 @@ function openPrac(k){const x=PRAC.find(p=>p.k===k);
   sheet(`<div style="text-align:center"><span class="tag">${esc(x.prob)}</span><h2 style="margin-top:10px">${esc(x.name)}</h2></div>${why(x.w)}
    <div class="card" style="text-align:center"><b>이렇게 해요</b><div class="todo">${x.how.map((h,i)=>`<p><b>${i+1}.</b>${esc(h)}</p>`).join("")}</div></div>
    <button class="btn" id="pc-go">지금 해 보기</button><button class="out" id="sh-x">닫기</button>`,
-   ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();CHAIN=null;CTX=null;setPreq("g_"+x.k,true);pracFrame(x,()=>x.go())}})}
+   ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();CHAIN=null;CTX=null;if(typeof pkTry==="function")pkTry(x.k);setPreq("g_"+x.k,true);pracFrame(x,()=>x.go())}})}
 renderPracList();
 /* 고민 탭 → 연습 3개 자동 연결 코스 */
 /* ============ 연습실 고민 세분화 (서원 지시: 큰 묶음 4개 → 세부 고민 16개) ============
@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="24.5";
+const APP_V="24.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7365,27 +7365,49 @@ const PK_ADD=[["긴장하면 가슴이 답답해요","팔과 어깨가 뻣뻣하
 PK_ADD.forEach(g=>{const o=PK_MERGE.find(h=>h.some(p=>g.includes(p)));if(o)g.forEach(p=>{if(!o.includes(p))o.push(p)});else PK_MERGE.push(g)});
 const PK_FIX={"말이 빨라져요":["t",2],"키보드와 휴대폰 때문에 손목이 뻣뻣해요":["b",2],"어깨가 말리고 목이 앞으로 나와요":["b",2],"갑자기 지목되면 머리가 하얘져요":["m",0],"대화가 끊기고 침묵이 어색해요":["t",1],"감사 표현이 어색해요":["t",1],"거절·부탁이 미안해서 못 해요":["t",1],"나로 말하는 게 부끄러워요":["m",1],"퇴사 이야기를 꺼내기가 무서워요":["t",3],"화상회의·카메라 앞에서 굳어요":["t",2]};
 let PK_M="";
-function renderPick(){const el=$("p-list");if(!el)return;
-  document.querySelectorAll("#p-lg .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
-  if(!PK_M){el.innerHTML=`<p class="small" style="text-align:center;margin-top:10px">몸 · 마음 · 말 중 하나를 눌러요</p>`;return}
-  const lead={};PK_MERGE.forEach(g=>g.slice(1).forEach(p=>lead[p]=g[0]));
+const PK_NAME={b0:"😮‍💨 숨이 차고 답답해요",b1:"🔈 목소리가 작고 뭉개져요",m0:"😰 떨리고 겁이 나요",m1:"🫣 자꾸 작아지고 나를 탓해요",t0:"📋 말이 길고 두서없어요",t2:"🎭 말투가 밋밋하고 오해받아요"};
+const PK_SPLIT={b2:[["💧 떨림·땀·손발이 차가워요",/떨|땀|손발|차가|울렁|배가|잠이|커피|후들|눈이 피곤/],["🧍 서 있기·손·시선이 어색해요",/서 있|손짓|손으로|눈 맞춤|시선|표정|고개|다리|발이|걸어|걸을|공간|중심|구부정|앉아서/],["🪨 몸이 굳고 무거워요",/./]],
+  m2:[["🌀 생각이 많고 집중이 안 돼요",/생각|집중|머릿속|잠들|어수선|피곤|바빠|시간이 없|딴생각|예민|몸 상태|기가 빨|기다리는/],["💔 감정이 올라오고 마음이 무거워요",/./]],
+  t1:[["🙅 부탁·거절·갈등이 어려워요",/부탁|거절|요청|항의|갈등|따지|불편한|나쁜 소식|협상|설득|피드백|화났|화가|아이에게|술을|미안/],["🤝 대화를 잇고 마음을 읽기 어려워요",/./]],
+  t3:[["💼 일·학교에서 속상했어요",/면접|발표|혼나|승진|동료|손님|시험|아이디어|떠맡|퇴사|축사|단톡/],["🏠 가까운 사람에게 못 한 말이 있어요",/./]]};
+const PK_TOP=["떨려서 머리가 하얘져요","목소리가 작아요","말이 길고 장황해요"];
+const PK_MIN={};SPECS.forEach(x=>{if(x.min)PK_MIN[x.k]=x.min});Object.keys(PFR).forEach(k=>{if(!PK_MIN[k])PK_MIN[k]=PFR[k][1]});
+const pkT=k=>{const m=PK_MIN[k],x=PRAC.find(p=>p.k===k);if(x&&/\d+\s*(분|초)/.test(x.name))return m?` · ${m<=3?"가볍게":m<=6?"보통":"깊게"}`:"";return m?` · ⏱ ${m}분 · ${m<=3?"가볍게":m<=6?"보통":"깊게"}`:""};
+const pkTried=k=>!!(S.pTry&&S.pTry[k]),pkStar=k=>!!(S.pStar&&S.pStar[k]);
+function pkTry(k){S.pTry=S.pTry||{};S.pTry[k]=today();save()}
+function pkData(){const lead={};PK_MERGE.forEach(g=>g.slice(1).forEach(p=>lead[p]=g[0]));
   const byP={};PRAC.filter(x=>x.prob).forEach(x=>{const k=lead[x.prob]||x.prob;(byP[k]=byP[k]||[]).push(x)});
-  Object.keys(byP).forEach(k=>{const L=byP[k],i=L.findIndex(x=>x.prob===k);if(i>0)L.unshift(L.splice(i,1)[0])});
-  const heads=Object.keys(byP).map(k=>byP[k][0]);
-  const subs=PK_SUB[PK_M].map(s=>[s[0],[]]),pos=x=>{const f=PK_FIX[x.prob]||(/^mono/.test(x.k)?["t",3]:null);if(f)return f;const m=pkMain(x);const i=PK_SUB[m].findIndex(s=>s[1].test(x.prob));return [m,i<0?2:i]};
-  heads.forEach(x=>{const [m,i]=pos(x);if(m===PK_M)subs[i][1].push(x)});
-  el.innerHTML=subs.filter(s=>s[1].length).map(([n,L])=>{const grp=L.map(x=>byP[lead[x.prob]||x.prob]);
-    return `<details class="mgrp"><summary>${n}<span>${grp.length}개</span></summary>${grp.map(g=>`<div class="pkr"><button class="mit" data-k="${g[0].k}"><b>${esc(g[0].prob)}</b><small>→ ${esc(g[0].name)}</small></button>${g.length>1?`<details class="pkm"><summary>비슷한 연습 ${g.length-1}개 더</summary>${g.slice(1).map(y=>`<button class="mit sm" data-k="${y.k}"><small>→ ${esc(y.name)}</small></button>`).join("")}</details>`:""}</div>`).join("")}</details>`}).join("");
-  el.querySelectorAll(".mit[data-k]").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
+  Object.keys(byP).forEach(k=>{const L=byP[k],i=L.findIndex(x=>x.prob===k);if(i>0)L.unshift(L.splice(i,1)[0])});return {lead,byP}}
+function pkRow(g){const x=g[0],ln=y=>`→ ${esc(y.name)}${pkT(y.k)}${pkTried(y.k)?" ✓":""}`,st=y=>pkTried(y.k)?`<button class="pkst${pkStar(y.k)?" on":""}" data-s="${y.k}" aria-label="효과 있었어요">${pkStar(y.k)?"⭐":"☆"}</button>`:"";
+  return `<div class="pkr"><div class="pkl"><button class="mit" data-k="${x.k}"><b>${esc(x.prob)}</b><small>${ln(x)}</small></button>${st(x)}</div>${g.length>1?`<details class="pkm"><summary>비슷한 연습 ${g.length-1}개 더</summary>${g.slice(1).map(y=>`<div class="pkl"><button class="mit sm" data-k="${y.k}"><small>${ln(y)}</small></button>${st(y)}</div>`).join("")}</details>`:""}</div>`}
+function renderPick(){const el=$("p-list");if(!el)return;const {lead,byP}=pkData();
+  let top=$("p-top");if(!top&&$("p-lg")){top=document.createElement("div");top.id="p-top";$("p-lg").before(top)}
+  if(top){const mine=PRAC.filter(x=>pkTried(x.k)).sort((a,b)=>pkStar(b.k)-pkStar(a.k));
+    top.innerHTML=`<details class="mgrp" open><summary>⭐ 많이 찾는 고민<span>${PK_TOP.length}개</span></summary>${PK_TOP.filter(p=>byP[p]).map(p=>pkRow(byP[p])).join("")}</details>`+
+     (mine.length?`<details class="mgrp"><summary>💛 내 연습<span>${mine.length}개</span></summary>${mine.map(x=>pkRow([x])).join("")}</details>`:"")}
+  document.querySelectorAll("#p-lg .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
+  if(!PK_M)el.innerHTML=`<p class="small" style="text-align:center;margin-top:10px">몸 · 마음 · 말 중 하나를 눌러요</p>`;
+  else{const heads=Object.keys(byP).map(k=>byP[k][0]);
+    const pos=x=>{const f=PK_FIX[x.prob]||(/^mono/.test(x.k)?["t",3]:null);if(f)return f;const m=pkMain(x);const i=PK_SUB[m].findIndex(s=>s[1].test(x.prob));return [m,i<0?2:i]};
+    const order=[],box={};
+    PK_SUB[PK_M].forEach((s,i)=>{const id=PK_M+i;if(PK_SPLIT[id])PK_SPLIT[id].forEach(z=>{order.push(z[0]);box[z[0]]=[]});else{const n=PK_NAME[id]||s[0];order.push(n);box[n]=[]}});
+    heads.forEach(x=>{const [m,i]=pos(x);if(m!==PK_M)return;const id=m+i,sp=PK_SPLIT[id];const n=sp?sp.find(z=>z[1].test(x.prob))[0]:(PK_NAME[id]||PK_SUB[m][i][0]);box[n].push(x)});
+    el.innerHTML=order.filter(n=>box[n].length).map(n=>`<details class="mgrp"><summary>${n}<span>${box[n].length}개</span></summary>${box[n].map(x=>pkRow(byP[lead[x.prob]||x.prob])).join("")}</details>`).join("")}
+  document.querySelectorAll("#p-list .mit[data-k],#p-top .mit[data-k]").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));
+  document.querySelectorAll("#p-list .pkst,#p-top .pkst").forEach(b=>b.onclick=()=>{S.pStar=S.pStar||{};S.pStar[b.dataset.s]=!S.pStar[b.dataset.s];save();const op=[...document.querySelectorAll("#p-list details[open],#p-top details[open]")].map(d=>d.querySelector("summary").textContent);renderPick();document.querySelectorAll("#p-list details,#p-top details").forEach(d=>{if(op.includes(d.querySelector("summary").textContent))d.open=true})})}
+(()=>{const q=$("p-q");if(!q||$("p-qc"))return;const c=document.createElement("div");c.id="p-qc";
+  c.innerHTML=[["떨림","떨"],["목소리","목소리"],["하얘져요","하얘"],["발표","발표"],["대화","대화"],["화","화"]].map(([l,v])=>`<button class="qchip" data-v="${v}">${l}</button>`).join("");
+  q.after(c);c.querySelectorAll(".qchip").forEach(b=>b.onclick=()=>{q.value=b.dataset.v;q.dispatchEvent(new Event("input"))})})();
+
 setTimeout(()=>{try{renderCourses();renderPick()}catch(e){}},0);
 (()=>{const st=document.createElement("style");st.textContent=`h3.mh{text-align:center;margin-top:22px}.mn{display:inline-block;background:#B85C38;color:#fff;border-radius:999px;min-width:22px;padding:0 7px;font-size:13px;line-height:22px;margin-right:6px;vertical-align:2px}
-.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.m3.m2{grid-template-columns:1fr 1fr}.m3 .pcard{padding:12px 4px;min-height:0;text-align:center!important}.m3 .pcard b,.m3 .pcard span{display:block;text-align:center}.m3 .pcard b{font-size:14px}.m3 .pcard span{font-size:11px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.m3.m2{grid-template-columns:1fr 1fr}.m3 .pcard{padding:12px 4px;min-height:0;text-align:center!important;align-items:center!important;justify-content:center}.m3 .pcard b,.m3 .pcard span{display:block;text-align:center}.m3 .pcard b{font-size:14px}.m3 .pcard span{font-size:11px}
 #p-lg .pcard.on{background:#B85C38;border-color:#B85C38}#p-lg .pcard.on b,#p-lg .pcard.on span{color:#fff}
 details.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 14px}details.mgrp[open]{border:2px solid #B85C38}
 details.mgrp>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}details.mgrp>summary::-webkit-details-marker{display:none}
 details.mgrp>summary span{font-weight:400;font-size:13px;color:var(--sub)}details.mgrp>summary span::after{content:" ▾"}details.mgrp[open]>summary span::after{content:" ▴"}
 .mit{display:block;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;font:inherit;color:inherit;cursor:pointer}.mit b{font-size:14px;font-weight:600}.mit small{display:block;color:#B85C38;font-size:12px;margin-top:3px}
-.mit.sm{border-top:0;padding:4px 0 4px 12px}.pkm>summary{font-size:12px;color:var(--sub);padding:0 0 10px;cursor:pointer}`;document.head.appendChild(st)})();
+.mit.sm{border-top:0;padding:4px 0 4px 12px}.pkl{display:flex;align-items:center;gap:6px}.pkl .mit{flex:1}.pkst{background:none;border:0;font-size:20px;padding:4px 6px;cursor:pointer;color:#B85C38}#p-qc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.qchip{background:#F3E3D3;color:#8A4A2B;border:0;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer}#p-top{margin-top:8px}.pkm>summary{font-size:12px;color:var(--sub);padding:0 0 10px;cursor:pointer}`;document.head.appendChild(st)})();
 
 </script>
 </body>
