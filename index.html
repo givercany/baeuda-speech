@@ -5734,7 +5734,7 @@ function renderCourses(){if(typeof renderMap==="function")renderMap();const rest
 function runCourse(k){LASTK=k;const c=COURSES.find(x=>x.k===k);window.CUR_COURSE=c;SHOWN=null;CTX=k==="my"?(myScene()||{}).k||null:COURSE_CTX[k]||null;stopTimers();CHAIN=null;RUN=null;setPreq(c.preq||"c_"+k,false);show("s-run");const SS={secs:c.steps.map((x,i)=>["연습 "+(i+1),i*100/c.steps.length,(i+1)*100/c.steps.length]),total:c.min*60};STAGE_SET=SS;
   stage(c.name+" 코스",2);
   view(`<span class="tag">${c.icon} ${esc(c.name)} 코스</span><h2 style="margin-top:12px">${esc(c.goal)}</h2>
-   ${c.steps.map((s,i)=>`<div class="card" style="margin-top:12px;padding:16px"><b>${i+1}. ${esc(stepName(s))}</b><br><span class="small">${esc(STEPD(s))}</span></div>`).join("")}<p class="small" style="margin-top:12px">약 ${c.min}분 · 하나가 끝나면 다음 연습이 바로 이어져요</p>
+   ${c.steps.map((s,i)=>`<div class="card" style="margin-top:12px;padding:16px"><b>${i+1}. ${esc(stepName(s))}</b><br><span class="small">${esc(STEPD(s))}</span></div>`).join("")}<p class="small" style="margin-top:12px">약 ${c.min}분${c.steps.length>1?" · 하나가 끝나면 다음 연습이 바로 이어져요":""}</p>
    <button class="btn" id="cs-go">시작</button>`);
   $("cs-go").onclick=()=>step(0);
   function step(i){const st=c.steps[i],last=i===c.steps.length-1;
@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.0";
+const APP_V="26.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8228,6 +8228,31 @@ async function pwGrowTop(){const g=$("g-pow");if(!g)return;const r=pwRepData();i
   $("gp-save").onclick=()=>pwRepImage(r);$("gp-dir").onclick=showSurveyText;$("pw-start").onclick=()=>pwStartDiag();pwBindToday($("pw-gt"));
   const rb=$("g-rep");if(rb){const c=rb.closest(".card");if(c)c.style.display="none"}}
 (()=>{if(typeof renderGrowth==="function"){const _rg3=renderGrowth;renderGrowth=async function(){const r=await _rg3.apply(this,arguments);try{await pwGrowTop()}catch(e){console.error(e)}return r}}})();
+
+/* v26.1 서원 지시: 오늘 연습은 5분 안 = 키울 힘 연습 1개(5분 이하). 강점 연습 2개는 '더 하고 싶다면' */
+function pwToday(){const L=pwLast();if(!L)return null;const pick=[pwWeak(L),...pwStrong(L)],day=pwDays("2026-01-01",today());
+  return pick.map((c,j)=>{let C=PRAC.filter(x=>PW[x.k]===c&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);const sh=C.filter(x=>(PK_MIN[x.k]||3)<=(j?3:4));if(sh.length>=3)C=sh;const x=C[(day+j*7)%C.length];return {x,c,kind:j?"강점":"키울 힘"}})}
+function pwItem(t,i,on){return `<button class="pwst" data-k="${t.x.k}">${i?`<span class="pwnum">${i}</span>`:""}<span class="pwtx"><b>${esc(t.x.name)}</b><span class="pwchip${on?" on":""}">${pwLab(t.c)} · ${t.kind}</span></span><span class="pwmin">${PK_MIN[t.x.k]||3}분</span></button>`}
+function pwMore(T){return `<p class="small" style="text-align:center;margin-top:14px">더 하고 싶다면 · 강점 연습</p>`+T.slice(1).map(t=>pwItem(t,0,0)).join("")}
+function pwTodayHTML(){const T=pwToday();if(!T)return "";
+  return `<h3 style="text-align:center">오늘의 5분</h3><p class="small" style="text-align:center;margin-top:4px">키울 힘 연습 하나면 돼요</p>${pwItem(T[0],1,1)}<button class="btn pw-go" style="margin-top:12px">▶ 시작하기</button>${pwMore(T)}`}
+function pwRunToday(){const T=pwToday();if(!T)return pwStartDiag();const ck="pw_today",t0=T[0],min=PK_MIN[t0.x.k]||3;
+  const c={g:"stage",k:ck,icon:"⭐",name:"오늘의 5분",sub:"7가지 힘 처방",min,goal:pwLab(t0.c)+" 키우기",hidden:true,steps:[{p:t0.x.k}],
+   onDone:()=>{const d=currentDay(),first=!doneToday();if(first){S.sessions.push({date:today(),day:d,mode:"full",track:T_(),pw:1,ks:[t0.x.k]});save()}
+    view(celebEnd({title:"오늘 연습, 해냈어요!",small:first?`Day ${d} / 14 완료`:"오늘 한 번 더",when:"오늘 말할 일이 생기면",what:pwLab(t0.c)+" 연습한 것 한 번 써 보기",sum:"📈 내 기록 보기",more:`<button class="opt endx" id="pw-grow" style="margin-top:10px">나의 성장 보기</button>`})+`<button class="btn endx" id="pw-out">홈으로</button>`);
+    $("pw-out").onclick=()=>show("s-home");$("pw-grow").onclick=()=>{show("s-growth");renderGrowth()}}};
+  const i=COURSES.findIndex(x=>x.k===ck);if(i<0)COURSES.push(c);else COURSES[i]=c;if(typeof pkTry==="function")pkTry(t0.x.k);closeSheet();runCourse(ck)}
+function pwHome(){const L=pwLast(),card=$("h-start")&&$("h-start").closest(".card");if(!card)return;const lr=card.querySelector(".lenrow"),ld=$("h-lendesc");const old=$("h-pwmore");if(old)old.remove();
+  if(!L){if(lr)lr.style.display="";if(ld)ld.style.display="";$("h-start").onclick=window._hStart0;
+    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>2분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">2분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
+  if(lr)lr.style.display="none";if(ld)ld.style.display="none";const T=pwToday(),dt=doneToday();
+  $("h-title").textContent="오늘의 5분";
+  $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"키울 힘 연습 하나면 돼요"}</p>`+pwItem(T[0],1,1);
+  $("h-start").textContent=dt?"한 번 더 하기":"▶ 오늘의 5분 시작";$("h-start").onclick=pwRunToday;
+  const m=document.createElement("div");m.id="h-pwmore";m.innerHTML=pwMore(T);$("h-start").after(m);
+  card.querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));
+  if(!$("h-rec")){const b=document.createElement("button");b.className="link";b.id="h-rec";b.style.marginTop="10px";b.textContent="🎤 오늘의 한마디 녹음 루틴 (Day 1·7·14 비교용)";b.onclick=()=>runRoutine("full",S.len||5);card.after(b)}}
+(()=>{try{pwRender();if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
 </script>
 </body>
 </html>
