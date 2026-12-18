@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="25.5";
+const APP_V="25.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7377,13 +7377,26 @@ function pkTry(k){S.pTry=S.pTry||{};S.pTry[k]=today();save()}
 function pkData(){const lead={};PK_MERGE.forEach(g=>g.slice(1).forEach(p=>lead[p]=g[0]));
   const byP={};PRAC.filter(x=>x.prob).forEach(x=>{const k=lead[x.prob]||x.prob;(byP[k]=byP[k]||[]).push(x)});
   Object.keys(byP).forEach(k=>{const L=byP[k],i=L.findIndex(x=>x.prob===k);if(i>0)L.unshift(L.splice(i,1)[0])});return {lead,byP}}
-function pkRow(g){const x=g[0],ln=y=>`→ ${esc(y.name)}${pkT(y.k)}${pkTried(y.k)?" ✓":""}`,st=y=>pkTried(y.k)?`<button class="pkst${pkStar(y.k)?" on":""}" data-s="${y.k}" aria-label="효과 있었어요">${pkStar(y.k)?"⭐":"☆"}</button>`:"";
-  return `<div class="pkr"><div class="pkl"><button class="mit" data-k="${x.k}"><b>${esc(x.prob)}</b><small>${ln(x)}</small></button>${st(x)}</div>${g.length>1?`<details class="pkm"><summary>비슷한 연습 ${g.length-1}개 더</summary>${g.slice(1).map(y=>`<div class="pkl"><button class="mit sm" data-k="${y.k}"><small>${ln(y)}</small></button>${st(y)}</div>`).join("")}</details>`:""}</div>`}
+function pkRow(g,single){const x=g[0],ln=y=>`→ ${esc(y.name)}${pkT(y.k)}${pkTried(y.k)?" ✓":""}`,st=y=>pkTried(y.k)?`<button class="pkst${pkStar(y.k)?" on":""}" data-s="${y.k}" aria-label="효과 있었어요">${pkStar(y.k)?"⭐":"☆"}</button>`:"";
+  const chips=g.length>1?`<div class="pkc">${g.slice(1).map(y=>`<button class="pkchip" data-k="${y.k}">${esc(y.name)}${pkTried(y.k)?" ✓":""}</button>`).join("")}</div>`:"";
+  return `<div class="pkr"><div class="pkl"><button class="mit" ${single?`data-k="${x.k}"`:`data-rx="${x.k}"`}><b>${esc(x.prob)}</b><small>${ln(x)}</small></button>${st(x)}</div>${chips}</div>`}
+const PK_RX={b:[[/목소리|소리|톤|울림/,"mv_resonance"],[/발음|혀가|혀를|입을|입술|웅얼/,"mouth"],[/표정|얼굴/,"face"],[/자세|손|시선|눈|서 있|다리|흔들/,"posture"],[/어깨|목이|굳|뻣뻣/,"relax"],[/.*/,"belly"]],
+ m:[[/실수|망친|떨어|탈락|떠올/,"rumi"],[/걱정|며칠|전날/,"worry"],[/비판|평가|공격/,"crit"],[/(?<!전)화가|화났|화를|감정|서운|울컥/,"gl_label"],[/높은|상사|어른|센|전문가/,"senior"],[/부탁|거절|미안/,"decline"],[/유머|분위기|웃/,"vibe"],[/목소리/,"myvoice"],[/자신|위축|쪼그|작아/,"selftalk"],[/표정|시선|눈치/,"faces"],[/완벽|길|장황/,"perf"],[/듣|상대|대화|모임/,"read"],[/.*/,"gl_reappraise"]],
+ t:[[/길|장황|두서|결론|보고|정리/,"brief"],[/갑자기|지목|질문|하얘/,"called"],[/(?<!전)화가|화났|화를|서운|싸우|싸움|다퉈/,"angry"],[/전화/,"phone"],[/부탁|거절|요청/,"clash"],[/유머|분위기|웃/,"joke"],[/건배|축사/,"toast"],[/목소리|소리|발음|말끝|떨/,"readaloud"],[/듣|대화|상대|모임/,"listen"],[/표정|시선|눈|자세|손/,"warmtone"],[/.*/,"flow"]]};
+function pkRx(k){const x=PRAC.find(p=>p.k===k),own=pkMain(x),t=x.prob;
+  return ["b","m","t"].map(m=>{if(m===own)return x;const r=PK_RX[m].find(z=>z[0].test(t));return PRAC.find(p=>p.k===r[1])||x})}
+function openRx(k){const x=PRAC.find(p=>p.k===k);if(!x)return;const rx=pkRx(k),L=["🫁 몸","🧠 마음","🗣 말"],min=rx.reduce((a,y)=>a+(PK_MIN[y.k]||3),0);
+  sheet(`<div style="text-align:center"><span class="tag">처방 3개</span><h2 style="margin-top:10px">${esc(x.prob)}</h2><p class="sub" style="margin-top:6px">몸 → 마음 → 말, 이어서 해요 · 약 ${min}분</p></div>
+   ${rx.map((y,i)=>`<button class="opt czr" data-p="${y.k}"><span class="czl">${L[i]}</span><b>${esc(y.name)}</b><small>${esc(y.prob)}</small></button>`).join("")}
+   <button class="btn" id="rx-go" style="margin-top:14px">3개 이어서 시작</button><button class="link" id="rx-one" style="width:100%;margin-top:8px">이 연습만 하기 · ${esc(x.name)}</button><button class="link" id="rx-x" style="width:100%">닫기</button>`,()=>{
+   $("rx-x").onclick=closeSheet;$("rx-one").onclick=()=>{closeSheet();openPrac(k)};
+   document.querySelectorAll("#ov-body .czr").forEach(b=>b.onclick=()=>{closeSheet();openPrac(b.dataset.p)});
+   $("rx-go").onclick=()=>{const ck="rx_"+k;if(!COURSES.some(c=>c.k===ck))COURSES.push({g:"stage",k:ck,icon:"🎯",name:x.prob,sub:"몸·마음·말 처방",min,goal:x.prob,hidden:true,steps:rx.map(y=>({p:y.k}))});rx.forEach(y=>pkTry(y.k));closeSheet();runCourse(ck)}})}
 function renderPick(){const el=$("p-list");if(!el)return;const {lead,byP}=pkData();
   const top=$("p-top");
   if(top){const mine=PRAC.filter(x=>pkTried(x.k)).sort((a,b)=>pkStar(b.k)-pkStar(a.k));
     top.innerHTML=`<details class="mgrp" open><summary>⭐ 많이 찾는 고민<span>${PK_TOP.length}개</span></summary>${PK_TOP.filter(p=>byP[p]).map(p=>pkRow(byP[p])).join("")}</details>`+
-     (mine.length?`<details class="mgrp"><summary>💛 내 연습<span>${mine.length}개</span></summary>${mine.map(x=>pkRow([x])).join("")}</details>`:"")}
+     (mine.length?`<details class="mgrp"><summary>💛 내 연습<span>${mine.length}개</span></summary>${mine.map(x=>pkRow([x],1)).join("")}</details>`:"")}
   document.querySelectorAll("#p-grp .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
   if(!PK_M)el.innerHTML="";
   else{const heads=Object.keys(byP).map(k=>byP[k][0]);
@@ -7392,7 +7405,7 @@ function renderPick(){const el=$("p-list");if(!el)return;const {lead,byP}=pkData
     PK_SUB[PK_M].forEach((s,i)=>{const id=PK_M+i;if(PK_SPLIT[id])PK_SPLIT[id].forEach(z=>{order.push(z[0]);box[z[0]]=[]});else{const n=PK_NAME[id]||s[0];order.push(n);box[n]=[]}});
     heads.forEach(x=>{const [m,i]=pos(x);if(m!==PK_M)return;const id=m+i,sp=PK_SPLIT[id];const n=sp?sp.find(z=>z[1].test(x.prob))[0]:(PK_NAME[id]||PK_SUB[m][i][0]);box[n].push(x)});
     el.innerHTML=order.filter(n=>box[n].length).map(n=>`<details class="mgrp"><summary>${n}<span>${box[n].length}개</span></summary>${box[n].map(x=>pkRow(byP[lead[x.prob]||x.prob])).join("")}</details>`).join("")}
-  document.querySelectorAll("#p-list .mit[data-k],#p-top .mit[data-k]").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));
+  document.querySelectorAll("#p-list .mit[data-k],#p-top .mit[data-k],#p-list .pkchip,#p-top .pkchip").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));document.querySelectorAll("#p-list .mit[data-rx],#p-top .mit[data-rx]").forEach(b=>b.onclick=()=>openRx(b.dataset.rx));
   document.querySelectorAll("#p-list .pkst,#p-top .pkst").forEach(b=>b.onclick=()=>{S.pStar=S.pStar||{};S.pStar[b.dataset.s]=!S.pStar[b.dataset.s];save();const op=[...document.querySelectorAll("#p-list details[open],#p-top details[open]")].map(d=>d.querySelector("summary").textContent);renderPick();document.querySelectorAll("#p-list details,#p-top details").forEach(d=>{if(op.includes(d.querySelector("summary").textContent))d.open=true})})}
 (()=>{const q=$("p-q");if(!q||$("p-qc"))return;const c=document.createElement("div");c.id="p-qc";
   c.innerHTML=[["떨림","떨"],["목소리","목소리"],["하얘져요","하얘"],["발표","발표"],["대화","대화"],["화","화"]].map(([l,v])=>`<button class="qchip" data-v="${v}">${l}</button>`).join("");
@@ -7402,10 +7415,10 @@ setTimeout(()=>{try{renderCourses();renderPick()}catch(e){}},0);
 (()=>{const st=document.createElement("style");st.textContent=`h3.mh{text-align:center;margin-top:22px}.mn{display:inline-block;background:#B85C38;color:#fff;border-radius:999px;min-width:22px;padding:0 7px;font-size:13px;line-height:22px;margin-right:6px;vertical-align:2px}
 .m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.m3.m2{grid-template-columns:1fr 1fr}.m3 .pcard{padding:12px 4px;min-height:0;text-align:center!important;align-items:center!important;justify-content:center}.m3 .pcard b,.m3 .pcard span{display:block;text-align:center}.m3 .pcard b{font-size:14px}.m3 .pcard span{font-size:11px}
 #p-grp .pcard.on{background:#B85C38;border-color:#B85C38}#p-grp .pcard.on b,#p-grp .pcard.on span{color:#fff}#p-list{margin-top:4px}
-details.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 14px}details.mgrp[open]{border:2px solid #B85C38}
-details.mgrp>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}details.mgrp>summary::-webkit-details-marker{display:none}
+details.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:6px;padding:0 14px}details.mgrp[open]{border:2px solid #B85C38}
+details.mgrp>summary{list-style:none;cursor:pointer;padding:11px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}details.mgrp>summary::-webkit-details-marker{display:none}
 details.mgrp>summary span{font-weight:400;font-size:13px;color:var(--sub)}details.mgrp>summary span::after{content:" ▾"}details.mgrp[open]>summary span::after{content:" ▴"}
-.mit{display:block;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;font:inherit;color:inherit;cursor:pointer}.mit b{font-size:14px;font-weight:600}.mit small{display:block;color:#B85C38;font-size:12px;margin-top:3px}
+.mit{display:block;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid var(--line);padding:7px 0;font:inherit;color:inherit;cursor:pointer;line-height:1.4}.mit b{font-size:14px;font-weight:600}.mit small{display:block;color:#B85C38;font-size:12px;margin-top:1px}.pkc{display:flex;flex-wrap:wrap;gap:5px;padding:0 0 8px}.pkchip{background:#F3E3D3;color:#8A4A2B;border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
 .mit.sm{border-top:0;padding:4px 0 4px 12px}.pkl{display:flex;align-items:center;gap:6px}.pkl .mit{flex:1}.pkst{background:none;border:0;font-size:20px;padding:4px 6px;cursor:pointer;color:#B85C38}#p-qc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.qchip{background:#F3E3D3;color:#8A4A2B;border:0;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer}#p-top{margin-top:8px}.pkm>summary{font-size:12px;color:var(--sub);padding:0 0 10px;cursor:pointer}`;document.head.appendChild(st)})();
 
 /* ===== v24.7 사용 가이드 (첫 화면 ? 버튼) ===== */
@@ -8009,7 +8022,7 @@ function bfStep(sp,i){const s=sp.steps&&sp.steps[i];if(!s||s.k!=="timed")return 
 const FAQ50=[["😰", "긴장을 많이 해요", ["왜 많은 사람들 앞에서 긴장될까?", "손과 목소리가 떨리는 이유는?", "머릿속이 하얘지는 이유는?", "긴장을 아예 없앨 수는 없을까?", "긴장을 가장 빨리 줄이는 방법은?", "연습할 땐 잘되는데 실전에선 안 되는 이유는?", "말하기 직전이 왜 제일 무서울까?", "긴장한 걸 남들이 알아챌까 봐 더 긴장돼요", "말하기 며칠 전부터 계속 걱정이 돼요", "말하는 도중에 긴장이 확 올라올 때는?", "긴장하면 몸이 얼어붙는 이유는?", "남의 시선이 너무 신경 쓰여요", "자신감은 어떻게 생길까?", "완벽하게 하고 싶은 마음이 부담돼요", "실수하면 왜 나 전체가 싫어질까?", "과거에 비난받은 기억 때문에 말이 막혀요", "내 목소리와 모습이 싫어요", "말하는 게 두려워서 피하게 돼요"]], ["🗣", "말하는 게 어려워요", ["왜 대화는 잘하는데 발표 때는 말이 안 나올까?", "발표 첫 10초가 제일 떨리는 이유는?", "준비를 많이 해도 불안한 이유는?", "청중 질문이 무서운 이유는?", "갑자기 지목되면 머리가 하얘져요", "말이 길어지고 결론이 없는 이유는?", "머릿속 생각이 너무 많아서 말이 정리가 안 돼요", "말하다가 무슨 말을 하려 했는지 잊어버려요", "‘음, 어’가 자꾸 나오는 이유는?", "갑작스러운 질문에 바로 답하려면?", "목소리가 작은 이유는?", "말끝이 흐려지는 이유는?", "말이 너무 빠른 이유와 해결법은?", "웅얼거리는 이유는?", "긴장하면 말이 더듬어져요", "목소리가 어려 보여서 신뢰를 못 받아요", "면접에서 머리가 하얘지는 이유는?", "면접 30초 자기소개는 어떻게 할까?", "모르는 질문이 나오면 어떻게 대처할까?", "회의에서 의견을 말 못 하는 이유는?", "회의에서 반대 의견은 어떻게 말할까?", "말하기 실력이 안 느는 것 같아요"]], ["🤝", "관계가 어려워요", ["부탁을 못 하는 이유는?", "거절을 못 하는 이유는?", "거절당할까 봐 말을 못 꺼내요", "서운한 걸 말하면 싸움이 되는 이유는?", "상대 눈치를 너무 많이 봐요", "모임에서 한마디도 못 할 때는?", "왜 이성 앞에서 말이 잘 안 나올까?", "연인에게 속마음을 말하는 게 두려워요", "같은 문제로 자꾸 싸울 때는?", "상사의 부당한 요구에는 어떻게 대응할까?"]]];
 function faqHTML(){let n=0;const idx=t=>LIB.findIndex((x,i)=>x[1]===t&&LIB_HIDE[i]===undefined);
   return `<h3 style="margin-top:8px;text-align:center">❓ 자주 묻는 질문 50</h3><p class="small" style="text-align:center;margin:2px 0 6px">많은 분들이 가장 힘들어하는 질문이에요 · 눌러서 읽어요</p>`+FAQ50.map((g,gi)=>{const items=g[2].map(t=>{n++;const i=idx(t);return i<0?"":`<button class="lib-i faqi" data-i="${i}"><span class="fqn">${n}</span><span>${esc(t)}</span></button>`}).join("");return `<details class="mgrp"><summary>${g[0]} ${g[1]}<span>${g[2].length}개</span></summary>${items}</details>`}).join("")}
-(()=>{const st=document.createElement("style");st.textContent=`.faqi{display:flex;gap:10px;align-items:center;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid #EFE3D6;padding:11px 0;font:inherit;font-size:14.5px;color:inherit;cursor:pointer}.faqi .fqn{flex:none;min-width:24px;height:24px;border-radius:999px;background:#F3E3D3;color:#8A4A2B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(st)})();
+(()=>{const st=document.createElement("style");st.textContent=`.faqi{display:flex;gap:10px;align-items:center;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid #EFE3D6;padding:8px 0;font:inherit;font-size:14.5px;color:inherit;cursor:pointer}.faqi .fqn{flex:none;min-width:24px;height:24px;border-radius:999px;background:#F3E3D3;color:#8A4A2B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(st)})();
 
 </script>
 </body>
