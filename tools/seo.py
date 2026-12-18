@@ -144,9 +144,11 @@ def apply(h):
 
 
 RVJS = '''<script>/*RVJS*/(function(){try{var d=document,r=d.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-var els=d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*');els.forEach(function(e){e.classList.add('rv')});r.classList.add('rvjs');
+function split(el){var w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[],n,k=0;while(n=w.nextNode())ns.push(n);ns.forEach(function(t){if(!t.nodeValue.trim()||t.parentNode.closest('.kicker'))return;var f=d.createDocumentFragment();t.nodeValue.split(/(\\s+)/).forEach(function(p){if(!p)return;if(/^\\s+$/.test(p)){f.appendChild(d.createTextNode(p));return}var s=d.createElement('span');s.className='rw';s.textContent=p;s.style.transitionDelay=Math.min(k++*70,700)+'ms';f.appendChild(s)});t.parentNode.replaceChild(f,t)});el.classList.add('hd')}
+var hs=[].slice.call(d.querySelectorAll('h1,h2'));hs.forEach(split);
+var els=[].slice.call(d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*')).filter(function(e){return !e.matches('h1,h2')});els.forEach(function(e){e.classList.add('rv');var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});r.classList.add('rvjs');
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
-els.forEach(function(e){var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();</script>'''
+els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();</script>'''
 
 
 def write_sitemap():
