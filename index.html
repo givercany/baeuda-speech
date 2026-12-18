@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="25.9";
+const APP_V="26.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8207,6 +8207,27 @@ function pwRepImage(r){const W=1080,H=1350,cv=document.createElement("canvas");c
   if(typeof renderGrowth==="function"){const _rg2=renderGrowth;renderGrowth=async function(){const r=await _rg2.apply(this,arguments);const b=$("g-rep"),t=$("g-rep-t");
     if(b&&t&&pwLast()){const left=14-fullDays().size,h=b.closest(".card").querySelector("h3");if(h)h.textContent="14일 결과 리포트";t.textContent=left>0?`지금까지 결과를 미리 볼 수 있어요 · 완주까지 ${left}일`:"14일 완주! 저장해서 나눠 보세요";b.style.display="";b.textContent="리포트 보기";b.onclick=pwReport}return r}}
   pwRender();try{if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
+
+/* v25.9 서원 지시: 나의 성장 맨 위 = 결과 리포트 그대로 (그림처럼) */
+async function pwRepHTML(r){const two=r.F!==r.L,f=d=>d.slice(5).replace("-","/");
+  let aud="";for(const k of [1,14]){const b=S.consent&&typeof IDB!=="undefined"?await IDB.get("intro-"+k):null;aud+=b?`<div><small>Day ${k} 자기소개</small><audio controls src="${URL.createObjectURL(b)}"></audio></div>`:`<div><small>Day ${k} 자기소개</small><span class="small">${k===1?"녹음이 없어요":"Day 14에 녹음해요"}</span></div>`}
+  const w=pwWeak(r.L),st=pwStrong(r.L);
+  return `<div style="text-align:center"><span class="tag">배우다스피치 ${r.days>=14?"14일":"중간"} 리포트</span><h2 style="margin-top:10px">${esc(S.name||"나")}님, ${two?"이만큼 컸어요":"지금 나의 7가지 힘"}</h2><p class="small" style="margin-top:4px">${f(r.from)} → ${f(r.to)} · 연습 ${r.days}일</p></div>
+   ${pwRadar(two?[[r.F.s,"none","#C9A893",1],[r.L.s,"rgba(192,112,74,.25)","#C0704A"]]:[[r.L.s,"rgba(192,112,74,.25)","#C0704A"]])}
+   ${two?`<p class="small" style="text-align:center">┅ 처음 &nbsp; <b style="color:#C0704A">━ 지금</b></p>`:`<p class="small" style="text-align:center">2주 뒤 다시 진단하면 처음과 지금이 겹쳐 보여요</p>`}
+   ${two&&r.up.length?r.up.slice(0,3).map(([c,v])=>`<div class="pwch"><span>${pwLab(c)}</span><b>${r.F.s[c]} → ${r.L.s[c]} ▲${v}</b></div>`).join(""):`<div class="pwsw"><div><small>💪 강점</small><b>${st.map(c=>pwLab(c)+" "+r.L.s[c]).join("<br>")}</b></div><div><small>🌱 키울 힘</small><b>${pwLab(w)} ${r.L.s[w]}</b></div></div>`}
+   ${r.tb!=null?`<div class="pwch"><span>연습 전후 긴장 (10점 중, 평균)</span><b>${r.tb} → ${r.ta}</b></div>`:""}
+   <div class="pwau">${aud}</div>`}
+async function pwReport(){const r=pwRepData();if(!r.L)return pwStartDiag();
+  sheet(`${await pwRepHTML(r)}<button class="btn" id="rp-save" style="margin-top:14px">이미지로 저장 · 공유</button><button class="btn soft" id="rp-dir">디렉터에게 보내고 피드백 받기</button><button class="link" id="rp-x" style="width:100%">닫기</button>`,()=>{
+   $("rp-x").onclick=closeSheet;$("rp-dir").onclick=()=>{closeSheet();showSurveyText()};$("rp-save").onclick=()=>pwRepImage(r)})}
+async function pwGrowTop(){const g=$("g-pow");if(!g)return;const r=pwRepData();if(!r.L)return;const left=Math.max(0,14-pwDays(r.L.d,today()));
+  g.innerHTML=await pwRepHTML(r)+`<button class="btn" id="gp-save" style="margin-top:14px">이미지로 저장 · 공유</button><button class="btn soft" id="gp-dir">디렉터에게 보내고 피드백 받기</button>
+   <div id="pw-gt" style="margin-top:16px;border-top:1px solid #EFE3D5;padding-top:14px">${pwTodayHTML()}</div>
+   <button class="btn soft" id="pw-start" style="margin-top:10px">${left>0?`다시 진단하기 · 추천일까지 ${left}일`:"다시 진단할 때예요"}</button>`;
+  $("gp-save").onclick=()=>pwRepImage(r);$("gp-dir").onclick=showSurveyText;$("pw-start").onclick=()=>pwStartDiag();pwBindToday($("pw-gt"));
+  const rb=$("g-rep");if(rb){const c=rb.closest(".card");if(c)c.style.display="none"}}
+(()=>{if(typeof renderGrowth==="function"){const _rg3=renderGrowth;renderGrowth=async function(){const r=await _rg3.apply(this,arguments);try{await pwGrowTop()}catch(e){console.error(e)}return r}}})();
 </script>
 </body>
 </html>
