@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.3";
+const APP_V="26.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8284,6 +8284,25 @@ function pwGrowTidy(){const card=id=>{const e=$(id);return e&&e.closest(".card")
   const sc=card("set-consent");if(sc&&!sc.dataset.tidy){sc.dataset.tidy=1;const h=sc.querySelector("h3"),d=document.createElement("details"),sm=document.createElement("summary");sm.textContent="⚙ 설정";sm.style.cssText="font-weight:700;font-size:16px;cursor:pointer;text-align:center;list-style:none";
     d.appendChild(sm);[...sc.childNodes].forEach(n=>{if(n!==h)d.appendChild(n)});if(h)h.remove();sc.appendChild(d)}}
 (()=>{if(typeof renderGrowth==="function"){const _rg4=renderGrowth;renderGrowth=async function(){const r=await _rg4.apply(this,arguments);try{pwGrowTidy()}catch(e){console.error(e)}return r}}})();
+
+/* v26.4 서원 지시: 그림은 '순서' 목록이 아니라 연습 진행 화면의 단계마다 */
+const BF_RULES=[[/거울|카메라/,"ST+mirror"],[/영상|휴대폰|라디오/,"ST.ear+phone"],[/녹음/,"ST.one+mic+m:open"],[/쪽지|종이|메모|적어요|써요|적고|쓰고/,"ST.write+paper"],
+ [/의자.{0,8}(앉|옮겨)|앉아|앉은/,"SIT"],[/누워|누운|눕/,"LIE"],[/엎드려|네 발/,"FOUR"],[/무릎을 꿇/,"KNEEL"],[/점프|뛰어/,"STAR+m:smile"],[/음악|박자|리듬/,"DANCE+music"],[/춤/,"DANCE"],
+ [/걸어|걸으며|걸음|걷기|걸어요/,"WALK"],[/손뼉|박수/,"ST+claps+m:open"],[/눈을 감|눈 감/,"ST+e:closed+calm"],[/세어요|세요|\d+부터|하나, 둘/,"ST+nums+m:open"],
+ [/(팔|손)을? .{0,6}(올려|들어|들고|위로|번쩍)/,"ST.up"],[/(팔|가슴).{0,8}(벌|펼|펴|열)/,"ST.open"],[/손.{0,6}가슴/,"ST.chest"],[/손.{0,6}배/,"ST.belly"],[/귀|들어요|들으며|듣고/,"ST.ear"],
+ [/눈썹|표정|바라봐|봐요|보세요/,"ST.fwd+tgt"],[/어깨/,"ST+shdown"],[/턱|이를/,"ST+m:open"],[/주먹/,"ST.both"],[/끄덕|웃/,"ST+m:smile"],[/숨.{0,10}내쉬|내쉬어|내쉬고/,"ST+m:open+out"],[/들이쉬|들이마시|마셔요/,"ST+in"],
+ [/떠올려|상상|생각해요|정해요|골라요/,"ST+e:closed+th:떠올려요"],[/멀리|방 끝|벽까지/,"ST.fwd+m:open+far"],[/한 점|바라봐|봐요/,"ST.fwd+tgt"]];
+function bfQuote(t){const m=/[“"‘']([^”"’']{1,40})[”"’']/.exec(t||"");if(!m)return "";let q=m[1].replace(/[+:~|]/g," ").replace(/\s+/g," ").trim();if(q.length>9)q=q.slice(0,8)+"…";return q}
+const _bfStep0=bfStep;
+bfStep=function(sp,i){const s=sp.steps&&sp.steps[i];if(!s||s.k!=="timed")return "";let spec="";
+  const old=_bfStep0(sp,i),strong=/^(ac|mv|dn|gl|nw)_/.test(sp.k)?"":old;
+  if(strong)return strong;const body=(s.b||"").replace(/<[^>]+>/g," "),txt=(s.t||"")+" "+body;
+  const r=BF_RULES.find(x=>x[0].test(body))||BF_RULES.find(x=>x[0].test(txt));if(r)spec=r[1];
+  if(spec==="ST+mirror"&&/팔.{0,14}(올|들)/.test(body))spec="ST.up+mirror";if(!spec&&old)return old;
+  if(!spec){const m=BMAP[sp.k]||TMAP[sp.k]||MMAP[sp.k];if(m&&m.length){const T=sp.steps.filter(x=>x.k==="timed"),j=T.indexOf(s);spec=m[Math.min(m.length-1,Math.floor(j*m.length/T.length))]}}
+  if(!spec)spec="ST+m:open";
+  const q=bfQuote(body);if(q&&!/[+](b|th|yb|t):/.test(spec))spec+="+b:"+q;
+  try{return `<div class="bfstep">${BF.svg(spec)}</div>`}catch(e){return ""}};
 </script>
 </body>
 </html>
