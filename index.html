@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.4";
+const APP_V="26.5";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8303,6 +8303,68 @@ bfStep=function(sp,i){const s=sp.steps&&sp.steps[i];if(!s||s.k!=="timed")return 
   if(!spec)spec="ST+m:open";
   const q=bfQuote(body);if(q&&!/[+](b|th|yb|t):/.test(spec))spec+="+b:"+q;
   try{return `<div class="bfstep">${BF.svg(spec)}</div>`}catch(e){return ""}};
+
+/* v26.5 서원 지시: 따로 만든 연습 19개도 진행 화면마다 그림 */
+const BF_AUTO_DEF={sos:"ST+m:open+out",first:"ST.fwd+m:open+b:안녕하세요",prep:"ST+clock+t:60초",stairs:"ST.fwd+m:open+far",ends:"ST.one+m:open+b:…니다.",pace:"ST.one+m:open+clock",pron:"ST+m:wide",metoo:"ST.ear+m:smile",dice:"ST.one+dice",role:"ST.open+m:smile",sub:"ST.chest+th:속마음",scene:"ST.fwd+you+m:open",mini:"ST+m:open+out",analog:"ST+m:open+th:비유",detour:"ST.one+m:open+x",topics:"ST.ear+q",wsn:"ST.one+m:open+b:그래서",magic:"ST.fwd+m:open+b:그러면",tag:"ST.write+card",full:"ST+m:open"};
+function bfAutoPic(){const k=window.BF_AUTO,run=$("run");if(!k||!run||!$("s-run").classList.contains("on"))return;
+  if(run.querySelector(".bfstep,.mhpic,.bfl,.bfauto,svg:not(.ic)"))return;
+  const txt=run.innerText||"",btn=[...run.querySelectorAll("button")].map(b=>b.innerText.trim()).join("|");
+  if(/해냈어요|오늘 연습 끝|홈으로/.test(txt+btn)||/\d+점/.test(btn))return;
+  const h=run.querySelector("h1,h2"),card=run.querySelector(".card"),main=((h?h.innerText:"")+" "+(card?card.innerText:"")).replace(/\s+/g," ");
+  let spec="";const r=BF_RULES.find(x=>x[0].test(main));if(r)spec=r[1];
+  if(/녹음|촬영/.test(btn))spec="ST.one+mic+m:open";
+  if(!spec)spec=BF_AUTO_DEF[k]||"ST+m:open";
+  const q=bfQuote(main);if(q&&!/[+](b|th|yb|t):/.test(spec))spec+="+b:"+q;
+  let svg="";try{svg=BF.svg(spec)}catch(e){return}
+  const d=document.createElement("div");d.className="bfstep bfauto";d.innerHTML=svg;
+  if(h)h.after(d);else if(card)card.before(d);else run.prepend(d)}
+(()=>{const MAP={runSOS:()=>"sos",runGame:()=>"first",runPrep:()=>"prep",runVoiceGame:o=>(o&&o.kind)||"stairs",runPron:()=>"pron",runMetoo:()=>"metoo",runActGame:g=>g||"dice",
+  runRoutine:m=>m==="mini"?"mini":"full",runAnalog:()=>"analog",runDetour:()=>"detour",runTopics:()=>"topics",runWsn:()=>"wsn",runMagic:()=>"magic",runTag:()=>"tag"};
+  Object.keys(MAP).forEach(n=>{if(typeof window[n]!=="function")return;const f=window[n];window[n]=function(){window.BF_AUTO=MAP[n](arguments[0]);return f.apply(this,arguments)}});
+  PRAC.forEach(x=>{if(BF_AUTO_DEF[x.k]&&x.go){const g=x.go;x.go=function(){window.BF_AUTO=x.k;return g.apply(this,arguments)}}});
+  if(typeof runSpec==="function"){const rs=runSpec;runSpec=function(){window.BF_AUTO="";return rs.apply(this,arguments)}}
+  if(typeof runCourse==="function"){const rc=runCourse;runCourse=function(){window.BF_AUTO="";return rc.apply(this,arguments)}}
+  const _v=view;view=function(){const r=_v.apply(this,arguments);try{bfAutoPic()}catch(e){}return r}})();
+
+/* v26.5 서원 지시: 나의 성장 = 7가지 힘 업그레이드만. 긴장도 변화·녹음 기록·빈 카드 빼기 */
+function pwBars(r){const two=r.F!==r.L,w=pwWeak(r.L),st=pwStrong(r.L);
+  return `<div class="pwbars">${POW.map((p,i)=>{const v=r.L.s[p.c],d=two?Math.round((v-r.F.s[p.c])*10)/10:0;
+    return `<div class="pwbr"><span class="pwbn">${PWN[i]} ${p.n}${st.includes(p.c)?' <em class="pwk s">💪 강점</em>':p.c===w?' <em class="pwk w">🌱 키울 힘</em>':""}</span><span class="pwbv">${v}${d>0?` <b>▲${d}</b>`:""}</span><div class="pwbt"><i style="width:${v*10}%"></i>${two?`<u style="left:${r.F.s[p.c]*10}%"></u>`:""}</div></div>`}).join("")}</div>`}
+async function pwRepHTML(r){const two=r.F!==r.L,f=d=>d.slice(5).replace("-","/");
+  return `<div style="text-align:center"><h2>${esc(S.name||"나")}님의 7가지 힘</h2><p class="small" style="margin-top:4px">${two?`${f(r.F.d)} → ${f(r.L.d)} · 연습 ${r.days}일`:`${f(r.L.d)} 진단`}</p></div>
+   ${pwRadar(two?[[r.F.s,"none","#C9A893",1],[r.L.s,"rgba(192,112,74,.25)","#C0704A"]]:[[r.L.s,"rgba(192,112,74,.25)","#C0704A"]])}
+   ${two?`<p class="small" style="text-align:center">┅ 처음 &nbsp; <b style="color:#C0704A">━ 지금</b></p>`:""}${pwBars(r)}`}
+async function pwGrowTop(){const g=$("g-pow");if(!g)return;const r=pwRepData();if(!r.L)return;const left=Math.max(0,14-pwDays(r.L.d,today())),T=pwToday();
+  g.innerHTML=await pwRepHTML(r)+`<div class="pwsec"><h3>오늘 키울 힘</h3>${pwItem(T[0],1,1)}<button class="btn pw-go" style="margin-top:10px">▶ 오늘의 5분 시작</button></div>
+   <button class="btn soft" id="pw-start" style="margin-top:14px">${left>0?`다시 진단하기 · ${left}일 뒤 추천`:"다시 진단할 때예요"}</button>
+   <div class="pwrow2"><button class="btn soft" id="gp-save">이미지로 저장</button><button class="btn soft" id="gp-dir">디렉터에게 보내기</button></div>`;
+  g.querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));g.querySelector(".pw-go").onclick=pwRunToday;
+  $("gp-save").onclick=()=>pwRepImage(r);$("gp-dir").onclick=showSurveyText;$("pw-start").onclick=()=>pwStartDiag()}
+function pwGrowTidy(){const sec=$("s-growth");if(!sec)return;const has=!!pwLast();
+  [...sec.children].forEach(c=>{if(c.tagName!=="DIV")return;if(c.id==="g-pow")c.style.display=has?"":"";else if(c.querySelector("#set-consent"))c.style.display="";else c.style.display=has?"none":(c.id==="g-pow"?"":"none")});
+  const sc=$("set-consent")&&$("set-consent").closest(".card");if(sc&&!sc.dataset.tidy){sc.dataset.tidy=1;const h=sc.querySelector("h3"),d=document.createElement("details"),sm=document.createElement("summary");sm.textContent="⚙ 설정";sm.style.cssText="font-weight:700;font-size:16px;cursor:pointer;text-align:center;list-style:none";
+    d.appendChild(sm);[...sc.childNodes].forEach(n=>{if(n!==h)d.appendChild(n)});if(h)h.remove();sc.appendChild(d)}}
+function pwRepImage(r){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d"),F="'Noto Sans KR','Apple SD Gothic Neo',sans-serif",two=r.F!==r.L;
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,H);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 34px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${S.name||"나"}님의 7가지 힘`,W/2,155);g.fillStyle="#8A6A58";g.font=`400 30px ${F}`;g.fillText(two?`${r.F.d} → ${r.L.d} · 연습 ${r.days}일`:`${r.L.d} 진단`,W/2,205);
+  const cx=W/2,cy=545,R=230,pt=(i,v)=>[cx+R*v/10*Math.sin(2*Math.PI*i/7),cy-R*v/10*Math.cos(2*Math.PI*i/7)];
+  g.strokeStyle="#E6D6C6";g.lineWidth=2;[2,4,6,8,10].forEach(k=>{g.beginPath();POW.forEach((_,i)=>{const [x,y]=pt(i,k);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()});
+  const poly=(s,fill,st,dash)=>{g.beginPath();POW.forEach((p,i)=>{const [x,y]=pt(i,s[p.c]);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.setLineDash(dash?[14,10]:[]);if(fill){g.fillStyle=fill;g.fill()}g.strokeStyle=st;g.lineWidth=6;g.stroke();g.setLineDash([])};
+  if(two)poly(r.F.s,null,"#C9A893",1);poly(r.L.s,"rgba(192,112,74,.25)","#C0704A");
+  g.fillStyle="#5A4034";g.font=`700 28px ${F}`;POW.forEach((p,i)=>{const [x,y]=pt(i,12.6);g.fillText(PWN[i]+" "+p.n,x,y+10)});
+  let y=880;POW.forEach((p,i)=>{const v=r.L.s[p.c],d=two?Math.round((v-r.F.s[p.c])*10)/10:0;g.textAlign="left";g.fillStyle="#3A2A22";g.font=`600 30px ${F}`;g.fillText(PWN[i]+" "+p.n,110,y);
+    g.fillStyle="#EADBCB";g.fillRect(330,y-22,520,22);g.fillStyle="#C0704A";g.fillRect(330,y-22,520*v/10,22);g.textAlign="right";g.fillStyle="#3A2A22";g.fillText(v+(d>0?`  ▲${d}`:""),W-90,y);y+=62});
+  g.textAlign="center";g.fillStyle="#8A6A58";g.font=`400 26px ${F}`;g.fillText("제주 배우다스피치 · 몸 · 마음 · 말",W/2,H-40);
+  cv.toBlob(async b=>{const file=new File([b],"baeuda-7powers.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"나의 7가지 힘"});return}}catch(_){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="baeuda-7powers.png";document.body.appendChild(a);a.click();a.remove()},"image/png")}
+async function pwReport(){const r=pwRepData();if(!r.L)return pwStartDiag();
+  sheet(`${await pwRepHTML(r)}<button class="btn" id="rp-save" style="margin-top:14px">이미지로 저장 · 공유</button><button class="btn soft" id="rp-dir">디렉터에게 보내기</button><button class="link" id="rp-x" style="width:100%">닫기</button>`,()=>{
+   $("rp-x").onclick=closeSheet;$("rp-dir").onclick=()=>{closeSheet();showSurveyText()};$("rp-save").onclick=()=>pwRepImage(r)})}
+(()=>{const st=document.createElement("style");st.textContent=`.pwbars{margin-top:10px}.pwbr{text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid #F1E4D6}.pwbr:last-child{border:0}
+ .pwbn{font-size:15px;font-weight:700}.pwbv{font-size:15px;font-weight:800;color:#3A2A22}.pwbv b{color:#C0704A}.pwbt{grid-column:1/3;position:relative;height:9px;background:#EADBCB;border-radius:5px}.pwbt i{display:block;height:100%;background:#C0704A;border-radius:5px}
+ .pwbt u{position:absolute;top:-3px;width:3px;height:15px;background:#8A6A58;border-radius:2px;margin-left:-1px}.pwk{font-style:normal;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 7px;margin-left:4px;vertical-align:1px}.pwk.s{background:#F1E4D6;color:#8A4A2A}.pwk.w{background:#C0704A;color:#fff}
+ .pwsec{margin-top:18px;padding-top:14px;border-top:1px solid #EFE3D5}.pwsec h3{text-align:center}.pwrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pwrow2 .btn{margin-top:8px;font-size:14px}`;document.head.appendChild(st)})();
 </script>
 </body>
 </html>
