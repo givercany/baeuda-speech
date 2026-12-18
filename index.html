@@ -5534,11 +5534,11 @@ function renderPracList(){if(typeof renderPick==="function")return renderPick();
 const PFR={"sos":["숨을 길게 내쉬고 첫 문장 하나 말하기",2,"떨릴 때 2분 안에 몸을 가라앉히는 순서"],"first":["첫 문장에 ‘무엇을 하려는지’ 넣어 말하기",2,"첫 문장에 목적을 넣어 말하는 법"],"prep":["같은 이야기를 60초 → 30초 → 10초로 줄이기",3,"결론부터 말하고 짧게 줄이는 법"],"stairs":["1미터 → 3미터 → 10미터로 소리 보내기",2,"작은 소리부터 큰 소리까지 골라 쓰는 법"],"ends":["문장 5개를 마지막 글자까지 또렷하게 말하기",2,"말끝까지 숨을 남겨 또렷하게 맺는 법"],"pace":["같은 문장을 빠르게 · 보통 · 천천히 말하기",2,"쉼표에서 쉬어 속도를 조절하는 법"],"pron":["잰말 한 문장을 또박또박 끝까지 말하기",2,"입을 크게 움직여 또렷하게 말하는 법"],"metoo":["상대 말에서 단어 하나 잡고 질문 붙이기",3,"닮은 점을 찾아 대화를 잇는 법"],"dice":["같은 문장을 감정 3가지로 다르게 말하기",2,"감정에 따라 목소리를 바꾸는 법"],"role":["같은 대사를 역할 3가지로 다르게 말하기",2,"자리에 맞게 말투를 바꾸는 법"],"sub":["같은 말을 속마음 3가지로 다르게 말하기",2,"오해 없이 마음을 말투에 담는 법"],"scene":["상대역 대사에 멈추지 않고 끝까지 답하기",3,"상대 말에 바로 답하는 힘"],"analog":["5초마다 뜨는 단어로 30초 동안 비유 말하기",2,"생각보다 말을 먼저 꺼내는 힘"],"detour":["방해 단어가 떠도 결론으로 돌아오기",2,"끊겨도 다시 이어 가는 법"],"topics":["준비 없이 질문에 1분 답하기",3,"‘음·어’를 줄이고 바로 답하는 법"],"wsn":["무엇 → 그래서 → 이제 순서로 답하기",2,"갑작스러운 질문에 순서대로 답하는 법"],"magic":["사건 → 행동 → 이득 순서로 부탁하기",2,"상대 이득으로 끝내는 부탁의 순서"],"tag":["덩어리마다 이름표를 붙여 외우지 않고 말하기",5,"이름표만 떠올려 끝까지 말하는 법"]};
 function pracFrame(x,go){const f=PFR[x.k];if(!f)return go();stopTimers();RUN=null;show("s-run");STAGE_SET=null;
   view(`<span class="tag">${esc(x.name)}</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(f[0])}</h2>
-   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${f[1]}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(f[2])}</div></div><div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t"><ul class="mhl">${x.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div></div><button class="btn" id="pf-go">시작</button>`);
+   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${f[1]}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(f[2])}</div></div><div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t">${(typeof bfList==="function"&&bfList(x.k,x.how))||`<ul class="mhl">${x.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`}</div></div><button class="btn" id="pf-go">시작</button>`);
   $("pf-go").onclick=()=>{window.FRAMED=1;go();window.FRAMED=0}}
 function openPrac(k){const x=PRAC.find(p=>p.k===k);
   sheet(`<div style="text-align:center"><span class="tag">${esc(x.prob)}</span><h2 style="margin-top:10px">${esc(x.name)}</h2></div>${why(x.w)}
-   <div class="card" style="text-align:center"><b>이렇게 해요</b><div class="todo">${x.how.map((h,i)=>`<p><b>${i+1}.</b>${esc(h)}</p>`).join("")}</div></div>
+   <div class="card" style="text-align:center"><b>이렇게 해요</b>${(typeof bfList==="function"&&bfList(x.k,x.how))||`<div class="todo">${x.how.map((h,i)=>`<p><b>${i+1}.</b>${esc(h)}</p>`).join("")}</div>`}</div>
    <button class="btn" id="pc-go">지금 해 보기</button><button class="out" id="sh-x">닫기</button>`,
    ()=>{$("sh-x").onclick=closeSheet;$("pc-go").onclick=()=>{closeSheet();CHAIN=null;CTX=null;if(typeof pkTry==="function")pkTry(x.k);setPreq("g_"+x.k,true);pracFrame(x,()=>x.go())}})}
 renderPracList();
@@ -6205,7 +6205,7 @@ function flowAfter(k){const c=window.CUR_COURSE;if(!c)return 0;const i=c.steps.f
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow=!!(sp.flow&&CHAIN);if(!inFlow)SHOWN=null;STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:specSecs(sp),after:inFlow?flowAfter(sp.k):0};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)}</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(sp.title)}</h2>
-   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${sp.min}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(specGain(sp))}</div>${(m=>m?`<div class="mbox-t" style="margin-top:6px">${m[0]}</div>`:"")(String(sp.lead||"").match(/<small>.*?<\/small>/))}</div>${sp.how?`<div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t"><ul class="mhl">${sp.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div></div>`:""}${sp.caution?`<p class="small" style="margin-top:10px;text-align:left;color:var(--sub)">⚠️ 이것만 조심해요 · ${sp.caution.map(esc).join(" · ")}</p>`:""}${exBox(sp.ex,"예시",true)}<button class="btn" id="sx-go">시작</button>`);
+   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${sp.min}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(specGain(sp))}</div>${(m=>m?`<div class="mbox-t" style="margin-top:6px">${m[0]}</div>`:"")(String(sp.lead||"").match(/<small>.*?<\/small>/))}</div>${sp.how?`<div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t">${(typeof bfList==="function"&&bfList(sp.k,sp.how))||`<ul class="mhl">${sp.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`}</div></div>`:""}${sp.caution?`<p class="small" style="margin-top:10px;text-align:left;color:var(--sub)">⚠️ 이것만 조심해요 · ${sp.caution.map(esc).join(" · ")}</p>`:""}${exBox(sp.ex,"예시",true)}<button class="btn" id="sx-go">시작</button>`);
   $("sx-go").onclick=()=>step(0);
   const fill=x=>String(x||"").replace(/\{(\d+)\}/g,(m,d)=>esc(vals[d]||"…"));
   if(sp.flow&&CHAIN)step(0);
@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="24.7";
+const APP_V="24.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7436,6 +7436,313 @@ function openGuide(){const box=(t,b)=>`<div class="gdb"><b>${t}</b><p>${b}</p></
 .gdb{background:#FFFAF4;border:1px solid #E3D3C0;border-radius:14px;padding:12px 14px;margin-top:8px;text-align:center}.gdb b{font-size:15px}.gdb p{margin:4px 0 0;font-size:13.5px;color:#6B5A4E}
 .gds{display:flex;gap:12px;align-items:flex-start;background:#FFFAF4;border:1px solid #E3D3C0;border-radius:14px;padding:12px 14px;margin-top:8px}.gds>span{flex:none;min-width:28px;height:28px;border-radius:999px;background:#B85C38;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}.gds b{font-size:15px}.gds p{margin:3px 0 0;font-size:13.5px;color:#6B5A4E}
 .gdp{display:flex;align-items:center;justify-content:center;gap:6px}.gdp div{background:#FBF4EA;border-radius:12px;padding:10px 12px;text-align:center}.gdp div b{display:block;font-size:14px}.gdp div span{font-size:12px;color:#7A6A5E}.gdp i{color:#B85C38;font-style:normal;font-weight:700}`;document.head.appendChild(st)})();
+
+/* ===== 배우다 몸 연습 그림 (실루엣 화풍 A) ===== */
+const BF=(()=>{const C="#B85C38",L="#E2A383",K="#FFFAF4",T="#8A4A2B";
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+/* 몸 자세: h 머리, n 목 아래, p 골반, c 등 가운데(선택), A [왼팔, 오른팔] [팔꿈치,손], G [왼다리, 오른다리] [무릎,발] */
+const UP={h:[62,26],n:[62,50],p:[62,96]},LEGS=[[[56,116],[54,136]],[[68,116],[70,136]]];
+const B={
+ ST:{...UP,G:LEGS},
+ STAR:{...UP,G:[[[48,116],[38,136]],[[76,116],[86,136]]]},
+ SIT:{...UP,G:[[[44,100],[44,134]],[[80,100],[80,134]]],chair:1},
+ WALK:{...UP,G:[[[54,116],[42,135]],[[70,114],[80,136]]],A:[[[48,78],[56,96]],[[80,76],[86,94]]]},
+ TIPTOE:{...UP,G:[[[56,116],[50,134]],[[70,112],[82,130]]],A:[[[46,76],[50,92]],[[80,74],[88,90]]]},
+ STOMP:{...UP,G:[[[56,116],[54,136]],[[74,100],[74,122]]]},
+ TREE:{...UP,G:[[[60,116],[60,136]],[[82,108],[64,118]]]},
+ WARRIOR:{...UP,p:[62,98],G:[[[38,112],[26,136]],[[86,118],[102,136]]]},
+ DANCE:{...UP,h:[64,26],G:[[[56,116],[52,136]],[[74,112],[72,134]]]},
+ BOW:{h:[70,34],n:[66,54],p:[62,98],G:LEGS,A:[[[52,78],[52,98]],[[80,78],[78,98]]]},
+ HALF:{h:[80,46],n:[72,66],p:[52,100],G:[[[76,108],[72,136]],[[78,110],[76,136]]],A:[[[90,74],[108,72]],[[92,76],[110,74]]],side:1},
+ FOLD:{h:[94,112],n:[86,92],p:[56,72],c:[80,70],G:[[[56,104],[54,136]],[[58,104],[58,136]]],A:[[[84,114],[80,134]],[[88,114],[86,134]]],side:1,floor:138},
+ ROLL:{h:[84,72],n:[74,62],p:[56,92],c:[70,70],G:[[[56,114],[54,136]],[[58,114],[58,136]]],A:[[[80,80],[82,98]],[[82,80],[84,98]]],side:1},
+ LIE:{h:[18,106],n:[34,110],p:[82,110],G:[[[106,108],[130,110]],[[106,112],[130,114]]],A:[[[50,102],[66,98]],[[52,114],[70,115]]],side:1,floor:120},
+ PRONE:{h:[20,106],n:[36,110],p:[84,111],G:[[[108,110],[132,112]],[[108,113],[132,115]]],A:[[[40,104],[50,96]],[[44,116],[54,117]]],side:1,floor:120},
+ COBRA:{h:[30,70],n:[40,86],p:[86,112],c:[60,104],G:[[[108,111],[132,113]],[[108,114],[132,116]]],A:[[[46,100],[42,116]],[[50,100],[46,117]]],side:1,floor:120},
+ FOUR:{h:[24,74],n:[38,80],p:[92,80],G:[[[92,112],[120,116]],[[94,112],[122,116]]],A:[[[40,96],[40,116]],[[42,96],[42,116]]],side:1,floor:120},
+ CAT:{h:[26,84],n:[38,82],p:[92,80],c:[66,64],G:[[[92,112],[120,116]],[[94,112],[122,116]]],A:[[[40,98],[40,116]],[[42,98],[42,116]]],side:1,floor:120},
+ COW:{h:[22,64],n:[38,76],p:[92,78],c:[66,90],G:[[[92,112],[120,116]],[[94,112],[122,116]]],A:[[[40,96],[40,116]],[[42,96],[42,116]]],side:1,floor:120},
+ CHILD:{h:[34,108],n:[50,104],p:[94,96],c:[72,92],G:[[[76,114],[112,116]],[[78,115],[114,117]]],A:[[[30,110],[12,114]],[[32,113],[14,117]]],side:1,floor:120},
+ BEAST:{h:[24,74],n:[38,80],p:[92,80],G:[[[92,102],[120,116]],[[94,102],[122,116]]],A:[[[40,96],[40,116]],[[42,96],[42,116]]],side:1,floor:120},
+ BEASTUP:{h:[24,74],n:[38,80],p:[92,80],G:[[[92,102],[120,116]],[[94,102],[122,116]]],A:[[[40,96],[40,116]],[[30,70],[16,58]]],side:1,floor:120},
+ SITF:{h:[36,56],n:[42,76],p:[56,110],G:[[[82,86],[100,116]],[[86,90],[104,117]]],A:[[[34,96],[26,116]],[[38,96],[30,117]]],side:1,floor:120},
+ CRAB:{h:[20,80],n:[34,88],p:[82,88],G:[[[100,92],[104,116]],[[102,92],[106,116]]],A:[[[30,102],[28,117]],[[32,102],[30,117]]],side:1,floor:120},
+ CRABUP:{h:[20,80],n:[34,88],p:[82,88],G:[[[100,92],[104,116]],[[102,92],[106,116]]],A:[[[30,102],[28,117]],[[40,70],[46,52]]],side:1,floor:120},
+ SQUAT:{h:[62,48],n:[62,70],p:[62,108],G:[[[30,94],[44,134]],[[94,94],[80,134]]],A:[[[46,100],[54,134]],[[78,100],[70,134]]]},
+ SQUATUP:{h:[62,48],n:[62,70],p:[62,108],G:[[[30,94],[44,134]],[[94,94],[80,134]]],A:[[[40,82],[56,92]],[[84,82],[68,92]]]},
+ DEADBUG:{h:[20,108],n:[36,110],p:[82,111],G:[[[86,86],[110,86]],[[88,86],[112,86]]],A:[[[38,94],[40,76]],[[40,94],[42,76]]],side:1,floor:120},
+ DEADBUG2:{h:[20,108],n:[36,110],p:[82,111],G:[[[86,86],[110,86]],[[104,108],[128,112]]],A:[[[38,94],[40,76]],[[22,112],[6,112]]],side:1,floor:120}
+};
+/* 팔 (서 있거나 앉은 자세용) [팔꿈치, 손], f: 몸 앞에 그리기 */
+const A={
+ down:[[[34,78],[32,100]],[[90,78],[92,100]]],
+ belly:[[[40,78],[40,100]],[[90,76],[70,82]],0,1],
+ chest:[[[40,78],[40,100]],[[88,70],[70,64]],0,1],
+ ribs:[[[30,72],[44,76]],[[94,72],[80,76]],1,1],
+ navel:[[[40,80],[58,84]],[[84,80],[66,84]],1,1],
+ pray:[[[42,76],[60,64]],[[82,76],[64,64]],1,1],
+ up:[[[40,34],[46,10]],[[84,34],[78,10]]],
+ out:[[[26,56],[8,54]],[[98,56],[116,54]]],
+ fwd:[[[40,78],[40,100]],[[96,70],[110,62]]],
+ both:[[[28,70],[14,62]],[[96,70],[110,62]]],
+ one:[[[40,78],[40,100]],[[94,48],[98,30]]],
+ cup:[[[40,78],[40,100]],[[90,68],[74,40]],0,1],
+ mic:[[[40,78],[40,100]],[[90,64],[78,42]],0,1],
+ cheeks:[[[34,62],[50,32]],[[90,62],[74,32]],1,1],
+ eyes:[[[34,58],[54,24]],[[90,58],[70,24]],1,1],
+ throat:[[[40,78],[40,100]],[[88,66],[68,46]],0,1],
+ lips:[[[40,78],[40,100]],[[88,62],[70,36]],0,1],
+ nose:[[[40,78],[40,100]],[[88,56],[70,28]],0,1],
+ rub:[[[40,74],[60,66]],[[84,74],[64,66]],1,1],
+ back:[[[42,80],[56,96]],[[82,80],[68,96]]],
+ fists:[[[34,78],[30,98]],[[90,78],[94,98]]],
+ card:[[[40,80],[54,72]],[[84,80],[70,72]],1,1],
+ write:[[[38,80],[52,74]],[[86,80],[70,72]],1,1],
+ w:[[[26,60],[30,36]],[[98,60],[94,36]]],
+ round:[[[34,78],[56,88]],[[90,78],[68,88]]],
+ cloud:[[[34,80],[54,88]],[[90,62],[76,34]],1,1],
+ hold:[[[34,78],[46,70]],[[90,78],[78,70]]],
+ knees:[[[40,82],[46,100]],[[84,82],[78,100]]],
+ open:[[[30,82],[20,76]],[[94,82],[104,76]]]
+};
+const mir=(x)=>124-x;
+function limb(a,b,c,w,col){return `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]} L${c[0]} ${c[1]}" stroke="${col||C}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`}
+function body(bk,ak){const b=B[bk]||B.ST,a=(ak&&ak!=="down"&&!b.side&&A[ak])?A[ak]:(b.A?null:(A[ak]||A.down));const arms=a?a.slice(0,2):b.A;
+ const d=[b.p[0]-b.n[0],b.p[1]-b.n[1]],len=Math.hypot(d[0],d[1]),u=[d[0]/len,d[1]/len],nn=[-u[1],u[0]];
+ const so=b.side?0:14,ho=b.side?0:7;
+ const sh=[add(add(b.n,[u[0]*6,u[1]*6]),[nn[0]*so,nn[1]*so]),add(add(b.n,[u[0]*6,u[1]*6]),[-nn[0]*so,-nn[1]*so])];
+ const hip=[add(b.p,[nn[0]*ho,nn[1]*ho]),add(b.p,[-nn[0]*ho,-nn[1]*ho])];
+ /* 화면 왼쪽 어깨 = x가 작은 쪽 */
+ if(!b.side&&sh[0][0]>sh[1][0])sh.reverse();if(!b.side&&hip[0][0]>hip[1][0])hip.reverse();
+ const ang=Math.atan2(b.n[0]-b.h[0],b.n[1]-b.h[1])*180/Math.PI;
+ const torso=b.c?`<path d="M${b.n} Q${b.c} ${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="round" fill="none"/>`:`<path d="M${b.n} L${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="round"/>`;
+ const chest=b.side?"":`<path d="M${sh[0]} Q${b.n[0]} ${b.n[1]+2} ${sh[1]} L${hip[1]} L${hip[0]} Z" fill="${C}" stroke="${C}" stroke-width="6" stroke-linejoin="round"/>`;
+ const FAR="#D99A78",far=b.side?limb(hip[0],b.G[0][0],b.G[0][1],10,FAR)+limb(sh[0],arms[0][0],arms[0][1],8.5,FAR):"";
+ const legs=b.G.map((g,i)=>b.side&&i===0?"":limb(hip[i],g[0],g[1],b.side?11:12)).join("");
+ const fr=a?[a[2],a[3]]:[0,0];
+ const armP=(i)=>limb(sh[i],arms[i][0],arms[i][1],b.side?9:10);
+ const back=arms.map((x,i)=>fr[i]||(b.side&&i===0)?"":armP(i)).join("");
+ const front=arms.map((x,i)=>fr[i]?limb(sh[i],arms[i][0],arms[i][1],15,K)+armP(i)+`<circle cx="${arms[i][1][0]}" cy="${arms[i][1][1]}" r="6.5" fill="${C}" stroke="${K}" stroke-width="2"/>`:"").join("");
+ const head=`<ellipse cx="${b.h[0]}" cy="${b.h[1]}" rx="${b.side?11:12.5}" ry="${b.side?13:15}" fill="${C}" transform="rotate(${-ang} ${b.h[0]} ${b.h[1]})"/>`;
+ const neck=limb(b.h,[(b.h[0]+b.n[0])/2,(b.h[1]+b.n[1])/2],b.n,12);
+ const fists="";
+ const fx=ak==="fists"?arms.map(x=>`<circle cx="${x[1][0]}" cy="${x[1][1]}" r="8.5" fill="${C}" stroke="${K}" stroke-width="2.2"/><path d="M${x[1][0]-4} ${x[1][1]-2} L${x[1][0]+4} ${x[1][1]-2}" stroke="${K}" stroke-width="1.6"/>`).join(""):"";
+ return {svg:far+`<g filter="url(#bfgoo)">${head}${neck}${torso}${chest}${back}${legs}</g>${front}${fx}`,b,arms,ang,sh}}
+/* 얼굴 표시 (머리 기준) */
+function face(b,ang,m,e){const r=(dx,dy)=>{const t=-ang*Math.PI/180;return [b.h[0]+dx*Math.cos(t)-dy*Math.sin(t),b.h[1]+dx*Math.sin(t)+dy*Math.cos(t)]};let s="";
+ const mp=r(b.side?-7:0,8);
+ if(m==="open")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]}" rx="3" ry="3.6" fill="${K}"/>`;
+ if(m==="wide")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]+1}" rx="5" ry="6" fill="${K}"/>`;
+ if(m==="smile")s+=`<path d="M${mp[0]-5} ${mp[1]-1} Q${mp[0]} ${mp[1]+4} ${mp[0]+5} ${mp[1]-1}" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ if(m==="hum"||m==="line")s+=`<path d="M${mp[0]-4} ${mp[1]} L${mp[0]+4} ${mp[1]}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`;
+ if(m==="tongue")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]}" rx="4.5" ry="5" fill="${K}"/><ellipse cx="${mp[0]}" cy="${mp[1]+6}" rx="3" ry="4.5" fill="${L}"/>`;
+ if(m==="brr")s+=`<path d="M${mp[0]-4} ${mp[1]} L${mp[0]+4} ${mp[1]}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M${mp[0]+14} ${mp[1]-4} l3 3 l-3 3 l3 3 M${mp[0]+20} ${mp[1]-4} l3 3 l-3 3 l3 3" stroke="${L}" stroke-width="2" fill="none"/>`;
+ if(m==="scrunch")s+=`<path d="M${mp[0]-4} ${mp[1]} Q${mp[0]} ${mp[1]-3} ${mp[0]+4} ${mp[1]}" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+ const e1=r(-5,-2),e2=r(5,-2);
+ if(e==="closed")s+=`<path d="M${e1[0]-3} ${e1[1]} Q${e1[0]} ${e1[1]+2.5} ${e1[0]+3} ${e1[1]}" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`+(b.side?"":`<path d="M${e2[0]-3} ${e2[1]} Q${e2[0]} ${e2[1]+2.5} ${e2[0]+3} ${e2[1]}" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+ if(e==="big")s+=`<circle cx="${e1[0]}" cy="${e1[1]}" r="3" fill="${K}"/>`+(b.side?"":`<circle cx="${e2[0]}" cy="${e2[1]}" r="3" fill="${K}"/>`);
+ if(e==="squint")s+=`<path d="M${e1[0]-3} ${e1[1]-1} L${e1[0]+3} ${e1[1]+1} M${e2[0]+3} ${e2[1]-1} L${e2[0]-3} ${e2[1]+1}" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`;
+ return s}
+/* 소품 */
+const tx=(t,x,y,s,c,a)=>`<text x="${x}" y="${y}" font-size="${s||10}" font-weight="700" fill="${c||T}" text-anchor="${a||"middle"}">${t}</text>`;
+const arr=(d,c)=>`<path d="${d}" stroke="${c||L}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#bfah)"/>`;
+const O={
+ in:(J)=>{const h=J.b.h;return arr(`M${h[0]+44} ${h[1]-12} Q${h[0]+30} ${h[1]-10} ${h[0]+16} ${h[1]-2}`)},
+ out:(J)=>{const h=J.b.h,x=h[0]+15,y=h[1]+8;return `<path d="M${x} ${y} q8 -6 14 0 t14 0 t14 0 t14 0" stroke="${L}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`},
+ hum:(J)=>{const h=J.b.h,x=h[0]+18,y=h[1]+4;return [0,7,14].map(i=>`<path d="M${x+i} ${y-8-i/3} q5 ${8+i/3} 0 ${16+i/1.5}" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join("")},
+ b:(J,t)=>{t=t||"…";const w=Math.max(34,t.length*10+14),x=Math.min(148-w,J.b.h[0]+20),y=2;return `<rect x="${x}" y="${y}" width="${w}" height="24" rx="9" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M${x+8} ${y+23} L${x-2} ${y+31} L${x+18} ${y+23}" fill="#fff" stroke="${L}" stroke-width="2" stroke-linejoin="round"/><path d="M${x+9} ${y+22.6} L${x+17} ${y+22.6}" stroke="#fff" stroke-width="3"/>`+tx(t,x+w/2,y+16.5,10.5)},
+ th:(J,t)=>{t=t||"…";const w=Math.max(40,t.length*10+16),x=Math.min(148-w,J.b.h[0]+16),y=0;return `<ellipse cx="${x+w/2}" cy="${y+14}" rx="${w/2}" ry="14" fill="#fff" stroke="${L}" stroke-width="2"/><circle cx="${x+4}" cy="${y+31}" r="3.5" fill="#fff" stroke="${L}" stroke-width="2"/><circle cx="${x-2}" cy="${y+38}" r="2.2" fill="#fff" stroke="${L}" stroke-width="2"/>`+tx(t,x+w/2,y+18,10)},
+ t:(J,t)=>{const w=t.length*9+16;return `<rect x="${146-w}" y="${J.b.floor?4:60}" width="${w}" height="18" rx="9" fill="${C}"/>`+tx(t,146-w/2,(J.b.floor?4:60)+12.8,10,"#fff")},
+ t2:(J,t)=>{const w=t.length*9+16;return `<rect x="2" y="4" width="${w}" height="18" rx="9" fill="${C}"/>`+tx(t,2+w/2,16.8,10,"#fff")},
+ glow:(J)=>{const p=J.b.p,n=J.b.n,sd=J.b.side;return `<circle cx="${(p[0]+n[0])/2+(sd?10:4)}" cy="${(p[1]+n[1])/2+(sd?-12:10)}" r="16" fill="${L}" opacity=".45"/>`},
+ feet:()=>`<ellipse cx="62" cy="137" rx="26" ry="4" fill="${L}" opacity=".5"/>`,
+ fw:()=>arr("M44 128 L22 128")+arr("M80 128 L102 128"),
+ knee:()=>`<path d="M46 108 q-8 8 0 16 M78 108 q8 8 0 16" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round"/>`+tx("무릎 살짝",62,10,10,"#B85C38"),
+ press:()=>`<path d="M36 140 L88 140" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`+arr("M24 112 L24 130")+arr("M100 112 L100 130"),
+ shup:()=>arr("M36 62 L36 44")+arr("M88 62 L88 44"),
+ shdown:()=>arr("M34 40 L34 58")+arr("M90 40 L90 58"),
+ shroll:()=>`<path d="M30 60 a10 10 0 1 1 6 8" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/><path d="M94 60 a10 10 0 1 0 -6 8" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`,
+ chin:(J)=>{const h=J.b.h;return arr(`M${h[0]+26} ${h[1]+8} L${h[0]+14} ${h[1]+8}`)},
+ level:(J)=>{const h=J.b.h;return `<path d="M${h[0]+16} ${h[1]+2} L${h[0]+46} ${h[1]+2}" stroke="${L}" stroke-width="2.4" stroke-dasharray="4 4"/>`},
+ up:(J)=>{const h=J.b.h;return arr(`M${h[0]} ${h[1]-16} L${h[0]} ${h[1]-30}`)},
+ tgt:(J)=>{const h=J.b.h;return `<path d="M${h[0]+14} ${h[1]-2} L${h[0]+66} ${h[1]-2}" stroke="${L}" stroke-width="2" stroke-dasharray="3 4"/><circle cx="${h[0]+72}" cy="${h[1]-2}" r="6" fill="none" stroke="${C}" stroke-width="2.4"/><circle cx="${h[0]+72}" cy="${h[1]-2}" r="2" fill="${C}"/>`},
+ aud:()=>[[112,96],[128,112],[112,128]].map(([x,y])=>`<g fill="${L}"><circle cx="${x}" cy="${y-8}" r="6"/><path d="M${x-9} ${y+6} Q${x} ${y-6} ${x+9} ${y+6} Z"/></g>`).join("")+`<path d="M78 28 L104 84" stroke="${L}" stroke-width="2" stroke-dasharray="3 4"/>`,
+ aud3:()=>[[96,104],[116,112],[136,104]].map(([x,y])=>`<g fill="${L}"><circle cx="${x}" cy="${y-8}" r="6"/><path d="M${x-9} ${y+6} Q${x} ${y-6} ${x+9} ${y+6} Z"/></g>`).join("")+arr("M100 80 L132 80"),
+ dist:(J,t)=>`<path d="M80 34 L144 34" stroke="${L}" stroke-width="2.4" stroke-dasharray="4 4"/>`+arr("M128 34 L144 34")+tx(t,112,52,11,C),
+ wall:()=>`<rect x="138" y="8" width="8" height="130" rx="3" fill="${L}" opacity=".6"/>`,
+ wallB:()=>`<rect x="22" y="4" width="80" height="134" rx="4" fill="${L}" opacity=".3"/>`,
+ door:()=>`<path d="M20 138 L20 6 L104 6 L104 138" stroke="${L}" stroke-width="6" fill="none" stroke-linejoin="round"/>`,
+ far:()=>`<rect x="104" y="6" width="42" height="38" rx="4" fill="#fff" stroke="${L}" stroke-width="2.4"/><path d="M125 6 L125 44 M104 25 L146 25" stroke="${L}" stroke-width="2"/><path d="M110 40 l8 -8 l6 6 l8 -10 l10 12" stroke="${L}" stroke-width="2" fill="none"/>`,
+ cup:(J)=>{const h=J.arms[1][1];return `<path d="M${h[0]-2} ${h[1]-10} l14 0 l-2 16 l-10 0 z" fill="#fff" stroke="${L}" stroke-width="2.2" stroke-linejoin="round"/>`},
+ steam:()=>`<path d="M118 20 q-4 -6 0 -12 M126 20 q-4 -6 0 -12" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M112 22 l20 0 l-3 18 l-14 0 z" fill="#fff" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>`,
+ coffeex:()=>`<path d="M108 20 l22 0 l-3 22 l-16 0 z" fill="#fff" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/><path d="M130 26 q8 2 0 10" stroke="${L}" stroke-width="2.4" fill="none"/><path d="M104 14 L140 48 M140 14 L104 48" stroke="${C}" stroke-width="3.6" stroke-linecap="round"/>`,
+ mic:(J)=>{const h=J.arms[1][1];return `<path d="M${h[0]} ${h[1]} L${h[0]-6} ${h[1]-12}" stroke="${T}" stroke-width="4" stroke-linecap="round"/><circle cx="${h[0]-8}" cy="${h[1]-16}" r="5.5" fill="${T}"/>`},
+ card:()=>`<rect x="50" y="58" width="24" height="18" rx="2" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M54 64 L70 64 M54 69 L66 69" stroke="${L}" stroke-width="1.8"/>`,
+ paper:()=>`<rect x="46" y="62" width="22" height="26" rx="2" fill="#fff" stroke="${L}" stroke-width="2"/><path d="M50 68 L64 68 M50 73 L62 73 M50 78 L60 78" stroke="${L}" stroke-width="1.8"/><path d="M70 72 L78 60" stroke="${T}" stroke-width="3" stroke-linecap="round"/>`,
+ phone:()=>`<rect x="78" y="36" width="12" height="20" rx="3" fill="${T}"/><circle cx="84" cy="52" r="1.5" fill="#fff"/><circle cx="96" cy="34" r="4" fill="#E04B3A"/>`,
+ shake:(J)=>J.arms.map(a=>{const h=a[1];return `<path d="M${h[0]-12} ${h[1]-6} l-4 3 M${h[0]+12} ${h[1]-6} l4 3 M${h[0]-12} ${h[1]+6} l-4 -3 M${h[0]+12} ${h[1]+6} l4 -3" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`}).join(""),
+ shakeall:()=>`<path d="M14 40 q-6 10 0 20 M14 70 q-6 10 0 20 M110 40 q6 10 0 20 M110 70 q6 10 0 20" stroke="${L}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+ calm:()=>`<path d="M20 30 q4 -4 8 0 t8 0 M96 30 q4 -4 8 0 t8 0" stroke="${L}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+ tilt:(J)=>{const h=J.b.h;return `<path d="M${h[0]-6} ${h[1]-22} a22 22 0 0 1 22 10" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`},
+ turn:(J)=>{const h=J.b.h;return `<path d="M${h[0]-14} ${h[1]-20} q14 -8 28 0" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`},
+ twist:()=>`<path d="M36 62 q26 -14 52 0" stroke="${L}" stroke-width="3.2" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`,
+ side:()=>arr("M40 78 L14 78")+arr("M84 78 L110 78"),
+ fwd:()=>arr("M14 128 L4 128")+`<path d="M20 128 L40 128" stroke="${L}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="3 5"/>`,
+ bk:()=>arr("M110 128 L140 128"),
+ sidew:()=>arr("M110 128 L144 128"),
+ updn:()=>arr("M110 50 L110 26")+arr("M122 26 L122 50"),
+ sway:()=>arr("M50 30 L30 30")+arr("M74 30 L94 30"),
+ star:(J)=>{const h=J.arms[0][1];return `<circle cx="${h[0]}" cy="${h[1]}" r="14" fill="${L}" opacity=".45"/>`},
+ ball:()=>`<circle cx="86" cy="134" r="6" fill="${L}"/>`,
+ rollb:()=>arr("M70 140 L96 140"),
+ music:()=>`<path d="M118 34 L118 12 L136 8 L136 30" stroke="${T}" stroke-width="2.6" fill="none"/><circle cx="114" cy="34" r="4.5" fill="${T}"/><circle cx="132" cy="30" r="4.5" fill="${T}"/>`,
+ clock:()=>`<circle cx="126" cy="22" r="14" fill="#fff" stroke="${L}" stroke-width="2.4"/><path d="M126 14 L126 22 L132 26" stroke="${C}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+ note:()=>`<rect x="110" y="6" width="34" height="40" rx="5" fill="#fff" stroke="${L}" stroke-width="2.2"/><path d="M116 18 l3 3 l6 -7 M116 30 l3 3 l6 -7" stroke="${C}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M129 19 L139 19 M129 31 L139 31" stroke="${L}" stroke-width="2"/>`,
+ stop:()=>`<circle cx="126" cy="24" r="16" fill="#fff" stroke="${C}" stroke-width="2.6"/><path d="M118 32 L134 16" stroke="${C}" stroke-width="2.6"/>`,
+ scan:()=>arr("M104 8 L104 132"),
+ scale:(J,t)=>{const v=+t||4;return [1,2,3,4,5,6,7].map(i=>`<rect x="${92+(i-1)*7.6}" y="${48-i*5}" width="6" height="${i*5}" rx="1.5" fill="${i===v?C:L}" opacity="${i===v?1:.5}"/>`).join("")+tx(v+"단계",118,62,10,C)},
+ siren:()=>`<path d="M92 60 q14 -4 20 -20 t20 -30" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`,
+ stairs:()=>`<path d="M92 56 L104 56 L104 44 L116 44 L116 32 L128 32 L128 20 L140 20" stroke="${L}" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
+ trio:()=>[["몸",96],["마음",116],["말",136]].map(([t,x],i)=>`<circle cx="${x}" cy="30" r="9" fill="${i?L:C}"/>`+tx(t,x,50,9,C)).join(""),
+ bell:()=>`<path d="M118 34 q0 -18 10 -18 q10 0 10 18 l3 4 l-26 0 z" fill="${L}"/><circle cx="128" cy="42" r="3" fill="${L}"/>`,
+ mirror:()=>`<rect x="104" y="10" width="40" height="90" rx="18" fill="#fff" stroke="${L}" stroke-width="3"/><ellipse cx="124" cy="44" rx="9" ry="11" fill="${L}" opacity=".6"/>`,
+ box:(J)=>{const a=J.arms;return `<rect x="${a[0][1][0]+6}" y="${a[0][1][1]-16}" width="${a[1][1][0]-a[0][1][0]-12}" height="24" rx="3" fill="none" stroke="${L}" stroke-width="2.4" stroke-dasharray="4 3"/>`},
+ heads:()=>[[120,30],[134,60]].map(([x,y])=>`<g fill="${L}"><circle cx="${x}" cy="${y}" r="7"/><path d="M${x-10} ${y+18} Q${x} ${y+4} ${x+10} ${y+18} Z"/></g>`).join(""),
+ hand:()=>`<path d="M96 86 q10 -4 12 -14" stroke="${L}" stroke-width="3" fill="none" stroke-linecap="round" marker-end="url(#bfah)"/>`,
+ rot:(J)=>J.arms.map(a=>{const h=a[1];return `<circle cx="${h[0]}" cy="${h[1]}" r="11" fill="none" stroke="${L}" stroke-width="2.4" stroke-dasharray="5 4"/>`}).join(""),
+ cheek:()=>`<path d="M48 22 q-4 4 0 8 M76 22 q4 4 0 8" stroke="${L}" stroke-width="2.4" fill="none"/>`,
+ low:(J)=>{const h=J.b.h;return arr(`M${h[0]+40} ${h[1]-6} L${h[0]+40} ${h[1]+12}`)},
+ pair:()=>""
+};
+function scene(spec){let [bodyArms,...ov]=spec.split("+");let flip=false;if(bodyArms.includes("~")){flip=true;bodyArms=bodyArms.replace("~","")}
+ let [bk,ak]=bodyArms.split(".");if(!B[bk]){ak=bk;bk="ST"}
+ let m="",e="";const rest=[];ov.forEach(t=>{if(t.startsWith("m:"))m=t.slice(2);else if(t.startsWith("e:"))e=t.slice(2);else rest.push(t)});
+ if(bk==="PAIR"){}
+ const J=body(bk,ak||"down");
+ let s=(J.b.floor?`<path d="M2 ${J.b.floor+1} L148 ${J.b.floor+1}" stroke="${L}" stroke-width="2.4" stroke-linecap="round"/>`:"");
+ let pre="",post="";
+ rest.forEach(t=>{const [k,...v]=t.split(":"),f=O[k];if(!f)return;const out=f(J,v.join(":"));if(["glow","feet","wallB","door","star","mirror","far","wall"].includes(k))pre+=out;else post+=out});
+ if(J.b.chair)pre+=`<path d="M30 96 L30 136 M94 96 L94 136 M26 96 L98 96" stroke="${L}" stroke-width="5" stroke-linecap="round"/>`;
+ let fig=J.svg+face(J.b,J.ang,m,e);
+ if(flip)fig=`<g transform="translate(124 0) scale(-1 1)">${fig}</g>`;
+ return s+pre+fig+post}
+function pair(){const one=(x,sc,fl,arm)=>{const J=body("ST",arm);return `<g transform="translate(${x} 18) scale(${sc})${fl?" translate(124 0) scale(-1 1)":""}">${J.svg}</g>`};return one(-6,.8,0,"one")+one(56,.8,1,"one")+`<path d="M58 30 L86 30" stroke="${L}" stroke-width="2.4" stroke-dasharray="3 4"/>`}
+function svg(spec){const inner=spec==="PAIR"?pair():scene(spec);return `<svg viewBox="0 0 150 142" class="bfp" aria-hidden="true"><defs><filter id="bfgoo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter><marker id="bfah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0.5 L9 5 L0 9.5 Z" fill="${L}"/></marker></defs>${inner}</svg>`}
+return {svg,B,A}})();
+
+const BMAP={
+stairs:["ST.fwd+m:open+dist:1미터","ST.fwd+m:open+dist:3미터","ST.both+m:wide+dist:10미터"],
+ends:["ST.write+paper","ST+in+t:1초","ST+m:open+b:…했어요!"],
+pace:["ST+m:open+t:빠르게","ST+m:open+t:보통","ST+m:open+t:천천히"],
+pron:["ST+m:wide+b:아·에·이·오·우","ST+m:open+t:천천히","ST.mic+phone+t:빠르게"],
+belly:["ST.belly+glow+in+t:4초","ST.belly+glow+m:open+out+t:6~8초","ST.belly+glow+m:open+b:안녕하세요"],
+throat:["ST+m:hum+hum+t:30초","ST.cup+cup","ST+m:open+t:1초 쉬기"],
+bodysig:["ST.fists+shake","ST+m:open+out+t:6초","ST.throat"],
+posture:["ST+fw+knee","ST.navel","ST+aud"],
+sleep:["ST.write+paper","ST+in+t:4초·6초","LIE+e:closed+calm"],
+face:["ST+m:wide+e:big","ST.cheeks+cheek","ST+m:smile+b:안녕하세요"],
+eye:["ST+m:open+tgt","ST+aud+t:3초","ST+aud3"],
+morning:["ST.cup+cup","ST+m:hum+hum+t:20초","ST+m:brr"],
+relax:["ST+shup","ST+knee","ST+press+t:5초"],
+tremor:["ST+in+t:4초·6초","ST+m:hum+hum+t:20초","ST+m:open+t:천천히"],
+cough:["ST.cup+cup","ST.throat","ST+m:wide+out"],
+hands:["ST.navel","ST.fwd+m:open","ST.navel+m:smile"],
+blink:["ST+tgt","ST+m:open+tgt","ST+e:closed+out"],
+stomach:["ST.belly+glow","ST.belly+in+t:4초·6초","ST+shdown"],
+jaw:["ST+m:open+low","ST.cheeks+cheek","ST+m:line+calm"],
+tongue:["ST+m:line+cheek","ST+m:tongue","ST+m:open+b:가나다라"],
+lips:["ST+m:brr","ST+m:smile","ST+m:open+b:마마마마"],
+breathless:["ST+in","ST+m:open+b:한 숨에 한 문장","ST+m:open+in"],
+crack:["ST.cup+cup","ST+m:hum+hum","ST+m:open+t:낮게"],
+pitch:["ST.chest","ST.chest+m:open+b:아~","ST.chest+m:open+b:안녕하세요"],
+weak:["ST.belly+glow+in","ST.belly+m:wide+b:하!","ST.belly+glow+m:open+b:안녕하세요!"],
+stamina:["ST.cup+cup+t:20분마다","ST+m:open+in","ST+m:open+t:낮게"],
+standlong:["ST+fw","ST+sway","ST+knee"],
+sitslump:["SIT.knees+bk","SIT.knees+up","SIT.knees+chin"],
+chest:["ST.back","ST.back+in+side","ST+m:open+out"],
+sway:["ST+press","ST+knee","ST+calm"],
+fidget:["ST.navel","ST.open+m:open","ST.both+m:open"],
+foot:["ST+fw","ST+press","ST+knee"],
+headdown:["ST+level","ST+tgt","ST+m:open+tgt"],
+neckfwd:["ST+chin","ST+shroll","ST+up"],
+mic:["ST.mic+mic","ST.mic+mic+m:open+t:천천히","ST.mic+mic+m:open+b:또박또박"],
+voicecold:["ST.cup+cup+steam","ST+clock","ST+m:open+b:편한 소리로"],
+sleepy:["ST+shroll","WALK","ST+in+t:3번"],
+caffeine:["ST+coffeex","ST.cup+cup","ST+steam"],
+breathrhythm:["ST.write+paper","ST+in","ST+m:open+b:한 호흡에"],
+paper:["ST.card+card","ST.card+card+note","ST.card+card"],
+tongueroot:["ST.throat","ST+m:wide+out","ST+m:open"],
+mouth:["ST+m:wide+t:손가락 1.5","ST+m:wide+b:아에이오우","ST+m:open+b:안녕하세요"],
+stiff:["ST.fists+shake","ST+shroll","WALK"],
+holdbreath:["ST+th:숨 참았나?","ST+m:open+out","ST+in"],
+coldhands:["ST.rub+shake","ST.rub+m:open+out","ST.rub+glow"],
+hiccup:["ST+in","ST+m:open+out+t:5초","ST.cup+cup"],
+walkin:["WALK+tgt","ST+t:한 박자","BOW+m:smile"],
+bm_catcow:["FOUR","COW+in","CAT+m:open+out","CHILD+in"],
+bm_mountain:["ST+feet","ST+up+shdown","TREE.pray","TREE~.pray"],
+bm_warrior:["WARRIOR","WARRIOR.out","WARRIOR.out+in","WARRIOR~.out"],
+bm_cobra:["PRONE","COBRA+in","PRONE+m:open+out","COBRA+t:3번"],
+bm_twist:["SIT.knees","SIT.knees+twist+in","SIT.knees+twist","SIT~.knees+twist"],
+bm_lion:["SIT.knees+in","SIT.knees+m:tongue+e:big+b:하~","SIT.knees+m:tongue+e:big+t:5번","SIT.cheeks"],
+bm_sunsal:["ST.pray","ST.up+in","FOLD","ST.up+in"],
+bm_beast:["FOUR","BEAST+t:10초","BEAST+t:3번","BEASTUP"],
+bm_crab:["SITF","CRAB+in","CRAB+t:5초","CRABUP"],
+bm_ape:["SQUATUP","SQUAT","SQUAT+updn","SQUAT+sway"],
+bm_bearwalk:["BEAST","BEAST+fwd","BEAST+bk","CRAB+sidew"],
+bm_deadbug:["DEADBUG","DEADBUG2+m:open+out","DEADBUG+t:6번","DEADBUG2+b:스~"],
+bm_catwalk:["TIPTOE","TIPTOE+calm","TIPTOE+turn","WALK+t:느리게·빠르게"],
+bm_baduan:["ST.navel+fw","ST.up+in","ST.out+m:open+out","ST.up+t:6번"],
+bm_cloud:["ST+fw","ST.cloud","ST~.cloud","ST.cloud+tgt"],
+bm_qishake:["ST+fw","ST.out+shake","STOMP+shakeall","ST+shakeall+m:open+out"],
+bm_pmr:["SIT.knees+in","SIT.fists+shup","SIT.knees+m:scrunch+e:squint","SIT.fists+shakeall"],
+bm_autogenic:["SIT.knees+e:closed","SIT.knees+e:closed+th:무겁다","SIT.knees+e:closed+th:따뜻하다","SIT.knees+e:closed+star"],
+bm_neck:["SIT.knees+shdown","SIT.knees+tilt","SIT.knees+chin","SIT.knees+shup"],
+bm_eyes:["ST+far","ST+far+tgt+t:20초","ST+e:closed","ST.eyes"],
+bm_doorway:["ST.w+door","STOMP.w+door","ST.up+door","ST+shroll"],
+bm_wrist:["ST.fwd+shake","ST.both+rot","ST.both+hand","ST.fists+shake"],
+bm_chairsquat:["SIT.knees+fw","HALF+m:open+out","ST+up+in","HALF+t:8번"],
+bm_rolldown:["ST+calm","ROLL+out","FOLD","ROLL+in+up"],
+bm_ribbreath:["ST.ribs","ST.ribs+in+side","ST.ribs+m:open+out","ST.ribs+b:스~"],
+bm_shake:["ST+music","ST.out+shakeall","DANCE.up+music","ST.open+calm"],
+bm_football:["SIT.knees+ball","SIT.knees+ball+rollb","SIT.knees+ball","SIT~.knees+ball"],
+bm_shoulder:["ST+shdown","ST+shroll","ST+shroll","ST+shup"],
+bm_wallangel:["ST+wallB","ST.w+wallB","ST.up+wallB","ST.w+wallB+t:8번"],
+bm_swingwalk:["ST+calm","WALK","WALK+m:open+b:하나 둘","WALK+t:빠르게·느리게"],
+mv_mirrorgame:["PAIR","PAIR","PAIR"],
+mv_spacesub:["ST.hold+box+th:무게는?","ST.hold+box","ST.hold+box+e:closed"],
+mv_feldenkrais:["SIT.knees+shroll","SIT~.knees+shroll","SIT.knees+turn","SIT~.knees+turn"],
+mv_alexander:["ST+wallB","ST+up","ST+calm","ST+up+calm"],
+mv_bartenieff:["ST.belly+glow","ST.out+side","ST.round+calm"],
+mv_laban:["ST+m:open+b:한 문장","DANCE.up","ST.both+m:wide+b:한 문장!"],
+mv_lecoq7:["ST+shakeall+scale:1","ST+scale:7","ST+scale:4"],
+mv_neutral:["ST+calm","ST+m:smile","ST"],
+mv_viewpoints:["WALK+heads","WALK","WALK+bell"],
+mv_suzuki:["ST+knee+note","STOMP+press","ST+calm"],
+mv_decroux:["ST.one","ST.one+calm","ST.one"],
+mv_commedia:["ST+mirror","ST+m:wide+e:big","ST+calm"],
+mv_muscrelease:["ST+scan","ST+m:open+out","ST+th:여기 힘이 있네"],
+mv_berry:["LIE+glow","LIE+in+t:4초·6초","LIE+m:open+b:스~","LIE+m:open+b:하나, 둘, 셋"],
+mv_fitzmaurice:["ST+knee+shakeall","ST.out+shake","ST+m:wide+b:아~","ST+m:open+out"],
+mv_resonance:["ST.lips+hum","ST.nose+hum","ST.chest+hum","ST+m:open+b:음~마"],
+mv_pitchstairs:["ST+m:open+stairs","ST+m:open+b:한 문장","ST.both+m:wide+stairs"],
+mv_throwvoice:["ST+m:open+calm","ST.throat+calm","ST.fwd+m:open+tgt"],
+mv_extended:["ST+m:open+siren","ST+m:wide+b:야옹~","ST+m:open+b:안녕하세요","ST+m:smile"],
+mv_voiceroutine:["ST+trio","ST+clock","ST.write+paper"],
+dn_wave:["DANCE.round","DANCE.up+music","DANCE.out+in"],
+dn_salsa:["WALK+music","ST+sway","DANCE.out+m:smile"],
+dn_portdebras:["ST.round+calm","ST.up","ST.out+calm"],
+dn_groove:["ST+knee+music","DANCE+music","ST+calm"],
+mh_breath:["CAT+in","ST+in+t:4초·6초","ST+m:open+out"],
+mh_ground:["BEAST","BEAST+note","ST+press"],
+mh_power:["ST+clock+t:40초","ST.fists+m:wide+b:하!","ST+stop"],
+mh_dance:["DANCE+m:open+b:1·2·3·4","DANCE.up+music","DANCE.out+t:8박자"],
+mh_wide:["ST.out","WALK.out","STAR.out"],
+mh_voice:["STAR.out","STAR.out+tgt","STAR.out+m:open+b:벽까지!"]
+};
+
+function bfList(k,how){const m=BMAP[k];if(!m||!how||m.length!==how.length)return "";
+  return `<div class="bfl">${how.map((h,i)=>`<div class="bfr">${BF.svg(m[i])}<p><b>${i+1}</b>${esc(h)}</p></div>`).join("")}</div>`}
+(()=>{const st=document.createElement("style");st.textContent=`.bfl{margin-top:6px}.bfr{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 0;border-top:1px solid #EFE3D6}.bfr:first-child{border-top:0}.bfr svg{width:88px;height:84px;flex:none;background:#FBF4EA;border-radius:12px}.bfr p{margin:0;font-size:14.5px;line-height:1.5;text-align:left!important}.bfr p b{display:inline-block;min-width:20px;height:20px;border-radius:999px;background:#B85C38;color:#fff;font-size:12px;text-align:center;line-height:20px;margin-right:6px}`;document.head.appendChild(st)})();
 
 </script>
 </body>
