@@ -226,7 +226,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 
 <!-- 오늘 -->
 <section class="screen" id="s-home">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;color:#3B2A21;font-size:15.5px;line-height:1.5;text-align:left;word-break:keep-all"></p><button id="h-remind" aria-label="매일 알림" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:20px;line-height:1;padding:0">🔔</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;color:#3B2A21;font-size:15.5px;line-height:1.5;text-align:left;word-break:keep-all"></p><button id="h-remind" aria-label="매일 알림" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:20px;line-height:1;padding:0">🔔</button><button id="h-guide" aria-label="사용 가이드" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:22px;font-weight:700;color:#B85C38;line-height:1;padding:0">?</button></div>
   <div class="card" style="padding:24px 20px">
     <span class="tag" id="h-day">Day 1 / 14</span>
     <h1 style="margin-top:14px" id="h-title">오늘의 5분</h1>
@@ -263,10 +263,12 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
   <div class="subs" id="p-chips" style="margin-top:8px;padding:0;border:0;background:none"></div>
   <h3 style="margin-top:20px">어디가 불편해요?</h3>
   <div class="row3" id="p-grp" style="margin-top:8px">
-   <button class="pcard" data-g="body"><b>🫁 몸</b><span>숨·떨림·자세</span></button>
-   <button class="pcard" data-g="mind"><b>🧠 마음</b><span>곱씹기·비교</span></button>
-   <button class="pcard" data-g="talk"><b>🗣 말</b><span>더듬기·화·전화</span></button>
+   <button class="pcard" data-m="b"><b>🫁 몸</b><span>숨·자세·목소리</span></button>
+   <button class="pcard" data-m="m"><b>🧠 마음</b><span>걱정·자책·두려움</span></button>
+   <button class="pcard" data-m="t"><b>🗣 말</b><span>구조·대화·표현</span></button>
   </div>
+  <div id="p-list"></div>
+  <div id="p-top"></div>
   <input type="text" id="p-q" placeholder="찾는 게 없나요? 예) 거절, 회의, 말끝" autocomplete="off">
   <div id="p-res"></div>
   <button class="btn ghost" id="p-more" style="margin-top:16px">더 많은 연습 보기 ▾</button>
@@ -277,10 +279,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
    <button class="pcard" id="p-my"><b>🎯 내 상황 맞춤</b><span>질문 5개로 처방</span></button></div>
   <h3 class="mh"><span class="mn">2</span>코스로 하기</h3>
   <div id="p-course"></div>
-  <h3 class="mh"><span class="mn">3</span>하나씩 골라 하기</h3>
-  <div class="m3" id="p-lg"><button class="pcard" data-m="b"><b>🫁 몸</b><span>숨·자세·목소리</span></button><button class="pcard" data-m="m"><b>🧠 마음</b><span>걱정·자책·두려움</span></button><button class="pcard" data-m="t"><b>🗣 말</b><span>구조·대화·표현</span></button></div>
-  <div id="p-list"></div>
-  <h3 class="mh"><span class="mn">4</span>다음 단계</h3>
+  <h3 class="mh"><span class="mn">3</span>다음 단계</h3>
   <div class="m3 m2">
    <button class="pcard" id="p-e"><b>💪 강화 단계</b><span>발표·리더 목소리·대화 리드</span></button>
    <button class="pcard" id="p-lib"><b>🕊 해방 단계</b><span>4주 실전 챌린지</span></button>
@@ -7164,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전: 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="24.6";
+const APP_V="24.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7381,12 +7380,12 @@ function pkData(){const lead={};PK_MERGE.forEach(g=>g.slice(1).forEach(p=>lead[p
 function pkRow(g){const x=g[0],ln=y=>`→ ${esc(y.name)}${pkT(y.k)}${pkTried(y.k)?" ✓":""}`,st=y=>pkTried(y.k)?`<button class="pkst${pkStar(y.k)?" on":""}" data-s="${y.k}" aria-label="효과 있었어요">${pkStar(y.k)?"⭐":"☆"}</button>`:"";
   return `<div class="pkr"><div class="pkl"><button class="mit" data-k="${x.k}"><b>${esc(x.prob)}</b><small>${ln(x)}</small></button>${st(x)}</div>${g.length>1?`<details class="pkm"><summary>비슷한 연습 ${g.length-1}개 더</summary>${g.slice(1).map(y=>`<div class="pkl"><button class="mit sm" data-k="${y.k}"><small>${ln(y)}</small></button>${st(y)}</div>`).join("")}</details>`:""}</div>`}
 function renderPick(){const el=$("p-list");if(!el)return;const {lead,byP}=pkData();
-  let top=$("p-top");if(!top&&$("p-lg")){top=document.createElement("div");top.id="p-top";$("p-lg").before(top)}
+  const top=$("p-top");
   if(top){const mine=PRAC.filter(x=>pkTried(x.k)).sort((a,b)=>pkStar(b.k)-pkStar(a.k));
     top.innerHTML=`<details class="mgrp" open><summary>⭐ 많이 찾는 고민<span>${PK_TOP.length}개</span></summary>${PK_TOP.filter(p=>byP[p]).map(p=>pkRow(byP[p])).join("")}</details>`+
      (mine.length?`<details class="mgrp"><summary>💛 내 연습<span>${mine.length}개</span></summary>${mine.map(x=>pkRow([x])).join("")}</details>`:"")}
-  document.querySelectorAll("#p-lg .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
-  if(!PK_M)el.innerHTML=`<p class="small" style="text-align:center;margin-top:10px">몸 · 마음 · 말 중 하나를 눌러요</p>`;
+  document.querySelectorAll("#p-grp .pcard").forEach(b=>{b.classList.toggle("on",b.dataset.m===PK_M);b.onclick=()=>{PK_M=PK_M===b.dataset.m?"":b.dataset.m;renderPick()}});
+  if(!PK_M)el.innerHTML="";
   else{const heads=Object.keys(byP).map(k=>byP[k][0]);
     const pos=x=>{const f=PK_FIX[x.prob]||(/^mono/.test(x.k)?["t",3]:null);if(f)return f;const m=pkMain(x);const i=PK_SUB[m].findIndex(s=>s[1].test(x.prob));return [m,i<0?2:i]};
     const order=[],box={};
@@ -7402,12 +7401,41 @@ function renderPick(){const el=$("p-list");if(!el)return;const {lead,byP}=pkData
 setTimeout(()=>{try{renderCourses();renderPick()}catch(e){}},0);
 (()=>{const st=document.createElement("style");st.textContent=`h3.mh{text-align:center;margin-top:22px}.mn{display:inline-block;background:#B85C38;color:#fff;border-radius:999px;min-width:22px;padding:0 7px;font-size:13px;line-height:22px;margin-right:6px;vertical-align:2px}
 .m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.m3.m2{grid-template-columns:1fr 1fr}.m3 .pcard{padding:12px 4px;min-height:0;text-align:center!important;align-items:center!important;justify-content:center}.m3 .pcard b,.m3 .pcard span{display:block;text-align:center}.m3 .pcard b{font-size:14px}.m3 .pcard span{font-size:11px}
-#p-lg .pcard.on{background:#B85C38;border-color:#B85C38}#p-lg .pcard.on b,#p-lg .pcard.on span{color:#fff}
+#p-grp .pcard.on{background:#B85C38;border-color:#B85C38}#p-grp .pcard.on b,#p-grp .pcard.on span{color:#fff}#p-list{margin-top:4px}
 details.mgrp{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 14px}details.mgrp[open]{border:2px solid #B85C38}
 details.mgrp>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}details.mgrp>summary::-webkit-details-marker{display:none}
 details.mgrp>summary span{font-weight:400;font-size:13px;color:var(--sub)}details.mgrp>summary span::after{content:" ▾"}details.mgrp[open]>summary span::after{content:" ▴"}
 .mit{display:block;width:100%;text-align:left!important;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;font:inherit;color:inherit;cursor:pointer}.mit b{font-size:14px;font-weight:600}.mit small{display:block;color:#B85C38;font-size:12px;margin-top:3px}
 .mit.sm{border-top:0;padding:4px 0 4px 12px}.pkl{display:flex;align-items:center;gap:6px}.pkl .mit{flex:1}.pkst{background:none;border:0;font-size:20px;padding:4px 6px;cursor:pointer;color:#B85C38}#p-qc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}.qchip{background:#F3E3D3;color:#8A4A2B;border:0;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer}#p-top{margin-top:8px}.pkm>summary{font-size:12px;color:var(--sub);padding:0 0 10px;cursor:pointer}`;document.head.appendChild(st)})();
+
+/* ===== v24.7 사용 가이드 (첫 화면 ? 버튼) ===== */
+function openGuide(){const box=(t,b)=>`<div class="gdb"><b>${t}</b><p>${b}</p></div>`,st=(n,t,b)=>`<div class="gds"><span>${n}</span><div><b>${t}</b><p>${b}</p></div></div>`;
+  sheet(`<div style="text-align:center"><span class="tag">사용 가이드</span><h2 style="margin-top:10px">배우다스피치,<br>이렇게 쓰면 돼요</h2></div>
+  <h3 class="gdh">왜 만들었나요?</h3>
+  ${box("말이 막히는 건 성격 탓이 아니에요","몸이 굳고 마음이 급해지면 말이 막히는 경우가 많아요.")}
+  ${box("그래서 말하기 전에, 몸부터 풀어요","몸 → 마음 → 말, 이 순서로 연습해요.")}
+  ${box("수업이 없는 날에도 혼자 할 수 있게","하루 5분, 가이드만 따라 하면 돼요.")}
+  ${box("누구나 내 문제를 스스로 풀 수 있게","초등학생도 혼자 따라 할 수 있게 만들었어요.")}
+  <h3 class="gdh">하루 이렇게 써요</h3>
+  ${st("1","오늘 탭에서 '시작'을 눌러요","1·5·10·20분 중 오늘 할 시간을 골라요.")}
+  ${st("2","연습 전·후 긴장 점수를 눌러요","나의 성장 탭에 변화가 쌓여요.")}
+  ${st("3","끝나면 실전 약속 하나","다음 날 '해 보셨나요?'라고 물어봐요.")}
+  <h3 class="gdh">탭은 이럴 때 써요</h3>
+  ${st("🏠","오늘","매일 하는 루틴이에요. 여기서 시작해요.")}
+  ${st("💪","연습실","힘든 상황을 고르면 몸·마음·말 연습이 이어져요. 급할 땐 '말하기 직전'.")}
+  ${st("📚","도서관","왜 그런지 궁금할 때 원리를 읽어요.")}
+  ${st("📈","나의 성장","얼마나 변했는지, 몇 번 더 하면 좋아질지 봐요.")}
+  <h3 class="gdh">이렇게 자라요</h3>
+  <div class="gdp"><div><b>🌱 안정화</b><span>14일</span></div><i>→</i><div><b>💪 강화</b><span>14일</span></div><i>→</i><div><b>🕊 해방</b><span>4주</span></div></div>
+  <p class="small" style="text-align:center;margin-top:8px">14일을 채우면 변화 리포트와 수료증을 받고, 다음 단계가 열려요.</p>
+  <button class="btn" id="gd-go" style="margin-top:16px">오늘 연습 시작하기</button><button class="out" id="gd-x">닫기</button>`,()=>{
+  $("gd-x").onclick=closeSheet;$("gd-go").onclick=()=>{closeSheet();show("s-home");const b=$("h-start");if(b)b.click()}})}
+(()=>{const b=$("h-guide");if(b)b.onclick=openGuide;
+  document.querySelectorAll("#p-grp .pcard").forEach(x=>{x.removeAttribute("data-g")});
+  const st=document.createElement("style");st.textContent=`.gdh{text-align:center;margin:20px 0 8px;font-size:16px}
+.gdb{background:#FFFAF4;border:1px solid #E3D3C0;border-radius:14px;padding:12px 14px;margin-top:8px;text-align:center}.gdb b{font-size:15px}.gdb p{margin:4px 0 0;font-size:13.5px;color:#6B5A4E}
+.gds{display:flex;gap:12px;align-items:flex-start;background:#FFFAF4;border:1px solid #E3D3C0;border-radius:14px;padding:12px 14px;margin-top:8px}.gds>span{flex:none;min-width:28px;height:28px;border-radius:999px;background:#B85C38;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}.gds b{font-size:15px}.gds p{margin:3px 0 0;font-size:13.5px;color:#6B5A4E}
+.gdp{display:flex;align-items:center;justify-content:center;gap:6px}.gdp div{background:#FBF4EA;border-radius:12px;padding:10px 12px;text-align:center}.gdp div b{display:block;font-size:14px}.gdp div span{font-size:12px;color:#7A6A5E}.gdp i{color:#B85C38;font-style:normal;font-weight:700}`;document.head.appendChild(st)})();
 
 </script>
 </body>
