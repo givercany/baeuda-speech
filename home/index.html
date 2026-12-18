@@ -46,6 +46,12 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 @media(max-width:600px){.hnav{display:none!important}.heroside{display:none!important}.hbtn{display:none!important}.hsep{display:none}.heroimg{aspect-ratio:4 / 3!important;object-position:center 25%!important}.mg2b{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.mg2b>div{padding:20px 16px!important}.mg2b span{white-space:nowrap;font-size:12px!important;padding:4px 9px!important}.mg2b svg{width:28px;height:28px}.mg2b p:first-of-type{font-size:17px!important}.bstrip{padding:28px 16px!important}.mg2{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.mg2 button{padding:16px 14px!important}.mg2 button div:last-child{font-size:15px!important}.mg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.mg figcaption{font-size:13px!important}}
 .quiz{background:#FFFBF5;border:1.5px solid #A94B27;border-radius:20px;padding:0 24px 4px}.quiz summary{cursor:pointer;list-style:none;padding:22px 0;font-size:17px;font-weight:700;display:flex;align-items:center}.quiz summary::-webkit-details-marker{display:none}.quiz summary::after{content:"열기 +";margin-left:auto;padding-left:12px;font-size:14px;color:#A94B27;white-space:nowrap}.quiz[open] summary::after{content:"접기 −"}.quiz[open]{padding-bottom:24px}
 .card{background:#FFFBF5;border:1px solid #E6D9C8;border-radius:20px;padding:28px}
+/* center-balance */
+body{word-break:keep-all}
+.sec h1,.sec h2,.sec h3{text-align:center;text-wrap:balance}
+.sec .kicker{display:table!important;margin-left:auto;margin-right:auto}
+.hnav{justify-content:center}
+.tophd a:not(.hnav):not(.btn),a[href*="naver"],a[href^="#"]:not(.btn):not(.hnav){display:inline-flex!important;align-items:center;min-height:44px}
 </style>
 <style>html{scroll-behavior:smooth}[data-picture-slot]{overflow:hidden}</style>
 </head>
@@ -114,7 +120,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 <div style="flex:1 1 320px;min-width:0">
 <div style="font-size:14px;color:#5A4D44;margin-bottom:12px">과정을 마치면 이렇게 달라지는 것을 목표로 합니다</div>
 <div id="goals"></div>
-<a href="#apply" class="btn btn-main" style="margin-top:12px">이 고민으로 상담 신청</a>
+<a href="#apply" class="btn btn-main" style="margin-top:12px">무료 체험 상담 신청하기</a>
 </div>
 </div>
 <details class="quiz" style="margin-top:24px">
@@ -127,7 +133,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 <div style="font-size:14px;color:#F0B48F;font-weight:700;margin-bottom:8px">나의 출발점</div>
 <div style="font-family:'Nanum Myeongjo','NanumMyeongjo',serif;font-size:30px;font-weight:700;margin-bottom:12px"><span id="resTitle"></span></div>
 <p style="font-size:17px;line-height:1.75;color:#D9CBBB;margin:0 0 24px"><span id="resDesc"></span></p>
-<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="#apply" class="btn btn-main">이 결과로 무료 상담 신청</a><button type="button" id="copyBtn" class="btn" style="background:transparent;color:#F6F0E7;border:1.5px solid #F6F0E7;cursor:pointer">결과 복사하기</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="#apply" class="btn btn-main">무료 체험 상담 신청하기</a><button type="button" id="copyBtn" class="btn" style="background:transparent;color:#F6F0E7;border:1.5px solid #F6F0E7;cursor:pointer">결과 복사하기</button></div>
 <p style="font-size:14px;color:#D9CBBB;margin:14px 0 0">결과를 복사해 신청서에 붙여 넣으면 상담이 더 빨라져요.</p>
 </div></div>
 <p id="left" style="font-size:15px;color:#6E6056;margin:20px 0 0"></p>
@@ -146,7 +152,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 </div>
 <div style="margin-top:24px;padding:28px;border-radius:20px;background:#EFE5D7;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between">
 <p style="font-size:18px;line-height:1.7;margin:0;flex:1 1 420px"><b>3개월(약 100일) 개인 맞춤 커리큘럼으로 설계했습니다.</b><br>이 순서로 진행할 때 변화가 빠르고, 오래갑니다.</p>
-<a href="#apply" class="btn btn-main">내 출발점 상담받기</a>
+<a href="#apply" class="btn btn-main">무료 체험 상담 신청하기</a>
 </div>
 </div></section>
 
@@ -224,7 +230,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 <p style="font-size:16px;line-height:1.7;color:#3E342D;margin:0 0 20px">수강생에게 가장 좋은 시간으로. 1회 최소 1시간 ~ 최대 2시간, 주 최대 2회까지만 진행합니다.</p>
 <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F6F0E7;border:1.5px solid #E6D9C8"><div><div style="font-size:17px;font-weight:700">1시간</div><div style="font-size:14px;color:#5A4D44;margin-top:2px">시간당 10만 원 · 먼저 경험해 보기</div></div><div style="text-align:right;white-space:nowrap"><div style="font-family:'Nanum Myeongjo','NanumMyeongjo',serif;font-size:22px;font-weight:700">10만 원</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F6F0E7;border:1.5px solid #E6D9C8"><div><div style="font-size:17px;font-weight:700">4시간</div><div style="font-size:14px;color:#5A4D44;margin-top:2px">시간당 9.5만 원 · <b style="color:#A94B27">2만 원 절약</b></div></div><div style="text-align:right;white-space:nowrap"><div style="font-size:14px;font-weight:700;color:#A94B27">5% 할인</div><div style="font-family:'Nanum Myeongjo','NanumMyeongjo',serif;font-size:22px;font-weight:700">38만 원</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#F6E6DC;border:1.5px solid #A94B27"><div><div style="font-size:17px;font-weight:700">10시간 <span style="font-size:13px;font-weight:700;color:#FFFFFF;background:#A94B27;padding:2px 8px;border-radius:999px;margin-left:4px">3단계 완주 추천</span></div><div style="font-size:14px;color:#5A4D44;margin-top:2px">시간당 9만 원 · <b style="color:#A94B27">1시간씩 들을 때보다 10만 원 절약</b><br>안정화→강화→해방<br><b style="color:#A94B27">훈련 프로그램 1년 이용권</b></div></div><div style="text-align:right;white-space:nowrap"><div style="font-size:14px;font-weight:700;color:#A94B27">10% 할인</div><div style="font-family:'Nanum Myeongjo','NanumMyeongjo',serif;font-size:22px;font-weight:700">90만 원</div></div></div></div><p style="font-size:14px;color:#5A4D44;margin:0 0 20px">부가세 10% 별도 · <b style="color:#A94B27">첫 수업 후 불만족 시 100% 환불</b></p>
 
-<a href="#apply" class="btn btn-main" style="width:100%;box-sizing:border-box">1:1 상담 신청</a>
+<a href="#apply" class="btn btn-main" style="width:100%;box-sizing:border-box">무료 체험 상담 신청하기</a>
 </div>
 <div class="card" style="padding:36px">
 <div style="display:inline-block;background:#E6D9C8;color:#2B2420;font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;margin-bottom:12px">함께라서 덜 떨리는</div>
@@ -234,7 +240,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 <div style="font-size:14px;color:#A94B27;font-weight:700;margin-bottom:4px">개강 2주 전 얼리버드 5% 할인</div>
 <div style="font-size:14px;color:#5A4D44;margin-bottom:20px">부가세 10% 별도 · 다음 개강일은 상담 때 안내</div>
 <p style="font-size:15px;line-height:1.9;margin:0 0 24px">· 서로 듣고 응원하는 피드백<br>· 대화·관계 역할 연습<br>· 발표 실전 무대</p>
-<a href="#apply" class="btn btn-sub" style="width:100%;box-sizing:border-box">그룹 클래스 상담 신청</a>
+<a href="#apply" class="btn btn-sub" style="width:100%;box-sizing:border-box">무료 체험 상담 신청하기</a>
 </div>
 </div>
 <div class="bstrip" style="margin-top:24px;background:#2B2420;border-radius:28px;padding:40px 32px">
@@ -299,7 +305,7 @@ main>section,.pg>section{border-top:1px solid #E2D3C0}
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:14px;line-height:1.8;color:#5A4D44">제주 스피치 학원 배우다스피치(배우다 스피치 스튜디오) · 면접 스피치 · 발표 불안 · 소통 강의<br>대표 서원 · 제주시 연삼로 379 지하 1층 배우다스피치 스튜디오 · 주차: 근처 갓길 또는 공영주차장<br><a href="https://m.place.naver.com/place/2004998477/review/visitor" target="_blank" rel="noopener">네이버 플레이스에서 배우다스피치 보기</a></footer>
 <div class="mbar" style="position:sticky;bottom:0;z-index:5;padding:12px 16px;background:rgba(246,240,231,.96);border-top:1px solid #E6D9C8;gap:10px;align-items:center">
 <span style="flex:1;font-size:14px;line-height:1.4;color:#3E342D"><b>체험 상담 무료</b> <span style="color:#A94B27;font-weight:700">(6만 원 상당)</span><br>첫 수업 불만족 시 100% 환불</span>
-<a href="#apply" class="btn btn-main" style="min-height:48px;padding:0 22px;font-size:16px">상담 신청</a>
+<a href="#apply" class="btn btn-main" style="min-height:48px;padding:0 22px;font-size:16px">상담 신청하기</a>
 </div>
 </div>
 <script>
