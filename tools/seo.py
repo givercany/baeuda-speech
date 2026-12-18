@@ -49,7 +49,7 @@ def offers():
         o('1:1 맞춤 개인 레슨 1시간', 100000, '부가세 10% 별도'),
         o('1:1 맞춤 개인 레슨 4시간', 380000, '훈련 프로그램 1달 이용권 포함 · 부가세 10% 별도'),
         o('1:1 맞춤 개인 레슨 10시간', 900000, '3단계 완주 과정 · 훈련 프로그램 3개월 이용권 포함 · 부가세 10% 별도'),
-        o('그룹 클래스 5주 과정', 500000, '개강 2주 전 신청 시 5% 할인(47.5만 원) · 훈련 프로그램 3개월 이용권 포함 · 부가세 10% 별도'),
+        o('그룹 클래스 5주 과정', 500000, '개강 2주 전 신청 시 5% 할인(47.5만 원) · 훈련 프로그램 2개월 이용권 포함 · 부가세 10% 별도'),
     ]
 
 
@@ -136,7 +136,16 @@ def apply(h):
     if '<main' not in h:
         h = h.replace('</header>\n', '</header>\n<main id="main">\n', 1)
         h = h.replace('<footer', '</main>\n<footer', 1)
+    # 4) 부드럽게 나타나는 효과 (JS 없으면 그냥 보임)
+    if 'RVJS' not in h:
+        h = h.replace('</body>', RVJS + '\n</body>', 1)
     return h
+
+
+RVJS = '''<script>/*RVJS*/(function(){try{var d=document,r=d.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var els=d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*');els.forEach(function(e){e.classList.add('rv')});r.classList.add('rvjs');
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
+els.forEach(function(e){io.observe(e)});setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();</script>'''
 
 
 def write_sitemap():
