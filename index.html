@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.3";
+const APP_V="27.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8589,6 +8589,56 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 {const _wr=wkRender;wkRender=function(){const r=_wr.apply(this,arguments);try{document.querySelectorAll("#wk-task .wk-b").forEach(b=>{const id=b.dataset.id,k=wkLinked(id[0],+id.slice(1))[0],x=k&&PRAC.find(y=>y.k===k);if(!x||b.parentElement.querySelector(".wk-pr"))return;
    const l=document.createElement("button");l.className="link wk-pr";l.style.cssText="width:100%;margin-top:6px";l.textContent=`▶ 앱에서 먼저 연습 · ${x.name}`;l.onclick=()=>openPrac(k);b.after(l)})}catch(e){console.error(e)}return r}}
 (()=>{const st=document.createElement("style");st.textContent=`.wke{text-align:left}.wke .tag{display:inline-block}.wke-nm{display:block;font-size:17px;margin:10px 0 6px}.wke .wk-dots{margin:12px 0 8px}`;document.head.appendChild(st);try{if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
+
+/* v27.4 서원 지시 · 무엇이 어려웠는지 묻기 → 다음 연습 조절 + 디렉터 할 일 구체화 */
+const FB_R={b:["🧍","몸이 안 따라와요","동작을 시범으로 보여 주세요"],w:["💭","무슨 말을 할지 모르겠어요","예시 문장 2개를 같이 만들어 주세요"],s:["😳","부끄럽고 떨려요","디렉터 앞에서 작은 소리로 1번 해 보게 해 주세요"],x:["❓","설명이 이해가 안 돼요","쉬운 말로 다시 설명해 주세요"]};
+function fbSteps(k){const sp=SPECS.find(s=>s.k===k);return sp?sp.steps||[]:null}
+function fbGiven(k){const st=fbSteps(k);if(!st)return false;const rec=st.filter(s=>s.k==="rec");return !st.some(s=>s.k==="write")&&rec.some(s=>s.say)&&rec.every(s=>!/\{\d\}/.test(s.say||""))}
+function fbBody(k){const st=fbSteps(k);return !!st&&(st.some(s=>s.k==="motion")||!st.some(s=>s.k==="rec"))}
+function fbNext(k,r){const T=S.pTry||{},fresh=p=>T[p]!==today(),ok=x=>x.k!==k&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5,pick=C=>(C.find(x=>fresh(x.k))||C[0]||null);
+  if(r==="x")return {p:k,lab:"그림을 보며 천천히 한 번 더"};
+  if(r==="w"){const x=pick(PRAC.filter(y=>ok(y)&&PW[y.k]===PW[k]&&fbGiven(y.k)).sort((a,b)=>(PK_MIN[a.k]||3)-(PK_MIN[b.k]||3)));if(x)return {p:x.k,lab:"따라 말할 문장이 있는 연습"}}
+  if(r==="b"){const x=pick(PRAC.filter(y=>ok(y)&&PW[y.k]==="A"&&fbBody(y.k)).sort((a,b)=>(PK_MIN[a.k]||3)-(PK_MIN[b.k]||3)));if(x)return {p:x.k,lab:"몸부터 풀고 다시 해요"}}
+  if(r==="s"){const x=pick(["gl_cyclic","bm_box","bodysig","sos","bm_b478"].filter(p=>p!==k).map(p=>PRAC.find(y=>y.k===p)).filter(Boolean));if(x)return {p:x.k,lab:"숨부터 고르고 다시 해요"}}
+  return null}
+function fbApply(n){if(!n)return;const x=PRAC.find(y=>y.k===n.p);if(!x)return;document.querySelectorAll(".rec-card").forEach(c=>{const t=c.querySelector(".tag"),nm=c.querySelector(".rec-nm"),p=c.querySelector(".rec-pb");if(t)t.textContent="👉 "+n.lab;if(nm)nm.textContent=x.name;if(p)p.textContent=x.prob||""});
+  document.querySelectorAll(".rec-go").forEach(g=>{g.dataset.p=n.p;g.textContent=`▶ 이어서 하기 · ${PK_MIN[n.p]||3}분`})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b,.fb-r");if(!b)return;const c=b.closest(".fb-card"),k=c.dataset.k;
+  if(b.classList.contains("fb-r")){e.stopPropagation();const r=b.dataset.r,f=(S.fbLog||[]).find(x=>x.k===k&&x.d===today());if(f){f.v="h";f.r=r;save()}c.querySelectorAll(".fb-r").forEach(x=>x.classList.toggle("on",x===b));fbApply(fbNext(k,r));return}
+  setTimeout(()=>{let w=c.querySelector(".fb-why");if(b.dataset.v!=="h"){if(w)w.remove();try{recUpdate()}catch(_){}return}
+   if(!w){w=document.createElement("div");w.className="fb-why";w.innerHTML=`<p class="small" style="text-align:center;margin-top:14px">무엇이 어려웠어요? · 하나만 골라요</p>`+Object.entries(FB_R).map(([r,v])=>`<button class="fb-r endx" data-r="${r}">${v[0]} ${v[1]}</button>`).join("");c.appendChild(w);w.scrollIntoView({block:"nearest",behavior:"smooth"})}},0)},true);
+dirData=function(){const from=addDays(today(),-6),inW=d=>d&&d>=from&&d<=today(),L=pwLast(),c=myWorry();
+  const days=new Set([...(S.sessions||[]).map(s=>s.date),...(S.games||[]).map(g=>g.date),...Object.values(S.pTry||{}),...(S.fbLog||[]).map(f=>f.d)].filter(inW)).size;
+  const P=(L&&wkPicks())||[],td=P.reduce((a,p)=>a+Math.min(WK_GOAL,wkDone(p.id).length),0),nm=k=>(PRAC.find(x=>x.k===k)||{}).name;
+  const seen=new Set(),H=(S.fbLog||[]).filter(f=>inW(f.d)&&f.v==="h"&&nm(f.k)).reverse().filter(f=>!seen.has(f.k)&&seen.add(f.k)).slice(0,2),miss=P.filter(p=>!wkDone(p.id).length).slice(0,H.length?1:2);
+  const hard=[...H.map(f=>({t:nm(f.k),sub:f.r&&FB_R[f.r]?FB_R[f.r][0]+" "+FB_R[f.r][1]:""})),...miss.map(p=>({t:`과제 ‘${p.t[0]}’ 못 함`,sub:""}))];
+  const todo=[...H.map(f=>({t:nm(f.k),sub:f.r&&FB_R[f.r]?FB_R[f.r][2]:"같이 한 번 해 봐 주세요"})),...miss.map(p=>({t:`과제 ‘${p.t[0]}’`,sub:"못 한 까닭을 물어봐 주세요"}))];
+  if(days<3&&todo.length<3)todo.push({t:"연습을 쉰 날",sub:"쉰 까닭을 물어봐 주세요"});if(L&&todo.length<3)todo.push({t:`${pwLab(pwWeak(L))} 연습`,sub:"하나를 같이 해 봐 주세요"});
+  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:c?c[2]:"아직 안 골랐어요",weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}};
+dirHTML=function(d){const seg=(i,n)=>`<div class="dr-seg">${Array.from({length:n},(_,k)=>`<i${k<i?' class="on"':""}></i>`).join("")}</div>`;
+  return `<div class="dr"><h3 style="text-align:center">${esc(d.name)}님 연습 보고</h3><p class="small" style="text-align:center;margin-top:2px">${d.range}</p>
+   <div class="dr-two"><div><small>🎯 고민</small><b>${esc(d.worry)}</b></div><div><small>🌱 키울 힘</small><b>${esc(d.weak)}</b></div></div>
+   <div class="dr-b"><h4>✅ 한 것</h4><div class="dr-row"><span>연습</span>${seg(d.days,7)}</div><div class="dr-row"><span>과제</span>${seg(d.td,d.tn)}</div></div>
+   <div class="dr-b"><h4>😣 어려워한 것</h4>${d.hard.length?d.hard.map(h=>`<div class="dr-li">· ${esc(h.t)}${h.sub?`<small>${esc(h.sub)}</small>`:""}</div>`).join(""):`<div class="dr-li">아직 없어요</div>`}</div>
+   <div class="dr-b hot"><h4>👉 수업에서 이것만</h4>${d.todo.map((t,i)=>`<div class="dr-li"><span class="dr-n">${i+1}</span>${esc(t.t)}<small class="dr-do">${esc(t.sub)}</small></div>`).join("")}</div></div>`};
+dirImage=function(d){const W=1080,P=60,F="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif",cv=document.createElement("canvas");cv.width=W;cv.height=2400;const g=cv.getContext("2d");
+  const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
+  const fit=(t,max)=>{while(g.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+"…";return t};
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${d.name}님 연습 보고`,W/2,160);g.fillStyle="#8A6A58";g.font=`400 32px ${F}`;g.fillText(d.range,W/2,212);
+  let y=250;const hw=(W-P*2-24)/2;[["🎯 고민",d.worry],["🌱 키울 힘",d.weak]].forEach(([s,b],i)=>{const x=P+i*(hw+24);rr(x,y,hw,150,24,"#fff","#ECDCCD");g.fillStyle="#8A6A58";g.font=`400 28px ${F}`;g.fillText(s,x+hw/2,y+55);g.fillStyle="#3A2A22";g.font=`800 40px ${F}`;g.fillText(fit(b,hw-40),x+hw/2,y+112)});
+  y+=180;rr(P,y,W-P*2,220,24,"#fff","#ECDCCD");g.textAlign="left";g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("✅ 한 것",P+36,y+62);
+  [["연습",d.days,7],["과제",d.td,d.tn]].forEach(([s,v,n],r)=>{const yy=y+112+r*60;g.fillStyle="#3A2A22";g.font=`400 34px ${F}`;g.fillText(s,P+36,yy+12);const x0=P+150,w=(W-P*2-36-150),cw=(w-(n-1)*10)/n;for(let k=0;k<n;k++)rr(x0+k*(cw+10),yy-10,cw,22,11,k<v?"#B95C36":"#EAD9CB")});
+  y+=250;const HL=d.hard.length?d.hard:[{t:"아직 없어요",sub:"",none:1}],hh=100+HL.reduce((a,h)=>a+(h.sub?108:64),0);rr(P,y,W-P*2,hh,24,"#fff","#ECDCCD");g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("😣 어려워한 것",P+36,y+62);
+  let yy=y+125;HL.forEach(h=>{g.fillStyle="#3A2A22";g.font=`400 36px ${F}`;g.fillText(fit((h.none?"":"· ")+h.t,W-P*2-72),P+36,yy);if(h.sub){g.fillStyle="#8A6A58";g.font=`400 30px ${F}`;g.fillText(fit(h.sub,W-P*2-110),P+62,yy+44);yy+=108}else yy+=64});
+  y+=hh+30;const th=100+d.todo.length*118;rr(P,y,W-P*2,th,24,"#FDEEE3","#B95C36",5);g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("👉 수업에서 이것만",P+36,y+62);
+  d.todo.forEach((t,i)=>{const ty=y+128+i*118;g.fillStyle="#B95C36";g.beginPath();g.arc(P+58,ty-13,24,0,7);g.fill();g.fillStyle="#fff";g.font=`700 28px ${F}`;g.textAlign="center";g.fillText(i+1,P+58,ty-3);g.textAlign="left";g.fillStyle="#3A2A22";g.font=`700 37px ${F}`;g.fillText(fit(t.t,W-P*2-150),P+100,ty);g.fillStyle="#7A4A2C";g.font=`400 31px ${F}`;g.fillText(fit(t.sub,W-P*2-150),P+100,ty+46)});
+  y+=th+50;const im=g.getImageData(0,0,W,Math.round(y));cv.height=Math.round(y);g.putImageData(im,0,0);
+  cv.toBlob(async b=>{const file=new File([b],"baeuda-report.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`${d.name}님 연습 보고`});return}}catch(_){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="baeuda-report.png";document.body.appendChild(a);a.click();a.remove()},"image/png")};
+(()=>{const st=document.createElement("style");st.textContent=`.fb-r{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line,#e6d6c4);background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;color:#3c2f27;cursor:pointer}.fb-r.on{border:2px solid #b95c36;background:#fdeee3}
+.dr-li small{display:block;font-weight:400;color:#8a6a55;font-size:13px;margin:2px 0 0 12px}.dr-li small.dr-do{color:#7a4a2c;font-size:14px;margin-left:30px}`;document.head.appendChild(st)})();
 
 </script>
 </body>
