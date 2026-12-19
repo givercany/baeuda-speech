@@ -3792,7 +3792,7 @@ function renderHomeX(){const st=streakInfo();renderHomeQ();setTimeout(entryRev,5
    if(go){el.innerHTML=`<span class="tag">어제 이어서</span><h3 style="margin-top:8px">${esc(n.t)}</h3><p class="sub" style="margin-top:10px">어제 한 연습을 한 번 더 하면 몸에 붙어요.</p><button class="btn soft" id="h-nextgo">이어서 하기</button>`;$("h-nextgo").onclick=go}}
   const nd=Math.min(14,fullDays().size),full=nd>=14;
   $("h-streak").innerHTML=`<div style="border-top:1px solid var(--line);padding-top:14px;text-align:left">
-   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">완료한 날 ${nd} / 14</b><span>🔥 연속 ${st.n}일</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">완료한 날</b><span>🔥 연속 ${st.n}일</span></div>
    <div style="display:flex;gap:4px;margin:10px 0 8px">${Array.from({length:14},(_,i)=>i===13?`<span style="flex:1;text-align:center;font-size:15px;line-height:20px">🎁</span>`:`<span style="flex:1;height:10px;margin-top:5px;border-radius:5px;background:${i<nd?"#B85C38":"#E3D3C0"}"></span>`).join("")}</div>
    ${full?`<p style="font-size:14px;line-height:1.6"><b>🎉 14일 성공! 선물이 열렸어요</b></p><button class="btn soft" id="h-gift" style="margin-top:8px">선물 열어 보기</button>${typeof nextTrackHTML==="function"?nextTrackHTML():""}`:`<p style="font-size:14px;line-height:1.6"><b>14일 성공하면, 선물이 기다리고 있어요!</b></p>`}</div>`;
   if(full&&$("h-gift"))$("h-gift").onclick=()=>showReport();if($("h-nt"))$("h-nt").onclick=()=>openEPreview($("h-nt").dataset.k);if($("h-nto"))$("h-nto").onclick=openStrong}
@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.8";
+const APP_V="26.9";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8407,6 +8407,32 @@ function wkRender(){const sp=$("s-practice");if(!sp)return;let box=$("wk-task");
 .wk-dots{display:flex;gap:5px;margin:10px 0 8px}.wk-dots i{flex:1;height:8px;border-radius:4px;background:#ead9cb}.wk-dots i.on{background:#c8774a}
 .wk-b{width:100%;padding:11px;border-radius:10px;border:0;background:#c8774a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}.wk-b.done{background:#ead9cb;color:#7a5a45}`;document.head.appendChild(st)})();
 {const _rp=renderPractice;renderPractice=function(){const r=_rp.apply(this,arguments);try{wkRender()}catch(e){console.error(e)}return r}}
+
+/* v26.9 서원 지시 · 연습이 끝나면 고민에 맞춘 다음 연습 1개 자동 추천 */
+function recItems(){return CZ_G.flatMap(g=>g[2])}
+function recWorry(k){const W=recItems();if(S.worry){const w=W.find(x=>x[0]===S.worry);if(w)return w}return k?W.find(x=>x[5].includes(k)):null}
+function recKey(){let k=typeof LASTK==="string"?LASTK:"";const c=k&&COURSES.find(x=>x.k===k);if(c&&c.steps&&c.steps.length)k=c.steps[c.steps.length-1].p;return PRAC.some(x=>x.k===k)?k:""}
+function recNext(){const k=recKey(),w=recWorry(k),T=(S.pTry||{}),ok=p=>p&&p!==k&&PRAC.some(x=>x.k===p),fresh=p=>T[p]!==today();
+  if(w){const C=w[5].filter(ok);const p=C.find(fresh)||C[0];if(p)return {p,lab:`${w[1]} ${w[2]} 고민에 맞춘 다음 연습`}}
+  const L=pwLast();if(L){const c=pwWeak(L);const C=PRAC.filter(x=>PW[x.k]===c&&ok(x.k)&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);const x=C.find(y=>fresh(y.k))||C[0];if(x)return {p:x.k,lab:`${pwLab(c)} 키우는 다음 연습`}}
+  return null}
+function recHTML(){try{if(typeof CHAIN!=="undefined"&&CHAIN)return "";const r=recNext();if(!r)return "";const x=PRAC.find(y=>y.k===r.p);
+  return `<div class="card rec-card"><span class="tag">👉 ${esc(r.lab)}</span><b class="rec-nm">${esc(x.name)}</b>${x.prob?`<p class="small rec-pb">${esc(x.prob)}</p>`:""}
+   <button class="btn rec-go endx" data-p="${r.p}">▶ 이어서 하기 · ${PK_MIN[r.p]||3}분</button><button class="link rec-w endx">내 고민 바꾸기</button></div>`}catch(e){console.error(e);return ""}}
+function recPickWorry(){sheet(`<h3 style="text-align:center">요즘 가장 큰 고민은?</h3><p class="small" style="text-align:center;margin-top:4px">고르면 끝날 때마다 여기에 맞춰 추천해요</p>`+
+  CZ_G.map(g=>`<p class="czh" style="margin-top:12px">${g[0]} ${esc(g[1])}</p><div class="czs">${g[2].map(c=>`<button class="subchip rec-wp${S.worry===c[0]?" on":""}" data-k="${c[0]}"><b>${c[1]} ${esc(c[2])}</b></button>`).join("")}</div>`).join(""),
+  ()=>document.querySelectorAll(".rec-wp").forEach(b=>b.onclick=()=>{S.worry=b.dataset.k;save();closeSheet();recUpdate()}))}
+function recUpdate(){const r=recNext();if(!r)return;const x=PRAC.find(y=>y.k===r.p);document.querySelectorAll(".rec-card").forEach(c=>{const t=c.querySelector(".tag"),n=c.querySelector(".rec-nm"),p=c.querySelector(".rec-pb");if(t)t.textContent="👉 "+r.lab;if(n)n.textContent=x.name;if(p)p.textContent=x.prob||""});
+  document.querySelectorAll(".rec-go").forEach(g=>{g.dataset.p=r.p;g.textContent=`▶ 이어서 하기 · ${PK_MIN[r.p]||3}분`})}
+{const _ce=celebEnd;celebEnd=function(o){return _ce(o)+recHTML()}}
+{const _oc=openCz;openCz=function(k){S.worry=k;save();return _oc.apply(this,arguments)}}
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".rec-go");if(g){e.stopPropagation();const p=g.dataset.p;stopTimers&&stopTimers();show(LAST_TAB||"s-practice");setTimeout(()=>openPrac(p),60);return}
+  if(e.target.closest&&e.target.closest(".rec-w")){e.stopPropagation();recPickWorry()}},true);
+(()=>{const st=document.createElement("style");st.textContent=`.rec-card{margin-top:14px;text-align:center;border:1.5px solid #d9a07a;background:#fff8f1}.rec-nm{display:block;font-size:17px;margin-top:10px}.rec-pb{margin-top:4px}.rec-card .btn{margin-top:12px}.rec-card .link{margin-top:6px}`;document.head.appendChild(st)})();
+/* 홈 단순화 · 강점 목록·녹음 루틴 링크 빼기 */
+pwMore=function(){return ""};
+{const _ph=pwHome;pwHome=function(){const r=_ph.apply(this,arguments);const b=$("h-rec");if(b)b.remove();const m=$("h-pwmore");if(m)m.remove();const d=$("h-day");if(d)d.style.display=pwLast()?"none":"";return r}}
+(()=>{try{const b=$("h-rec");if(b)b.remove();if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
 
 </script>
 </body>
