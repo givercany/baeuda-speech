@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.0";
+const APP_V="27.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8440,10 +8440,12 @@ const PW_CAT={A:["tense","body","voice"],C:["body","mind","talk"],R:["mind","ten
 function myWorry(){return S.worry?recItems().find(x=>x[0]===S.worry)||null:null}
 function wLab(c){return c?`${c[1]} ${c[2]}`:""}
 /* 2 · 고민 처방을 내 키울 힘에 맞추기 */
+/* 서원이 직접 고른 처방 연습 */
+const CZ_FIX={cz_iv:{F:"deadline"},cz_close:{F:"hate"},cz_anger:{F:"bm_countbreath"},cz_voice:{F:"mv_radiate"},cz_tense:{F:"gl_ladder"}};
 function czFit(c){const ks=c[5].slice(),L=pwLast();if(!L)return {ks,idx:-1};const w=pwWeak(L);let idx=ks.findIndex(p=>PW[p]===w);if(idx>=0)return {ks,idx,w};
   const sc=p=>L.s[PW[p]]||0,slot=sc(ks[0])>=sc(ks[1])?0:1,grp=(CZ_G.find(g=>g[2].includes(c))||[])[1]||"",txt=c[2]+c[3]+c[4]+grp+c[5].map(p=>{const x=PRAC.find(y=>y.k===p);return x?(x.prob||"")+x.name:""}).join(""),bg=s=>{const o=new Set();s=String(s).replace(/\s/g,"");for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o},B=bg(txt);
   const C=PRAC.filter(x=>PW[x.k]===w&&!ks.includes(x.k)&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);if(!C.length)return {ks,idx:-1};
-  let best=C[0],bs=-1;C.forEach(x=>{let n=0;bg((x.prob||"")+x.name).forEach(g=>{if(B.has(g))n++});if(n>bs){bs=n;best=x}});ks[slot]=best.k;return {ks,idx:slot,w}}
+  const fx=(CZ_FIX[c[0]]||{})[w];if(fx&&PRAC.some(x=>x.k===fx)&&!ks.includes(fx)){ks[slot]=fx;return {ks,idx:slot,w}}let best=C[0],bs=-1;C.forEach(x=>{let n=0;bg((x.prob||"")+x.name).forEach(g=>{if(B.has(g))n++});if(n>bs){bs=n;best=x}});ks[slot]=best.k;return {ks,idx:slot,w}}
 function czSync(c){const f=czFit(c),co=COURSES.find(x=>x.k===c[0]);if(co){co.steps=f.ks.map(p=>({p}));co.min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0)}return f}
 openCz=function(k){const c=recItems().find(x=>x[0]===k);if(!c)return;S.worry=k;save();const f=czSync(c),min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0);try{prMine()}catch(_){}
   sheet(`<span class="tag">${c[1]} ${esc(c[2])}</span><h2 style="margin-top:10px">${esc(c[4])}</h2><p class="sub" style="margin-top:8px">3개를 이어서 해요 · 약 ${min}분</p>
