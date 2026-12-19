@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.2";
+const APP_V="27.3";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8564,6 +8564,31 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 .dr-b{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}.dr-b h4{margin:0 0 8px;font-size:15px}.dr-b.hot{background:#fdeee3;border:2px solid #b95c36}.dr-b.hot .dr-li{font-weight:600}
 .dr-row{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}.dr-row span{width:38px;flex:none}.dr-seg{display:flex;gap:4px;flex:1}.dr-seg i{flex:1;height:9px;border-radius:5px;background:#ead9cb}.dr-seg i.on{background:#b95c36}
 .dr-li{font-size:15px;margin:6px 0;line-height:1.4}.dr-n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#b95c36;color:#fff;text-align:center;font-size:13px;margin-right:6px;font-weight:700}`;document.head.appendChild(st)})();
+
+/* v27.3 서원 지시 · 연습과 실생활 과제를 같은 주제로 (과제마다 짝 연습을 손으로 골라 연결) */
+const WK_PR={A:[["gl_cyclic","bm_b478"],["mh_ground","relax"],["stairs","weak"],["ends"],["posture","sway"],["pace","tremor"],["mv_throwvoice","stairs"]],
+C:[["nw_loud"],["nw_scan3"],["nw_face"],["nw_watch"],["nw_speed","mv_recordlisten"],["read"],["nw_after"]],
+R:[["flow"],["gl_stop","bm_rain"],["rumi","gl_selfcomp"],["gl_reappraise"],["fbfear"],["refused"],["rebound"]],
+F:[["tiny"],["ac_pointconc","first"],["first"],["timeeat","worth"],["ask"],["gaze","mv_circles"],["gl_ladder","crowd"]],
+O:[["prep","brief"],["brief"],["report30"],["called"],["numbers"],["gl_feynman","explain"],["wsn","gl_tabletopic"]],
+S:[["nw_wait"],["nw_ok"],["nw_nod"],["listen","gl_active"],["nw_compl"],["nw_change"],["gl_openq","crit"]],
+X:[["mv_fiveemo","role"],["ac_temporhythm"],["dice"],["warmtone"],["ac_pause"],["story"],["mv_rodenburg","mv_laban"]]};
+function wkLinked(c,n){return ((WK_PR[c]||[])[n-1]||[]).filter(k=>PRAC.some(x=>x.k===k))}
+function wkPairOf(k){const P=(pwLast()&&wkPicks())||[];return P.find(p=>wkLinked(p.c,p.n).includes(k))||P.find(p=>p.c===PW[k])||null}
+{const _pt=pwToday;pwToday=function(){const T=_pt.apply(this,arguments);try{if(T&&T[0]){const p=(wkPicks()||[])[0],ks=p?wkLinked(p.c,p.n):[];if(ks.length){const k=ks[pwDays(wkStart(),today())%ks.length],x=PRAC.find(y=>y.k===k);if(x)T[0]={x,c:p.c,kind:T[0].kind}}}}catch(e){console.error(e)}return T}}
+function wkEndCard(p){const d=wkDone(p.id),full=d.length>=WK_GOAL,td=d.includes(today());
+  return `<span class="tag">🏠 오늘 실생활에서 이렇게 써 보세요</span><b class="wke-nm">${esc(p.t[0])}</b><p class="useln"><b>언제</b>${esc(p.t[1])}</p><p class="useln"><b>할 일</b>${esc(p.t[2])}</p>
+   <div class="wk-dots">${Array.from({length:WK_GOAL},(_,i)=>`<i${i<d.length?' class="on"':""}></i>`).join("")}</div>
+   <button class="wk-b wke-b endx${full||td?" done":""}" data-id="${p.id}">${full?"이번 주 완료 🎉":td?"오늘 했어요 · 내일 또 해요":"실생활에서 했어요 ✓"}</button>`}
+{const _ce=celebEnd;celebEnd=function(o){let h=_ce(o);try{if(typeof CHAIN!=="undefined"&&CHAIN)return h;const k=recKey(),p=k&&wkPairOf(k);if(!p)return h;
+   const a=h.indexOf('<div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요');if(a<0)return h;const b=h.indexOf("\n",a);if(b<0)return h;
+   h=h.slice(0,a)+`<div class="card wke" data-id="${p.id}" style="margin-top:14px">${wkEndCard(p)}</div>`+h.slice(b)}catch(e){console.error(e)}return h}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".wke-b");if(!b)return;e.stopPropagation();const id=b.dataset.id,c=b.closest(".wke");
+  const d=wkDone(id);if(d.length<WK_GOAL&&!d.includes(today())){S.wk.done=S.wk.done||{};const key=wkKey();S.wk.done[key]=S.wk.done[key]||{};(S.wk.done[key][id]=S.wk.done[key][id]||[]).push(today());save();try{wkRender()}catch(_){}}
+  const p=(wkPicks()||[]).find(x=>x.id===id);if(p&&c)c.innerHTML=wkEndCard(p)},true);
+{const _wr=wkRender;wkRender=function(){const r=_wr.apply(this,arguments);try{document.querySelectorAll("#wk-task .wk-b").forEach(b=>{const id=b.dataset.id,k=wkLinked(id[0],+id.slice(1))[0],x=k&&PRAC.find(y=>y.k===k);if(!x||b.parentElement.querySelector(".wk-pr"))return;
+   const l=document.createElement("button");l.className="link wk-pr";l.style.cssText="width:100%;margin-top:6px";l.textContent=`▶ 앱에서 먼저 연습 · ${x.name}`;l.onclick=()=>openPrac(k);b.after(l)})}catch(e){console.error(e)}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.wke{text-align:left}.wke .tag{display:inline-block}.wke-nm{display:block;font-size:17px;margin:10px 0 6px}.wke .wk-dots{margin:12px 0 8px}`;document.head.appendChild(st);try{if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
 
 </script>
 </body>
