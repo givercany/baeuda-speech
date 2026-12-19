@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.9";
+const APP_V="27.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8123,7 +8123,7 @@ const PWA=["전혀","드물게","가끔","자주","거의 늘"];
 function pwWeak(L){const r=pwRank(L.s);return L.w&&PWK[L.w]!=null?L.w:r[6]}
 function pwStrong(L){const w=pwWeak(L);return pwRank(L.s).filter(c=>c!==w).slice(0,2)}
 function pwStartDiag(after){const a=[];let i=0;
-  const step=()=>{const [c,j]=PWO[i],q=PWQ[c][j][1];sheet(`<div style="text-align:center"><span class="tag">2분 진단 · 나의 7가지 힘</span></div>${pwSeg(i+1,14)}<p class="small" style="margin-top:6px">최근 2주 동안</p>
+  const step=()=>{const [c,j]=PWO[i],q=PWQ[c][j][1];sheet(`<div style="text-align:center"><span class="tag">2분 진단 · 나의 7가지 힘</span></div>${pwSeg(i+1,15)}<p class="small" style="margin-top:6px">최근 2주 동안</p>
     <h3 style="margin-top:12px;line-height:1.5;font-size:18px">${esc(q)}</h3>
     <div class="pwsc5">${PWA.map((t,n)=>`<button data-n="${n+1}"${a[i]===n+1?' class="on"':""}>${t}</button>`).join("")}</div>
     ${i?`<button class="link" id="pw-back" style="width:100%;margin-top:12px">← 앞 문항</button>`:""}${i===0?`<p class="small" style="text-align:center;margin-top:12px">정답은 없어요. 최근 2주의 나를 떠올려 주세요.</p>`:""}<button class="link" id="pw-x" style="width:100%">나중에 하기</button>`,()=>{
@@ -8433,6 +8433,92 @@ document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest
 pwMore=function(){return ""};
 {const _ph=pwHome;pwHome=function(){const r=_ph.apply(this,arguments);const b=$("h-rec");if(b)b.remove();const m=$("h-pwmore");if(m)m.remove();const d=$("h-day");if(d)d.style.display=pwLast()?"none":"";return r}}
 (()=>{try{const b=$("h-rec");if(b)b.remove();if(document.querySelector("#s-home.on"))renderHome()}catch(_){}})();
+
+/* v27.0 서원 지시 · 진단(힘+고민)에 모든 화면 연결 · 겹치는 것 빼기 */
+const WC_CAT={"떨림·긴장":["tense"],"몸이 굳어요":["body"],"목소리·발음":["voice","pron"],"말이 막혀요":["tense","logic"],"자신감·위축":["mind"],"발표·강의":["stage"],"면접":["interview"],"보고·회의":["work","logic"],"갑자기 말할 때":["logic","stage"],"부탁·거절":["persuade","rel"],"대화·공감":["talk"],"화·감정":["mind","rel"],"가족·연인":["love","rel"],"마음 회복":["mind","happy"]};
+const PW_CAT={A:["tense","body","voice"],C:["body","mind","talk"],R:["mind","tense","happy"],F:["mind","stage"],O:["logic","work","interview"],S:["talk","rel","love"],X:["voice","pron","persuade"]};
+function myWorry(){return S.worry?recItems().find(x=>x[0]===S.worry)||null:null}
+function wLab(c){return c?`${c[1]} ${c[2]}`:""}
+/* 2 · 고민 처방을 내 키울 힘에 맞추기 */
+function czFit(c){const ks=c[5].slice(),L=pwLast();if(!L)return {ks,idx:-1};const w=pwWeak(L);let idx=ks.findIndex(p=>PW[p]===w);if(idx>=0)return {ks,idx,w};
+  const sc=p=>L.s[PW[p]]||0,slot=sc(ks[0])>=sc(ks[1])?0:1,grp=(CZ_G.find(g=>g[2].includes(c))||[])[1]||"",txt=c[2]+c[3]+c[4]+grp+c[5].map(p=>{const x=PRAC.find(y=>y.k===p);return x?(x.prob||"")+x.name:""}).join(""),bg=s=>{const o=new Set();s=String(s).replace(/\s/g,"");for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o},B=bg(txt);
+  const C=PRAC.filter(x=>PW[x.k]===w&&!ks.includes(x.k)&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);if(!C.length)return {ks,idx:-1};
+  let best=C[0],bs=-1;C.forEach(x=>{let n=0;bg((x.prob||"")+x.name).forEach(g=>{if(B.has(g))n++});if(n>bs){bs=n;best=x}});ks[slot]=best.k;return {ks,idx:slot,w}}
+function czSync(c){const f=czFit(c),co=COURSES.find(x=>x.k===c[0]);if(co){co.steps=f.ks.map(p=>({p}));co.min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0)}return f}
+openCz=function(k){const c=recItems().find(x=>x[0]===k);if(!c)return;S.worry=k;save();const f=czSync(c),min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0);try{prMine()}catch(_){}
+  sheet(`<span class="tag">${c[1]} ${esc(c[2])}</span><h2 style="margin-top:10px">${esc(c[4])}</h2><p class="sub" style="margin-top:8px">3개를 이어서 해요 · 약 ${min}분</p>
+   ${f.ks.map((p,i)=>{const x=PRAC.find(y=>y.k===p);return `<button class="opt czr${i===f.idx?" czw":""}" data-p="${p}"><span class="czl">${i===f.idx?"🌱 내 키울 힘 · "+pwLab(f.w):CZ_L[i]}</span><b>${esc(x?x.name:p)}</b><small>${esc(x?x.prob:"")}</small></button>`}).join("")}
+   <button class="btn" id="cz-go" style="margin-top:14px">3개 이어서 시작</button>
+   <button class="link" id="cz-more" style="margin-top:8px;width:100%">더 많은 연습 보기</button><button class="link" id="cz-x" style="width:100%">닫기</button>`,()=>{
+   $("cz-go").onclick=()=>{closeSheet();czSync(c);runCourse(k)};$("cz-x").onclick=closeSheet;
+   document.querySelectorAll("#ov-body .czr").forEach(b=>b.onclick=()=>{closeSheet();openPrac(b.dataset.p)});
+   $("cz-more").onclick=()=>{closeSheet();const q=$("p-q");q.value=c[2].split("·")[0].replace("이 굳어요","몸").replace("갑자기 말할 때","지목");q.dispatchEvent(new Event("input"));const d=q.closest("details");if(d)d.open=true;q.scrollIntoView({block:"center"})}})};
+recNext=function(){const k=recKey(),w=recWorry(k),T=(S.pTry||{}),ok=p=>p&&p!==k&&PRAC.some(x=>x.k===p),fresh=p=>T[p]!==today();
+  if(w){const C=czFit(w).ks.filter(ok);const p=C.find(fresh)||C[0];if(p)return {p,lab:`${w[1]} ${w[2]} 고민에 맞춘 다음 연습`}}
+  const L=pwLast();if(L){const c=pwWeak(L);const C=PRAC.filter(x=>PW[x.k]===c&&ok(x.k)&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);const x=C.find(y=>fresh(y.k))||C[0];if(x)return {p:x.k,lab:`${pwLab(c)} 키우는 다음 연습`}}
+  return null};
+/* 1 · 첫 진단 끝에 고민 하나 고르기 */
+{const _pr=pwResult;pwResult=function(after){const L=pwLast();if(!L||L.d!==today()||L.wAsk)return _pr.apply(this,arguments);L.wAsk=1;save();
+  const W=recItems();let sel=S.worry||"",more=false;const draw=()=>sheet(`<div style="text-align:center"><span class="tag">2분 진단 · 나의 7가지 힘</span></div>${pwSeg(15,15)}
+   <h3 style="margin-top:12px;line-height:1.5;font-size:18px;text-align:center">마지막이에요. 요즘 가장 큰 고민은?</h3><p class="small" style="text-align:center;margin-top:4px">하나만 골라요 · 나중에 바꿀 수 있어요</p>
+   <div class="pwwg">${(more?W:W.slice(0,6)).map(c=>`<button data-k="${c[0]}"${sel===c[0]?' class="on"':""}>${c[1]} ${esc(c[2])}</button>`).join("")}</div>
+   ${more?"":`<button class="link" id="pww-more" style="width:100%;margin-top:8px">다른 고민 ${W.length-6}개 더 보기 ▾</button>`}
+   <button class="btn" id="pww-go" style="margin-top:12px"${sel?"":" disabled"}>결과 보기</button><button class="link" id="pww-skip" style="width:100%">나중에 고를게요</button>`,()=>{
+   document.querySelectorAll("#ov-body .pwwg button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});const m=$("pww-more");if(m)m.onclick=()=>{more=true;draw()};
+   $("pww-go").onclick=()=>{if(!sel)return;S.worry=sel;save();try{renderHome()}catch(_){}_pr(after)};$("pww-skip").onclick=()=>_pr(after)});draw()}}
+/* 3 · 도서관 오늘의 한 질문을 키울 힘에 맞추기 + 내 고민 글 */
+function libFresh(i){return LIB_HIDE[i]===undefined&&!(S.libRead||[]).includes(i)&&!(S.libDone||{})[i]&&IMP[i]!==5}
+function libBest(cats,skip){const use=LIB.map((x,i)=>i).filter(i=>libFresh(i)&&cats.includes(LIB[i][0])&&!(skip||[]).includes(i));const w=i=>IMP[i]===4?3:(IMP[i]||1);return use.sort((a,b)=>w(b)-w(a)||a-b)}
+{const _tq=todayQ;todayQ=function(){S.libRead=S.libRead||[];const r=libRetry();if(r>=0)return r;const L=pwLast();if(!L)return _tq();const use=libBest(PW_CAT[pwWeak(L)]||[]);if(!use.length)return _tq();
+  const w=i=>IMP[i]===4?3:(IMP[i]||1),best=use.filter(i=>w(i)===w(use[0])),seed=Math.floor(Date.now()/864e5)+(S.offset||0);return best[seed%best.length]}}
+function libOpen(i){S.libRead=S.libRead||[];if(!S.libRead.includes(i))S.libRead.push(i);save();LIBV.cat="";LIBV.open=i;LIBV.more=0;LIBV.why=0;show("s-lib");window.scrollTo(0,0)}
+function libMine(){const hq=$("h-q");if(!hq)return;let m=$("lib-mine");const c=myWorry(),L=pwLast();
+  const i=todayQ();if(L&&i>=0&&i!==libRetry()&&(PW_CAT[pwWeak(L)]||[]).includes(LIB[i][0])){const t=hq.querySelector(".tag");if(t&&!hq.querySelector(".libpw")){const s=document.createElement("span");s.className="tag libpw";s.textContent="🌱 내 키울 힘 · "+pwLab(pwWeak(L));s.style.cssText="display:inline-block;margin-bottom:6px";t.before(s,document.createElement("br"))}}
+  const list=c&&hq.style.display!=="none"?libBest(WC_CAT[c[2]]||[],[i]).slice(0,2):[];
+  if(!list.length){if(m)m.remove();return}
+  if(!m){m=document.createElement("div");m.id="lib-mine";m.className="card";m.style.marginTop="12px";hq.after(m)}
+  m.innerHTML=`<h3 style="text-align:center">내 고민 글 먼저</h3><p class="small" style="text-align:center;margin-top:4px">${esc(wLab(c))}</p>`+list.map(i=>`<button class="opt" data-i="${i}"><b>${esc(LIB[i][1])}</b></button>`).join("");
+  m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>libOpen(+b.dataset.i))}
+function libFold(){const b=$("lib-body");if(!b||b.querySelector(".pfold"))return;const hs=[...b.children].filter(e=>e.tagName==="H3");
+  const top=hs.length===2&&/자주 묻는 질문/.test(hs[0].textContent)&&/분류로 찾기/.test(hs[1].textContent);const m=$("lib-mine");if(m)m.style.display=top?"":"none";if(!top)return;
+  const kids=[...b.children],cut=kids.indexOf(hs[1]);[[hs[0],kids.slice(1,cut)],[hs[1],kids.slice(cut+1)]].forEach(([h,els])=>{const d=document.createElement("details");d.className="pfold";const s=document.createElement("summary");s.textContent=h.textContent.trim();d.appendChild(s);h.replaceWith(d);els.forEach(e=>d.appendChild(e))})}
+{const _hq=renderHomeQ;renderHomeQ=function(){const r=_hq.apply(this,arguments);try{libMine()}catch(e){console.error(e)}return r}}
+{const _rl=renderLib;renderLib=function(){const r=_rl.apply(this,arguments);try{libMine();libFold()}catch(e){console.error(e)}return r}}
+/* 4 · 7 · 나의 성장 · 이번 주 칸 + 거미줄 그림 빼기 */
+function wkWeekStart(){return addDays(today(),-(pwDays(wkStart(),today())%7))}
+function growWeek(){const ws=wkWeekStart(),ss=(S.sessions||[]).filter(s=>s.date>=ws&&s.date<=today()),days=new Set(ss.filter(s=>s.mode==="full").map(s=>s.date)).size,nw=ss.filter(s=>s.pw).length;
+  const P=wkPicks()||[],td=P.reduce((a,p)=>a+Math.min(WK_GOAL,wkDone(p.id).length),0),L=pwLast();
+  return `<div class="gwk"><h3 style="text-align:center">이번 주</h3><p class="small" style="text-align:center;margin-top:4px">한 만큼 칸이 채워져요</p>
+   <div class="gwr"><b>오늘의 5분</b>${pwSeg(Math.min(7,days),7)}</div><div class="gwr"><b>실생활 과제</b>${pwSeg(td,P.length*WK_GOAL||6)}</div>
+   ${nw&&L?`<p class="small" style="text-align:center;margin-top:8px">🌱 ${pwLab(pwWeak(L))} 연습 ${nw}번 했어요</p>`:""}</div>`}
+{const _gt=pwGrowTop;pwGrowTop=async function(){const r=await _gt.apply(this,arguments);try{const g=$("g-pow");if(g&&pwLast()){const sv=g.querySelector("svg");if(sv){const nx=sv.nextElementSibling;if(nx&&/처음/.test(nx.textContent)&&nx.tagName==="P")nx.remove();sv.remove()}
+   const o=g.querySelector(".gwk");if(o)o.remove();g.insertAdjacentHTML("afterbegin",growWeek())}}catch(e){console.error(e)}return r}}
+/* 6 · 연습실 첫 화면 줄이기 */
+function prMine(){const pr=$("s-practice"),h1=pr&&pr.querySelector("h1");if(!h1)return;let m=$("p-mine");const L=pwLast();if(!L){if(m)m.remove();return}
+  if(!m){m=document.createElement("div");m.id="p-mine";m.className="card";h1.after(m)}const c=myWorry(),w=pwWeak(L);let ks,idx=-1;
+  if(c){const f=czSync(c);ks=f.ks;idx=f.idx}else{const C=PRAC.filter(x=>PW[x.k]===w&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5),d=pwDays("2026-01-01",today());ks=[0,1,2].map(j=>C[(d+j*5)%C.length].k).filter((k,i,a)=>a.indexOf(k)===i)}
+  m.innerHTML=`<h3 style="text-align:center">나에게 맞는 연습</h3><p class="small" style="text-align:center;margin-top:4px">${c?esc(wLab(c))+" · ":""}🌱 ${pwLab(w)}</p>`+
+   ks.map((k,i)=>{const x=PRAC.find(y=>y.k===k);return `<button class="opt" data-k="${k}"><b>${esc(x.name)}</b><small style="display:block;margin-top:2px">${esc(x.prob||"")} · ${PK_MIN[k]||3}분${i===idx?" · 🌱 키울 힘":""}</small></button>`}).join("")+
+   (c?`<button class="btn" id="pm-go" style="margin-top:12px">▶ 3개 이어서 시작</button>`:"")+`<button class="link" id="pm-w" style="width:100%;margin-top:6px">${c?"내 고민 바꾸기":"내 고민 고르기"}</button>`;
+  m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));const go=$("pm-go");if(go)go.onclick=()=>{czSync(c);runCourse(c[0])};$("pm-w").onclick=recPickWorry}
+function prFold(){const pr=$("s-practice"),pf=$("p-find");if(!pr||!pf||$("p-folds")||!pwLast())return;const box=document.createElement("div");box.id="p-folds";
+  const mk=(t,els,id)=>{els=els.filter(Boolean);if(!els.length)return null;const d=document.createElement("details");d.className="pfold";if(id)d.id=id;const s=document.createElement("summary");s.textContent=t;d.appendChild(s);els.forEach(e=>{d.appendChild(e);e.style.display=""});box.appendChild(d);return d};
+  const wk=$("wk-task");mk("📅 이번 주 실생활 과제",[wk],"pf-wk");mk("🔍 연습 찾기",[$("p-q"),$("p-qc"),$("p-res")],"pf-q");mk("😟 다른 고민으로 찾기",[$("p-panA")],"pf-a");
+  const pb=mk("💪 힘으로 찾기",[$("p-panB")],"pf-b");if(pb)pb.addEventListener("toggle",()=>{if(pb.open&&!window.PW_SEL){window.PW_SEL=pwWeak(pwLast());pwRender()}});
+  const mb=$("p-morebox");mk("🎬 상황별 코스 · 실전 연습",[mb],"pf-c");const pm=$("p-more");if(pm)pm.style.display="none";const sg=$("p-seg");if(sg)sg.style.display="none";
+  const q=$("p-q");if(q){q.style.marginTop="0";q.addEventListener("input",()=>{const d=q.closest("details");if(d)d.open=true})}
+  pf.after(box);pf.style.display="none"}
+{const _wr=wkRender;wkRender=function(){const sp=$("s-practice"),ex=$("wk-task");if(!ex&&$("pf-wk")&&wkHTML()){const b=document.createElement("div");b.id="wk-task";$("pf-wk").appendChild(b)}return _wr.apply(this,arguments)}}
+{const _rp=renderPractice;renderPractice=function(){const r=_rp.apply(this,arguments);try{prFold();prMine()}catch(e){console.error(e)}return r}}
+{const _ru=recUpdate;recUpdate=function(){const r=_ru.apply(this,arguments);try{prMine();libMine()}catch(_){}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`#h-why,#h-more{display:none!important}
+.pwwg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pwwg button{border:1px solid var(--line,#e6d6c4);background:#fff;border-radius:12px;padding:12px 6px;font:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer}.pwwg button.on{border:2px solid #b95c36;background:#fdeee3}
+.czr.czw{border:2px solid #b95c36;background:#fdeee3}
+.pfold{background:var(--surface,#fffaf3);border:1px solid var(--line,#e6d6c4);border-radius:14px;margin-top:10px;padding:0 14px}.pfold>summary{list-style:none;cursor:pointer;font-weight:700;font-size:16px;padding:15px 0;display:flex;justify-content:space-between;align-items:center}.pfold>summary::-webkit-details-marker{display:none}.pfold>summary::after{content:"▾";color:#8a6a55}.pfold[open]>summary::after{content:"▴"}.pfold[open]{padding-bottom:14px}
+.pfold #wk-task{border:0;background:none;padding:0;margin:0}.pfold #wk-task h3{display:none}
+#p-mine{margin-top:12px}#p-mine .opt{margin-top:8px}
+.gwk{background:#fff;border:1px solid #ecdccd;border-radius:14px;padding:14px;margin-bottom:16px}.gwr{display:flex;align-items:center;gap:10px;margin-top:10px}.gwr b{width:86px;font-size:14px;flex:none;text-align:left}.gwr .pwseg{flex:1;margin:0}`;document.head.appendChild(st)})();
+(()=>{try{const on=document.querySelector(".screen.on");if(on&&on.id==="s-practice")renderPractice();if(on&&on.id==="s-lib")renderLib()}catch(_){}})();
 
 </script>
 </body>
