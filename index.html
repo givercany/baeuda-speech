@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="26.7";
+const APP_V="26.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8365,6 +8365,49 @@ async function pwReport(){const r=pwRepData();if(!r.L)return pwStartDiag();
  .pwbn{font-size:15px;font-weight:700}.pwbv{font-size:15px;font-weight:800;color:#3A2A22}.pwbv b{color:#C0704A}.pwbt{grid-column:1/3;position:relative;height:9px;background:#EADBCB;border-radius:5px}.pwbt i{display:block;height:100%;background:#C0704A;border-radius:5px}
  .pwbt u{position:absolute;top:-3px;width:3px;height:15px;background:#8A6A58;border-radius:2px;margin-left:-1px}.pwk{font-style:normal;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 7px;margin-left:4px;vertical-align:1px}.pwk.s{background:#F1E4D6;color:#8A4A2A}.pwk.w{background:#C0704A;color:#fff}
  .pwsec{margin-top:18px;padding-top:14px;border-top:1px solid #EFE3D5}.pwsec h3{text-align:center}.pwrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pwrow2 .btn{margin-top:8px;font-size:14px}`;document.head.appendChild(st)})();
+/* 이번 주 실생활 과제 */
+const WK_T={
+A:[["첫마디 전 숨 3번","전화를 걸거나 말하기 직전, 하루 1번","4초 마시고 6초 내쉬기를 3번 하고 첫마디를 해요","첫 문장이 떨리지 않고 나왔나요?"],["발바닥 3초","엘리베이터나 줄 서 있을 때","발바닥을 바닥에 꾹 누르고 어깨를 툭 내려요","어깨가 내려간 게 느껴졌나요?"],["한 번에 들리는 주문","카페나 식당에서 주문할 때","메뉴를 배에서 소리 내듯 한 번에 또렷하게 말해요","점원이 되묻지 않았나요?"],["말끝까지 같은 크기","하루 한 번, 메시지 대신 전화나 음성으로","문장 끝 ‘-요’, ‘-다’까지 같은 크기로 말해요","말끝이 흐려지지 않았나요?"],["서서 말하는 자세","회의나 모임에서 말할 때 한 번","등을 펴고 발은 어깨너비, 손은 보이게 두고 말해요","몸이 흔들리지 않았나요?"],["떨리면 절반 속도","발표·면접처럼 중요한 자리","떨림이 오면 숨 한 번 내쉬고 속도를 절반으로 줄여요","끝까지 같은 속도를 지켰나요?"],["맨 뒤까지 한마디","여럿이 모인 넓은 자리","맨 뒤 사람에게 보내듯 한 문장을 말해요","맨 뒤 사람이 반응했나요?"]],
+C:[["내 목소리 크기 매기기","가게에서 계산할 때","“감사합니다” 하고 방금 크기를 1~5로 매겨요","상대가 고개를 들거나 대답했나요?"],["어깨·턱·손 살피기","말하기 직전, 하루 2번","세 곳에 힘이 들어갔는지 보고 풀어요","힘이 들어간 곳을 찾았나요?"],["말하는 내 얼굴 보기","화상 회의나 영상 통화를 켤 때","화면 속 내 얼굴을 3초 보고 입꼬리를 살짝 올려요","보여 주고 싶은 얼굴이었나요?"],["상대 표정 한 단어","대화 중 하루 1번","상대 표정을 속으로 한 단어로 말해요. 예) 피곤해 보임","그다음 내 말을 그 표정에 맞췄나요?"],["내 빠르기 녹음","하루 한 번, 통화나 설명 1분","녹음해 듣고 빠름·보통·느림 중 하나를 골라요","다음 말에서 빠르기를 고쳤나요?"],["들어가기 전 3초","모임이나 회의실에 들어갈 때","3초 동안 분위기를 보고 첫마디 말투를 골라요","첫마디가 분위기와 맞았나요?"],["끝난 뒤 두 줄","발표·면접·중요한 대화 직후","잘한 것 하나, 바꿀 것 하나를 메모해요","다음번에 바꿀 것을 실제로 했나요?"]],
+R:[["“다시 말하면”","말이 꼬일 때","사과하지 않고 “다시 말하면…”으로 이어 가요","실수한 뒤에도 끝까지 말했나요?"],["감정에 이름 붙이기","속상하거나 화가 날 때","속으로 “지금 나는 ○○해.” 하고 숨을 한 번 내쉬어요","말하기 전에 숨을 쉬었나요?"],["오늘 실수 놓아주기","하루를 마칠 때","작은 실수 하나를 떠올리고 “괜찮아, 그럴 수 있어.” 하고 소리 내어 말해요","그 일을 오래 곱씹지 않았나요?"],["긴장을 설렘으로","떨리는 일 직전","“나는 설렌다.” 하고 소리 내어 말해요","피하지 않고 해냈나요?"],["지적은 고맙다고","지적을 받은 날","숨을 고르고 “알려 줘서 고마워요.” 하고 말해요","변명 없이 받았나요?"],["거절 뒤에 웃으며","부탁이 거절됐을 때","“알겠어요, 다음에 또 부탁할게요.” 하고 웃으며 말해요","관계가 어색해지지 않았나요?"],["망친 다음 날 다시","말을 망쳤다고 느낀 다음 날","같은 사람이나 자리에서 짧게 다시 말을 걸어요","다시 시도했나요?"]],
+F:[["작은 성공 한 줄","하루를 마칠 때","오늘 말로 해낸 것 하나를 적어요","7일을 채웠나요?"],["할 말 한 문장","대화나 전화 직전","꼭 할 말 한 문장을 정하고 그것부터 말해요","말이 딴 데로 새지 않았나요?"],["먼저 인사하기","하루 한 번, 이웃이나 동료에게","이름을 부르며 먼저 인사해요","내가 먼저 했나요?"],["회의 첫 10분","이번 주 회의나 모임 한 번","시작하고 10분 안에 한 문장을 먼저 말해요","내가 먼저 말을 꺼냈나요?"],["질문 하나","강의나 회의","손을 들고 질문을 하나 해요","질문했나요?"],["시선 대신 한 사람","발표할 때","한 문장마다 한 사람 얼굴을 보며 말해요","‘나를 어떻게 볼까’ 생각이 줄었나요?"],["먼저 손들기","이번 주 안에","발표·건배사·소개 중 하나를 먼저 맡겠다고 해요","내가 먼저 맡았나요?"]],
+O:[["결론 먼저 메시지","하루 한 번, 업무나 가족 메시지","첫 문장을 결론으로 써요","첫 문장만 읽어도 뜻이 통하나요?"],["세 가지로 말하기","오늘 있었던 일을 가족에게 말할 때","“오늘 세 가지가 있었어.” 하고 시작해요","세 가지로 끝났나요?"],["30초 보고","상사나 가족에게 알릴 일이 있을 때","결론 → 이유 → 다음 할 일 순서로 말해요","30초 안에 끝났나요?"],["3초 안에 시작","갑자기 질문받을 때","“정리해서 말씀드리면” 하고 결론부터 말해요","3초 안에 말을 시작했나요?"],["숫자 하나 넣기","무언가 설명할 때","숫자를 하나 넣어 말해요. 예) 세 번, 10분","상대가 바로 이해했나요?"],["1분 쉬운 설명","내 일을 모르는 사람에게","초등학생도 알아듣게 1분으로 설명해요","상대가 되묻지 않았나요?"],["즉석 의견 1분","회의에서 의견을 물을 때","무엇 → 그래서 → 이제 순서로 1분 말해요","결론이 분명했나요?"]],
+S:[["끝까지 듣고 3초","가족과 대화할 때 하루 1번","말이 끝날 때까지 듣고 셋을 센 뒤 대답해요","중간에 끊지 않았나요?"],["“그렇구나” 먼저","나와 다른 의견을 들을 때","반박 전에 “그렇구나.” 하고 숨을 한 번 쉬어요","먼저 받아 줬나요?"],["끄덕이며 듣기","누군가 이야기할 때","문장 끝마다 끄덕이고 “아, 그랬군요.” 해요","상대가 더 이야기했나요?"],["한 줄로 되받기","누군가 고민을 말할 때","“그러니까 ~라는 거죠?” 하고 한 줄로 요약해요","상대가 “맞아요” 했나요?"],["칭찬 그대로 받기","칭찬을 들을 때","손사래 대신 “고맙습니다.” 하고 웃어요","그대로 받았나요?"],["바뀐 계획 받기","일정이 갑자기 바뀔 때","“알겠어요. 그럼 ○○부터 할게요.” 하고 말해요","짜증 대신 다음 할 일을 말했나요?"],["다른 의견 청하기","회의에서 내 의견을 말한 뒤","“다르게 보시는 분 있나요?” 묻고 끝까지 들어요","반대 의견을 받아서 정리했나요?"]],
+X:[["같은 소식 두 말투","같은 소식을 두 사람에게 전할 때","한 사람에게는 편하게, 한 사람에게는 정중하게 말해요","두 말투가 달랐나요?"],["상대 빠르기 맞추기","대화 중 하루 1번","상대가 말하는 빠르기에 맞춰 말해요","빠르기를 맞췄나요?"],["느낌 단어 하나","오늘 있었던 일을 말할 때","느낌 단어를 하나 넣어요. 예) 정말 뿌듯했어","넣어서 말했나요?"],["아이에게 하듯","어려운 내용을 아이나 어르신에게","쉬운 말과 예시로 바꿔 말해요","상대가 이해했나요?"],["중요한 말 앞 2초","꼭 기억해야 할 말을 할 때","그 말 앞에서 2초 쉬고 말해요","쉬고 말했나요?"],["3칸 이야기","모임에서 내 이야기를 할 때","상황 → 그런데 → 그래서 순서로 말해요","듣는 사람이 반응했나요?"],["자리 따라 바꾸기","이번 주 다른 두 자리(회의·친구 모임)","같은 주제를 자리에 맞게 길이와 말투를 바꿔 말해요","두 번이 확실히 달랐나요?"]]};
+/* 12주 흐름 · 주차별로 새로 나오는 과제 (힘코드+번호) */
+const WK_PLAN=[["A1","C1","R1"],["F1","O1","S1","X1"],["A2","C2","R2"],["F2","O2","S2","X2"],["A3","C3","R3","F3","O3"],["S3","X3","A4","C4","R4"],["F4","O4","S4","X4","A5"],["C5","R5","F5","O5","S5","X5"],["A6","C6","R6","F6"],["O6","S6","X6"],["A7","C7","R7","F7"],["O7","S7","X7"]];
+const WK_GOAL=3;
+function wkStart(){S.wk=S.wk||{};if(!S.wk.start){S.wk.start=(S.pw&&S.pw[0]&&S.pw[0].d)||today();save()}return S.wk.start}
+function wkNum(){const d=pwDays(wkStart(),today());return Math.min(12,Math.max(1,Math.floor(d/7)+1))}
+function wkStage(w){return w<=4?"안정화":w<=8?"강화":"해방"}
+function wkLevel(c,w){let n=0;for(let i=0;i<w;i++)WK_PLAN[i].forEach(x=>{if(x[0]===c)n=+x.slice(1)});return Math.max(1,n)}
+function wkPicks(){const L=pwLast();if(!L)return null;const w=wkNum(),weak=pwWeak(L),st=(pwStrong(L)||[]).find(c=>c!==weak)||pwRank(L.s)[0];
+  return [{c:weak,kind:"키울 힘",ic:"🌱"},{c:st,kind:"강점",ic:"💪"}].map(o=>{const n=wkLevel(o.c,w);return {...o,n,id:o.c+n,t:WK_T[o.c][n-1]}})}
+function wkKey(){return "w"+wkNum()+"_"+wkStart()}
+function wkDone(id){const D=(S.wk&&S.wk.done&&S.wk.done[wkKey()])||{};return D[id]||[]}
+function wkTap(id){S.wk.done=S.wk.done||{};const k=wkKey();S.wk.done[k]=S.wk.done[k]||{};const a=S.wk.done[k][id]=S.wk.done[k][id]||[];
+  if(a.includes(today()))return toast?toast("오늘은 이미 체크했어요 · 내일 또 해요"):0;if(a.length>=WK_GOAL)return;a.push(today());save();wkRender();
+  if(a.length>=WK_GOAL&&typeof toast==="function")toast("이번 주 완료! 🎉")}
+function wkHTML(){const P=wkPicks();if(!P)return "";const w=wkNum();
+  return `<h3>이번 주 실생활 과제</h3><div class="wk-sub">${w}주차 · ${wkStage(w)} · 일주일에 ${WK_GOAL}번이면 충분해요</div>`+
+  P.map(p=>{const d=wkDone(p.id),full=d.length>=WK_GOAL,td=d.includes(today());
+   return `<div class="wk-t"><span class="wk-tag${p.kind==="강점"?" s":""}">${p.ic} ${p.kind} · ${pwLab(p.c)}</span><div class="wk-nm">${esc(p.t[0])}</div>
+   <div class="wk-r"><b>언제</b> · ${esc(p.t[1])}</div><div class="wk-r"><b>할 일</b> · ${esc(p.t[2])}</div><div class="wk-r"><b>확인</b> · ${esc(p.t[3])}</div>
+   <div class="wk-dots">${Array.from({length:WK_GOAL},(_,i)=>`<i${i<d.length?' class="on"':""}></i>`).join("")}</div>
+   <button class="wk-b${full||td?" done":""}" data-id="${p.id}">${full?"이번 주 완료 🎉":td?"오늘 했어요 · 내일 또 해요":"오늘 했어요 ✓"}</button></div>`}).join("")}
+function wkRender(){const sp=$("s-practice");if(!sp)return;let box=$("wk-task");const h=wkHTML();
+  if(!h){if(box)box.remove();return}
+  if(!box){box=document.createElement("div");box.id="wk-task";const h1=sp.querySelector("h1");if(h1&&h1.nextSibling)sp.insertBefore(box,h1.nextSibling);else sp.prepend(box)}
+  box.innerHTML=h;box.querySelectorAll(".wk-b").forEach(b=>b.onclick=()=>wkTap(b.dataset.id))}
+(()=>{const st=document.createElement("style");st.textContent=`#wk-task{background:#fff8f1;border:1.5px solid #d9a07a;border-radius:16px;padding:16px;margin:6px 0 18px}
+#wk-task h3{margin:0 0 4px;text-align:center;font-size:18px}.wk-sub{text-align:center;color:#8a6a55;font-size:13px;margin-bottom:12px}
+.wk-t{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left}.wk-t:last-child{margin-bottom:0}
+.wk-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:#f6e3d4;color:#9a4f25;margin-bottom:6px}.wk-tag.s{background:#e6efe4;color:#3f6b3a}
+.wk-nm{font-weight:700;font-size:16px;margin-bottom:8px}.wk-r{font-size:14px;line-height:1.55;margin:3px 0;color:#3c2f27}.wk-r b{color:#9a4f25;font-weight:600}
+.wk-dots{display:flex;gap:5px;margin:10px 0 8px}.wk-dots i{flex:1;height:8px;border-radius:4px;background:#ead9cb}.wk-dots i.on{background:#c8774a}
+.wk-b{width:100%;padding:11px;border-radius:10px;border:0;background:#c8774a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}.wk-b.done{background:#ead9cb;color:#7a5a45}`;document.head.appendChild(st)})();
+{const _rp=renderPractice;renderPractice=function(){const r=_rp.apply(this,arguments);try{wkRender()}catch(e){console.error(e)}return r}}
+
 </script>
 </body>
 </html>
