@@ -3804,7 +3804,7 @@ function drawLen(){const L=S.len||5,dt=doneToday();
   $("h-title").textContent=dt?"오늘 루틴 완료!":`오늘의 ${L}분`}
 $("h-start").onclick=()=>{const L=S.len||5;runRoutine(L===1?"mini":"full",L)};
 $("p-rep").onclick=showReport;
-$("set-survey").onclick=showSurveyText;
+if($("set-survey"))$("set-survey").onclick=()=>showSurveyText();
 
 /* ============ 연습실 ============ */
 function renderPractice(){renderCourses();$("p-date").textContent=`(지금 날짜 · ${today()})`}
@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.1";
+const APP_V="27.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8521,6 +8521,49 @@ function prFold(){const pr=$("s-practice"),pf=$("p-find");if(!pr||!pf||$("p-fold
 #p-mine{margin-top:12px}#p-mine .opt{margin-top:8px}
 .gwk{background:#fff;border:1px solid #ecdccd;border-radius:14px;padding:14px;margin-bottom:16px}.gwr{display:flex;align-items:center;gap:10px;margin-top:10px}.gwr b{width:86px;font-size:14px;flex:none;text-align:left}.gwr .pwseg{flex:1;margin:0}`;document.head.appendChild(st)})();
 (()=>{try{const on=document.querySelector(".screen.on");if(on&&on.id==="s-practice")renderPractice();if(on&&on.id==="s-lib")renderLib()}catch(_){}})();
+
+/* v27.2 서원 지시 · 끝 화면 한 번 누르기 + 디렉터 보고 카드(이미지 한 장) */
+function fbHTML(){const k=recKey();if(!k)return "";return `<div class="card fb-card" data-k="${k}"><p class="small" style="text-align:center">방금 연습, 어땠어요?</p><div class="fb-row">${[["e","😊 쉬웠어요"],["m","🙂 할 만해요"],["h","😣 어려웠어요"]].map(([v,l])=>`<button class="fb-b endx" data-v="${v}">${l}</button>`).join("")}</div></div>`}
+{const _ce=celebEnd;celebEnd=function(o){const h=_ce(o);try{if(typeof CHAIN!=="undefined"&&CHAIN)return h;const f=fbHTML(),i=h.indexOf('<div class="card rec-card"');return i>=0?h.slice(0,i)+f+h.slice(i):h+f}catch(_){return h}}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b");if(!b)return;e.stopPropagation();const c=b.closest(".fb-card"),k=c.dataset.k,v=b.dataset.v;
+  S.fbLog=(S.fbLog||[]).filter(x=>!(x.k===k&&x.d===today()));S.fbLog.push({k,d:today(),v});if(S.fbLog.length>300)S.fbLog=S.fbLog.slice(-300);save();c.querySelectorAll(".fb-b").forEach(x=>x.classList.toggle("on",x===b))},true);
+function dirData(){const from=addDays(today(),-6),inW=d=>d&&d>=from&&d<=today(),L=pwLast(),c=myWorry();
+  const days=new Set([...(S.sessions||[]).map(s=>s.date),...(S.games||[]).map(g=>g.date),...Object.values(S.pTry||{}),...(S.fbLog||[]).map(f=>f.d)].filter(inW)).size;
+  const P=(L&&wkPicks())||[],td=P.reduce((a,p)=>a+Math.min(WK_GOAL,wkDone(p.id).length),0),nm=k=>(PRAC.find(x=>x.k===k)||{}).name;
+  const hardK=[...new Set((S.fbLog||[]).filter(f=>inW(f.d)&&f.v==="h").map(f=>f.k).reverse())].filter(nm).slice(0,2),miss=P.filter(p=>!wkDone(p.id).length).slice(0,hardK.length?1:2);
+  const hard=[...hardK.map(nm),...miss.map(p=>`과제 ‘${p.t[0]}’ 못 함`)],todo=[...hardK.map(k=>`${nm(k)} 같이 해 보기`),...miss.map(p=>`과제 ‘${p.t[0]}’ 못 한 까닭 묻기`)];
+  if(days<3&&todo.length<3)todo.push("연습을 쉰 날 까닭 묻기");if(L&&todo.length<3)todo.push(`${pwLab(pwWeak(L))} 연습 하나 같이 하기`);
+  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:c?c[2]:"아직 안 골랐어요",weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}}
+function dirHTML(d){const seg=(i,n)=>`<div class="dr-seg">${Array.from({length:n},(_,k)=>`<i${k<i?' class="on"':""}></i>`).join("")}</div>`;
+  return `<div class="dr"><h3 style="text-align:center">${esc(d.name)}님 연습 보고</h3><p class="small" style="text-align:center;margin-top:2px">${d.range}</p>
+   <div class="dr-two"><div><small>🎯 고민</small><b>${esc(d.worry)}</b></div><div><small>🌱 키울 힘</small><b>${esc(d.weak)}</b></div></div>
+   <div class="dr-b"><h4>✅ 한 것</h4><div class="dr-row"><span>연습</span>${seg(d.days,7)}</div><div class="dr-row"><span>과제</span>${seg(d.td,d.tn)}</div></div>
+   <div class="dr-b"><h4>😣 어려워한 것</h4>${d.hard.length?d.hard.map(t=>`<div class="dr-li">· ${esc(t)}</div>`).join(""):`<div class="dr-li">아직 없어요</div>`}</div>
+   <div class="dr-b hot"><h4>👉 수업에서 이것만</h4>${d.todo.map((t,i)=>`<div class="dr-li"><span class="dr-n">${i+1}</span>${esc(t)}</div>`).join("")}</div></div>`}
+function dirImage(d){const W=1080,P=60,F="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif",cv=document.createElement("canvas"),lh=62;
+  const H=330+230+ (150+Math.max(1,d.hard.length)*lh) + (150+d.todo.length*lh*1.15) +260;cv.width=W;cv.height=Math.round(H);const g=cv.getContext("2d");
+  const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
+  const fit=(t,max)=>{while(g.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+"…";return t};
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${d.name}님 연습 보고`,W/2,160);g.fillStyle="#8A6A58";g.font=`400 32px ${F}`;g.fillText(d.range,W/2,212);
+  let y=250;const hw=(W-P*2-24)/2;[["🎯 고민",d.worry],["🌱 키울 힘",d.weak]].forEach(([s,b],i)=>{const x=P+i*(hw+24);rr(x,y,hw,150,24,"#fff","#ECDCCD");g.fillStyle="#8A6A58";g.font=`400 28px ${F}`;g.fillText(s,x+hw/2,y+55);g.fillStyle="#3A2A22";g.font=`800 40px ${F}`;g.fillText(fit(b,hw-40),x+hw/2,y+112)});
+  y+=180;rr(P,y,W-P*2,220,24,"#fff","#ECDCCD");g.textAlign="left";g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("✅ 한 것",P+36,y+62);
+  [["연습",d.days,7],["과제",d.td,d.tn]].forEach(([s,v,n],r)=>{const yy=y+112+r*60;g.fillStyle="#3A2A22";g.font=`400 34px ${F}`;g.fillText(s,P+36,yy+12);const x0=P+150,w=(W-P*2-36-150),cw=(w-(n-1)*10)/n;for(let k=0;k<n;k++)rr(x0+k*(cw+10),yy-10,cw,22,11,k<v?"#B95C36":"#EAD9CB")});
+  y+=250;const hl=d.hard.length?d.hard.map(t=>"· "+t):["아직 없어요"],hh=110+hl.length*lh;rr(P,y,W-P*2,hh,24,"#fff","#ECDCCD");g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("😣 어려워한 것",P+36,y+62);g.font=`400 36px ${F}`;hl.forEach((t,i)=>g.fillText(fit(t,W-P*2-72),P+36,y+125+i*lh));
+  y+=hh+30;const th=110+d.todo.length*lh*1.15;rr(P,y,W-P*2,th,24,"#FDEEE3","#B95C36",5);g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("👉 수업에서 이것만",P+36,y+62);
+  d.todo.forEach((t,i)=>{const yy=y+128+i*lh*1.15;g.fillStyle="#B95C36";g.beginPath();g.arc(P+58,yy-13,24,0,7);g.fill();g.fillStyle="#fff";g.font=`700 28px ${F}`;g.textAlign="center";g.fillText(i+1,P+58,yy-3);g.textAlign="left";g.fillStyle="#3A2A22";g.font=`700 37px ${F}`;g.fillText(fit(t,W-P*2-150),P+100,yy)});
+  y+=th+30;if(y+20<cv.height){const im=g.getImageData(0,0,W,Math.round(y+20));cv.height=Math.round(y+20);g.putImageData(im,0,0)}
+  cv.toBlob(async b=>{const file=new File([b],"baeuda-report.png",{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`${d.name}님 연습 보고`});return}}catch(_){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="baeuda-report.png";document.body.appendChild(a);a.click();a.remove()},"image/png")}
+function dirReport(){const d=dirData();sheet(dirHTML(d)+`<button class="btn" id="dr-send" style="margin-top:14px">디렉터에게 보내기</button><p class="small" style="text-align:center;margin-top:6px">이미지 한 장으로 만들어져요 · 카톡으로 보내 주세요</p><button class="link" id="dr-x" style="width:100%">닫기</button>`,()=>{$("dr-send").onclick=()=>dirImage(d);$("dr-x").onclick=closeSheet})}
+showSurveyText=dirReport;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#gp-dir,#rp-dir");if(b){e.stopPropagation();e.preventDefault();dirReport()}},true);
+(()=>{const ss=$("set-survey");if(ss)ss.remove();const st=document.createElement("style");st.textContent=`.fb-card{margin-top:14px}.fb-row{display:flex;gap:8px;margin-top:8px}.fb-b{flex:1;border:1px solid var(--line,#e6d6c4);background:#fff;border-radius:12px;padding:12px 2px;font:inherit;font-size:14px;font-weight:600;color:#3c2f27;cursor:pointer}.fb-b.on{border:2px solid #b95c36;background:#fdeee3}
+.dr-two{display:flex;gap:8px;margin-top:12px}.dr-two div{flex:1;background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:10px;text-align:center}.dr-two small{display:block;font-size:12px;color:#8a6a55}.dr-two b{font-size:16px}
+.dr-b{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}.dr-b h4{margin:0 0 8px;font-size:15px}.dr-b.hot{background:#fdeee3;border:2px solid #b95c36}.dr-b.hot .dr-li{font-weight:600}
+.dr-row{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}.dr-row span{width:38px;flex:none}.dr-seg{display:flex;gap:4px;flex:1}.dr-seg i{flex:1;height:9px;border-radius:5px;background:#ead9cb}.dr-seg i.on{background:#b95c36}
+.dr-li{font-size:15px;margin:6px 0;line-height:1.4}.dr-n{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;background:#b95c36;color:#fff;text-align:center;font-size:13px;margin-right:6px;font-weight:700}`;document.head.appendChild(st)})();
 
 </script>
 </body>
