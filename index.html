@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.7";
+const APP_V="27.8";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8447,7 +8447,7 @@ function czFit(c){const ks=c[5].slice(),L=pwLast();if(!L)return {ks,idx:-1};cons
   const C=PRAC.filter(x=>PW[x.k]===w&&!ks.includes(x.k)&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5);if(!C.length)return {ks,idx:-1};
   const fx=(CZ_FIX[c[0]]||{})[w];if(fx&&PRAC.some(x=>x.k===fx)&&!ks.includes(fx)){ks[slot]=fx;return {ks,idx:slot,w}}let best=C[0],bs=-1;C.forEach(x=>{let n=0;bg((x.prob||"")+x.name).forEach(g=>{if(B.has(g))n++});if(n>bs){bs=n;best=x}});ks[slot]=best.k;return {ks,idx:slot,w}}
 function czSync(c){const f=czFit(c),co=COURSES.find(x=>x.k===c[0]);if(co){co.steps=f.ks.map(p=>({p}));co.min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0)}return f}
-openCz=function(k){const c=recItems().find(x=>x[0]===k);if(!c)return;S.worry=k;save();const f=czSync(c),min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0);try{prMine()}catch(_){}
+openCz=function(k){const c=recItems().find(x=>x[0]===k);if(!c)return;if(!wList().length)S.worries=[k];S.worry=k;save();const f=czSync(c),min=f.ks.reduce((a,p)=>a+(PK_MIN[p]||3),0);try{prMine()}catch(_){}
   sheet(`<span class="tag">${c[1]} ${esc(c[2])}</span><h2 style="margin-top:10px">${esc(c[4])}</h2><p class="sub" style="margin-top:8px">3개를 이어서 해요 · 약 ${min}분</p>
    ${f.ks.map((p,i)=>{const x=PRAC.find(y=>y.k===p);return `<button class="opt czr${i===f.idx?" czw":""}" data-p="${p}"><span class="czl">${i===f.idx?"🌱 내 키울 힘 · "+pwLab(f.w):CZ_L[i]}</span><b>${esc(x?x.name:p)}</b><small>${esc(x?x.prob:"")}</small></button>`}).join("")}
    <button class="btn" id="cz-go" style="margin-top:14px">3개 이어서 시작</button>
@@ -8467,7 +8467,7 @@ recNext=function(){const k=recKey(),w=recWorry(k),T=(S.pTry||{}),ok=p=>p&&p!==k&
    ${more?"":`<button class="link" id="pww-more" style="width:100%;margin-top:8px">다른 고민 ${W.length-6}개 더 보기 ▾</button>`}
    <button class="btn" id="pww-go" style="margin-top:12px"${sel?"":" disabled"}>결과 보기</button><button class="link" id="pww-skip" style="width:100%">나중에 고를게요</button>`,()=>{
    document.querySelectorAll("#ov-body .pwwg button").forEach(b=>b.onclick=()=>{sel=b.dataset.k;draw()});const m=$("pww-more");if(m)m.onclick=()=>{more=true;draw()};
-   $("pww-go").onclick=()=>{if(!sel)return;S.worry=sel;save();try{renderHome()}catch(_){}_pr(after)};$("pww-skip").onclick=()=>_pr(after)});draw()}}
+   $("pww-go").onclick=()=>{if(!sel)return;S.worry=sel;S.worries=[sel];save();try{renderHome()}catch(_){}_pr(after)};$("pww-skip").onclick=()=>_pr(after)});draw()}}
 /* 3 · 도서관 오늘의 한 질문을 키울 힘에 맞추기 + 내 고민 글 */
 function libFresh(i){return LIB_HIDE[i]===undefined&&!(S.libRead||[]).includes(i)&&!(S.libDone||{})[i]&&IMP[i]!==5}
 function libBest(cats,skip){const use=LIB.map((x,i)=>i).filter(i=>libFresh(i)&&cats.includes(LIB[i][0])&&!(skip||[]).includes(i));const w=i=>IMP[i]===4?3:(IMP[i]||1);return use.sort((a,b)=>w(b)-w(a)||a-b)}
@@ -8525,7 +8525,7 @@ function prFold(){const pr=$("s-practice"),pf=$("p-find");if(!pr||!pf||$("p-fold
 /* v27.2 서원 지시 · 끝 화면 한 번 누르기 + 디렉터 보고 카드(이미지 한 장) */
 function fbHTML(){const k=recKey();if(!k)return "";return `<div class="card fb-card" data-k="${k}"><p class="small" style="text-align:center">방금 연습, 어땠어요?</p><div class="fb-row">${[["e","😊 쉬웠어요"],["m","🙂 할 만해요"],["h","😣 어려웠어요"]].map(([v,l])=>`<button class="fb-b endx" data-v="${v}">${l}</button>`).join("")}</div></div>`}
 {const _ce=celebEnd;celebEnd=function(o){const h=_ce(o);try{if(typeof CHAIN!=="undefined"&&CHAIN)return h;const f=fbHTML(),i=h.indexOf('<div class="card rec-card"');return i>=0?h.slice(0,i)+f+h.slice(i):h+f}catch(_){return h}}}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b");if(!b)return;e.stopPropagation();const c=b.closest(".fb-card"),k=c.dataset.k,v=b.dataset.v;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b:not(.sb-b)");if(!b)return;e.stopPropagation();const c=b.closest(".fb-card"),k=c.dataset.k,v=b.dataset.v;
   S.fbLog=(S.fbLog||[]).filter(x=>!(x.k===k&&x.d===today()));S.fbLog.push({k,d:today(),v});if(S.fbLog.length>300)S.fbLog=S.fbLog.slice(-300);save();c.querySelectorAll(".fb-b").forEach(x=>x.classList.toggle("on",x===b))},true);
 function dirData(){const from=addDays(today(),-6),inW=d=>d&&d>=from&&d<=today(),L=pwLast(),c=myWorry();
   const days=new Set([...(S.sessions||[]).map(s=>s.date),...(S.games||[]).map(g=>g.date),...Object.values(S.pTry||{}),...(S.fbLog||[]).map(f=>f.d)].filter(inW)).size;
@@ -8533,7 +8533,7 @@ function dirData(){const from=addDays(today(),-6),inW=d=>d&&d>=from&&d<=today(),
   const hardK=[...new Set((S.fbLog||[]).filter(f=>inW(f.d)&&f.v==="h").map(f=>f.k).reverse())].filter(nm).slice(0,2),miss=P.filter(p=>!wkDone(p.id).length).slice(0,hardK.length?1:2);
   const hard=[...hardK.map(nm),...miss.map(p=>`과제 ‘${p.t[0]}’ 못 함`)],todo=[...hardK.map(k=>`${nm(k)} 같이 해 보기`),...miss.map(p=>`과제 ‘${p.t[0]}’ 못 한 까닭 묻기`)];
   if(days<3&&todo.length<3)todo.push("연습을 쉰 날 까닭 묻기");if(L&&todo.length<3)todo.push(`${pwLab(pwWeak(L))} 연습 하나 같이 하기`);
-  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:c?c[2]:"아직 안 골랐어요",weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}}
+  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:(typeof wNames==="function"&&wNames().length?wNames().join(" · "):c?c[2]:"아직 안 골랐어요"),weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}}
 function dirHTML(d){const seg=(i,n)=>`<div class="dr-seg">${Array.from({length:n},(_,k)=>`<i${k<i?' class="on"':""}></i>`).join("")}</div>`;
   return `<div class="dr"><h3 style="text-align:center">${esc(d.name)}님 연습 보고</h3><p class="small" style="text-align:center;margin-top:2px">${d.range}</p>
    <div class="dr-two"><div><small>🎯 고민</small><b>${esc(d.worry)}</b></div><div><small>🌱 키울 힘</small><b>${esc(d.weak)}</b></div></div>
@@ -8603,7 +8603,7 @@ function fbNext(k,r){const T=S.pTry||{},fresh=p=>T[p]!==today(),ok=x=>x.k!==k&&!
   return null}
 function fbApply(n){if(!n)return;const x=PRAC.find(y=>y.k===n.p);if(!x)return;document.querySelectorAll(".rec-card").forEach(c=>{const t=c.querySelector(".tag"),nm=c.querySelector(".rec-nm"),p=c.querySelector(".rec-pb");if(t)t.textContent="👉 "+n.lab;if(nm)nm.textContent=x.name;if(p)p.textContent=x.prob||""});
   document.querySelectorAll(".rec-go").forEach(g=>{g.dataset.p=n.p;g.textContent=`▶ 이어서 하기 · ${PK_MIN[n.p]||3}분`})}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b,.fb-r");if(!b)return;const c=b.closest(".fb-card"),k=c.dataset.k;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fb-b:not(.sb-b),.fb-r");if(!b)return;const c=b.closest(".fb-card"),k=c.dataset.k;
   if(b.classList.contains("fb-r")){e.stopPropagation();const r=b.dataset.r,f=(S.fbLog||[]).find(x=>x.k===k&&x.d===today());if(f){f.v="h";f.r=r;save()}c.querySelectorAll(".fb-r").forEach(x=>x.classList.toggle("on",x===b));fbApply(fbNext(k,r));return}
   setTimeout(()=>{let w=c.querySelector(".fb-why");if(b.dataset.v!=="h"){if(w)w.remove();try{recUpdate()}catch(_){}return}
    if(!w){w=document.createElement("div");w.className="fb-why";w.innerHTML=`<p class="small" style="text-align:center;margin-top:14px">무엇이 어려웠어요? · 하나만 골라요</p>`+Object.entries(FB_R).map(([r,v])=>`<button class="fb-r endx" data-r="${r}">${v[0]} ${v[1]}</button>`).join("");c.appendChild(w);w.scrollIntoView({block:"nearest",behavior:"smooth"})}},0)},true);
@@ -8614,7 +8614,7 @@ dirData=function(){const from=addDays(today(),-6),inW=d=>d&&d>=from&&d<=today(),
   const hard=[...H.map(f=>({t:nm(f.k),sub:f.r&&FB_R[f.r]?FB_R[f.r][0]+" "+FB_R[f.r][1]:""})),...miss.map(p=>({t:`과제 ‘${p.t[0]}’ 못 함`,sub:""}))];
   const todo=[...H.map(f=>({t:nm(f.k),sub:f.r&&FB_R[f.r]?FB_R[f.r][2]:"같이 한 번 해 봐 주세요"})),...miss.map(p=>({t:`과제 ‘${p.t[0]}’`,sub:"못 한 까닭을 물어봐 주세요"}))];
   if(days<3&&todo.length<3)todo.push({t:"연습을 쉰 날",sub:"쉰 까닭을 물어봐 주세요"});if(L&&todo.length<3)todo.push({t:`${pwLab(pwWeak(L))} 연습`,sub:"하나를 같이 해 봐 주세요"});
-  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:c?c[2]:"아직 안 골랐어요",weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}};
+  const f=d=>d.slice(5).replace("-","/");return {name:S.name||"나",range:`${f(from)} ~ ${f(today())}`,worry:(typeof wNames==="function"&&wNames().length?wNames().join(" · "):c?c[2]:"아직 안 골랐어요"),weak:L?pwLab(pwWeak(L)):"진단 전",days,td,tn:P.length*WK_GOAL||6,hard,todo:todo.slice(0,3)}};
 dirHTML=function(d){const seg=(i,n)=>`<div class="dr-seg">${Array.from({length:n},(_,k)=>`<i${k<i?' class="on"':""}></i>`).join("")}</div>`;
   return `<div class="dr"><h3 style="text-align:center">${esc(d.name)}님 연습 보고</h3><p class="small" style="text-align:center;margin-top:2px">${d.range}</p>
    <div class="dr-two"><div><small>🎯 고민</small><b>${esc(d.worry)}</b></div><div><small>🌱 키울 힘</small><b>${esc(d.weak)}</b></div></div>
@@ -8764,6 +8764,52 @@ function fcFold(){const box=$("p-folds");if(!box||$("pf-face"))return;const d=do
 .fc-cmp,.fc-em{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px}.fc-cmp b{width:44px;font-weight:500;color:#8a6a55}.fc-cmp span{width:30px;text-align:right}.fc-em{font-size:14px}.fc-em b{width:64px}.fc-em span{width:44px;text-align:right;color:#9a4f25;font-weight:700}
 .fc-bar{flex:1;height:9px;background:#ead9cb;border-radius:5px}.fc-bar i{display:block;height:9px;border-radius:5px;background:#c8a58c}.fc-bar i.n{background:#b95c36}
 .fc-f{display:flex;gap:8px;margin-top:6px}.fc-f button{flex:1;border:1px solid #e6d6c4;background:#fff;border-radius:10px;padding:10px 2px;font:inherit;font-size:13px;font-weight:600;color:#3c2f27}.fc-f button.on{border:2px solid #b95c36;background:#fdeee3}`;document.head.appendChild(st)})();
+
+/* v27.8 서원 지시 · 고민 3개까지 함께 고르기 */
+const W_MAX=3;
+function wList(){if(!S.worries){S.worries=S.worry?[S.worry]:[]}return S.worries.filter(k=>recItems().some(x=>x[0]===k))}
+function wSync(){const W=wList();if(!W.length)return null;const k=W[pwDays("2026-01-01",today())%W.length];if(S.worry!==k)S.worry=k;return k}
+myWorry=function(){const k=wSync();return k?recItems().find(x=>x[0]===k)||null:null};
+{const _rw=recWorry;recWorry=function(){wSync();return _rw.apply(this,arguments)}}
+function wNames(){return wList().map(k=>{const c=recItems().find(x=>x[0]===k);return c?c[2]:""}).filter(Boolean)}
+recPickWorry=function(){let sel=wList().slice();const draw=()=>sheet(`<h3 style="text-align:center">요즘 가장 큰 고민은?</h3><p class="small" style="text-align:center;margin-top:4px">${W_MAX}개까지 골라요 · 날마다 돌아가며 추천해요</p>${pwSeg(sel.length,W_MAX)}`+
+  CZ_G.map(g=>`<p class="czh" style="margin-top:12px">${g[0]} ${esc(g[1])}</p><div class="czs">${g[2].map(c=>{const i=sel.indexOf(c[0]);return `<button class="subchip rec-wp${i>=0?" on":""}" data-k="${c[0]}"><b>${i>=0?`<span class="wp-n">${i+1}</span>`:""}${c[1]} ${esc(c[2])}</b></button>`}).join("")}</div>`).join("")+
+  `<p class="small" id="wp-msg" style="text-align:center;margin-top:10px;min-height:18px"></p><button class="btn" id="wp-ok"${sel.length?"":" disabled"}>고르기 끝 · ${sel.length}개</button>`,()=>{
+  document.querySelectorAll("#ov-body .rec-wp").forEach(b=>b.onclick=()=>{const k=b.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else if(sel.length>=W_MAX){$("wp-msg").textContent=`${W_MAX}개까지 고를 수 있어요 · 하나를 먼저 빼 주세요`;return}else sel.push(k);draw()});
+  $("wp-ok").onclick=()=>{if(!sel.length)return;S.worries=sel.slice();wSync();save();closeSheet();try{recUpdate()}catch(_){}try{prMine()}catch(_){}try{libMine()}catch(_){}}});draw()};
+{const _pm=prMine;prMine=function(){const r=_pm.apply(this,arguments);try{const m=$("p-mine"),n=wNames();if(m&&n.length>1){const p=m.querySelector("p.small");if(p)p.innerHTML=`오늘은 ${esc(myWorry()[2])} · 내 고민 ${n.length}개<br><span style="opacity:.8">${n.map(esc).join(" · ")}</span> · 🌱 ${pwLab(pwWeak(pwLast()))}`}}catch(_){}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.wp-n{display:inline-block;width:18px;height:18px;line-height:18px;border-radius:50%;background:#b95c36;color:#fff;font-size:11px;text-align:center;margin-right:5px}`;document.head.appendChild(st)})();
+
+/* v27.8 · 모든 고객 반응 모으기 (Supabase) · 주소와 공개 키가 들어오기 전까지는 아무것도 보내지 않아요 */
+const SB_URL="",SB_KEY="";
+function sbReady(){return !!(SB_URL&&SB_KEY)}
+function sbOn(){return sbReady()&&S.sbOk===1}
+function sbQ(){S.sbq=S.sbq||[];return S.sbq}
+let SB_T=null;function sbLater(){clearTimeout(SB_T);SB_T=setTimeout(sbFlush,8000)}
+async function sbFlush(){if(!sbOn())return;const q=sbQ().filter(x=>!x.sent);if(!q.length)return;
+  const rows=q.map(x=>({prac:x.prac,feel:x.feel,reason:x.reason||null,prev_prac:x.prev_prac||null,prev_reason:x.prev_reason||null,app_v:String(APP_V).slice(0,10)}));
+  try{const r=await fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/fb_events",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(rows)});
+   if(r.ok){S.sbq=sbQ().filter(x=>!q.includes(x));save()}}catch(_){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")sbFlush()});
+function sbEvent(k,feel,reason){if(!sbReady()||S.sbOk===0)return;const q=sbQ();let e=q.find(x=>x.prac===k&&x.d===today()&&!x.sent);
+  if(!e){e={prac:k,d:today()};const fr=S.fbFrom;if(fr&&fr.to===k&&fr.d===today()){e.prev_prac=fr.k;e.prev_reason=fr.r}q.push(e);if(q.length>200)q.splice(0,q.length-200)}
+  if(feel){e.feel=feel;if(feel!=="h")e.reason=null}if(reason)e.reason=reason;save();if(sbOn())sbLater()}
+function sbAsk(card){if(!sbReady()||S.sbOk!=null||card.querySelector(".sb-ask"))return;const d=document.createElement("div");d.className="sb-ask";
+  d.innerHTML=`<p class="small">앱을 더 잘 맞춰 드리려고, 이름 없이 ‘연습 · 쉬움/어려움 · 이유’만 모아요. 녹음·영상·이름은 보내지 않아요.</p><div class="fb-row"><button class="fb-b sb-b endx" data-sb="1">괜찮아요</button><button class="fb-b sb-b endx" data-sb="0">보내지 않기</button></div>`;card.appendChild(d)}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sb]");if(b){e.stopPropagation();S.sbOk=+b.dataset.sb;if(!S.sbOk)S.sbq=[];save();const a=b.closest(".sb-ask");if(a)a.innerHTML=`<p class="small">${S.sbOk?"고마워요 · 이름 없이 반응만 보내요":"보내지 않을게요 · 설정에서 바꿀 수 있어요"}</p>`;if(S.sbOk){sbLater();sbStats()}return}
+  const f=e.target.closest&&e.target.closest(".fb-b:not([data-sb]),.fb-r");if(f){const c=f.closest(".fb-card");if(!c)return;const k=c.dataset.k;if(f.classList.contains("fb-r"))sbEvent(k,null,f.dataset.r);else sbEvent(k,f.dataset.v,null);setTimeout(()=>sbAsk(c),0);return}
+  const g=e.target.closest&&e.target.closest(".rec-go");if(g){const c=document.querySelector(".fb-card"),f2=c&&(S.fbLog||[]).find(x=>x.k===c.dataset.k&&x.d===today());S.fbFrom=f2&&f2.r?{k:f2.k,r:f2.r,to:g.dataset.p,d:today()}:null;save()}},true);
+/* 모인 반응으로 스스로 배우기 · 하루 한 번 통계만 받아요(한 사람씩 기록은 못 읽어요) */
+async function sbStats(){if(!sbOn())return;if(S.sbSt&&S.sbSt.d===today())return;try{const r=await fetch(SB_URL.replace(/\/$/,"")+"/rest/v1/rpc/rec_stats",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"});
+  if(r.ok){const j=await r.json();const pair={},hard={};(j.pair||[]).forEach(x=>pair[x.r+"|"+x.p]=[x.n,x.ok]);(j.hard||[]).forEach(x=>hard[x.p]=[x.n,x.h]);S.sbSt={d:today(),pair,hard};save()}}catch(_){}}
+function fbPool(k,r){const ok=x=>x.k!==k&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=5;
+  if(r==="w")return PRAC.filter(y=>ok(y)&&PW[y.k]===PW[k]&&fbGiven(y.k));if(r==="b")return PRAC.filter(y=>ok(y)&&PW[y.k]==="A"&&fbBody(y.k));
+  if(r==="s")return ["gl_cyclic","bm_box","bodysig","sos","bm_b478"].filter(p=>p!==k).map(p=>PRAC.find(y=>y.k===p)).filter(Boolean);return []}
+{const _fn=fbNext;fbNext=function(k,r){const base=_fn(k,r);try{const st=S.sbSt&&S.sbSt.pair;if(!st||!base||r==="x")return base;
+  const pool=fbPool(k,r).map(x=>{const v=st[r+"|"+x.k];return {x,v,s:v?(v[1]+1)/(v[0]+2):null}}).filter(o=>o.v&&o.v[0]>=20).sort((a,b)=>b.s-a.s);
+  if(!pool.length||Math.random()<.2)return base;const best=pool[0];return best.s>.5?{p:best.x.k,lab:base.lab}:base}catch(_){return base}}}
+setTimeout(()=>{sbStats();sbFlush()},3000);
+(()=>{const st=document.createElement("style");st.textContent=`.sb-ask{margin-top:12px;padding-top:10px;border-top:1px dashed #e6d6c4;text-align:center}`;document.head.appendChild(st)})();
 
 </script>
 </body>
