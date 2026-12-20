@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.9";
+const APP_V="28.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8345,7 +8345,7 @@ function pwGrowTidy(){const sec=$("s-growth");if(!sec)return;const has=!!pwLast(
   const sc=$("set-consent")&&$("set-consent").closest(".card");if(sc&&!sc.dataset.tidy){sc.dataset.tidy=1;const h=sc.querySelector("h3"),d=document.createElement("details"),sm=document.createElement("summary");sm.textContent="⚙ 설정";sm.style.cssText="font-weight:700;font-size:16px;cursor:pointer;text-align:center;list-style:none";
     d.appendChild(sm);[...sc.childNodes].forEach(n=>{if(n!==h)d.appendChild(n)});if(h)h.remove();sc.appendChild(d)}}
 function pwRepImage(r){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d"),F="'Noto Sans KR','Apple SD Gothic Neo',sans-serif",two=r.F!==r.L;
-  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,H);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 34px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,H);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 34px ${F}`;(()=>{const tw=g.measureText("배우다스피치").width,x0=W/2-(tw+52)/2;g.save();g.translate(x0,48);g.scale(.42,.42);const gr=g.createLinearGradient(0,0,100,100);gr.addColorStop(0,"#d4744a");gr.addColorStop(1,"#9c4122");g.fillStyle=gr;g.fill(new Path2D("M50 8 C78 8 96 25 96 46 C96 67 78 84 50 84 C44 84 38 83 33 81 L14 94 L19 74 C9 67 4 57 4 46 C4 25 22 8 50 8 Z"));g.fillStyle="#fff";g.fill(new Path2D("M28 40 Q50 72 72 40 Q50 56 28 40 Z"));g.restore();g.fillStyle="#C0704A";g.textAlign="left";g.fillText("배우다스피치",x0+52,80);g.textAlign="center"})();
   g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${S.name||"나"}님의 7가지 힘`,W/2,155);g.fillStyle="#8A6A58";g.font=`400 30px ${F}`;g.fillText(two?`${r.F.d} → ${r.L.d} · 연습 ${r.days}일`:`${r.L.d} 진단`,W/2,205);
   const cx=W/2,cy=545,R=230,pt=(i,v)=>[cx+R*v/10*Math.sin(2*Math.PI*i/7),cy-R*v/10*Math.cos(2*Math.PI*i/7)];
   g.strokeStyle="#E6D6C6";g.lineWidth=2;[2,4,6,8,10].forEach(k=>{g.beginPath();POW.forEach((_,i)=>{const [x,y]=pt(i,k);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.stroke()});
@@ -8544,7 +8544,7 @@ function dirImage(d){const W=1080,P=60,F="'Noto Sans KR','Apple SD Gothic Neo','
   const H=330+230+ (150+Math.max(1,d.hard.length)*lh) + (150+d.todo.length*lh*1.15) +260;cv.width=W;cv.height=Math.round(H);const g=cv.getContext("2d");
   const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
   const fit=(t,max)=>{while(g.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+"…";return t};
-  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;(()=>{const tw=g.measureText("배우다스피치").width,x0=W/2-(tw+52)/2;g.save();g.translate(x0,48);g.scale(.42,.42);const gr=g.createLinearGradient(0,0,100,100);gr.addColorStop(0,"#d4744a");gr.addColorStop(1,"#9c4122");g.fillStyle=gr;g.fill(new Path2D("M50 8 C78 8 96 25 96 46 C96 67 78 84 50 84 C44 84 38 83 33 81 L14 94 L19 74 C9 67 4 57 4 46 C4 25 22 8 50 8 Z"));g.fillStyle="#fff";g.fill(new Path2D("M28 40 Q50 72 72 40 Q50 56 28 40 Z"));g.restore();g.fillStyle="#C0704A";g.textAlign="left";g.fillText("배우다스피치",x0+52,80);g.textAlign="center"})();
   g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${d.name}님 연습 보고`,W/2,160);g.fillStyle="#8A6A58";g.font=`400 32px ${F}`;g.fillText(d.range,W/2,212);
   let y=250;const hw=(W-P*2-24)/2;[["🎯 고민",d.worry],["🌱 키울 힘",d.weak]].forEach(([s,b],i)=>{const x=P+i*(hw+24);rr(x,y,hw,150,24,"#fff","#ECDCCD");g.fillStyle="#8A6A58";g.font=`400 28px ${F}`;g.fillText(s,x+hw/2,y+55);g.fillStyle="#3A2A22";g.font=`800 40px ${F}`;g.fillText(fit(b,hw-40),x+hw/2,y+112)});
   y+=180;rr(P,y,W-P*2,220,24,"#fff","#ECDCCD");g.textAlign="left";g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("✅ 한 것",P+36,y+62);
@@ -8624,7 +8624,7 @@ dirHTML=function(d){const seg=(i,n)=>`<div class="dr-seg">${Array.from({length:n
 dirImage=function(d){const W=1080,P=60,F="'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif",cv=document.createElement("canvas");cv.width=W;cv.height=2400;const g=cv.getContext("2d");
   const rr=(x,y,w,h,r,fill,stroke,lw)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}};
   const fit=(t,max)=>{while(g.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+"…";return t};
-  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;g.fillText("배우다스피치",W/2,80);
+  g.fillStyle="#F6EFE6";g.fillRect(0,0,W,cv.height);g.textAlign="center";g.fillStyle="#C0704A";g.font=`700 32px ${F}`;(()=>{const tw=g.measureText("배우다스피치").width,x0=W/2-(tw+52)/2;g.save();g.translate(x0,48);g.scale(.42,.42);const gr=g.createLinearGradient(0,0,100,100);gr.addColorStop(0,"#d4744a");gr.addColorStop(1,"#9c4122");g.fillStyle=gr;g.fill(new Path2D("M50 8 C78 8 96 25 96 46 C96 67 78 84 50 84 C44 84 38 83 33 81 L14 94 L19 74 C9 67 4 57 4 46 C4 25 22 8 50 8 Z"));g.fillStyle="#fff";g.fill(new Path2D("M28 40 Q50 72 72 40 Q50 56 28 40 Z"));g.restore();g.fillStyle="#C0704A";g.textAlign="left";g.fillText("배우다스피치",x0+52,80);g.textAlign="center"})();
   g.fillStyle="#3A2A22";g.font=`800 56px ${F}`;g.fillText(`${d.name}님 연습 보고`,W/2,160);g.fillStyle="#8A6A58";g.font=`400 32px ${F}`;g.fillText(d.range,W/2,212);
   let y=250;const hw=(W-P*2-24)/2;[["🎯 고민",d.worry],["🌱 키울 힘",d.weak]].forEach(([s,b],i)=>{const x=P+i*(hw+24);rr(x,y,hw,150,24,"#fff","#ECDCCD");g.fillStyle="#8A6A58";g.font=`400 28px ${F}`;g.fillText(s,x+hw/2,y+55);g.fillStyle="#3A2A22";g.font=`800 40px ${F}`;g.fillText(fit(b,hw-40),x+hw/2,y+112)});
   y+=180;rr(P,y,W-P*2,220,24,"#fff","#ECDCCD");g.textAlign="left";g.fillStyle="#3A2A22";g.font=`800 38px ${F}`;g.fillText("✅ 한 것",P+36,y+62);
