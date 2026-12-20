@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.1";
+const APP_V="28.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8811,6 +8811,29 @@ function fbPool(k,r){const ok=x=>x.k!==k&&!/^mono/.test(x.k)&&(PK_MIN[x.k]||3)<=
   if(!pool.length||Math.random()<.2)return base;const best=pool[0];return best.s>.5?{p:best.x.k,lab:base.lab}:base}catch(_){return base}}}
 setTimeout(()=>{sbStats();sbFlush()},3000);
 (()=>{const st=document.createElement("style");st.textContent=`.sb-ask{margin-top:12px;padding-top:10px;border-top:1px dashed #e6d6c4;text-align:center}`;document.head.appendChild(st)})();
+
+/* v28.2 · 재는 값 시험 (주소 끝에 ?mt=1) · 서원 폰에서 앱이 재는 숫자가 맞는지 5번 확인 */
+const MT=[["보통 목소리로 10초","‘아—’ 소리를 끊지 않고 내요",[[10,1]],10,0],["말하다 한 번 쉬기","소리 5초 → 조용히 2초 → 소리 5초",[[5,1],[2,0],[5,1]],12,1],["두 번 쉬기","소리 4초 → 쉼 1초 → 소리 4초 → 쉼 1초 → 소리 4초",[[4,1],[1,0],[4,1],[1,0],[4,1]],14,2],["작은 목소리로 10초","옆 사람에게 말하듯 작게 ‘아—’",[[10,1]],10,0],["소리 나는 곳에서 10초","TV나 음악을 켜 두고 보통 목소리로 ‘아—’",[[10,1]],10,0]];
+function measureTest(){const R=[];let i=0;
+  const step=()=>{if(i>=MT.length)return done();const [t,how,seq,sp,pz]=MT[i];let tm=null;
+    sheet(`<div style="text-align:center"><span class="tag">재는 값 시험</span></div>${pwSeg(i+1,MT.length)}<h3 style="text-align:center;margin-top:10px">${t}</h3><p class="small" style="text-align:center;margin-top:4px">${how}</p>
+     <div id="mt-g" class="mt-g">녹음을 누르면 여기서 알려 줘요</div><div id="mt-rec"></div><button class="link" id="mt-skip" style="width:100%">이 시험 건너뛰기</button>`,()=>{
+     $("mt-skip").onclick=()=>{clearInterval(tm);R.push(null);i++;step()};
+     recBlock($("mt-rec"),{max:sp+8,video:false,onDone:r=>{clearInterval(tm);const a=r&&r.frames?analyze(r):{na:"녹음이 안 됐어요"};R.push(a);i++;step()}});
+     const go=$("mt-rec").querySelector(".rb-go");if(go)go.addEventListener("click",()=>{if(tm)return;const t0=performance.now()+600,g=$("mt-g");
+       tm=setInterval(()=>{if(!$("mt-g"))return clearInterval(tm);let e=(performance.now()-t0)/1000;if(e<0){g.textContent="준비";g.className="mt-g";return}
+         for(const [d,on] of seq){if(e<d){g.textContent=(on?"🔊 소리 내요 · ":"🤫 조용히 · ")+Math.ceil(d-e);g.className="mt-g "+(on?"on":"off");return}e-=d}
+         g.textContent="끝! 녹음 끝내기를 눌러요";g.className="mt-g end"},100)},{once:true})})};
+  const done=()=>{try{releaseMic()}catch(_){}const L=MT.map(([t,,,sp,pz],k)=>{const a=R[k];if(!a)return {t,txt:"건너뜀",ok:null};if(a.na)return {t,txt:"못 잼 · "+a.na,ok:null};const ok=Math.abs(a.span-sp)<=1&&a.pauses===pz;return {t,txt:`길이 ${a.span}초 (정답 ${sp}) · 쉼 ${a.pauses}번 (정답 ${pz})`,ok}});
+    const txt="재는 값 시험 결과 · v"+APP_V+"\n"+L.map((x,k)=>`${k+1}. ${x.t} → ${x.txt}${x.ok===true?" ✓":x.ok===false?" ✗":""}`).join("\n");
+    sheet(`<h3 style="text-align:center">시험 결과</h3><p class="small" style="text-align:center;margin-top:4px">길이는 1초 안, 쉼은 횟수가 같으면 ✓</p>`+L.map((x,k)=>`<div class="mt-r"><b>${k+1}. ${x.t}</b><span>${x.ok===true?"✓ ":x.ok===false?"✗ ":""}${x.txt}</span></div>`).join("")+
+     `<button class="btn" id="mt-copy" style="margin-top:14px">결과 복사하기</button><p class="small" style="text-align:center;margin-top:6px">복사해서 채팅에 붙여 주세요</p><button class="link" id="mt-again" style="width:100%">다시 시험</button><button class="link" id="mt-x" style="width:100%">닫기</button>`,()=>{
+     $("mt-copy").onclick=async()=>{try{await navigator.clipboard.writeText(txt);$("mt-copy").textContent="복사했어요 ✓"}catch(_){const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="width:100%;height:150px;margin-top:8px";$("mt-copy").after(ta);ta.select()}};
+     $("mt-again").onclick=measureTest;$("mt-x").onclick=closeSheet})};
+  step()}
+(()=>{const st=document.createElement("style");st.textContent=`.mt-g{margin:14px 0 10px;padding:18px 10px;border-radius:14px;background:#ead9cb;text-align:center;font-size:20px;font-weight:800;color:#3c2f27}.mt-g.on{background:#b95c36;color:#fff}.mt-g.off{background:#3c2f27;color:#fff}.mt-g.end{background:#e6efe4;color:#3f6b3a}
+.mt-r{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left}.mt-r b{display:block;font-size:14px}.mt-r span{font-size:13px;color:#6a5a4d}`;document.head.appendChild(st);
+ if(/[?&]mt=1/.test(location.search))setTimeout(()=>{try{if(S&&S.name)measureTest()}catch(e){console.error(e)}},1500)})();
 
 </script>
 </body>
