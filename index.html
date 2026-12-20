@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.4";
+const APP_V="27.5";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8136,8 +8136,8 @@ function pwResult(after){const L=pwLast(),r=pwRank(L.s),min=L.s[r[6]],tie=r.filt
   const body=()=>{const w=pwWeak(L),st=pwStrong(L);return `<div class="pwsw"><div><small>💪 강점</small><b>${st.map(c=>pwLab(c)+" "+L.s[c]).join("<br>")}</b></div><div><small>🌱 키울 힘</small><b>${pwLab(w)} ${L.s[w]}</b></div></div>
    ${tie.length>1&&!L.w?`<div class="pwtie"><b>점수가 같아요. 먼저 키우고 싶은 힘은?</b><div>${tie.map(c=>`<button data-c="${c}">${pwLab(c)}</button>`).join("")}</div></div>`:""}
    ${(L.flag||[]).map(c=>`<div class="pwwarn">🔍 <b>${pwLab(c)}</b>은 잘될 때와 안 될 때 차이가 커요. 편한 자리에서는 되는데 긴장되는 자리에서는 어려울 수 있어요.</div>`).join("")}`};
-  sheet(`<div style="text-align:center"><span class="tag">결과</span><h2 style="margin-top:10px">${esc(S.name||"나")}님의 7가지 힘</h2></div>${pwRadar([[L.s,"rgba(192,112,74,.25)","#C0704A"]])}<div id="pw-rb">${body()}</div>
-   <button class="btn" id="pw-first" style="margin-top:14px">첫 5분 바로 시작</button><button class="link" id="pw-x" style="width:100%">홈으로</button><p class="small" style="text-align:center">연습할수록 기록이 쌓여 결과가 더 정확해져요</p>`,()=>{
+  sheet(`<div style="text-align:center"><span class="tag">결과</span><h2 style="margin-top:10px">${esc(S.name||"나")}님의 7가지 힘</h2>${pwTypeLine(L)}</div>${pwRadar([[L.s,"rgba(192,112,74,.25)","#C0704A"]])}<div id="pw-rb">${body()}</div>
+   <button class="btn" id="pw-first" style="margin-top:14px">첫 5분 바로 시작</button><button class="link" id="pw-x" style="width:100%">홈으로</button><p class="small" style="text-align:center">14일 뒤 같은 상황, 같은 30초로 다시 해요</p>`,()=>{
    const bind=()=>document.querySelectorAll("#pw-rb .pwtie button").forEach(b=>b.onclick=()=>{L.w=b.dataset.c;save();$("pw-rb").innerHTML=body();bind();pwRender();try{renderHome()}catch(_){}});bind();
    $("pw-first").onclick=()=>{closeSheet();pwRunToday()};$("pw-x").onclick=()=>{closeSheet();if(typeof after==="function")after();else show("s-home")}})}
 function pwToday(){const L=pwLast();if(!L)return null;const pick=[pwWeak(L),...pwStrong(L)],day=pwDays("2026-01-01",today());
@@ -8153,7 +8153,7 @@ function pwBindToday(root){if(!root)return;root.querySelectorAll(".pwst").forEac
 /* 오늘 탭 · 오늘의 5분 = 7가지 힘 처방 하나로 */
 function pwHome(){const L=pwLast(),card=$("h-start")&&$("h-start").closest(".card");if(!card)return;const lr=card.querySelector(".lenrow"),ld=$("h-lendesc");
   if(!L){if(lr)lr.style.display="";if(ld)ld.style.display="";$("h-start").onclick=window._hStart0;
-    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>2분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">2분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
+    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>3분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">3분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
   if(lr)lr.style.display="none";if(ld)ld.style.display="none";const T=pwToday(),min=T.reduce((a,t)=>a+(PK_MIN[t.x.k]||3),0),dt=doneToday();
   $("h-title").textContent=`오늘의 ${min}분`;
   $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"키울 힘 1개 + 강점 2개"}</p>`+T.map((t,i)=>`<button class="pwst" data-k="${t.x.k}"><span class="pwnum">${i+1}</span><span class="pwtx"><b>${esc(t.x.name)}</b><span class="pwchip${i?"":" on"}">${pwLab(t.c)} · ${t.kind}</span></span><span class="pwmin">${PK_MIN[t.x.k]||3}분</span></button>`).join("");
@@ -8199,7 +8199,7 @@ function pwRepImage(r){const W=1080,H=1350,cv=document.createElement("canvas");c
    #p-seg{display:grid;grid-template-columns:1fr 1fr;background:#EADBCB;border-radius:12px;padding:4px;margin-top:16px}#p-seg button{border:0;background:none;padding:10px;border-radius:9px;font-size:15px;font-weight:700;color:#6B5A4E}#p-seg button.on{background:#fff;color:#3A2A22}`;document.head.appendChild(st);
   /* 첫 화면 */
   const wl=document.querySelector("#s-welcome h1");if(wl)wl.textContent="14일, 하루 5분";const ws=document.querySelector("#s-welcome .sub");if(ws)ws.innerHTML="먼저 2분, 내 말하기 힘 7가지를 알아봐요.<br>정답은 없어요. 최근 2주의 나를 떠올려 주세요.";
-  const bl=$("b-login");if(bl){bl.textContent="2분 진단 시작";const old=bl.onclick;bl.onclick=()=>{const hadTrack=!!S.track,n=$("in-name").value.trim(),c=$("in-code").value.trim();if(!n||!ACCESS_CODES.includes(c))return old();
+  const bl=$("b-login");if(bl){bl.textContent="3분 진단 시작";const old=bl.onclick;bl.onclick=()=>{const hadTrack=!!S.track,n=$("in-name").value.trim(),c=$("in-code").value.trim();if(!n||!ACCESS_CODES.includes(c))return old();
     $("code-err").style.display="none";S.name=n;S.code=c;S.track=S.track||"A";S.onboarded=true;save();show("s-home");try{renderHome()}catch(_){}if(!(S.pw||[]).length)pwStartDiag()}}
   /* 연습실 · 검색 · 고민으로 · 힘으로 */
   const pr=$("s-practice"),h1=pr&&pr.querySelector("h1");
@@ -8255,7 +8255,7 @@ function pwRunToday(){const T=pwToday();if(!T)return pwStartDiag();const ck="pw_
   const i=COURSES.findIndex(x=>x.k===ck);if(i<0)COURSES.push(c);else COURSES[i]=c;if(typeof pkTry==="function")pkTry(t0.x.k);closeSheet();runCourse(ck)}
 function pwHome(){const L=pwLast(),card=$("h-start")&&$("h-start").closest(".card");if(!card)return;const lr=card.querySelector(".lenrow"),ld=$("h-lendesc");const old=$("h-pwmore");if(old)old.remove();
   if(!L){if(lr)lr.style.display="";if(ld)ld.style.display="";$("h-start").onclick=window._hStart0;
-    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>2분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">2분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
+    $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>3분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">3분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
   if(lr)lr.style.display="none";if(ld)ld.style.display="none";const T=pwToday(),dt=doneToday();
   $("h-title").textContent="오늘의 5분";
   $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"키울 힘 연습 하나면 돼요"}</p>`+pwItem(T[0],1,1);
@@ -8461,7 +8461,7 @@ recNext=function(){const k=recKey(),w=recWorry(k),T=(S.pTry||{}),ok=p=>p&&p!==k&
   return null};
 /* 1 · 첫 진단 끝에 고민 하나 고르기 */
 {const _pr=pwResult;pwResult=function(after){const L=pwLast();if(!L||L.d!==today()||L.wAsk)return _pr.apply(this,arguments);L.wAsk=1;save();
-  const W=recItems();let sel=S.worry||"",more=false;const draw=()=>sheet(`<div style="text-align:center"><span class="tag">2분 진단 · 나의 7가지 힘</span></div>${pwSeg(15,15)}
+  const W=recItems();let sel=S.worry||"",more=false;const draw=()=>sheet(`<div style="text-align:center"><span class="tag">3분 진단 · 나의 7가지 힘</span></div>${pwSeg(10,10)}
    <h3 style="margin-top:12px;line-height:1.5;font-size:18px;text-align:center">마지막이에요. 요즘 가장 큰 고민은?</h3><p class="small" style="text-align:center;margin-top:4px">하나만 골라요 · 나중에 바꿀 수 있어요</p>
    <div class="pwwg">${(more?W:W.slice(0,6)).map(c=>`<button data-k="${c[0]}"${sel===c[0]?' class="on"':""}>${c[1]} ${esc(c[2])}</button>`).join("")}</div>
    ${more?"":`<button class="link" id="pww-more" style="width:100%;margin-top:8px">다른 고민 ${W.length-6}개 더 보기 ▾</button>`}
@@ -8639,6 +8639,50 @@ dirImage=function(d){const W=1080,P=60,F="'Noto Sans KR','Apple SD Gothic Neo','
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="baeuda-report.png";document.body.appendChild(a);a.click();a.remove()},"image/png")};
 (()=>{const st=document.createElement("style");st.textContent=`.fb-r{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line,#e6d6c4);background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;color:#3c2f27;cursor:pointer}.fb-r.on{border:2px solid #b95c36;background:#fdeee3}
 .dr-li small{display:block;font-weight:400;color:#8a6a55;font-size:13px;margin:2px 0 0 12px}.dr-li small.dr-do{color:#7a4a2c;font-size:14px;margin-left:30px}`;document.head.appendChild(st)})();
+
+/* v27.5 서원 지시 · 첫 진단을 상황 7장 + 30초 녹음 + 한 문장 결과로 (답 순서는 섞어서) */
+const SIT=[
+["A","🎤","여러 사람 앞에서 말을 시작하려는 순간",["목소리가 떨리고 숨이 가빠져요","떨리지만 겨우 첫마디를 떼요","조금 떨려도 금방 차분해져요","숨을 고르고 편하게 시작해요"]],
+["C","🪞","방금 한 말을 녹음으로 다시 들으면",["뭐가 문제인지 전혀 모르겠어요","어색한 건 알겠는데 왜인지 모르겠어요","빠르기나 목소리 크기 정도는 알아요","말끝·습관어 같은 버릇까지 짚어요"]],
+["R","😳","말하다 실수해서 사람들이 웃었어요",["얼굴이 빨개지고 끝까지 말을 못 해요","끝까지는 하는데 며칠 동안 떠올라요","잠깐 당황해도 이어서 말해요","같이 웃고 자연스럽게 넘어가요"]],
+["F","👀","말하는데 누가 휴대폰을 보거나 하품해요",["머릿속이 하얘지고 할 말을 잊어요","‘내가 지루한가’ 싶어 말이 흔들려요","신경 쓰이지만 할 말은 끝까지 해요","할 말에 집중해서 그대로 이어 가요"]],
+["O","🙋","회의에서 갑자기 내 이름이 불렸어요",["머리가 하얘져서 말이 안 나와요","말은 하는데 길어지고 결론이 없어요","짧게라도 요점은 말해요","결론부터 차분하게 말해요"]],
+["S","🗣","누군가 내 의견에 반대해요",["기분이 상해서 바로 반박하거나 입을 닫아요","듣는 척하지만 속으로 반박할 말만 생각해요","끝까지 듣고 내 생각을 말해요","“그렇게 볼 수도 있겠네요” 하고 받아 준 뒤 말해요"]],
+["X","🎭","같은 이야기를 친구에게, 그다음 윗사람에게 해요",["누구에게나 똑같은 말투로 말해요","바꾸려 하면 어색하고 말이 꼬여요","높임말 정도는 바꿔요","길이·말투·예시까지 상대에 맞게 바꿔요"]]];
+const SIT_SC=[2,4,7,9],SIT_N=10,SIT_CHK=[["말끝이 끝까지 들렸나요?","A"],["첫 문장에 결론이 있었나요?","O"]],SIT_CA=[["네",9],["반쯤",5.5],["아니요",2]];
+const PW_STR={A:"떨려도 차분한",C:"나를 잘 알아차리는",R:"실수해도 금방 돌아오는",F:"할 말에 집중하는",O:"요점을 짧게 말하는",S:"상대 말을 잘 받아 주는",X:"상황 따라 말투를 바꾸는"};
+const PW_WK={A:"떨리면 몸이 먼저 굳는",C:"내 말버릇을 아직 잘 모르는",R:"실수가 오래 마음에 남는",F:"남의 반응에 쉽게 흔들리는",O:"말이 길어지는",S:"반대 의견에 마음이 먼저 닫히는",X:"늘 같은 말투로 말하는"};
+function pwTypeLine(L){try{const w=pwWeak(L),st=pwStrong(L)[0];return `<p class="pwtype">지금은<br><b>“${PW_STR[st]}데, ${PW_WK[w]} 사람”</b></p>`}catch(_){return ""}}
+function sitShuf(){const o=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+pwStartDiag=function(after){const a=[],ord=SIT.map(()=>sitShuf()),chk=[];let i=0,rec=null;const quit=()=>{try{if(typeof releaseMic==="function")releaseMic()}catch(_){}closeSheet();if(typeof after==="function")after()};
+  const head=n=>`<div style="text-align:center"><span class="tag">3분 진단 · 나의 7가지 힘</span></div>${pwSeg(n,SIT_N)}`;
+  const step=()=>{const [c,ic,q,as]=SIT[i];sheet(`${head(i+1)}<div class="sitic">${ic}</div><h3 class="sitq">${esc(q)}</h3><p class="small" style="text-align:center;margin-top:4px">나와 가장 가까운 것 하나</p>
+    <div class="sita">${ord[i].map(k=>`<button data-k="${k}"${a[i]===k?' class="on"':""}>${esc(as[k])}</button>`).join("")}</div>
+    ${i?`<button class="link" id="pw-back" style="width:100%;margin-top:10px">← 앞 상황</button>`:`<p class="small" style="text-align:center;margin-top:12px">정답은 없어요. 요즘의 나를 떠올려 주세요.</p>`}<button class="link" id="pw-x" style="width:100%">나중에 하기</button>`,()=>{
+    document.querySelectorAll("#ov-body .sita button").forEach(b=>b.onclick=()=>{a[i]=+b.dataset.k;b.classList.add("on");setTimeout(()=>{if(++i<SIT.length)step();else recStep()},160)});
+    const bk=$("pw-back");if(bk)bk.onclick=()=>{i--;step()};$("pw-x").onclick=quit})};
+  const recStep=()=>{sheet(`${head(8)}<div class="sitic">🎤</div><h3 class="sitq">30초 동안 말해 보세요</h3><p class="small" style="text-align:center;margin-top:4px">“요즘 내가 하는 일을 소개해 주세요”</p><div id="sit-rec" style="margin-top:10px"></div>
+    <p class="small" style="text-align:center;margin-top:6px">녹음은 내 폰에만 남아요</p><button class="link" id="pw-back" style="width:100%">← 앞 상황</button><button class="link" id="sit-skip" style="width:100%">녹음 없이 결과 보기</button>`,()=>{
+    $("pw-back").onclick=()=>{i=SIT.length-1;step()};$("sit-skip").onclick=()=>{rec=null;done()};
+    recBlock($("sit-rec"),{max:30,video:false,onDone:r=>{rec=r&&r.blob?r:null;if(rec)listen();else done()}})})};
+  const listen=async()=>{const prevK=(S.diagRec||[])[0],prev=prevK?await IDB.get(prevK):null,pu=prev?URL.createObjectURL(prev):"";
+    const draw=()=>sheet(`${head(9)}<h3 class="sitq">방금 녹음을 들어 보세요</h3><p class="small" style="text-align:center;margin-top:4px">들리는 대로 눌러요</p>
+     <audio controls src="${rec.url}" style="width:100%;margin-top:10px"></audio>${pu?`<p class="small" style="margin-top:8px">처음 진단 때 녹음</p><audio controls src="${pu}" style="width:100%"></audio>`:""}
+     ${SIT_CHK.map(([q],j)=>`<p style="font-weight:600;margin-top:14px">${q}</p><div class="sitc" data-j="${j}">${SIT_CA.map(([t],n)=>`<button data-n="${n}"${chk[j]===n?' class="on"':""}>${t}</button>`).join("")}</div>`).join("")}
+     <button class="btn" id="sit-go" style="margin-top:16px"${chk.length===2&&chk[0]!=null&&chk[1]!=null?"":" disabled"}>다음</button><button class="link" id="pw-back" style="width:100%">← 다시 녹음</button>`,()=>{
+     document.querySelectorAll("#ov-body .sitc button").forEach(b=>b.onclick=()=>{chk[+b.parentElement.dataset.j]=+b.dataset.n;draw()});
+     $("sit-go").onclick=()=>{if(chk[0]==null||chk[1]==null)return;done()};$("pw-back").onclick=recStep});draw()};
+  const done=async()=>{const s={},flag=[],sit={};SIT.forEach(([c],k)=>{s[c]=SIT_SC[a[k]];sit[c]=a[k]});
+    if(rec&&chk[0]!=null&&chk[1]!=null)SIT_CHK.forEach(([,c],j)=>{const v=SIT_CA[chk[j]][1];if(Math.abs(s[c]-v)>=5)flag.push(c);s[c]=Math.round((s[c]*2+v)/3*10)/10});
+    if(rec){const key="diag-"+today()+"-"+Date.now();try{await IDB.put(key,rec.blob);S.diagRec=S.diagRec||[];S.diagRec.push(key);if(S.diagRec.length>4){const old=S.diagRec.splice(1,1)[0];IDB.del(old)}}catch(_){}}
+    try{if(typeof releaseMic==="function")releaseMic()}catch(_){}
+    S.pw=S.pw||[];if(S.pw.length&&S.pw[S.pw.length-1].d===today())S.pw.pop();S.pw.push({d:today(),s,flag,v:3,sit,chk:rec?chk.slice():null});save();
+    try{pwRender()}catch(_){}try{renderHome()}catch(_){}pwResult(after)};
+  step()};
+(()=>{const st=document.createElement("style");st.textContent=`.sitic{font-size:40px;text-align:center;margin-top:10px}.sitq{text-align:center;font-size:18px;line-height:1.5;margin-top:6px}
+.sita button,.sitc button{display:block;width:100%;text-align:left;margin-top:8px;border:1px solid var(--line,#e6d6c4);background:#fff;border-radius:12px;padding:13px 14px;font:inherit;font-size:15px;font-weight:600;color:#3c2f27;cursor:pointer;line-height:1.4}
+.sita button.on,.sitc button.on{border:2px solid #b95c36;background:#fdeee3}.sitc{display:flex;gap:8px}.sitc button{text-align:center;margin-top:6px;padding:12px 4px}
+.pwtype{text-align:center;margin:10px 0 4px;font-size:14px;color:#8a6a55;line-height:1.6}.pwtype b{display:block;font-size:18px;color:#3c2f27}`;document.head.appendChild(st)})();
 
 </script>
 </body>
