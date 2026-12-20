@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.6";
+const APP_V="27.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8695,16 +8695,16 @@ function fcFeat(lm,W,H){const P=i=>[lm[i].x*W,lm[i].y*H],D=(a,b)=>Math.hypot(a[0
   const ear=(D(P(159),P(145))/D(L33,P(133))+D(P(386),P(374))/D(P(362),R263))/2,nose=P(1),mx=(L33[0]+R263[0])/2,my=(L33[1]+R263[1])/2,lip=P(13);
   let iris=.5;if(lm.length>=478){const a=(lm[468].x*W-L33[0])/(P(133)[0]-L33[0]),b=(lm[473].x*W-P(362)[0])/(R263[0]-P(362)[0]);iris=(a+b)/2}
   return {ear,yaw:(nose[0]-mx)/iod,pitch:(nose[1]-my)/iod,iris,nx:nose[0]/iod,ny:nose[1]/iod,
-   ex:[D(P(61),P(291))/iod,(P(61)[1]-lip[1])/iod,(P(291)[1]-lip[1])/iod,(P(159)[1]-P(105)[1])/iod,(P(386)[1]-P(334)[1])/iod,D(lip,P(14))/iod]}}
+   ex:[D(P(61),P(291))/iod,(P(61)[1]-lip[1])/iod,(P(291)[1]-lip[1])/iod,(P(159)[1]-P(105)[1])/iod,(P(386)[1]-P(334)[1])/iod,D(lip,P(14))/iod,ear]}}
 const fcSd=a=>{if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
 const fcMed=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:0};
 function fcTalkStats(F,secs,total){const ok=F.filter(f=>f.f);if(total<10||ok.length/total<.4)return null;
-  let blinks=0,closed=false;const E=ok.map(f=>f.f.ear),base=E.slice().sort((a,b)=>a-b)[Math.floor(E.length*.8)]||E[0];
-  ok.forEach(f=>{if(!closed&&f.f.ear<base*.65){closed=true;blinks++}else if(closed&&f.f.ear>base*.8)closed=false});
+  let blinks=0,closed=false;const E=ok.map(f=>f.f.ear),base=E.slice().sort((a,b)=>a-b)[Math.floor(E.length*.7)]||E[0];
+  ok.forEach(f=>{if(!closed&&f.f.ear<base*.8){closed=true;blinks++}else if(closed&&f.f.ear>base*.9)closed=false});
   const mp=fcMed(ok.map(f=>f.f.pitch)),look=ok.filter(f=>Math.abs(f.f.yaw)<.12&&Math.abs(f.f.pitch-mp)<.12&&f.f.iris>.3&&f.f.iris<.7).length/total;
   const expr=[0,1,2,3,4].reduce((a,k)=>a+fcSd(ok.map(f=>f.f.ex[k])),0)/5,head=Math.hypot(fcSd(ok.map(f=>f.f.nx)),fcSd(ok.map(f=>f.f.ny)))+fcSd(ok.map(f=>f.f.yaw));
   return {blink:Math.round(blinks/secs*60),look:Math.round(look*secs),secs:Math.round(secs),expr:Math.round(expr*1000)/1000,head:Math.round(head*1000)/1000}}
-const fcExL=v=>v<.015?"작음":v<.03?"보통":"큼",fcHdL=v=>v<.04?"적음":v<.09?"보통":"많음";
+const fcExL=v=>v<.011?"작음":v<.02?"보통":"큼",fcHdL=v=>v<.04?"적음":v<.09?"보통":"많음";
 async function fcCam(box){const v=document.createElement("video");v.playsInline=true;v.muted=true;v.autoplay=true;v.className="fc-v";const c=document.createElement("canvas");c.className="fc-c";box.append(v,c);
   FC.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});v.srcObject=FC.stream;await v.play();return {v,c}}
 function fcDraw(c,v,lm){const w=v.videoWidth,h=v.videoHeight;if(c.width!==w){c.width=w;c.height=h}const g=c.getContext("2d");g.clearRect(0,0,w,h);if(!lm)return;g.fillStyle="rgba(255,210,181,.9)";for(let i=0;i<468;i+=2){g.fillRect(lm[i].x*w-1.5,lm[i].y*h-1.5,3,3)}}
@@ -8746,8 +8746,8 @@ async function faceEmo(){sheet(`<h3 style="text-align:center">같은 말 다섯 
    setTimeout(()=>{meas=true;$("fc-st").innerHTML='<i></i>재는 중'},1000);setTimeout(()=>{meas=false;next()},5000)};
   $("fc-go").onclick=()=>{$("fc-go").style.display="none";$("fc-cap").textContent="얼굴 위 점으로 움직임만 재요";next()}})}
 function faceEmoResult(seg){const base=seg[0].F;if(base.length<8||seg.some(s=>s.n<5||s.F.length/s.n<.4))return sheet(`<h3 style="text-align:center">얼굴이 잘 안 보였어요</h3><p class="sub" style="text-align:center;margin-top:8px">밝은 곳에서 얼굴 정면이 점선 안에 오게 다시 해 주세요.</p><button class="btn" id="fc-re" style="margin-top:14px">다시 하기</button><button class="link" id="fc-x" style="width:100%">닫기</button>`,()=>{$("fc-re").onclick=faceEmo;$("fc-x").onclick=closeSheet});
-  const K=6,mean=Array.from({length:K},(_,k)=>base.reduce((a,f)=>a+f[k],0)/base.length),mad=F=>F.reduce((a,f)=>a+f.reduce((b,x,k)=>b+Math.abs(x-mean[k]),0)/K,0)/F.length,b0=Math.max(mad(base),.004);
-  const R=FC_EMO.slice(1).map((e,i)=>({e,r:Math.min(5,Math.round(mad(seg[i+1].F)/b0*10)/10)})),low=R.filter(x=>x.r<1.3);S.faceEmo=(S.faceEmo||[]).concat({d:today(),r:R.map(x=>x.r)}).slice(-30);save();const mx=Math.max(3,...R.map(x=>x.r));
+  /* v27.7 · 말할 때 입 벌림은 빼고, 특징마다 평소 흔들림으로 나눠 눈썹·눈가처럼 작은 움직임도 똑같이 셈 */const KS=[0,1,2,3,4,6],mean=KS.map(k=>base.reduce((a,f)=>a+f[k],0)/base.length),sd=KS.map((k,j)=>Math.max(Math.sqrt(base.reduce((a,f)=>a+(f[k]-mean[j])**2,0)/base.length),k===6?.008:.003)),mad=F=>F.reduce((a,f)=>a+KS.reduce((b,k,j)=>b+Math.abs(f[k]-mean[j])/sd[j],0)/KS.length,0)/F.length,b0=Math.max(mad(base),.3);
+  const R=FC_EMO.slice(1).map((e,i)=>({e,r:(q=>Math.min(5,Math.round((q>1?Math.sqrt(q):q)*10)/10))(mad(seg[i+1].F)/b0)})),low=R.filter(x=>x.r<1.3);S.faceEmo=(S.faceEmo||[]).concat({d:today(),r:R.map(x=>x.r)}).slice(-30);save();const mx=Math.max(3,...R.map(x=>x.r));
   sheet(`<h3 style="text-align:center">같은 말 다섯 가지 감정</h3><p class="small" style="text-align:center;margin-top:4px">“${FC_SAY}” · 평소 얼굴과 비교한 움직임 크기</p>
    ${R.map(x=>`<div class="fc-em"><b>${x.e[0]} ${x.e[2]}</b><div class="fc-bar"><i class="n" style="width:${x.r/mx*100}%"></i></div><span>${x.r}배</span></div>`).join("")}
    <div class="fc-m hot"><div class="fc-t">👉 다음엔 이것만</div><small>${low.length?`${low.length===5?"다섯 감정 모두":low.map(x=>x.e[2]).join(" · ")+"이"} 평소 얼굴과 거의 같아요. 눈썹과 입꼬리를 조금 더 움직여 다시 해 봐요`:"다섯 감정 모두 평소 얼굴과 달라졌어요. 이번엔 목소리도 같이 바꿔 봐요"}</small></div>
