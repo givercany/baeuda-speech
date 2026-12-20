@@ -3679,7 +3679,8 @@ function analyze(r){
   let voiced=0;on.forEach(x=>x&&voiced++);voiced=voiced*0.05;
   if(voiced<1.2)return {na:"말한 시간이 너무 짧았어요"};
   let pauses=0,longest=0,run=0;
-  for(let i=first;i<=last;i++){if(!on[i])run++;else{if(run*0.05>=0.6){pauses++;longest=Math.max(longest,run*0.05)}run=0}}
+  /* v28.1 · 쉼 길이를 칸 수가 아니라 실제 시간으로 재요 (폰에서 칸 간격이 고르지 않아도 맞게) */
+  {let qs=-1;for(let i=first;i<=last;i++){if(!on[i]){if(qs<0)qs=i}else{if(qs>=0){const d=(r.frames[i].t-r.frames[qs-1].t)/1000-0.05;if(d>=0.55){pauses++;longest=Math.max(longest,d)}}qs=-1}}}
   const out={span:+span.toFixed(1),pauses,longest:+longest.toFixed(1),rate:null,rateNa:null};
   const syl=(r.text.match(/[가-힣]/g)||[]).length;
   if(!r.sr)out.rateNa="정해진 문장을 읽을 때만 재요";
@@ -7162,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.0";
+const APP_V="28.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
