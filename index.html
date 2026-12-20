@@ -226,7 +226,7 @@ label.f{display:block;margin-top:16px;font-weight:600;font-size:13px}
 
 <!-- 오늘 -->
 <section class="screen" id="s-home">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p id="h-hello" style="margin:0;flex:1;color:#3B2A21;font-size:15.5px;line-height:1.5;text-align:left;word-break:keep-all"></p><button id="h-remind" aria-label="매일 알림" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:20px;line-height:1;padding:0">🔔</button><button id="h-guide" aria-label="사용 가이드" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:22px;font-weight:700;color:#B85C38;line-height:1;padding:0">?</button></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><svg id="h-logo" viewBox="0 0 100 100" width="34" height="34" role="img" aria-label="배우다스피치" style="flex:none"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4744a"/><stop offset="1" stop-color="#9c4122"/></linearGradient></defs><path d="M50 8 C78 8 96 25 96 46 C96 67 78 84 50 84 C44 84 38 83 33 81 L14 94 L19 74 C9 67 4 57 4 46 C4 25 22 8 50 8 Z" fill="url(#lgG)"/><path d="M28 40 Q50 72 72 40 Q50 56 28 40 Z" fill="#fff"/></svg><p id="h-hello" style="margin:0;flex:1;color:#3B2A21;font-size:15.5px;line-height:1.5;text-align:left;word-break:keep-all"></p><button id="h-remind" aria-label="매일 알림" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:20px;line-height:1;padding:0">🔔</button><button id="h-guide" aria-label="사용 가이드" style="flex:none;width:48px;height:48px;border:1px solid #E3D3C3;background:#FFFAF3;border-radius:50%;font-size:22px;font-weight:700;color:#B85C38;line-height:1;padding:0">?</button></div>
   <div class="card" style="padding:24px 20px">
     <span class="tag" id="h-day">Day 1 / 14</span>
     <h1 style="margin-top:14px" id="h-title">오늘의 5분</h1>
@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="27.8";
+const APP_V="27.9";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
