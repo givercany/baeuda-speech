@@ -7163,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.2";
+const APP_V="28.3";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8833,7 +8833,8 @@ function measureTest(){const R=[];let i=0;
   step()}
 (()=>{const st=document.createElement("style");st.textContent=`.mt-g{margin:14px 0 10px;padding:18px 10px;border-radius:14px;background:#ead9cb;text-align:center;font-size:20px;font-weight:800;color:#3c2f27}.mt-g.on{background:#b95c36;color:#fff}.mt-g.off{background:#3c2f27;color:#fff}.mt-g.end{background:#e6efe4;color:#3f6b3a}
 .mt-r{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left}.mt-r b{display:block;font-size:14px}.mt-r span{font-size:13px;color:#6a5a4d}`;document.head.appendChild(st);
- if(/[?&]mt=1/.test(location.search))setTimeout(()=>{try{if(S&&S.name)measureTest()}catch(e){console.error(e)}},1500)})();
+ if(/[?&]mt=1/.test(location.search)){let n=0;const tryOpen=()=>{if(window._mtOn||n++>8)return;if(!document.getElementById("mt-g")){try{measureTest()}catch(e){console.error(e)}}setTimeout(tryOpen,900)};
+  document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#mt-rec,#mt-skip"))window._mtOn=1},true);setTimeout(tryOpen,1200)}})();
 
 </script>
 </body>
