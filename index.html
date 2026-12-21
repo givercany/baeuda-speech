@@ -3644,7 +3644,7 @@ let activeRec=null,MIC=null;
 /* 마이크는 한 번만 허락받고 같은 연결을 계속 써요 (매번 다시 묻지 않게) */
 async function getMic(){
   if(MIC&&MIC.getAudioTracks().some(t=>t.readyState==="live"))return MIC;
-  MIC=await navigator.mediaDevices.getUserMedia({audio:true});return MIC}
+  MIC=await navigator.mediaDevices.getUserMedia({audio:window.MIC_RAW?{autoGainControl:false,noiseSuppression:false,echoCancellation:false}:true});try{window.MIC_AGC=MIC.getAudioTracks()[0].getSettings().autoGainControl===true}catch(e){window.MIC_AGC=false}return MIC}
 function releaseMic(){if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null}}
 async function startRec(expect){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return {err:"unsupported"};
@@ -3652,8 +3652,9 @@ async function startRec(expect){
   const chunks=[],frames=[];let mime="";for(const m of ["audio/webm","audio/mp4","audio/ogg"])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)){mime=m;break}
   const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   let ctx,an,buf,iv;try{ctx=new (window.AudioContext||window.webkitAudioContext)();const src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize)}catch(e){}
+  let an2=null,buf2=null;try{if(an){an2=ctx.createAnalyser();an2.fftSize=2048;ctx.createMediaStreamSource(stream).connect(an2);buf2=new Float32Array(2048)}}catch(e){an2=null}
   const t0=performance.now();let level=0;
-  if(an)iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];level=Math.sqrt(s/buf.length);frames.push({t:performance.now()-t0,r:level})},50);
+  if(an)iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];level=Math.sqrt(s/buf.length);let f=0;if(an2&&level>0.003){try{an2.getFloatTimeDomainData(buf2);f=vcPitch(buf2,ctx.sampleRate)}catch(e){f=0}}frames.push({t:performance.now()-t0,r:level,f})},50);
   /* 말 속도 · 정해진 문장을 읽을 때만 그 글자 수로 계산 (음성인식 권한을 따로 묻지 않아요) */
   const rec=null,text=expect||"";
   mr.start();
@@ -7163,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.3";
+const APP_V="28.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8835,6 +8836,58 @@ function measureTest(){const R=[];let i=0;
 .mt-r{background:#fff;border:1px solid #ecdccd;border-radius:12px;padding:10px 12px;margin-top:8px;text-align:left}.mt-r b{display:block;font-size:14px}.mt-r span{font-size:13px;color:#6a5a4d}`;document.head.appendChild(st);
  if(/[?&]mt=1/.test(location.search)){let n=0;const tryOpen=()=>{if(window._mtOn||n++>8)return;if(!document.getElementById("mt-g")){try{measureTest()}catch(e){console.error(e)}}setTimeout(tryOpen,900)};
   document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest("#mt-rec,#mt-skip"))window._mtOn=1},true);setTimeout(tryOpen,1200)}})();
+
+/* v28.4 · 목소리 그림 · 높낮이와 말끝을 폰 안에서만 재요 (녹음은 폰 밖으로 나가지 않아요 · 강약은 보류) */
+function vcPitch(buf,sr){const D=Math.max(1,Math.round(sr/16000)),n=Math.floor(buf.length/D),x=new Float32Array(n);let m=0;
+  for(let i=0;i<n;i++){let a=0;for(let j=0;j<D;j++)a+=buf[i*D+j];x[i]=a/D;m+=x[i]}m/=n;for(let i=0;i<n;i++)x[i]-=m;
+  const fs=sr/D,lo=Math.floor(fs/400),hi=Math.min(n-2,Math.ceil(fs/70)),nsdf=new Float32Array(hi+2);
+  for(let L=lo-1;L<=hi+1;L++){let ac=0,e=0;for(let i=0;i<n-L;i++){ac+=x[i]*x[i+L];e+=x[i]*x[i]+x[i+L]*x[i+L]}nsdf[L]=e>0?2*ac/e:0}
+  let best=0;const pk=[];for(let L=lo;L<=hi;L++)if(nsdf[L]>nsdf[L-1]&&nsdf[L]>=nsdf[L+1]&&nsdf[L]>0){pk.push(L);if(nsdf[L]>best)best=nsdf[L]}
+  if(best<0.6)return 0;const L=pk.find(l=>nsdf[l]>=0.85*best),a=nsdf[L-1],b=nsdf[L],c=nsdf[L+1],d=a-2*b+c,off=d?0.5*(a-c)/d:0;return fs/(L+off)}
+const _vp=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.round(p*(s.length-1))))]};
+function vcStats(F){if(!F||F.length<20)return {na:"말한 시간이 너무 짧았어요"};
+  const rs=F.map(x=>x.r),floor=_vp(rs,.08),peak=_vp(rs,.95);if(peak<0.004||peak<floor*2.5)return {na:"소리가 거의 들리지 않았어요"};
+  const thr=Math.max(floor*2.2,peak*0.12),on=F.map(x=>x.r>=thr);
+  const ch=[];let s=-1,lastOn=-1;for(let i=0;i<F.length;i++){if(on[i]){if(s<0)s=i;else if(F[i].t-F[lastOn].t>350){ch.push([s,lastOn]);s=i}lastOn=i}}if(s>=0)ch.push([s,lastOn]);
+  /* 말끝이 작아져 문턱 아래로 내려가도, 목소리(높낮이)가 잡히는 동안은 같은 덩어리로 봐요 */
+  for(let c=0;c<ch.length;c++){let b=ch[c][1],lim=c+1<ch.length?ch[c+1][0]:F.length,last=b;for(let i=b+1;i<lim&&F[i].t-F[last].t<=200&&F[i].t-F[b].t<=900;i++)if(F[i].f>0)last=i;ch[c][1]=last}
+  const big=ch.filter(([a,b])=>F[b].t-F[a].t>=1200);if(!big.length)return {na:"말한 시간이 너무 짧았어요"};
+  let fv=[];for(const [a,b] of big)for(let i=a;i<=b;i++){const f=F[i].f;if(f>0){const p=F[i-1]&&F[i-1].f,q=F[i+1]&&F[i+1].f;fv.push({t:F[i].t,f:p>0&&q>0?[p,f,q].sort((x,y)=>x-y)[1]:f})}}
+  let pitch=null;if(fv.length>=20){const md=_vp(fv.map(x=>x.f),.5),st=fv.map(x=>({t:x.t,s:12*Math.log2(x.f/md)})).filter(x=>Math.abs(x.s)<9);
+    if(st.length>=20)pitch={med:Math.round(md),range:+(_vp(st.map(x=>x.s),.9)-_vp(st.map(x=>x.s),.1)).toFixed(1),line:st}}
+  const nz2=floor*floor,mean=(a,b)=>{let q=0,n=0;for(let i=a;i<=b;i++)if(on[i]||F[i].f>0){q+=Math.max(0,F[i].r*F[i].r-nz2);n++}return n?Math.sqrt(q/n):0};
+  const ends=big.map(([a,b])=>{let k=b;while(k>a&&F[b].t-F[k].t<450)k--;return +(20*Math.log10(Math.max(mean(k+1,b),1e-6)/Math.max(mean(a,k),1e-6))).toFixed(1)});
+  /* 그림용 · 덩어리마다 막대 5개 */
+  const bars=big.map(([a,b])=>{const T=F[b].t-F[a].t,o=[];for(let k=0;k<5;k++){let q=0,n=0;for(let i=a;i<=b;i++){const u=(F[i].t-F[a].t)/T;if(u>=k/5&&(u<(k+1)/5||k===4)){q+=Math.max(0,F[i].r*F[i].r-nz2);n++}}o.push(n?Math.sqrt(q/n):0)}return o});
+  return {pitch,ends,bars,endDrop:ends.filter(x=>x<=-4).length,chunks:big.length,t0:F[big[0][0]].t,t1:F[big[big.length-1][1]].t}}
+const VC_TXT=["안녕하세요. 저는 오늘 제 생각을 전하러 왔습니다.","천천히, 끝까지 또렷하게 말해 보겠습니다.","들어 주셔서 감사합니다."];
+function voicePic(){sheet(`<div style="text-align:center"><span class="tag">목소리 그림</span></div><h3 style="text-align:center;margin-top:8px">세 문장을 소리 내어 읽어요</h3><p class="small" style="text-align:center;margin-top:4px">문장이 끝나면 한 박자 쉬어요</p>
+  <div class="vc-say">${VC_TXT.map(x=>`<p>${x}</p>`).join("")}</div><div id="vc-rec"></div><p class="small" style="text-align:center;margin-top:8px">녹음은 폰 밖으로 나가지 않아요</p><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{
+  try{releaseMic()}catch(_){}window.MIC_RAW=1;const off=()=>{window.MIC_RAW=0;try{releaseMic()}catch(_){}};$("vc-x").onclick=()=>{off();closeSheet()};recBlock($("vc-rec"),{max:25,video:false,onDone:r=>{const agc=!!window.MIC_AGC;off();vcResult(r,agc)}})})}
+function vcLine(st,t0,t1,col,N=48){const bin=Array.from({length:N},()=>[]);for(const p of st){const k=Math.min(N-1,Math.max(0,Math.floor((p.t-t0)/Math.max(1,t1-t0)*N)));bin[k].push(p.s)}return bin.map(b=>b.length?+(b.reduce((x,y)=>x+y,0)/b.length).toFixed(2):null)}
+function vcPath(L,col){let d="",pen=false;L.forEach((v,i)=>{if(v==null){pen=false;return}const x=(10+i*300/(L.length-1)).toFixed(1),y=(42-Math.max(-6,Math.min(6,v))*5.5).toFixed(1);d+=(pen?"L":"M")+x+" "+y+" ";pen=true});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`}
+function vcResult(r,agc){const again=(t,sub)=>sheet(`<h3 style="text-align:center">${t}</h3><p class="sub" style="text-align:center;margin-top:8px">${sub}</p><button class="btn" id="vc-re" style="margin-top:14px">다시 하기</button><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{$("vc-re").onclick=voicePic;$("vc-x").onclick=closeSheet});
+  if(!r||r.norec||!r.frames)return again("녹음이 되어야 그릴 수 있어요","마이크를 허락한 뒤 다시 해 주세요.");
+  const st=vcStats(r.frames);if(st.na)return again(st.na,"조용한 곳에서 폰을 입 가까이 두고 다시 해 주세요.");
+  const first=(S.vc||[])[0],line=st.pitch?vcLine(st.pitch.line,st.t0,st.t1):null;
+  const rec={d:today(),range:st.pitch?st.pitch.range:null,med:st.pitch?st.pitch.med:null,drop:agc?null:st.endDrop,n:st.chunks,line};
+  S.vc=first?[first,...(S.vc||[]).slice(1).concat(rec).slice(-29)]:[rec];save();
+  let pm,pg=true;if(!st.pitch){pm="높낮이는 이번에 못 쟀어요";pg=false}else if(!first||first.range==null)pm="오르내림을 첫 기록으로 남겼어요";
+  else{const d=st.pitch.range-first.range;pm=d>=1?"오르내림이 첫 기록보다 커졌어요":d<=-1?"오르내림이 첫 기록보다 작아졌어요":"오르내림이 첫 기록과 비슷해요";pg=d>-1}
+  const mx=Math.max(...st.bars.flat(),1e-6);let x=14;const gap=st.bars.length>1?Math.min(26,(292-st.bars.length*5*17)/(st.bars.length-1)):0,bw=Math.min(14,(292-(st.bars.length-1)*10)/(st.bars.length*5)-3);
+  const bars=st.bars.map((b,ci)=>{const o=b.map((v,k)=>{const h=Math.max(6,v/mx*44),e=`<rect x="${x.toFixed(1)}" y="${(58-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${!agc&&k===4&&st.ends[ci]<=-4?"#e2b9a3":"#b95c36"}"/>`;x+=bw+3;return e}).join("");x+=Math.max(10,gap);return o}).join("");
+  const em=agc?"이 폰에서는 말끝을 아직 정확히 잴 수 없어요":st.endDrop===0?"끝까지 소리가 실렸어요":`말을 맺는 곳 ${st.chunks}번 중 ${st.endDrop}번, 끝에서 소리가 작아졌어요`;
+  sheet(`<h3 style="text-align:center">내 목소리, 이렇게 들렸어요</h3><p class="small" style="text-align:center;margin-top:4px">${first?"내 첫 기록과 비교해요":"오늘 기록이 내 첫 기록이 돼요"}</p>
+   <div class="vc-c"><b>높낮이</b><small>말에 오르내림이 있었나요</small>${line?`<svg viewBox="0 0 320 84"><rect width="320" height="84" rx="10" fill="#fbf5ee"/>${first&&first.line?vcPath(first.line,"#d9c3b0"):""}${vcPath(line,"#b95c36")}</svg>${first&&first.line?`<div class="vc-lg"><span><i style="background:#d9c3b0"></i>첫 기록</span><span><i style="background:#b95c36"></i>오늘</span></div>`:""}`:""}<div class="vc-res ${pg?"g":""}">${pm}</div></div>
+   <div class="vc-c"><b>말끝</b><small>말을 맺을 때까지 소리가 실렸나요</small><svg viewBox="0 0 320 70"><rect width="320" height="70" rx="10" fill="#fbf5ee"/>${bars}</svg><div class="vc-res ${!agc&&st.endDrop===0?"g":""}">${em}</div></div>
+   <p class="small" style="text-align:center;margin-top:10px">새로 넣은 기능이에요 · 목표 숫자 없이 내 기록끼리만 비교해요</p>
+   <button class="btn" id="vc-re" style="margin-top:12px">다시 하기</button><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{$("vc-re").onclick=voicePic;$("vc-x").onclick=closeSheet})}
+function vcFold(){const box=$("p-folds");if(!box||$("pf-voice"))return;const d=document.createElement("details");d.className="pfold";d.id="pf-voice";
+  d.innerHTML=`<summary>🎙 목소리 그림</summary><button class="opt" id="vc-a"><b>세 문장 읽고 그림 보기</b><small style="display:block;margin-top:2px">높낮이 · 말끝</small></button>`;const f=$("pf-face");f?box.insertBefore(d,f):box.appendChild(d);$("vc-a").onclick=voicePic}
+{const _rp=renderPractice;renderPractice=function(){const r=_rp.apply(this,arguments);try{vcFold()}catch(e){console.error(e)}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.vc-say{background:#fff;border:1px solid #ecdccd;border-radius:14px;padding:12px 14px;margin:12px 0 4px;text-align:center}.vc-say p{font-size:16px;line-height:1.5;padding:6px 0}.vc-say p+p{border-top:1px dashed #ecdccd}
+.vc-c{background:#fff;border:1px solid #ecdccd;border-radius:16px;padding:14px;margin-top:10px;text-align:center}.vc-c b{display:block;font-size:15px}.vc-c small{display:block;font-size:13px;color:#6a5a4d;margin-top:2px}.vc-c svg{display:block;width:100%;margin-top:10px}
+.vc-res{border-radius:12px;padding:10px;font-weight:800;font-size:14.5px;margin-top:10px;background:#fbeee6;color:#9c4122}.vc-res.g{background:#e6efe4;color:#3f6b3a}.vc-lg{display:flex;justify-content:center;gap:14px;font-size:12px;color:#6a5a4d;margin-top:6px}.vc-lg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}`;document.head.appendChild(st)})();
 
 </script>
 </body>
