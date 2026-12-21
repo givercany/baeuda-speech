@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.5";
+const APP_V="28.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8848,18 +8848,24 @@ const _vp=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,M
 function vcStats(F){if(!F||F.length<20)return {na:"말한 시간이 너무 짧았어요"};
   const rs=F.map(x=>x.r),floor=_vp(rs,.08),peak=_vp(rs,.95);if(peak<0.004||peak<floor*2.5)return {na:"소리가 거의 들리지 않았어요"};
   const thr=Math.max(floor*2.2,peak*0.12),on=F.map(x=>x.r>=thr);
+  /* 높이 정리 · 목이 긁히는 소리(아주 낮게 잡힘)와 한 단계 위·아래로 잘못 잡힌 값은 빼요 */
+  const fAll=F.map(x=>x.f).filter(f=>f>0);const md0=fAll.length?_vp(fAll,.5):0;
+  const G=F.map((x,i)=>{let f=x.f;if(!(f>0)||!md0)return 0;if(f<md0*0.72||f>md0*1.6)return 0;return f});
+  for(let i=0;i<G.length;i++)if(G[i]>0&&!(G[i-1]>0)&&!(G[i+1]>0))G[i]=0;
   const ch=[];let s=-1,lastOn=-1;for(let i=0;i<F.length;i++){if(on[i]){if(s<0)s=i;else if(F[i].t-F[lastOn].t>350){ch.push([s,lastOn]);s=i}lastOn=i}}if(s>=0)ch.push([s,lastOn]);
-  /* 말끝이 작아져 문턱 아래로 내려가도, 목소리(높낮이)가 잡히는 동안은 같은 덩어리로 봐요 */
-  for(let c=0;c<ch.length;c++){let b=ch[c][1],lim=c+1<ch.length?ch[c+1][0]:F.length,last=b;for(let i=b+1;i<lim&&F[i].t-F[last].t<=200&&F[i].t-F[b].t<=900;i++)if(F[i].f>0)last=i;ch[c][1]=last}
+  for(let c=0;c<ch.length;c++){let b=ch[c][1],lim=c+1<ch.length?ch[c+1][0]:F.length,last=b;for(let i=b+1;i<lim&&F[i].t-F[last].t<=200&&F[i].t-F[b].t<=900;i++)if(G[i]>0)last=i;ch[c][1]=last}
   const big=ch.filter(([a,b])=>F[b].t-F[a].t>=1200);if(!big.length)return {na:"말한 시간이 너무 짧았어요"};
-  let fv=[];for(const [a,b] of big)for(let i=a;i<=b;i++){const f=F[i].f;if(f>0){const p=F[i-1]&&F[i-1].f,q=F[i+1]&&F[i+1].f;fv.push({t:F[i].t,f:p>0&&q>0?[p,f,q].sort((x,y)=>x-y)[1]:f})}}
-  let pitch=null;if(fv.length>=20){const md=_vp(fv.map(x=>x.f),.5),st=fv.map(x=>({t:x.t,s:12*Math.log2(x.f/md)})).filter(x=>Math.abs(x.s)<9);
-    if(st.length>=20)pitch={med:Math.round(md),range:+(_vp(st.map(x=>x.s),.9)-_vp(st.map(x=>x.s),.1)).toFixed(1),line:st}}
-  const nz2=floor*floor,mean=(a,b)=>{let q=0,n=0;for(let i=a;i<=b;i++)if(on[i]||F[i].f>0){q+=Math.max(0,F[i].r*F[i].r-nz2);n++}return n?Math.sqrt(q/n):0};
-  const ends=big.map(([a,b])=>{let k=b;while(k>a&&F[b].t-F[k].t<450)k--;return +(20*Math.log10(Math.max(mean(k+1,b),1e-6)/Math.max(mean(a,k),1e-6))).toFixed(1)});
-  /* 그림용 · 덩어리마다 막대 5개 */
+  let fv=[];for(const [a,b] of big)for(let i=a;i<=b;i++)if(G[i]>0)fv.push({t:F[i].t,f:G[i]});
+  let pitch=null;if(fv.length>=15){const md=_vp(fv.map(x=>x.f),.5),st=fv.map(x=>({t:x.t,s:12*Math.log2(x.f/md)}));
+    pitch={med:Math.round(md),range:+(_vp(st.map(x=>x.s),.9)-_vp(st.map(x=>x.s),.1)).toFixed(1),line:st}}
+  /* 말끝 · 마지막 음절의 가장 큰 소리를 그 문장 음절들의 보통 크기와 비교해요 */
+  const nz2=floor*floor,db=i=>10*Math.log10(Math.max(1e-10,F[i].r*F[i].r-nz2));
+  /* 말끝 · 마지막으로 소리가 또렷했던 곳까지의 0.45초를, 그 앞부분의 평균 크기와 비교해요 */
+  const nzr=floor*floor,ends=big.map(([a,b])=>{let z=b;while(z>a&&!on[z]&&!(G[z]>0))z--;const T=F[z].t;let q1=0,n1=0,q2=0,n2=0;
+    for(let i=a;i<=z;i++)if(on[i]||G[i]>0){const p=Math.max(0,F[i].r*F[i].r-nzr);if(T-F[i].t<450){q1+=p;n1++}else{q2+=p;n2++}}
+    if(!n1||!n2)return 0;return +(10*Math.log10(Math.max(q1/n1,1e-12)/Math.max(q2/n2,1e-12))).toFixed(1)});
   const bars=big.map(([a,b])=>{const T=F[b].t-F[a].t,o=[];for(let k=0;k<5;k++){let q=0,n=0;for(let i=a;i<=b;i++){const u=(F[i].t-F[a].t)/T;if(u>=k/5&&(u<(k+1)/5||k===4)){q+=Math.max(0,F[i].r*F[i].r-nz2);n++}}o.push(n?Math.sqrt(q/n):0)}return o});
-  return {pitch,ends,bars,endDrop:ends.filter(x=>x<=-4).length,chunks:big.length,t0:F[big[0][0]].t,t1:F[big[big.length-1][1]].t}}
+  return {pitch,ends,bars,endDrop:ends.filter(x=>x<=-8).length,endWeak:ends.filter(x=>x>-8&&x<=-5.5).length,chunks:big.length,t0:F[big[0][0]].t,t1:F[big[big.length-1][1]].t}}
 const VC_TXT=["안녕하세요. 저는 오늘 제 생각을 전하러 왔습니다.","천천히, 끝까지 또렷하게 말해 보겠습니다.","들어 주셔서 감사합니다."];
 function voicePic(){sheet(`<div style="text-align:center"><span class="tag">목소리 그림</span></div><h3 style="text-align:center;margin-top:8px">세 문장을 소리 내어 읽어요</h3><p class="small" style="text-align:center;margin-top:4px">문장이 끝나면 한 박자 쉬어요</p>
   <div class="vc-say">${VC_TXT.map(x=>`<p>${x}</p>`).join("")}</div><div id="vc-rec"></div><p class="small" style="text-align:center;margin-top:8px">녹음은 폰 밖으로 나가지 않아요</p><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{
@@ -8869,17 +8875,17 @@ function vcPath(L,col){let d="",pen=false;L.forEach((v,i)=>{if(v==null){pen=fals
 function vcResult(r,agc){const again=(t,sub)=>sheet(`<h3 style="text-align:center">${t}</h3><p class="sub" style="text-align:center;margin-top:8px">${sub}</p><button class="btn" id="vc-re" style="margin-top:14px">다시 하기</button><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{$("vc-re").onclick=voicePic;$("vc-x").onclick=closeSheet});
   if(!r||r.norec||!r.frames)return again("녹음이 되어야 그릴 수 있어요","마이크를 허락한 뒤 다시 해 주세요.");
   const st=vcStats(r.frames);if(st.na)return again(st.na,"조용한 곳에서 폰을 입 가까이 두고 다시 해 주세요.");
-  const first=(S.vc||[])[0],line=st.pitch?vcLine(st.pitch.line,st.t0,st.t1):null;
-  const rec={d:today(),range:st.pitch?st.pitch.range:null,med:st.pitch?st.pitch.med:null,drop:agc?null:st.endDrop,n:st.chunks,line};
+  if(S.vc&&S.vc.length&&S.vc[0].v!==2)S.vc=[];const first=(S.vc||[])[0],line=st.pitch?vcLine(st.pitch.line,st.t0,st.t1):null;
+  const rec={v:2,d:today(),range:st.pitch?st.pitch.range:null,med:st.pitch?st.pitch.med:null,drop:agc?null:st.endDrop,n:st.chunks,line};
   S.vc=first?[first,...(S.vc||[]).slice(1).concat(rec).slice(-29)]:[rec];save();
   let pm,pg=true;if(!st.pitch){pm="높낮이는 이번에 못 쟀어요";pg=false}else if(!first||first.range==null)pm="오르내림을 첫 기록으로 남겼어요";
   else{const d=st.pitch.range-first.range;pm=d>=1?"오르내림이 첫 기록보다 커졌어요":d<=-1?"오르내림이 첫 기록보다 작아졌어요":"오르내림이 첫 기록과 비슷해요";pg=d>-1}
   const mx=Math.max(...st.bars.flat(),1e-6);let x=14;const gap=st.bars.length>1?Math.min(26,(292-st.bars.length*5*17)/(st.bars.length-1)):0,bw=Math.min(14,(292-(st.bars.length-1)*10)/(st.bars.length*5)-3);
-  const bars=st.bars.map((b,ci)=>{const o=b.map((v,k)=>{const h=Math.max(6,v/mx*44),e=`<rect x="${x.toFixed(1)}" y="${(58-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${!agc&&k===4&&st.ends[ci]<=-4?"#e2b9a3":"#b95c36"}"/>`;x+=bw+3;return e}).join("");x+=Math.max(10,gap);return o}).join("");
-  const em=agc?"이 폰에서는 말끝을 아직 정확히 잴 수 없어요":st.endDrop===0?"끝까지 소리가 실렸어요":`말을 맺는 곳 ${st.chunks}번 중 ${st.endDrop}번, 끝에서 소리가 작아졌어요`;
+  const bars=st.bars.map((b,ci)=>{const o=b.map((v,k)=>{const h=Math.max(6,v/mx*44),e=`<rect x="${x.toFixed(1)}" y="${(58-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${!agc&&k===4&&st.ends[ci]<=-5.5?"#e2b9a3":"#b95c36"}"/>`;x+=bw+3;return e}).join("");x+=Math.max(10,gap);return o}).join("");
+  const em=agc?"이 폰에서는 말끝을 아직 정확히 잴 수 없어요":st.endDrop?`말을 맺는 곳 ${st.chunks}번 중 ${st.endDrop}번, 끝에서 소리가 작아졌어요`:st.endWeak?`말을 맺는 곳 ${st.chunks}번 중 ${st.endWeak}번, 끝이 조금 약해졌어요`:"끝까지 소리가 실렸어요";
   sheet(`<h3 style="text-align:center">내 목소리, 이렇게 들렸어요</h3><p class="small" style="text-align:center;margin-top:4px">${first?"내 첫 기록과 비교해요":"오늘 기록이 내 첫 기록이 돼요"}</p>
    <div class="vc-c"><b>높낮이</b><small>말에 오르내림이 있었나요</small>${line?`<svg viewBox="0 0 320 84"><rect width="320" height="84" rx="10" fill="#fbf5ee"/>${first&&first.line?vcPath(first.line,"#d9c3b0"):""}${vcPath(line,"#b95c36")}</svg>${first&&first.line?`<div class="vc-lg"><span><i style="background:#d9c3b0"></i>첫 기록</span><span><i style="background:#b95c36"></i>오늘</span></div>`:""}`:""}<div class="vc-res ${pg?"g":""}">${pm}</div></div>
-   <div class="vc-c"><b>말끝</b><small>말을 맺을 때까지 소리가 실렸나요</small><svg viewBox="0 0 320 70"><rect width="320" height="70" rx="10" fill="#fbf5ee"/>${bars}</svg><div class="vc-res ${!agc&&st.endDrop===0?"g":""}">${em}</div></div>
+   <div class="vc-c"><b>말끝</b><small>말을 맺을 때까지 소리가 실렸나요</small><svg viewBox="0 0 320 70"><rect width="320" height="70" rx="10" fill="#fbf5ee"/>${bars}</svg><div class="vc-res ${!agc&&!st.endDrop&&!st.endWeak?"g":""}">${em}</div></div>
    <p class="small" style="text-align:center;margin-top:10px">새로 넣은 기능이에요 · 목표 숫자 없이 내 기록끼리만 비교해요</p>
    <button class="btn" id="vc-re" style="margin-top:12px">다시 하기</button><button class="link" id="vc-x" style="width:100%">닫기</button>`,()=>{$("vc-re").onclick=voicePic;$("vc-x").onclick=closeSheet})}
 function vcFold(){const box=$("p-folds");if(!box||$("pf-voice"))return;const d=document.createElement("details");d.className="pfold";d.id="pf-voice";
