@@ -4787,31 +4787,31 @@ function runRoutine(mode,len){PREQ=null;window.RJUMP=null;
 /* 영상 녹화 · 시선·손짓 보기. 폰 안에서 바로 보고 끝 (저장하지 않음) */
 let VCAM=null;function releaseCam(){if(VCAM){try{const c=document.getElementById("vb-c");c&&c.captureStream&&0}catch(e){}VCAM.getTracks().forEach(t=>t.stop());VCAM=null}}
 function videoBlock(el,{max,checks,back,onDone}){
-  el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 찍은 영상은 이 폰 안에만 자동으로 저장돼요. 다른 곳으로 올라가지 않아요.</p>
+  el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 찍은 영상은 이 폰 안에만 자동으로 저장돼요. 다른 곳으로 올라가지 않아요. 얼굴 점도 폰 밖으로 나가지 않아요.</p>
    <canvas id="vb-c" style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none"></canvas>
    <div class="timer" id="vb-t" style="display:none">0:00</div>
    <button class="btn" id="vb-on">📹 카메라 켜기</button><button class="btn" id="vb-go" style="display:none">녹화 시작</button>
    <button class="link" id="vb-skip">영상 없이 소리 내어 하기</button></div>`;
   const q=id=>el.querySelector(id);let rec=null,chunks=[],t0=0,tick=null;
-  q("#vb-skip").onclick=()=>{releaseCam();self(null)};
+  q("#vb-skip").onclick=()=>{try{VBF.stop()}catch(e){}releaseCam();self(null)};
   /* 거울처럼 좌우를 뒤집어 그린 화면을 그대로 녹화해요 → 찍을 때와 다시 볼 때 좌우가 같아요 */
   let MIRR=null;
   q("#vb-on").onclick=async()=>{try{VCAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
     const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.srcObject=VCAM;try{await v.play()}catch(e){}
     const c=q("#vb-c"),x=c.getContext("2d");const draw=()=>{if(!VCAM||!c.isConnected)return;if(v.videoWidth){if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}x.setTransform(-1,0,0,1,c.width,0);x.drawImage(v,0,0,c.width,c.height)}requestAnimationFrame(draw)};draw();
     try{MIRR=new MediaStream([...c.captureStream(30).getVideoTracks(),...VCAM.getAudioTracks()])}catch(e){MIRR=null}
-    c.style.display="block";q("#vb-on").style.display="none";q("#vb-go").style.display="block"}
+    c.style.display="block";q("#vb-on").style.display="none";q("#vb-go").style.display="block";try{VBF.start(v,c)}catch(e){}}
     catch(e){q("#vb-on").textContent="카메라를 쓸 수 없어요";q("#vb-on").disabled=true}};
   q("#vb-go").onclick=()=>{if(rec){rec.stop();return}
     try{rec=new MediaRecorder(MIRR||VCAM)}catch(e){try{rec=new MediaRecorder(VCAM)}catch(e2){releaseCam();return self(null)}}
     chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-    rec.onstop=async()=>{clearInterval(tick);const type=rec.mimeType||"video/webm";const blob=new Blob(chunks,{type});releaseCam();let ok=false;try{const k="vid:"+Date.now();ok=await IDB.put(k,{date:today(),type,blob});const all=await IDB.vids();for(const o of all.slice(20))await IDB.del(o.k);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}self(URL.createObjectURL(blob),ok,type)};
-    rec.start();t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
+    rec.onstop=async()=>{clearInterval(tick);const type=rec.mimeType||"video/webm";const blob=new Blob(chunks,{type});let fst;try{fst=VBF.stop()}catch(e){}releaseCam();let ok=false;try{const k="vid:"+Date.now();ok=await IDB.put(k,{date:today(),type,blob});const all=await IDB.vids();for(const o of all.slice(20))await IDB.del(o.k);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}self(URL.createObjectURL(blob),ok,type,fst)};
+    rec.start();try{VBF.rec(true)}catch(e){}t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
     tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);q("#vb-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=max)rec.state==="recording"&&rec.stop()},250)};
-  function self(url,saved,type){
+  function self(url,saved,type,fst){
     const list=checks||[],ans=[];
     const dots=k=>`<div class="steps" style="margin:6px 0 20px"><div class="ph now"><em>${Array.from({length:list.length+1},(_,x)=>`<u class="${x<=k?"on":""}"></u>`).join("")}</em></div></div>`;
-    const watch=()=>{view(`${dots(0)}<h2>${url?"영상을 한 번 다시 봐요":"스스로 체크해요"}</h2><p class="sub" style="margin-top:8px">${url?"끝까지 보고 나면 질문 "+list.length+"개만 해요.":"방금 말한 모습을 떠올려 보고 질문 "+list.length+"개만 해요."}</p>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px;margin-top:12px"></video><p class="small" style="margin-top:8px">${saved?"✓ 이 폰에 저장됐어요 · 나의 성장 › 🎥 내 영상에서 다시 볼 수 있어요":"저장하지 못했어요 (저장 공간이 부족할 수 있어요)"}</p><button class="out" id="vb-mute" style="margin-top:8px;width:100%">🔇 소리 끄고 몸만 보기</button>`:""}<button class="btn" id="vb-seen" style="margin-top:14px">${url?"다 봤어요":"시작하기"}</button>`);
+    const watch=()=>{view(`${dots(0)}<h2>${url?"영상을 한 번 다시 봐요":"스스로 체크해요"}</h2><p class="sub" style="margin-top:8px">${url?"끝까지 보고 나면 질문 "+list.length+"개만 해요.":"방금 말한 모습을 떠올려 보고 질문 "+list.length+"개만 해요."}</p>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px;margin-top:12px"></video><p class="small" style="margin-top:8px">${saved?"✓ 이 폰에 저장됐어요 · 나의 성장 › 🎥 내 영상에서 다시 볼 수 있어요":"저장하지 못했어요 (저장 공간이 부족할 수 있어요)"}</p><button class="out" id="vb-mute" style="margin-top:8px;width:100%">🔇 소리 끄고 몸만 보기</button>${vbFaceHTML(fst)}`:""}<button class="btn" id="vb-seen" style="margin-top:14px">${url?"다 봤어요":"시작하기"}</button>`);
       if(url){const pl=$("vb-pl"),mb=$("vb-mute");mb.onclick=()=>{pl.muted=!pl.muted;mb.textContent=pl.muted?"🔊 소리 켜고 보기":"🔇 소리 끄고 몸만 보기";pl.currentTime=0;pl.play()}}
       $("vb-seen").onclick=()=>ask(0)};
     const ask=k=>{if(k>=list.length)return fin();
@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.4";
+const APP_V="28.5";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8888,6 +8888,31 @@ function vcFold(){const box=$("p-folds");if(!box||$("pf-voice"))return;const d=d
 (()=>{const st=document.createElement("style");st.textContent=`.vc-say{background:#fff;border:1px solid #ecdccd;border-radius:14px;padding:12px 14px;margin:12px 0 4px;text-align:center}.vc-say p{font-size:16px;line-height:1.5;padding:6px 0}.vc-say p+p{border-top:1px dashed #ecdccd}
 .vc-c{background:#fff;border:1px solid #ecdccd;border-radius:16px;padding:14px;margin-top:10px;text-align:center}.vc-c b{display:block;font-size:15px}.vc-c small{display:block;font-size:13px;color:#6a5a4d;margin-top:2px}.vc-c svg{display:block;width:100%;margin-top:10px}
 .vc-res{border-radius:12px;padding:10px;font-weight:800;font-size:14.5px;margin-top:10px;background:#fbeee6;color:#9c4122}.vc-res.g{background:#e6efe4;color:#3f6b3a}.vc-lg{display:flex;justify-content:center;gap:14px;font-size:12px;color:#6a5a4d;margin-top:6px}.vc-lg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}`;document.head.appendChild(st)})();
+
+/* v28.5 · 녹음 옆 '촬영' 안에서 얼굴 움직임을 저절로 재요 (움직임만 · 감정은 맞히지 않아요 · 얼굴 점은 폰 밖으로 나가지 않아요) */
+const VBF={F:[],on:false,ok:false,slow:false,
+ start(v,c){this.F=[];this.on=false;this.ok=false;this.slow=false;try{
+   const w=document.createElement("div");w.style.cssText="position:relative;margin-top:10px";c.parentNode.insertBefore(w,c);c.style.marginTop="0";w.appendChild(c);
+   const ov=document.createElement("canvas");ov.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none";w.appendChild(ov);
+   const cap=document.createElement("p");cap.className="small";cap.id="vb-fcap";cap.style.cssText="text-align:center;margin-top:6px";cap.textContent="얼굴 움직임 재기를 준비하는 중이에요";w.after(cap);
+   fmLoad().then(()=>{if(!VCAM||!c.isConnected)return;this.ok=true;cap.textContent="촬영하는 동안 얼굴 움직임을 저절로 재요 · 감정은 맞히지 않아요";let n=0,t0=performance.now();
+     fcLoop(v,ov,f=>{if(!VCAM||!c.isConnected){FC.run=false;FM_CB=null;return}n++;const now=performance.now();
+       if(now-t0>4000){if(n/((now-t0)/1000)<4){this.slow=true;FC.run=false;FM_CB=null;cap.textContent="";try{ov.getContext("2d").clearRect(0,0,ov.width,ov.height)}catch(_){}return}n=0;t0=now}
+       if(this.on)this.F.push({f,t:now})})}).catch(()=>{cap.textContent=""})}catch(e){}},
+ rec(b){this.on=b;if(b)this.F=[]},
+ stop(){this.on=false;const ran=this.ok;if(ran){FC.run=false;FM_CB=null}const F=this.F;this.F=[];this.ok=false;if(!ran)return undefined;
+   if(this.slow)return {na:"폰이 느려져서 얼굴 움직임 재기는 껐어요"};if(F.length<10)return {na:"얼굴 움직임은 이번에 못 쟀어요"};
+   const secs=(F[F.length-1].t-F[0].t)/1000;if(secs<8)return {na:"촬영이 짧아서 얼굴 움직임은 못 쟀어요"};
+   return fcTalkStats(F,secs,F.length)||{na:"얼굴이 잘 안 보여서 못 쟀어요 · 밝은 곳에서 얼굴이 가운데 오게 해 주세요"}}};
+function vbFaceHTML(st){if(st===undefined||st===null)return "";if(st.na)return `<p class="small" style="margin-top:10px;text-align:center">${st.na}</p>`;
+  if(!st._p){st._p=(S.face||[]).filter(x=>x.t==="talk").slice(-1)[0]||0;const rec={d:today(),t:"talk",src:"vid",blink:st.blink,look:st.look,secs:st.secs,expr:st.expr,head:st.head};S.face=(S.face||[]).concat(rec).slice(-30);save()}
+  const p=st._p||null,r=(ic,t,val,old)=>`<div class="vf-r"><div>${ic} ${t}<span>${old}</span></div><b>${val}</b></div>`,same="지난번과 같아요",first="처음 잰 기록이에요";
+  return `<div class="card vf" data-keep><p class="vf-h">내 얼굴 움직임</p><p class="small" style="text-align:center;margin-top:2px">좋고 나쁨이 아니라 지난번과 달라진 것만 보여 줘요</p>
+   ${r("👁","눈 깜빡임",`1분에 ${st.blink}번`,p?(p.blink===st.blink?same:`지난번 1분에 ${p.blink}번`):first)}
+   ${r("🎯","카메라 쪽을 본 시간",`${st.secs}초 중 ${st.look}초`,p?`지난번 ${p.secs}초 중 ${p.look}초`:first)}
+   ${r("🙂","표정 움직임",fcExL(st.expr),p?(fcExL(p.expr)===fcExL(st.expr)?same:`지난번 ‘${fcExL(p.expr)}’`):first)}
+   ${r("↔️","고개 움직임",fcHdL(st.head),p?(fcHdL(p.head)===fcHdL(st.head)?same:`지난번 ‘${fcHdL(p.head)}’`):first)}</div>`}
+(()=>{const st=document.createElement("style");st.textContent=`.vf{margin-top:12px;padding:12px 14px}.vf-h{text-align:center;font-weight:800;font-size:16px}.vf-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1e4d7;font-size:14.5px;text-align:left}.vf-r:first-of-type{margin-top:8px}.vf-r span{display:block;font-size:12px;color:#8a7767;margin-top:1px}.vf-r b{font-weight:800;white-space:nowrap}`;document.head.appendChild(st)})();
 
 </script>
 </body>
