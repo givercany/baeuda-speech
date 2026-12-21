@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="28.6";
+const APP_V="28.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8919,6 +8919,51 @@ function vbFaceHTML(st){if(st===undefined||st===null)return "";if(st.na)return `
    ${r("🙂","표정 움직임",fcExL(st.expr),p?(fcExL(p.expr)===fcExL(st.expr)?same:`지난번 ‘${fcExL(p.expr)}’`):first)}
    ${r("↔️","고개 움직임",fcHdL(st.head),p?(fcHdL(p.head)===fcHdL(st.head)?same:`지난번 ‘${fcHdL(p.head)}’`):first)}</div>`}
 (()=>{const st=document.createElement("style");st.textContent=`.vf{margin-top:12px;padding:12px 14px}.vf-h{text-align:center;font-weight:800;font-size:16px}.vf-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1e4d7;font-size:14.5px;text-align:left}.vf-r:first-of-type{margin-top:8px}.vf-r span{display:block;font-size:12px;color:#8a7767;margin-top:1px}.vf-r b{font-weight:800;white-space:nowrap}`;document.head.appendChild(st)})();
+
+/* v28.7 · 내 귀로 전후 비교 · 첫 녹음과 오늘 녹음을 A·B로 섞어 듣고, 더 편하게 들리는 쪽을 고르면 어느 쪽이 오늘인지 알려 줘요 (녹음은 폰에만) */
+const AB_Q="요즘 내가 하는 일을 소개해 주세요",AB_CH=["덜 떨려요","속도가 알맞아요","말끝이 또렷해요","목소리가 커요","멈춤이 자연스러워요","할 말이 정리돼요"];
+function abBaseKey(){return S.abBase||(S.diagRec||[])[0]||null}
+function abDays(){const L=(S.ab||[]).slice(-1)[0];return L?Math.round((new Date(today())-new Date(L.d))/864e5):null}
+function abCard(){const n=(S.ab||[]).length,dd=abDays(),base=abBaseKey();
+  const dots=(S.ab||[]).slice(-8).map(x=>`<i class="${x.p==="t"?"t":""}">${x.p==="t"?"✓":""}</i>`).join("");
+  return `<h3>내 귀로 전후 비교</h3><p class="small" style="margin-top:4px">첫 녹음과 오늘 녹음을 섞어 듣고, 더 편한 쪽을 골라요</p>
+   ${n?`<div class="ab-dots">${dots}</div><p class="small" style="text-align:center">✓ 칸 · 오늘이 더 편하게 들린 날</p>`:""}
+   <button class="btn soft" id="ab-go" style="margin-top:10px">${!base?"30초 녹음하고 첫 기록 남기기":"30초 녹음하고 비교하기"}</button>${base&&dd!=null&&dd<7?`<p class="small" style="text-align:center;margin-top:6px">다음 비교는 ${7-dd}일 뒤가 좋아요</p>`:""}`}
+function abRender(){const g=$("s-growth");if(!g)return;let c=$("g-ab");if(!c){c=document.createElement("div");c.className="card";c.id="g-ab";const h=g.querySelector("h1");h.after(c)}c.innerHTML=abCard();$("ab-go").onclick=abStart}
+{const _rg=renderGrowth;renderGrowth=async function(){const r=await _rg.apply(this,arguments);try{abRender()}catch(e){console.error(e)}return r}}
+function abStart(){window._abOn=1;sheet(`<div style="text-align:center"><span class="tag">내 귀로 전후 비교</span></div><h3 style="text-align:center;margin-top:8px">30초 동안 말해 보세요</h3><p class="small" style="text-align:center;margin-top:4px">“${AB_Q}”</p><div id="ab-rec" style="margin-top:10px"></div><p class="small" style="text-align:center;margin-top:6px">녹음은 내 폰에만 남아요</p><button class="link" id="ab-x" style="width:100%">닫기</button>`,()=>{
+  $("ab-x").onclick=()=>{window._abOn=0;try{releaseMic()}catch(_){}closeSheet()};
+  recBlock($("ab-rec"),{max:30,video:false,onDone:async r=>{setTimeout(()=>{window._abOn=0},500);try{releaseMic()}catch(_){}if(!r||!r.blob)return closeSheet();
+    const key="ab-"+today()+"-"+Date.now();let ok=false;try{ok=await IDB.put(key,r.blob)}catch(_){}
+    const bk=abBaseKey(),base=bk?await IDB.get(bk):null;
+    if(!base){if(ok){S.abBase=key;save()}return sheet(`<h3 style="text-align:center">첫 기록을 남겼어요</h3><p class="sub" style="text-align:center;margin-top:8px">일주일쯤 뒤 같은 질문으로 다시 녹음하면,<br>오늘 녹음과 섞어서 들려 드려요.</p><button class="btn" id="ab-ok" style="margin-top:14px">확인</button>`,()=>{$("ab-ok").onclick=()=>{closeSheet();abRender()}})}
+    const prev=(S.abLast||null);S.abLast=ok?key:null;if(prev&&prev!==S.abBase&&prev!==key)try{IDB.del(prev)}catch(_){}save();
+    abListen(URL.createObjectURL(base),r.url||URL.createObjectURL(r.blob))}})})}
+function abListen(baseUrl,todayUrl){const tA=Math.random()<.5,urls=tA?[todayUrl,baseUrl]:[baseUrl,todayUrl],heard=[0,0];
+  sheet(`<h3 style="text-align:center">어느 쪽이 더 편하게 들려요?</h3><p class="sub" style="text-align:center;margin-top:6px">하나는 첫 녹음, 하나는 오늘이에요<br>어느 쪽이 오늘인지는 고른 뒤에 알려 드려요</p>
+   <div class="ab-two">${["A","B"].map((l,i)=>`<div><b>${l}</b><button class="ab-pl" data-i="${i}">▶</button><div class="ab-bar"><i id="ab-b${i}"></i></div></div>`).join("")}</div>
+   <p class="ab-q">더 편하게 들리는 쪽은?</p><div class="ab-row"><button class="opt ab-p" data-v="0" disabled>A</button><button class="opt ab-p" data-v="1" disabled>B</button></div><button class="opt ab-p" data-v="u" disabled style="font-weight:600">잘 모르겠어요</button>
+   <p class="small" style="text-align:center;margin-top:8px" id="ab-hint">A와 B를 둘 다 들어야 고를 수 있어요</p>`,()=>{
+   const au=urls.map(u=>{const a=new Audio(u);a.preload="auto";return a});
+   const unlock=()=>{if(heard[0]&&heard[1]){document.querySelectorAll("#ov-body .ab-p").forEach(b=>b.disabled=false);$("ab-hint").textContent=""}};
+   au.forEach((a,i)=>{a.ontimeupdate=()=>{const d=a.duration&&isFinite(a.duration)?a.duration:30;const b=$("ab-b"+i);if(b)b.style.width=Math.min(100,a.currentTime/d*100)+"%";if(a.currentTime>=Math.min(5,d*.6)){heard[i]=1;unlock()}};a.onended=()=>{heard[i]=1;unlock();const p=document.querySelector(`#ov-body .ab-pl[data-i="${i}"]`);if(p)p.textContent="▶"}});
+   document.querySelectorAll("#ov-body .ab-pl").forEach(p=>p.onclick=()=>{const i=+p.dataset.i,a=au[i],o=au[1-i];o.pause();const op=document.querySelector(`#ov-body .ab-pl[data-i="${1-i}"]`);if(op)op.textContent="▶";if(a.paused){a.play().catch(()=>{});p.textContent="❚❚"}else{a.pause();p.textContent="▶"}});
+   const stop=()=>au.forEach(a=>{try{a.pause()}catch(_){}});
+   document.querySelectorAll("#ov-body .ab-p").forEach(b=>b.onclick=()=>{if(b.disabled)return;stop();const v=b.dataset.v,ti=tA?0:1,pick=v==="u"?"u":(+v===ti?"t":"f");abReveal(pick,ti===0?"A":"B")})})}
+function abReveal(pick,lab){const rec={d:today(),p:pick,ch:[]};S.ab=(S.ab||[]).concat(rec).slice(-30);save();
+  const msg=pick==="t"?`${lab}가 오늘이에요<br>내 귀에도 오늘이 더 편하게 들렸어요`:pick==="f"?`${lab}가 오늘이에요<br>이번엔 첫 녹음이 더 편하게 들렸어요`:`${lab}가 오늘이에요<br>아직은 차이가 작게 들렸어요`;
+  const sub=pick==="t"?"":pick==="f"?`<p class="sub" style="text-align:center;margin-top:8px">이런 날도 있어요. 한 번보다 여러 주의 흐름을 봐요.</p>`:`<p class="sub" style="text-align:center;margin-top:8px">다시 들어 보면 달라진 점이 들릴 수도 있어요.</p>`;
+  sheet(`<div class="ab-rv ${pick==="t"?"g":""}">${msg}</div>${sub}
+   ${pick==="t"?`<p class="ab-q">무엇이 달라졌나요?</p><p class="small" style="text-align:center">들린 것을 모두 골라요</p><div class="ab-chips">${AB_CH.map((c,i)=>`<button data-i="${i}">${c}</button>`).join("")}</div>`:""}
+   <button class="btn" id="ab-done" style="margin-top:16px">다음</button>`,()=>{
+   document.querySelectorAll("#ov-body .ab-chips button").forEach(b=>b.onclick=()=>{b.classList.toggle("on");rec.ch=[...document.querySelectorAll("#ov-body .ab-chips button.on")].map(x=>AB_CH[+x.dataset.i]);save()});
+   $("ab-done").onclick=()=>{closeSheet();try{abRender()}catch(_){}}})}
+{const _rc=recCheer;recCheer=function(){if(window._abOn)return;return _rc.apply(this,arguments)}}
+(()=>{const st=document.createElement("style");st.textContent=`.ab-dots{display:flex;gap:7px;justify-content:center;margin:12px 0 4px}.ab-dots i{width:28px;height:28px;border-radius:50%;background:#e5d5c6;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}.ab-dots i.t{background:#b95c36}
+.ab-two{display:flex;gap:10px;margin-top:14px}.ab-two>div{flex:1;background:#fff;border:1.5px solid #ecdccd;border-radius:16px;padding:14px 10px;text-align:center}.ab-two b{display:block;font-size:24px}.ab-pl{width:52px;height:52px;border-radius:50%;background:#b95c36;color:#fff;border:0;font-size:18px;margin-top:8px;cursor:pointer}.ab-bar{height:6px;border-radius:3px;background:#efe3d7;margin-top:10px;overflow:hidden}.ab-bar i{display:block;height:100%;width:0;background:#b95c36}
+.ab-q{font-weight:800;text-align:center;font-size:16px;margin-top:18px}.ab-row{display:flex;gap:8px}.ab-row .opt{flex:1;text-align:center}.ab-p{text-align:center}.ab-p:disabled{opacity:.45}
+.ab-rv{background:#f3ece4;color:#5a4a3e;border-radius:14px;padding:16px;text-align:center;font-weight:800;font-size:16px;line-height:1.55}.ab-rv.g{background:#e6efe4;color:#3f6b3a}
+.ab-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}.ab-chips button{background:#fff;border:1.5px solid #ecdccd;border-radius:99px;padding:9px 13px;font-size:14px;font-weight:700;color:#3c2f27;cursor:pointer}.ab-chips button.on{border-color:#b95c36;background:#fbeee6}`;document.head.appendChild(st)})();
 
 </script>
 </body>
