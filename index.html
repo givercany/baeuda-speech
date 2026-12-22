@@ -7161,7 +7161,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="30.1";
+const APP_V="30.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9270,17 +9270,31 @@ function prSlim(){const box=$("p-folds");if(!box)return;["pf-voice","pf-face"].f
 {const _r=renderPractice;renderPractice=function(){const r=_r.apply(this,arguments);try{prSlim()}catch(e){console.error(e)}return r}}
 /* 매일 처음 켰을 때 · 지난번 배운 것 복습 (클릭) */
 const revKey=k=>{const t=typeof T3!=="undefined"&&T3.find(o=>o.k===k);return t?t.use:((SPECS.find(x=>x.k===k)||{}).key||KEYG[k]||"")};
+function revWhy(x){const t=String((x.w&&x.w.t)||"").trim(),m=t.match(/^.*?[.!?](?=\s|$)/);return (m?m[0]:t).slice(0,90)}
 function revLast(){const P=S.pTry||{},L=Object.keys(P).filter(k=>P[k]<today()&&PRAC.some(x=>x.k===k)&&revKey(k)).sort((a,b)=>P[a]<P[b]?1:-1);if(S.t3)Object.keys(S.t3).forEach(k=>{const e=S.t3[k].slice(-1)[0];if(e&&e.d<today()&&(!L.length||e.d>P[L[0]]))L.unshift(k)});return L[0]||null}
 function revDailyMaybe(){try{if(!S||S.revD===today()||!pwLast()||!$("s-home").classList.contains("on")||$("ov").classList.contains("on"))return;const k=revLast();if(!k)return;S.revD=today();save();revDaily(k)}catch(e){console.error(e)}}
 function revDaily(k){const x=PRAC.find(p=>p.k===k),key=revKey(k),day=pwDays("2026-01-01",today());
   const O=SPECS.filter(s=>s.key&&s.k!==k&&PW[s.k]&&PW[s.k]!==PW[k]&&s.g!==x.g),wrong=O.length?O[day%O.length].key:"";
-  const pool=(PREQ_POOL["g_"+k]||[]).filter(q=>q&&q[1]&&q[2]),Q=[];if(wrong)Q.push([`‘${x.name}’ 연습의 핵심은?`,key,wrong,key]);if(pool.length)Q.push(pool[day%pool.length]);if(!Q.length)return;let i=0,good=0;
+  const pool=(PREQ_POOL["g_"+k]||[]).filter(q=>q&&q[1]&&q[2]),Q=[];if(wrong)Q.push([`‘${x.name}’ 연습의 핵심은?`,key,wrong,revWhy(x)]);if(pool.length)Q.push(pool[day%pool.length]);if(!Q.length)return;let i=0,good=0;
   const ask=()=>{const q=Q[i],o=shuffle([[1,q[1]],[0,q[2]]]);sheet(`<div style="text-align:center"><span class="tag">🔁 지난번 배운 것 · ${i+1} / ${Q.length}</span></div><h2 style="margin-top:12px;text-align:center;line-height:1.45">${esc(q[0])}</h2>${o.map(([v,t])=>`<button class="opt rvd" data-v="${v}">${esc(t)}</button>`).join("")}<div id="rvd-f"></div><button class="link" id="rvd-x" style="width:100%">닫기</button>`,()=>{
     $("rvd-x").onclick=closeSheet;document.querySelectorAll("#ov-body .rvd").forEach(b=>b.onclick=()=>{if($("rvd-n"))return;const ok=+b.dataset.v;good+=ok;document.querySelectorAll("#ov-body .rvd").forEach(z=>{z.classList.toggle("sel",z===b);if(+z.dataset.v)z.classList.add("rvd-ok")});
-      const last=i===Q.length-1;$("rvd-f").innerHTML=`<p class="rvd-m ${ok?"g":""}">${ok?"맞아요":"정답은 색칠된 쪽이에요"}</p>${q[3]&&q[3]!==q[1]?`<p class="small" style="text-align:center;margin-top:4px">${esc(q[3])}</p>`:""}<button class="btn" id="rvd-n" style="margin-top:12px">${last?"오늘 연습 시작":"다음"}</button>`;
+      const last=i===Q.length-1;$("rvd-f").innerHTML=`<p class="rvd-m g">${ok?["잘 기억했어요!","정확해요!","그대로예요, 좋아요!"][(day+i)%3]:"떠올려 본 것만으로도 잘했어요"}</p><p class="rvd-w">${esc(q[3]||"")}</p><button class="btn" id="rvd-n" style="margin-top:12px">${last?"오늘 연습 시작":"다음"}</button>`;
       $("rvd-n").onclick=()=>{if(!last){i++;return ask()}S.revLog=(S.revLog||[]).concat({d:today(),k,n:Q.length,ok:good}).slice(-60);save();closeSheet();pwRunToday()}})})};ask()}
-(()=>{const st=document.createElement("style");st.textContent=`.rvd-ok{border:2px solid #2F7A4B!important;background:#E8F1E6!important}.rvd-m{text-align:center;font-weight:800;font-size:17px;margin-top:12px;color:#A63A22}.rvd-m.g{color:#2F7A4B}#pf-q>.pfold{margin-top:10px}`;document.head.appendChild(st)})();
+(()=>{const st=document.createElement("style");st.textContent=`.rvd-ok{border:2px solid #2F7A4B!important;background:#E8F1E6!important}.rvd-m{text-align:center;font-weight:800;font-size:17px;margin-top:12px;color:#A63A22}.rvd-m.g{color:#2F7A4B}.rvd-w{text-align:center;font-size:15px;line-height:1.55;margin-top:6px;color:#3C2F27;word-break:keep-all}#pm-go{display:none!important}#pf-q>.pfold{margin-top:10px}`;document.head.appendChild(st)})();
 setTimeout(()=>{try{revDailyMaybe()}catch(e){}},1500);
+
+/* v30.2 서원 지시 · 없어야 할 것 마저 빼기 — 난이도 바꾸기 줄, 3개 이어서 시작, 느낀 점수와 잰 기록 나누기 */
+helpChips=function(){return ""};
+function t3Card(){const g=$("g-pow");if(!g)return;let c=$("g-t3");const rows=[];if(typeof T3!=="undefined")T3.forEach(o=>{const L=(S.t3||{})[o.k]||[];if(L.length){const days=new Set(L.map(e=>e.d)).size;rows.push([o.name,`${L[0].a}번 → ${L[L.length-1].b}번`,`${days}일 연습`])}});
+  const P=S.prr||[];if(P.length)rows.push(["글자 읽고 통과하기",`${P[0].one}개 → ${P[P.length-1].one}개`,`${new Set(P.map(e=>e.d)).size}일 연습`]);
+  if(c&&!g.contains(c)){c.remove();c=null}if(!c){c=document.createElement("div");c.className="gt3";c.id="g-t3";const w=g.querySelector(".gwk");w?w.after(c):g.prepend(c)}
+  c.innerHTML=`<h3 style="text-align:center">잰 기록</h3><p class="small" style="text-align:center;margin-top:4px">처음 → 지금</p>${rows.length?rows.map(([n,v,d])=>`<div class="gt3-r"><div>${esc(n)}<span>${d}</span></div><b>${v}</b></div>`).join(""):`<button class="btn soft" id="gt3-go" style="margin-top:12px">첫 기록 재기 · 3분</button>`}`;
+  const b=$("gt3-go");if(b)b.onclick=()=>t3Run(T3[0]);
+  const tw=document.createTreeWalker(g,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode())if(n.nodeValue.includes("님의 7가지 힘"))n.nodeValue=n.nodeValue.replace("님의 7가지 힘","님이 느낀 7가지 힘")}
+{const _pr=pwRender;pwRender=function(){const r=_pr.apply(this,arguments);try{t3Card()}catch(e){console.error(e)}return r}}
+{const _rg=renderGrowth;renderGrowth=async function(){const r=await _rg.apply(this,arguments);try{t3Card()}catch(e){console.error(e)}return r}}
+new MutationObserver(()=>{const g=$("g-pow");if(g&&g.children.length&&!$("g-t3"))try{t3Card()}catch(e){}}).observe(document.getElementById("s-growth"),{childList:true,subtree:true});
+(()=>{const st=document.createElement("style");st.textContent=`.gt3{border-top:1px solid #f1e4d7;border-bottom:1px solid #f1e4d7;margin:16px 0;padding:16px 0}.gt3-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f1e4d7;font-size:15px;font-weight:700;text-align:left}.gt3-r:first-of-type{margin-top:10px}.gt3-r span{display:block;font-size:13px;font-weight:500;color:#6a5a4d;margin-top:2px}.gt3-r b{font-size:18px;font-weight:900;color:#B4532F;white-space:nowrap}`;document.head.appendChild(st)})();
 </script>
 </body>
 </html>
