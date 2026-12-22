@@ -93,7 +93,7 @@ def head_block(h):
         f'<title>{esc(TITLE)}</title>',
         f'<meta name="description" content="{esc(DESC)}">',
         f'<meta name="keywords" content="{esc(KEYWORDS)}">',
-        '<meta name="robots" content="index,follow,max-image-preview:large">',
+        '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">',
         f'<link rel="canonical" href="{url}">',
         '<meta name="geo.region" content="KR-49">',
         '<meta name="geo.placename" content="제주시">',
@@ -116,6 +116,9 @@ def head_block(h):
         L.append(f'<meta name="naver-site-verification" content="{esc(CFG["naver_verification"])}">')
     if CFG.get('google_verification'):
         L.append(f'<meta name="google-site-verification" content="{esc(CFG["google_verification"])}">')
+    if CFG.get('bing_verification'):
+        L.append(f'<meta name="msvalidate.01" content="{esc(CFG["bing_verification"])}">')
+    L.append('<link rel="alternate" type="text/plain" href="%sllms.txt" title="AI 검색용 요약">' % url)
     L.append('<script type="application/ld+json">' + jsonld(h) + '</script>')
     if CFG.get('naver_analytics_id'):
         L.append('<script src="//wcs.naver.net/wcslog.js"></script>')
@@ -160,9 +163,42 @@ def write_sitemap():
     open(os.path.join(ROOT, 'home', 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
 
 
+AI_BOTS = ['Googlebot', 'Bingbot', 'Yeti', 'Daumoa', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
+           'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot']
+
+
+def write_robots_llms():
+    url = CFG['site_url']
+    r = ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in AI_BOTS)
+    r += f'User-agent: *\nAllow: /\n\nSitemap: {url}sitemap.xml\n'
+    open(os.path.join(ROOT, 'home', 'robots.txt'), 'w', encoding='utf-8').write(r)
+    l = f'''# 배우다스피치 (제주 스피치 학원)
+
+> 제주시 연삼로에 있는 스피치 학원입니다. 면접 스피치, 발표 불안, 소통 코칭을 몸·마음·말 3요소로 가르칩니다. 대표 서원은 프로 배우 출신이며 현직 행사 MC입니다.
+
+## 핵심 정보
+- 위치: 제주시 연삼로 379 지하 1층 배우다스피치 스튜디오 (주차: 근처 갓길 또는 공영주차장)
+- 수업: 개인 레슨(1시간 10만 원, 4시간 38만 원, 10시간 90만 원, 30시간 260만 원), 단체 클래스(5주 과정, 50만 원)
+- 수강료는 부가세 10% 별도입니다.
+- 첫 수업 후 불만족 시 100% 환불합니다.
+- 상담 신청: 홈페이지의 '상담 신청하기' 버튼(네이버 폼)
+
+## 주요 페이지
+- [홈페이지 전체 안내]({url}): 수업 소개, 수강료, 후기, 자주 묻는 질문, 상담 신청
+- [사이트맵]({url}sitemap.xml)
+
+## 자주 받는 질문
+- 어떤 사람에게 맞나요? 발표·면접에서 떨리거나 말이 안 나오는 분, 대화가 어색한 분
+- 어떻게 가르치나요? 몸(긴장·자세) → 마음(감정) → 말(표현) 순서로 안정화, 강화, 해방 3단계로 진행합니다.
+- 자세한 가격과 답변은 홈페이지의 수강료·자주 묻는 질문 섹션을 확인하세요.
+'''
+    open(os.path.join(ROOT, 'home', 'llms.txt'), 'w', encoding='utf-8').write(l)
+
+
 if __name__ == '__main__':
     p = os.path.join(ROOT, 'home', 'index.html')
     h = open(p, encoding='utf-8').read()
     open(p, 'w', encoding='utf-8').write(apply(h))
     write_sitemap()
+    write_robots_llms()
     print('seo applied')

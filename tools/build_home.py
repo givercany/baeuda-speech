@@ -36,4 +36,4 @@ out=head+helm.strip()+'\n<style>html{scroll-behavior:smooth}[data-picture-slot]{
 open('home/index.html','w').write(out)
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath('tools/build_home.py')))
 import seo
-_h=seo.apply(open('home/index.html').read()); open('home/index.html','w').write(_h); seo.write_sitemap()
+_h=seo.apply(open('home/index.html').read()); open('home/index.html','w').write(_h); seo.write_sitemap(); seo.write_robots_llms()
