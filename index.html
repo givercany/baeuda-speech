@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="31.0";
+const APP_V="31.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9391,7 +9391,7 @@ function d3End(W,last){stage(W.t,100);const d=d3S(),first=!doneToday();if(first)
   const nd=Math.min(14,fullDays().size),M=d.m[W.k]||[],td=M.find(x=>x.d===today()),pv=M.filter(x=>x.d<today()).slice(-1)[0],t3=W.d.map(d3Dr).find(x=>x.t3);
   const gift=[3,7,14].find(n=>n===nd&&!d.gift[n]);
   const meas=t3&&td?`<div class="card t3-c" data-keep><p class="t3-h">${esc(t3.l)}</p><p class="t3-n">${pv?`<span>${pv.n}번</span> → `:""}${td.n}번</p><p class="small">${pv?"지난번 → 오늘 · 3번 중 성공한 횟수":"오늘 · 3번 중 성공한 횟수"}</p>${pv?`<p class="t3-m ${td.n>=pv.n?"g":""}">${td.n>pv.n?`${td.n-pv.n}번 더 성공했어요`:td.n===pv.n?(td.n===3?"세 번 모두 성공했어요":"지난번과 같아요"):"이번에는 줄었어요"}</p>`:`<p class="t3-m">내일 다시 재서 견줘요</p>`}</div>`:"";
-  view(`<h2>오늘 3가지 끝!</h2><div class="card t3-c" data-keep>${d3Rows(W,[0,1,2],-1)}<p class="small" style="margin-top:10px">성공한 날 ${nd}일</p></div>${meas}<button class="btn endx" id="d3-e">${gift?"선물 열기":"끝내기"}</button>`);
+  view(`<h2 data-ftl="🎉 잘했어요">오늘 3가지 끝!</h2><div class="card t3-c" data-keep>${d3Rows(W,[0,1,2],-1)}<p class="small" style="margin-top:10px">성공한 날 ${nd}일</p></div>${meas}<button class="btn endx" id="d3-e">${gift?"선물 열기":"끝내기"}</button>`);
   $("d3-e").onclick=()=>gift?d3Gift(gift,W):show("s-home")}
 function d3Gift(n,W){const d=d3S();d.gift[n]=today();save();if(!$("s-run").classList.contains("on"))d3Open(W.t);stage(W.t,100);if(n===14&&typeof showReport==="function")return showReport();const nm=esc(S.name||"나");
   if(n===3)view(`<h2>3일 해냈어요!</h2><div class="card t3-c" data-keep><p class="d3g">🎁</p></div><div class="card t3-c" data-keep><p class="t3-u">${nm}님, 너무 잘하고 있습니다.<br>지금처럼 하십쇼.<br>무조건 변합니다.</p><p class="small" style="margin-top:10px">서원 드림</p></div><button class="btn endx" id="d3-e">끝내기</button>`);
@@ -9415,6 +9415,39 @@ function d3Home(){const card=$("h-start")&&$("h-start").closest(".card");if(!car
 .d3w{margin-top:12px;text-align:center;color:#8A3A1C;font-weight:700}.d3o{display:block;width:100%;text-align:center!important;font-weight:700;margin-top:9px}.d3h{margin-top:12px}.d3d{flex-wrap:wrap}.d3g{font-size:56px;line-height:1.2}
 .d3s{border-top:1px solid var(--line,#eadccd);padding-top:14px;text-align:center}.d3s b{font-size:15px}.d3z{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.d3z i{height:34px;border-radius:10px;background:#EADCCD;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;font-weight:800;color:#8A7767}.d3z i.y{background:#B4532F;color:#fff}.d3z i.g{background:#FFF1D6;font-size:17px}.d3z i.t{outline:3px solid #E9A27F}
 .d3n{font-size:15px;font-weight:800;color:#B4532F;margin-top:10px}.d3x{display:block;margin:10px auto 0;border:0;background:none;color:#8A7767;font:inherit;font-size:14px;font-weight:600;padding:6px 10px}`;document.head.appendChild(st)})();
+
+/* v31.1 서원 지시 · 발음 인식 시험 화면 (주소 끝에 ?asr) — 구글로 보내지 않고 폰 안에서만 도는 음성 인식이 갤럭시에서 쓸 만한지 확인해요. 목소리는 폰 밖으로 나가지 않고, 밖에서 받는 것은 프로그램 파일뿐이에요 */
+const ASR_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",ASR_MODEL="Xenova/whisper-tiny";
+const ASR_S=["안녕하세요, 만나서 반갑습니다.","오늘 날씨가 정말 좋네요.","천천히 또박또박 말해 보겠습니다."];
+let ASR_P=null,ASR_I=0;
+function asrHan(t){return String(t||"").replace(/[^가-힣]/g,"")}
+function asrLcs(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},()=>new Array(n+1).fill(0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return d[m][n]}
+function asrSec(ms){return (Math.round(ms/100)/10).toFixed(1)+"초"}
+function asrOpen(){if(document.getElementById("asr-ov"))return;const o=document.createElement("div");o.id="asr-ov";
+  o.innerHTML=`<div class="asr-in"><h1>발음 인식 시험</h1><p class="asr-s">목소리는 이 폰 안에서만 처리돼요</p><div class="asr-c"><p class="asr-l">말할 문장</p><p class="asr-q" id="asr-q"></p></div><button class="asr-b" id="asr-b">준비하기</button><p class="asr-st" id="asr-st">처음 한 번 약 75MB를 내려받아요 · 와이파이에서 해 주세요</p><div id="asr-out"></div><button class="asr-x" id="asr-x">닫기</button></div>`;
+  document.body.appendChild(o);const q=o.querySelector("#asr-q"),b=o.querySelector("#asr-b"),st=o.querySelector("#asr-st"),out=o.querySelector("#asr-out");
+  const setQ=()=>{q.textContent="“"+ASR_S[ASR_I%ASR_S.length]+"”"};setQ();o.querySelector("#asr-x").onclick=()=>{stopAll();o.remove()};
+  let mode=ASR_P?"ready":"idle",mr=null,stream=null,chunks=[],tmr=null,loadMs=0;if(ASR_P){b.textContent="말하기";st.textContent="준비됐어요"}
+  const stopAll=()=>{try{if(tmr)clearTimeout(tmr)}catch(_){ }try{if(mr&&mr.state!=="inactive")mr.stop()}catch(_){ }try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(_){ }};
+  const fail=(t,e)=>{st.textContent=t+(e?" · "+String(e&&e.message||e).slice(0,140):"");b.disabled=false};
+  async function load(){mode="loading";b.disabled=true;b.textContent="준비하는 중";const t0=performance.now(),F={};
+    try{const mod=window.ASR_MOD||await import(ASR_URL);
+      ASR_P=await mod.pipeline("automatic-speech-recognition",ASR_MODEL,{dtype:"q8",progress_callback:p=>{if(p&&p.file&&p.total){F[p.file]=[p.loaded||0,p.total];const a=Object.values(F).reduce((x,y)=>x+y[0],0),t=Object.values(F).reduce((x,y)=>x+y[1],0);st.textContent=`내려받는 중 ${Math.min(99,Math.round(a/t*100))}% · ${Math.round(t/1048576)}MB`}}});
+      loadMs=performance.now()-t0;mode="ready";b.disabled=false;b.textContent="말하기";st.textContent=`준비됐어요 · 준비에 ${asrSec(loadMs)}`}
+    catch(e){mode="idle";b.textContent="준비하기";fail("준비가 안 됐어요",e)}}
+  async function rec(){try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return fail("마이크를 쓸 수 없어요",e)}
+    chunks=[];mr=new MediaRecorder(stream);mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.onstop=done;mr.start();mode="rec";b.textContent="다 말했어요";st.textContent="듣고 있어요";out.innerHTML="";tmr=setTimeout(()=>{if(mode==="rec")mr.stop()},12000)}
+  async function done(){if(tmr)clearTimeout(tmr);try{stream.getTracks().forEach(t=>t.stop())}catch(_){ }mode="work";b.disabled=true;b.textContent="글자로 바꾸는 중";st.textContent="";
+    try{const ab=await new Blob(chunks,{type:mr.mimeType||"audio/webm"}).arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext,ac=new AC({sampleRate:16000}),buf=await ac.decodeAudioData(ab),pcm=buf.getChannelData(0).slice();try{ac.close()}catch(_){ }
+      const t0=performance.now(),r=await ASR_P(pcm,{language:"korean",task:"transcribe"}),ms=performance.now()-t0,txt=String((r&&r.text)||"").trim(),want=asrHan(ASR_S[ASR_I%ASR_S.length]),got=asrHan(txt),ok=asrLcs(want,got);
+      out.innerHTML=`<div class="asr-c"><p class="asr-l">알아들은 글자</p><p class="asr-q">${txt?esc(txt):"아무것도 못 알아들었어요"}</p></div><div class="asr-c"><p class="asr-l">맞은 글자</p><p class="asr-n">${want.length}글자 중 ${ok}글자</p></div><div class="asr-c"><p class="asr-l">글자로 바꾸는 데 걸린 시간</p><p class="asr-n">${asrSec(ms)}</p><p class="asr-l" style="margin-top:6px">말한 길이 ${asrSec(buf.duration*1000)}</p></div>`;
+      try{const L=JSON.parse(localStorage.getItem("asrT")||"[]");L.push({d:new Date().toISOString().slice(0,16),want:want.length,ok,ms:Math.round(ms),dur:Math.round(buf.duration*1000),load:Math.round(loadMs),txt:txt.slice(0,60)});localStorage.setItem("asrT",JSON.stringify(L.slice(-30)))}catch(_){ }
+      ASR_I++;setQ();mode="ready";b.disabled=false;b.textContent="다음 문장 말하기";st.textContent="이 화면을 찍어서 보내 주세요"}
+    catch(e){mode="ready";b.textContent="말하기";fail("글자로 바꾸지 못했어요",e)}}
+  b.onclick=()=>{if(b.disabled)return;if(mode==="idle")load();else if(mode==="ready")rec();else if(mode==="rec"){try{mr.stop()}catch(_){ }}}}
+(()=>{const st=document.createElement("style");st.textContent=`#asr-ov{position:fixed;inset:0;z-index:99999;background:#F6EDE2;overflow:auto;color:#3C2F27;word-break:keep-all}.asr-in{max-width:420px;margin:0 auto;padding:24px 16px 40px;text-align:center}#asr-ov h1{font-size:24px;margin:0}.asr-s{font-size:14px;color:#2F7A4B;font-weight:700;margin:6px 0 14px}.asr-c{background:#fff;border:2px solid #EADCCD;border-radius:18px;padding:16px 14px;margin-top:10px}.asr-l{font-size:13px;color:#B4532F;font-weight:700;margin:0}.asr-q{font-size:19px;font-weight:800;line-height:1.5;margin:6px 0 0}.asr-n{font-size:28px;font-weight:900;color:#B4532F;margin:4px 0 0}
+.asr-b{display:block;width:100%;margin-top:14px;padding:17px;border:0;border-radius:18px;background:#B4532F;color:#fff;font:inherit;font-size:18px;font-weight:800}.asr-b:disabled{opacity:.55}.asr-st{font-size:14px;color:#6a5a4d;margin:10px 0 0;line-height:1.5;min-height:21px}.asr-x{display:block;margin:18px auto 0;border:0;background:none;color:#8A7767;font:inherit;font-size:15px;font-weight:600;padding:10px 16px}`;document.head.appendChild(st)})();
+if(/[?&]asr\b/.test(location.search))setTimeout(asrOpen,700);
 </script>
 </body>
 </html>
