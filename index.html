@@ -4954,8 +4954,6 @@ function splitSay(bd){const m=/^([\s\S]*?)(속으로\s*)?[“"]([^”"]{8,})[”
 function exSay(t){return String(t||"").replace(/^[“"]+|[”"]+$/g,"").split("/").map(x=>x.replace(/^[\s“"]+|[\s”"]+$/g,"")).filter(Boolean).map(x=>"“"+esc(x)+"”").join('<br><span class="pz">(1초 쉼)</span><br>')}
 function celebEnd(o){const q=x=>esc(String(x||"").replace(/[.]\s*$/,""));
   return `<h2 class="celeb" data-nosplit="1"><span class="cel-e">🎉</span>${esc(o.title)}${o.small?`<small>${esc(o.small)}</small>`:""}</h2>
-   <p class="center" style="margin-top:14px;font-size:15px;line-height:1.6">나에게 박수를 3번 치고, 소리 내어 말해 줘요.</p>
-   <p class="big" data-lab="말할 문장 · 1번">“${esc(S.name||"나")}, 오늘도 해냈어. 잘했어.”</p>
    <div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${q(o.when)}</p><p class="useln"><b>무엇을</b>${q(o.what)}</p>${o.ex?`<div class="exl"><b>예)</b> ${o.ex}</div>`:""}</div>
    ${o.more?`<details class="endmore"><summary>${esc(o.sum||"📈 오늘 기록 보기")}</summary>${o.more}</details>`:""}`}
 function chainEnd(){if(!CHAIN)return false;const f=CHAIN;CHAIN=null;
@@ -5093,8 +5091,6 @@ function finishRoutine(st){
   const tomorrow=nd>=14&&doneToday()&&fullDays().size>=14?"14일을 모두 마쳤어요! 나의 성장에서 변화 리포트와 배우다스피치 수료증를 받고, 심화 과정을 열어 보세요.":`Day ${Math.min(14,fullDays().size+1)}: ${(MISS()[Math.min(14,fullDays().size+1)]||{}).title}`;
   const kT=keyOf(T(),st.day);keyCard(kT);const useW=(()=>{const r=String(mm.real||"").replace(/\s*\n\s*/g," ").trim();let m=/^(.{2,40}?(?:[가-힣]면|때|전에|뒤에|전,))\s+(.+)$/.exec(r);if(!m){const k=/^(.{2,30}?(?:에서|에게))\s+(.+)$/.exec(r);if(k&&k[2].length>=9)m=k}if(m)return[m[1].replace(/,$/,""),m[2]];const n=/^(오늘|이번 주에)\s+(.+)$/.exec(r);return n?[n[1]==="오늘"?"오늘 한 번":"이번 주에 한 번",n[2].replace(/^한 번은\s+/,"").replace(/\s한 번은\s/," ")]:["오늘 한 번",r]})();const exT=(MISS()[st.day]||{}).example||"";
   view(`<h2 class="celeb" data-nosplit="1"><span class="cel-e">🎉</span>오늘도 해냈어요!<small>연속 ${si.n}일 성공${st.tBefore>st.tAfter?` · 긴장도 ${st.tBefore} → ${st.tAfter}`:""}</small></h2>
-   <p class="center" style="margin-top:14px;font-size:15px;line-height:1.6">나에게 박수를 3번 치고, 소리 내어 말해 줘요.</p>
-   <p class="big" data-lab="말할 문장 · 1번">“${esc(S.name||"나")}, 오늘도 해냈어. 잘했어.”</p>
    ${st.mode==="full"?`<div class="card" style="margin-top:14px"><span class="tag">🎯 오늘 이렇게 써 보세요</span><p class="useln"><b>언제</b>${esc(useW[0])}</p><p class="useln"><b>무엇을</b>${esc(useW[1])}</p>${exT?`<div class="exl"><b>예)</b> “${exT.replace(/^[“"]+|[”"]+$/g,"").split("/").map(x=>x.replace(/^[\s“"]+|[\s”"]+$/g,"")).filter(Boolean).map(esc).join("” (1초 쉼) “")}”</div>`:""}</div>`:""}
    <details class="endmore"><summary>📈 오늘 기록 보기 (녹음 · 내일 연습)</summary>
    ${kT?`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(kT)}</p></div>`:""}
@@ -6228,8 +6224,8 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow
   function end(){stage(sp.name+" · 돌아보기",100);S.games.push({kind:sp.k,date:today()});save();
     if(sp.flow&&CHAIN){const f=CHAIN;return f()}
     keyCard(sp.key);const exS=sp.ex&&!/<br|<\/|→/.test(sp.ex)&&/^[“"]/.test(sp.ex)?sp.ex:"";
-    view(celebEnd({title:"끝까지 해냈어요!",small:sp.done,when:"오늘 한 번 · "+String(sp.w.use||"").replace(/[.]\s*$/,""),what:sp.key,ex:exS,sum:"📈 오늘 기록 보기 (체크 · 핵심 · 한 번 더)",
-      more:`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(sp.key)}</p></div>${sp.checks.map(c=>`<label class="check"><input type="checkbox">${c}</label>`).join("")}${why({t:sp.w.t,use:sp.w.use})}<button class="opt endx" id="sx-a" style="margin-top:10px">한 번 더</button>`})+`<button class="btn endx" id="sx-o">${BL()}</button>`);
+    view(celebEnd({title:"끝까지 해냈어요!",small:sp.done,when:"오늘 한 번 · "+String(sp.w.use||"").replace(/[.]\s*$/,""),what:sp.key,ex:exS,sum:"📈 오늘 기록 보기 (핵심 · 한 번 더)",
+      more:`<div class="card" style="margin-top:12px"><span class="tag">📌 오늘의 핵심 한 줄</span><p style="margin-top:8px;font-weight:700;font-size:15px;line-height:1.6">${esc(sp.key)}</p></div>${why({t:sp.w.t,use:sp.w.use})}<button class="opt endx" id="sx-a" style="margin-top:10px">한 번 더</button>`})+`<button class="btn endx" id="sx-o">${BL()}</button>`);
     $("sx-a").onclick=()=>runSpec(sp);$("sx-o").onclick=()=>show(BT());chainEnd()}}
 const SPECS=[
 {k:"rumi",g:"mind",prob:"실수한 뒤에도 그 상황이 계속 떠올라요",name:"실수 되감기 끊기",min:4,title:"자꾸 떠오르는 상황을 한 줄로 마무리해요",lead:"곱씹을수록 답은 안 나오고 기분만 가라앉는다고 알려져 있어요. 사실 한 줄과 다음 행동 한 줄로 닫아요.",ex:"사실 · 발표 중 숫자를 틀렸다<br>다음 행동 · 숫자는 슬라이드에 적어 둔다<br>다음 말 · “이 수치는 정확히 12%입니다.”",kw:"실수 곱씹 후회 반성 자책",
@@ -7165,7 +7161,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="30.0";
+const APP_V="30.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8249,7 +8245,7 @@ function pwToday(){const L=pwLast();if(!L)return null;const pick=[pwWeak(L),...p
 function pwItem(t,i,on){return `<button class="pwst" data-k="${t.x.k}">${i?`<span class="pwnum">${i}</span>`:""}<span class="pwtx"><b>${esc(t.x.name)}</b><span class="pwchip${on?" on":""}">${pwLab(t.c)} · ${t.kind}</span></span><span class="pwmin">${PK_MIN[t.x.k]||3}분</span></button>`}
 function pwMore(T){return `<p class="small" style="text-align:center;margin-top:14px">더 하고 싶다면 · 강점 연습</p>`+T.slice(1).map(t=>pwItem(t,0,0)).join("")}
 function pwTodayHTML(){const T=pwToday();if(!T)return "";
-  return `<h3 style="text-align:center">오늘의 5분</h3><p class="small" style="text-align:center;margin-top:4px">키울 힘 연습 하나면 돼요</p>${pwItem(T[0],1,1)}<button class="btn pw-go" style="margin-top:12px">▶ 시작하기</button>${pwMore(T)}`}
+  return `<h3 style="text-align:center">오늘의 5분</h3><p class="small" style="text-align:center;margin-top:4px">오늘은 이 연습 하나면 돼요</p>${pwItem(T[0],1,1)}<button class="btn pw-go" style="margin-top:12px">▶ 시작하기</button>${pwMore(T)}`}
 function pwRunToday(){const T=pwToday();if(!T)return pwStartDiag();const ck="pw_today",t0=T[0],min=PK_MIN[t0.x.k]||3;
   const c={g:"stage",k:ck,icon:"⭐",name:"오늘의 5분",sub:"7가지 힘 처방",min,goal:pwLab(t0.c)+" 키우기",hidden:true,steps:[{p:t0.x.k}],
    onDone:()=>{const d=currentDay(),first=!doneToday();if(first){S.sessions.push({date:today(),day:d,mode:"full",track:T_(),pw:1,ks:[t0.x.k]});save()}
@@ -8261,7 +8257,7 @@ function pwHome(){const L=pwLast(),card=$("h-start")&&$("h-start").closest(".car
     $("h-benefit").insertAdjacentHTML("afterbegin",`<div class="pwhint"><b>3분이면 나에게 맞는 5분을 짜 드려요</b><button class="btn soft" id="h-pwd">3분 진단 시작</button></div>`);$("h-pwd").onclick=()=>pwStartDiag();return}
   if(lr)lr.style.display="none";if(ld)ld.style.display="none";const T=pwToday(),dt=doneToday();
   $("h-title").textContent="오늘의 5분";
-  $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"키울 힘 연습 하나면 돼요"}</p>`+pwItem(T[0],1,1);
+  $("h-benefit").innerHTML=`<p class="sub" style="margin-top:6px;text-align:center">${dt?"오늘 해냈어요. 내일 또 만나요":"오늘은 이 연습 하나면 돼요"}</p>`+pwItem(T[0],1,1);
   $("h-start").textContent=dt?"한 번 더 하기":"▶ 오늘의 5분 시작";$("h-start").onclick=pwRunToday;
   const m=document.createElement("div");m.id="h-pwmore";m.innerHTML=pwMore(T);$("h-start").after(m);
   card.querySelectorAll(".pwst").forEach(b=>b.onclick=()=>openPrac(b.dataset.k));
@@ -9255,6 +9251,36 @@ function prRead(){LASTK="pr_read";stopTimers();RUN=null;show("s-run");SHOWN=null
 PRAC.push({k:"pr_read",g:"voice",kw:"발음 또박또박 읽기 통과",prob:"발음이 뭉개진다는 말을 들어요",name:"글자 읽고 통과하기",how:["화면의 글자를 그대로 읽어요.","내 말을 들어 봐요.","또렷하면 통과, 아니면 다시 읽어요."],w:{t:"내 발음은 말하는 동안에는 잘 안 들려요. 녹음으로 들으면 뭉개진 글자가 바로 들려요.",use:"처음 만난 사람에게 이름을 말할 때.",src:""},go:()=>prRead()});PW.pr_read="X";PK_MIN.pr_read=2;
 {const _t=t3Fold;t3Fold=function(){_t();const d=$("pf-t3");if(!d||d.querySelector("[data-pr]"))return;const L=(S.prr||[]).slice(-1)[0],b=document.createElement("button");b.className="opt c3-b";b.dataset.pr=1;b.innerHTML=`<b>글자 읽고 통과하기</b><small>${L?`한 번에 ${L.one}개`:"2분"}</small>`;b.onclick=prRead;d.appendChild(b)}}
 (()=>{const st=document.createElement("style");st.textContent=`.t3-yn .opt:disabled{opacity:.45}`;document.head.appendChild(st)})();
+
+/* v30.1 서원 지시 · 연습 과정 정리 — 난이도 고르기·도중 퀴즈·박수·느낌 묻기·체크·이어서 하기 빼기, 고민 먼저, 연습실 3묶음, 매일 첫 복습 */
+{const _ah=askHelp;askHelp=function(cb){if(!S.help){S.help=1;save();applyHelp();return cb&&cb()}return _ah.apply(this,arguments)}}
+setPreq=function(){PREQ=null};
+fbHTML=function(){return ""};recHTML=function(){return ""};
+vcFold=function(){};fcFold=function(){};
+/* 오늘 연습 · 고른 고민에 맞는 연습부터 */
+{const _pt=pwToday;pwToday=function(){const T=_pt();if(!T)return T;try{const W=wList();if(W.length){const day=pwDays("2026-01-01",today()),c=recItems().find(z=>z[0]===W[day%W.length]),ks=(c?c[5]:[]).filter(k=>PRAC.some(x=>x.k===k)&&(PK_MIN[k]||3)<=5);
+  if(ks.length){const x=PRAC.find(p=>p.k===ks[Math.floor(day/W.length)%ks.length]);T[0]={x,c:PW[x.k]||T[0].c,kind:"내 고민"}}}}catch(e){console.error(e)}return T}}
+/* 오늘 연습 · 시작 화면 한 번, 끝 화면 한 장 */
+pwRunToday=function(){const T=pwToday();if(!T)return pwStartDiag();const x=T[0].x;if(typeof pkTry==="function")pkTry(x.k);closeSheet();CHAIN=null;CTX=null;x.go();window._pwT=x.k};
+{const _sh=show;show=function(id){if(id!=="s-run"){window._pwT=null;if(window._pwHome){window._pwHome=false;if(id==="s-practice"||id==="s-lib")id="s-home"}}const r=_sh.call(this,id);if(id==="s-home")setTimeout(revDailyMaybe,600);return r}}
+{const _ce=celebEnd;celebEnd=function(o){try{if(window._pwT&&!CHAIN){const d=currentDay(),first=!doneToday();if(first){S.sessions.push({date:today(),day:d,mode:"full",track:T_(),pw:1,ks:[window._pwT]});save();o=Object.assign({},o,{small:`Day ${d} / 14 완료`})}window._pwT=null;window._pwHome=true}}catch(e){console.error(e)}return _ce(o)}}
+/* 연습실 · 오늘 할 것, 늘었는지 보는 연습, 연습 찾기 */
+function prSlim(){const box=$("p-folds");if(!box)return;["pf-voice","pf-face"].forEach(i=>{const e=$(i);if(e)e.remove()});const q=$("pf-q");if(!q)return;
+  [...box.children].forEach(e=>{if(e!==q&&e.id!=="pf-t3"&&e.tagName==="DETAILS")q.appendChild(e)});const t=$("pf-t3");if(t&&box.firstChild!==t)box.insertBefore(t,box.firstChild);if(box.lastChild!==q)box.appendChild(q)}
+{const _r=renderPractice;renderPractice=function(){const r=_r.apply(this,arguments);try{prSlim()}catch(e){console.error(e)}return r}}
+/* 매일 처음 켰을 때 · 지난번 배운 것 복습 (클릭) */
+const revKey=k=>{const t=typeof T3!=="undefined"&&T3.find(o=>o.k===k);return t?t.use:((SPECS.find(x=>x.k===k)||{}).key||KEYG[k]||"")};
+function revLast(){const P=S.pTry||{},L=Object.keys(P).filter(k=>P[k]<today()&&PRAC.some(x=>x.k===k)&&revKey(k)).sort((a,b)=>P[a]<P[b]?1:-1);if(S.t3)Object.keys(S.t3).forEach(k=>{const e=S.t3[k].slice(-1)[0];if(e&&e.d<today()&&(!L.length||e.d>P[L[0]]))L.unshift(k)});return L[0]||null}
+function revDailyMaybe(){try{if(!S||S.revD===today()||!pwLast()||!$("s-home").classList.contains("on")||$("ov").classList.contains("on"))return;const k=revLast();if(!k)return;S.revD=today();save();revDaily(k)}catch(e){console.error(e)}}
+function revDaily(k){const x=PRAC.find(p=>p.k===k),key=revKey(k),day=pwDays("2026-01-01",today());
+  const O=SPECS.filter(s=>s.key&&s.k!==k&&PW[s.k]&&PW[s.k]!==PW[k]&&s.g!==x.g),wrong=O.length?O[day%O.length].key:"";
+  const pool=(PREQ_POOL["g_"+k]||[]).filter(q=>q&&q[1]&&q[2]),Q=[];if(wrong)Q.push([`‘${x.name}’ 연습의 핵심은?`,key,wrong,key]);if(pool.length)Q.push(pool[day%pool.length]);if(!Q.length)return;let i=0,good=0;
+  const ask=()=>{const q=Q[i],o=shuffle([[1,q[1]],[0,q[2]]]);sheet(`<div style="text-align:center"><span class="tag">🔁 지난번 배운 것 · ${i+1} / ${Q.length}</span></div><h2 style="margin-top:12px;text-align:center;line-height:1.45">${esc(q[0])}</h2>${o.map(([v,t])=>`<button class="opt rvd" data-v="${v}">${esc(t)}</button>`).join("")}<div id="rvd-f"></div><button class="link" id="rvd-x" style="width:100%">닫기</button>`,()=>{
+    $("rvd-x").onclick=closeSheet;document.querySelectorAll("#ov-body .rvd").forEach(b=>b.onclick=()=>{if($("rvd-n"))return;const ok=+b.dataset.v;good+=ok;document.querySelectorAll("#ov-body .rvd").forEach(z=>{z.classList.toggle("sel",z===b);if(+z.dataset.v)z.classList.add("rvd-ok")});
+      const last=i===Q.length-1;$("rvd-f").innerHTML=`<p class="rvd-m ${ok?"g":""}">${ok?"맞아요":"정답은 색칠된 쪽이에요"}</p>${q[3]&&q[3]!==q[1]?`<p class="small" style="text-align:center;margin-top:4px">${esc(q[3])}</p>`:""}<button class="btn" id="rvd-n" style="margin-top:12px">${last?"오늘 연습 시작":"다음"}</button>`;
+      $("rvd-n").onclick=()=>{if(!last){i++;return ask()}S.revLog=(S.revLog||[]).concat({d:today(),k,n:Q.length,ok:good}).slice(-60);save();closeSheet();pwRunToday()}})})};ask()}
+(()=>{const st=document.createElement("style");st.textContent=`.rvd-ok{border:2px solid #2F7A4B!important;background:#E8F1E6!important}.rvd-m{text-align:center;font-weight:800;font-size:17px;margin-top:12px;color:#A63A22}.rvd-m.g{color:#2F7A4B}#pf-q>.pfold{margin-top:10px}`;document.head.appendChild(st)})();
+setTimeout(()=>{try{revDailyMaybe()}catch(e){}},1500);
 </script>
 </body>
 </html>
