@@ -46,7 +46,7 @@ body.runF #run .card .useln,.useln{margin-top:8px;font-size:15px;line-height:1.6
 .mlinks{text-align:center;margin-top:10px;font-size:13px;color:var(--sub)}.mlinks .link{display:inline;margin:0 4px;color:var(--sub);font-weight:600;font-size:13px;padding:0;background:none;border:0;width:auto}
 .whyd{margin-top:12px}.whyd>summary{list-style:none;text-align:center;font-size:13.5px;font-weight:700;color:#8A6A58;cursor:pointer}.whyd>summary::-webkit-details-marker{display:none}
 #run-status{display:none!important}.rtime{display:inline-block;background:#F6E3D6;color:#7A3A1E;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
-</style>
+.wx{display:block;width:100%;margin-top:8px;padding:13px 12px;border:2px solid #E6D6C4;border-radius:16px;background:#FFFAF4;color:var(--ink,#3C2F27);font:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:center;cursor:pointer}.wx.on{border-color:var(--accent,#B4532F);background:#FDEEE3}.wxe{display:block;margin:8px auto 0;padding:6px 10px;border:0;background:none;color:#8A7767;font:inherit;font-size:14px;font-weight:600;cursor:pointer}</style>
 </head>
 <body>
 <style>
@@ -6215,8 +6215,9 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow
       const pk=s.pic&&window.MHPIC&&MHPIC[s.pic]?`<div class="mhpic">${MHPIC[s.pic]}</div>`:(typeof bfStep==="function"?bfStep(sp,i):"");const lns=s.ln||(s.pic&&bd?bd.split(/(?<=[.!?])\s+/).map(x=>x.replace(/[.]$/,"").replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).filter(Boolean):null);const lb=lns?`<ul class="mhl">${lns.map(x=>`<li>${hiSay(esc(x).replace(/&quot;/g,'"').replace(/(\d+(?:~\d+)?(?:초|번|걸음)?)/g,"<b class=mhn>$1</b>"))}</li>`).join("")}</ul>`:"";
       timed({title:esc(String(ti).replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).replace(/&quot;/g,'"'),sec:s.sec,btn:"다음",body:pk+(lb?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${lb}</div></div>`:(bd?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${hiSay(bd)}</div></div>`:`<p class="sub">${esc(sp.name)}</p>`)),onNext:nx});if(pk&&typeof RM==="function"&&RM())document.querySelectorAll("#s-run .mhpic svg").forEach(v=>v.pauseAnimations&&v.pauseAnimations())}
     else if(s.k==="me"){meStep(sp,s,nx)}
-    else if(s.k==="write"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.f.map((f,n)=>`<div class="card" style="margin-top:10px"><p class="small">${esc(f[0])}</p><input type="text" id="sx-f${n}" maxlength="60" placeholder="${esc(f[1])}" autocomplete="off" style="margin-top:6px"></div>`).join("")}<p class="small" id="sx-m" style="margin-top:6px;color:var(--accent)"></p><button class="btn" id="sx-n">다음</button>`);
-      $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="빈칸을 모두 채워 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
+    else if(s.k==="write"){view(`<h2>${String(s.t).replace(/적어요$/,"골라요")}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.f.map((f,n)=>`<div class="card" style="margin-top:10px"><p class="small">${esc(f[0])}</p>${wxEx(f[1])?`<button type="button" class="wx" data-wx="${n}">${esc(wxEx(f[1]))}</button><button type="button" class="wxe" data-wxe="${n}">✏️ 내 말로 바꾸기</button>`:""}<input type="text" id="sx-f${n}" maxlength="60" placeholder="${esc(f[1])}" autocomplete="off" style="margin-top:6px${wxEx(f[1])?";display:none":""}"></div>`).join("")}<p class="small" id="sx-m" style="margin-top:6px;color:var(--accent)"></p><button class="btn" id="sx-n">다음</button>`);
+      wxBind(s);
+      $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="예시를 누르거나 내 말로 써 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
     else if(s.k==="pick"){view(`<h2>${s.t}</h2><p class="sub g-guide" style="margin-top:6px">${s.p}</p>${s.o.map((o,n)=>`<button class="btn ghost" data-n="${n}" style="margin-top:8px">${esc(o.n)}</button>`).join("")}`);
       document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const o=s.o[+b.dataset.n];motion({title:o.t,desc:o.p,reps:o.reps||2,phases:o.ph,evi:o.w?why(o.w):undefined,onNext:nx})})}
     else if(s.k==="rec"){view(`<h2>${s.t}</h2>${s.pic&&window.MHPIC&&MHPIC[s.pic]?`<div class="mhpic sm">${MHPIC[s.pic]}</div>`:""}${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.say?`<p class="big sayq" data-lab="말할 문장">“${String(fill(s.say)).replace(/^[“"]+|[”"]+$/g,"")}”</p>`:""}${s.k==="rec"&&s.html||""}<div id="sx-r"></div>`);recBlock($("sx-r"),{max:s.max||45,label:"말하기",onDone:nx});
@@ -7161,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="30.3";
+const APP_V="30.4";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9295,6 +9296,13 @@ function t3Card(){const g=$("g-pow");if(!g)return;let c=$("g-t3");const rows=[];
 {const _rg=renderGrowth;renderGrowth=async function(){const r=await _rg.apply(this,arguments);try{t3Card()}catch(e){console.error(e)}return r}}
 new MutationObserver(()=>{const g=$("g-pow");if(g&&g.children.length&&!$("g-t3"))try{t3Card()}catch(e){}}).observe(document.getElementById("s-growth"),{childList:true,subtree:true});
 (()=>{const st=document.createElement("style");st.textContent=`.gt3{border-top:1px solid #f1e4d7;border-bottom:1px solid #f1e4d7;margin:16px 0;padding:16px 0}.gt3-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f1e4d7;font-size:15px;font-weight:700;text-align:left}.gt3-r:first-of-type{margin-top:10px}.gt3-r span{display:block;font-size:13px;font-weight:500;color:#6a5a4d;margin-top:2px}.gt3-r b{font-size:18px;font-weight:900;color:#B4532F;white-space:nowrap}`;document.head.appendChild(st)})();
+
+/* v30.4 · 쓰기 화면: 예시 누르기 먼저, 원하면 내 말로 바꾸기 (기준표 원칙 3) */
+function wxEx(p){const m=/^예\)\s*(.+)$/.exec(String(p||""));return m?m[1].trim():""}
+function wxBind(s){document.querySelectorAll("[data-wx]").forEach(b=>{const n=b.dataset.wx,i=$("sx-f"+n);
+  b.onclick=()=>{i.value=b.textContent;b.classList.add("on");$("sx-m").textContent=""};
+  i.oninput=()=>b.classList.toggle("on",i.value.trim()===b.textContent)});
+ document.querySelectorAll("[data-wxe]").forEach(b=>{const i=$("sx-f"+b.dataset.wxe);b.onclick=()=>{i.style.display="";b.style.display="none";i.focus()}})}
 </script>
 </body>
 </html>

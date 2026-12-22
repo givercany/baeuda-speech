@@ -40,6 +40,9 @@ for ph in set(re.findall(r'placeholder="([^"$]*)"', HTML)):
     if ph.count("(") != ph.count(")") - len(re.findall(r"(?:예|예시)\)", ph)) or "(예)" in ph:
         err("오타", "입력칸 안내 글 괄호 오류: " + ph)
 
+# 1-6 기준표 원칙 3 (누르기 먼저, 쓰기는 나중): 쓰기 화면은 예시 누르기가 먼저
+if "wxBind(s)" not in HTML or 'data-wx="${n}"' not in HTML:
+    err("원칙3", "쓰기 화면에 '예시 누르기'가 빠졌어요")
 print(f"정적 점검 완료 · 오류 {len(ERR)}건")
 if "--static" in sys.argv:
     for e in ERR: print(e)
