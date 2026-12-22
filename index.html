@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.2";
+const APP_V="29.3";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -7452,7 +7452,7 @@ function openGuide(){const box=(t,b)=>`<div class="gdb"><b>${t}</b><p>${b}</p></
 .gdp{display:flex;align-items:center;justify-content:center;gap:6px}.gdp div{background:#FBF4EA;border-radius:12px;padding:10px 12px;text-align:center}.gdp div b{display:block;font-size:14px}.gdp div span{font-size:12px;color:#7A6A5E}.gdp i{color:#B85C38;font-style:normal;font-weight:700}`;document.head.appendChild(st)})();
 
 /* ===== 배우다 몸 연습 그림 (실루엣 화풍 A) ===== */
-const BF=(()=>{const C="#B85C38",L="#E2A383",K="#FFFAF4",T="#8A4A2B";
+const BF=(()=>{const C="#B85C38",L="#E2A383",K="#FFFAF4",T="#8A4A2B",SK="#F2C9A8",HR="#4A3528",PN="#5B4A40",DK="#3C2F27";let STY="A";
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
 /* 몸 자세 · h 머리, n 목 아래, p 골반, c 등 가운데(선택), A [왼팔, 오른팔] [팔꿈치,손], G [왼다리, 오른다리] [무릎,발] */
 const UP={h:[62,26],n:[62,50],p:[62,96]},LEGS=[[[56,116],[54,136]],[[68,116],[70,136]]];
@@ -7533,21 +7533,21 @@ function body(bk,ak){const b=B[bk]||B.ST,a=(ak&&ak!=="down"&&!b.side&&A[ak])?A[a
  /* 화면 왼쪽 어깨 = x가 작은 쪽 */
  if(!b.side&&sh[0][0]>sh[1][0])sh.reverse();if(!b.side&&hip[0][0]>hip[1][0])hip.reverse();
  const ang=Math.atan2(b.n[0]-b.h[0],b.n[1]-b.h[1])*180/Math.PI;
- const torso=b.c?`<path d="M${b.n} Q${b.c} ${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="round" fill="none"/>`:`<path d="M${b.n} L${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="round"/>`;
+ const n6=add(b.n,[u[0]*5,u[1]*5]),torso=b.c?`<path d="M${STY==="B"?n6:b.n} Q${b.c} ${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="round" fill="none"/>`:`<path d="M${STY==="B"?n6:b.n} L${b.p}" stroke="${C}" stroke-width="${b.side?17:20}" stroke-linecap="${STY==="B"&&!b.side?"butt":"round"}"/>`;
  const chest=b.side?"":`<path d="M${sh[0]} Q${b.n[0]} ${b.n[1]+2} ${sh[1]} L${hip[1]} L${hip[0]} Z" fill="${C}" stroke="${C}" stroke-width="6" stroke-linejoin="round"/>`;
- const FAR="#D99A78",far=b.side?limb(hip[0],b.G[0][0],b.G[0][1],10,FAR)+limb(sh[0],arms[0][0],arms[0][1],8.5,FAR):"";
- const legs=b.G.map((g,i)=>b.side&&i===0?"":limb(hip[i],g[0],g[1],b.side?11:12)).join("");
+ const BS=STY==="B",FAR="#D99A78",far=b.side?limb(hip[0],b.G[0][0],b.G[0][1],BS?11:10,BS?"#7A6658":FAR)+limb(sh[0],arms[0][0],arms[0][1],BS?9:8.5,BS?"#D27A55":FAR)+(BS?`<circle cx="${arms[0][1][0]}" cy="${arms[0][1][1]}" r="5" fill="#E8B48F"/>`:""):"";
+ const legs=b.G.map((g,i)=>b.side&&i===0?"":limb(hip[i],g[0],g[1],b.side?11:12,BS?PN:C)+(BS?`<ellipse cx="${g[1][0]+(b.side?3:(i?3:-3))}" cy="${g[1][1]+1}" rx="8" ry="4.5" fill="${DK}"/>`:"")).join("");
  const fr=a?[a[2],a[3]]:[0,0];
  const armP=(i)=>limb(sh[i],arms[i][0],arms[i][1],b.side?9:10);
- const back=arms.map((x,i)=>fr[i]||(b.side&&i===0)?"":armP(i)).join("");
- const front=arms.map((x,i)=>fr[i]?limb(sh[i],arms[i][0],arms[i][1],15,K)+armP(i)+`<circle cx="${arms[i][1][0]}" cy="${arms[i][1][1]}" r="6.5" fill="${C}" stroke="${K}" stroke-width="2"/>`:"").join("");
- const head=`<ellipse cx="${b.h[0]}" cy="${b.h[1]}" rx="${b.side?11:12.5}" ry="${b.side?13:15}" fill="${C}" transform="rotate(${-ang} ${b.h[0]} ${b.h[1]})"/>`;
- const neck=limb(b.h,[(b.h[0]+b.n[0])/2,(b.h[1]+b.n[1])/2],b.n,12);
+ const back=arms.map((x,i)=>fr[i]||(b.side&&i===0)?"":armP(i)+(BS?`<circle cx="${arms[i][1][0]}" cy="${arms[i][1][1]}" r="5.5" fill="${SK}"/>`:"")).join("");
+ const front=arms.map((x,i)=>fr[i]?limb(sh[i],arms[i][0],arms[i][1],15,K)+armP(i)+`<circle cx="${arms[i][1][0]}" cy="${arms[i][1][1]}" r="6.5" fill="${BS?SK:C}" stroke="${K}" stroke-width="2"/>`:"").join("");
+ const head=BS?`<g transform="rotate(${-ang} ${b.h[0]} ${b.h[1]})"><ellipse cx="${b.h[0]}" cy="${b.h[1]}" rx="${b.side?11.5:12.5}" ry="${b.side?13:14}" fill="${SK}"/><path d="M${b.h[0]-13} ${b.h[1]-1} Q${b.h[0]-13} ${b.h[1]-16} ${b.h[0]} ${b.h[1]-15} Q${b.h[0]+13} ${b.h[1]-16} ${b.h[0]+13} ${b.h[1]-1} Q${b.h[0]+6} ${b.h[1]-9} ${b.h[0]-2} ${b.h[1]-8} Q${b.h[0]-9} ${b.h[1]-7} ${b.h[0]-13} ${b.h[1]-1}Z" fill="${HR}"/></g>`:`<ellipse cx="${b.h[0]}" cy="${b.h[1]}" rx="${b.side?11:12.5}" ry="${b.side?13:15}" fill="${C}" transform="rotate(${-ang} ${b.h[0]} ${b.h[1]})"/>`;
+ const neck=limb(b.h,[(b.h[0]+b.n[0])/2,(b.h[1]+b.n[1])/2],b.n,BS?8:12,BS?SK:C);
  const fists="";
  const fx=ak==="fists"?arms.map(x=>`<circle cx="${x[1][0]}" cy="${x[1][1]}" r="8.5" fill="${C}" stroke="${K}" stroke-width="2.2"/><path d="M${x[1][0]-4} ${x[1][1]-2} L${x[1][0]+4} ${x[1][1]-2}" stroke="${K}" stroke-width="1.6"/>`).join(""):"";
- return {svg:far+`<g filter="url(#bfgoo)">${head}${neck}${torso}${chest}${back}${legs}</g>${front}${fx}`,b,arms,ang,sh}}
+ return {svg:BS?far+legs+neck+torso+chest+back+head+front+fx:far+`<g filter="url(#bfgoo)">${head}${neck}${torso}${chest}${back}${legs}</g>${front}${fx}`,b,arms,ang,sh}}
 /* 얼굴 표시 (머리 기준) */
-function face(b,ang,m,e){const r=(dx,dy)=>{const t=-ang*Math.PI/180;return [b.h[0]+dx*Math.cos(t)-dy*Math.sin(t),b.h[1]+dx*Math.sin(t)+dy*Math.cos(t)]};let s="";
+function face(b,ang,m,e){const K=STY==="B"?DK:"#FFFAF4";const r=(dx,dy)=>{const t=-ang*Math.PI/180;return [b.h[0]+dx*Math.cos(t)-dy*Math.sin(t),b.h[1]+dx*Math.sin(t)+dy*Math.cos(t)]};let s="";
  const mp=r(b.side?-7:0,8);
  if(m==="open")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]}" rx="3" ry="3.6" fill="${K}"/>`;
  if(m==="wide")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]+1}" rx="5" ry="6" fill="${K}"/>`;
@@ -7556,7 +7556,7 @@ function face(b,ang,m,e){const r=(dx,dy)=>{const t=-ang*Math.PI/180;return [b.h[
  if(m==="tongue")s+=`<ellipse cx="${mp[0]}" cy="${mp[1]}" rx="4.5" ry="5" fill="${K}"/><ellipse cx="${mp[0]}" cy="${mp[1]+6}" rx="3" ry="4.5" fill="${L}"/>`;
  if(m==="brr")s+=`<path d="M${mp[0]-4} ${mp[1]} L${mp[0]+4} ${mp[1]}" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/><path d="M${mp[0]+14} ${mp[1]-4} l3 3 l-3 3 l3 3 M${mp[0]+20} ${mp[1]-4} l3 3 l-3 3 l3 3" stroke="${L}" stroke-width="2" fill="none"/>`;
  if(m==="scrunch")s+=`<path d="M${mp[0]-4} ${mp[1]} Q${mp[0]} ${mp[1]-3} ${mp[0]+4} ${mp[1]}" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
- const e1=r(-5,-2),e2=r(5,-2);
+ const e1=r(-5,-2),e2=r(5,-2);if(STY==="B"&&!e){s+=`<circle cx="${e1[0]}" cy="${e1[1]+1}" r="1.8" fill="${K}"/>`+(b.side?"":`<circle cx="${e2[0]}" cy="${e2[1]+1}" r="1.8" fill="${K}"/>`);if(!m){const q=r(b.side?-6:0,7);s+=`<path d="M${q[0]-4} ${q[1]} Q${q[0]} ${q[1]+3} ${q[0]+4} ${q[1]}" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}}
  if(e==="closed")s+=`<path d="M${e1[0]-3} ${e1[1]} Q${e1[0]} ${e1[1]+2.5} ${e1[0]+3} ${e1[1]}" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`+(b.side?"":`<path d="M${e2[0]-3} ${e2[1]} Q${e2[0]} ${e2[1]+2.5} ${e2[0]+3} ${e2[1]}" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
  if(e==="big")s+=`<circle cx="${e1[0]}" cy="${e1[1]}" r="3" fill="${K}"/>`+(b.side?"":`<circle cx="${e2[0]}" cy="${e2[1]}" r="3" fill="${K}"/>`);
  if(e==="squint")s+=`<path d="M${e1[0]-3} ${e1[1]-1} L${e1[0]+3} ${e1[1]+1} M${e2[0]+3} ${e2[1]-1} L${e2[0]-3} ${e2[1]+1}" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`;
@@ -7671,7 +7671,7 @@ function scene(spec){let [bodyArms,...ov]=spec.split("+");let flip=false;if(body
  return s+pre+fig+post}
 function pair(){const one=(x,sc,fl,arm)=>{const J=body("ST",arm);return `<g transform="translate(${x} 18) scale(${sc})${fl?" translate(124 0) scale(-1 1)":""}">${J.svg}</g>`};return one(-6,.8,0,"one")+one(56,.8,1,"one")+`<path d="M58 30 L86 30" stroke="${L}" stroke-width="2.4" stroke-dasharray="3 4"/>`}
 function svg(spec){const inner=spec==="PAIR"?pair():scene(spec);return `<svg viewBox="0 0 150 142" class="bfp" aria-hidden="true"><defs><filter id="bfgoo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="2"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter><marker id="bfah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0.5 L9 5 L0 9.5 Z" fill="${L}"/></marker></defs>${inner}</svg>`}
-return {svg,B,A}})();
+return {svg,B,A,style:v=>{STY=v}}})();
 
 const BMAP={
 stairs:["ST.fwd+m:open+dist:1미터","ST.fwd+m:open+dist:3미터","ST.both+m:wide+dist:10미터"],
@@ -9070,6 +9070,11 @@ function core3Fold(){const box=$("p-folds");if(!box||$("pf-core3"))return;const 
 {const _rp2=renderPractice;renderPractice=function(){const r=_rp2.apply(this,arguments);try{core3Fold()}catch(e){console.error(e)}return r}}
 (()=>{const st=document.createElement("style");st.textContent=`.c3{padding:12px 0;border-top:1px solid #f1e4d7}.c3:first-of-type{border-top:0}.c3-h{font-weight:800;font-size:16px;text-align:center}.c3-w{font-size:13.5px;color:#6a5a4d;text-align:center;margin:4px 0 8px;line-height:1.5}
 .c3-b{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;text-align:left!important}.c3-b small{color:#8a7767;font-size:13px;flex:none}`;document.head.appendChild(st)})();
+
+
+/* v29.3 서원 지시 · 인물 그림 새 그림체(얼굴·옷이 있는 사람) · 먼저 10개 연습에만 */
+const BF_B=new Set(["gl_cyclic","bm_pmr","gl_ladder","gl_label","nw_scan3","gl_selfcomp","mv_radiate","gl_tabletopic","gl_active","mv_pitchstairs"]);
+{const _bs=BF.svg;BF.svg=function(spec){const on=typeof LASTK==="string"&&BF_B.has(LASTK);if(on)BF.style("B");try{return _bs(spec)}finally{if(on)BF.style("A")}}}
 
 </script>
 </body>
