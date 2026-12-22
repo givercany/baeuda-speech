@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.4";
+const APP_V="29.5";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9085,6 +9085,10 @@ const PHOTO_MAP={gl_cyclic:[[/들이마신 뒤/,["breath"]],[/어깨 힘을 빼/
  const one=([f,t],num)=>`<figure><img src="photo/${f}.jpg" alt="${t}" width="600" height="600"><figcaption>${num?`<b>${num}</b>`:""}<span>${t}</span></figcaption></figure>`;
  return h[1].map(k=>{const[g,o]=k.split(":");return o!==undefined?`<div class="phs one">${one(PHOTO[g][+o],0)}</div>`:`<div class="phs${h[1].length>1?" two":""}">${PHOTO[g].map(x=>one(x,++n)).join("")}</div>`}).join("")}}
 (()=>{const st=document.createElement("style");st.textContent=`.phs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.phs.two figcaption{margin-top:4px;font-size:15px}.phs.two figcaption b{display:inline;margin-right:5px;font-size:16px}.phs.one{grid-template-columns:minmax(0,240px);justify-content:center}.phs figure{margin:0;min-width:0}.phs img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#DDCBB8}.phs figcaption{margin-top:8px;text-align:center;font-weight:700;font-size:16px;line-height:1.4;color:#3C2F27;word-break:keep-all}.phs figcaption b{display:block;color:#B4532F;font-size:18px}`;document.head.appendChild(st)})();
+
+/* v29.5 서원 지시 · 예전 사람 그림은 모두 빼고, 사진이 있는 단계만 사진을 보여 줘요 */
+{const _b=bfStep;bfStep=function(sp,i){const h=_b(sp,i);return h&&h.includes('class="phs')?h:""}}
+bfList=function(){return ""};onePic=function(){return ""};bfAutoPic=function(){};window.MHPIC={};
 </script>
 </body>
 </html>
