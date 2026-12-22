@@ -7165,7 +7165,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.7";
+const APP_V="30.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9167,6 +9167,94 @@ function nvFold(){const box=$("p-folds");if(!box||$("pf-nv"))return;const d=docu
 {const _r=renderPractice;renderPractice=function(){const r=_r.apply(this,arguments);try{nvFold()}catch(e){console.error(e)}return r}}
 (()=>{const st=document.createElement("style");st.textContent=`.me-cam{position:relative;margin:12px auto 0;width:min(100%,300px);aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#3c2f27;display:flex;align-items:center;justify-content:center;color:#fff}.me-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.me-cam.rec{outline:5px solid #fff;outline-offset:-5px}.me-cam b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
 .me-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.me-slot{position:relative;text-align:center;min-width:0}.me-slot canvas{width:100%;aspect-ratio:4/5;border-radius:14px;display:block;object-fit:cover}.me-slot canvas[hidden]{display:none}.me-slot i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;border-radius:14px;border:2px dashed rgba(255,255,255,.6);color:#fff;font-style:normal;font-weight:800;font-size:22px;box-sizing:border-box}.me-slot.on i{border-style:solid;background:rgba(255,255,255,.18)}.me-slot span{display:block;margin-top:6px;color:#fff;font-weight:700;font-size:14px;line-height:1.3;word-break:keep-all}#me-r .card p{word-break:keep-all;text-align:center;font-size:16px;line-height:1.6}`;document.head.appendChild(st)})();
+
+/* v30.0 서원 지시 · 처음 3번 → 연습 → 지금 3번 · 성공 횟수로 늘었는지 바로 보기 (힘마다 1개) */
+const T3=[
+ {k:"t3_a",c:"A",kind:"hold",name:"첫 문장 끝까지 말하기",prob:"첫 문장부터 떨려서 멈춰요",goal:"멈추지 않고 끝까지 말해요",rule:"0.7초 넘게 멈추지 않으면 성공",say:["오늘 제가 전하고 싶은 이야기는 하나입니다","저는 이 일을 십 년 동안 해 왔습니다","끝까지 들어 주시면 금방 이해되실 거예요"],
+  st:[["코로 들이쉬고, 입으로 길게 내쉬어요","4번 해요",30],["내쉰 숨 끝에 바로 첫 글자를 말해요","“오늘 제가…” 3번 해요",20]],use:"숨 한 번 내쉬고, 첫 문장은 끝까지."},
+ {k:"t3_c",c:"C",kind:"self",name:"“음, 어” 없이 말하기",prob:"나도 모르게 “음, 어”가 나와요",goal:"“음, 어” 없이 한 문장으로 말해요",rule:"“음, 어, 그”가 없으면 성공",ask:"“음, 어, 그”가 없었나요?",say:["오늘 아침에 한 일","요즘 자주 듣는 노래","지난 주말에 간 곳"],topic:1,
+  st:[["“음”이 나오려 하면 입을 다물어요","1초 쉬고 이어 말해요",20],["오늘 먹은 것을 천천히 말해요","“음” 대신 1초 쉬어요",30]],use:"“음” 대신 1초 쉬고 말하기."},
+ {k:"t3_r",c:"R",kind:"back",name:"막혀도 다시 말하기",prob:"한 번 막히면 말을 못 이어요",goal:"낱말이 뜨면 바로 그 이야기로 바꿔 말해요",rule:"3초 안에 다시 말하면 성공",say:["오늘 점심","우리 동네","좋아하는 계절"],cue:["우산","버스","커피"],topic:1,
+  st:[["소리 내어 말해요","“다시 말씀드릴게요.” 5번 해요",20],["아무 물건이나 보고 바로 한 문장 말해요","5개 해요",30]],use:"막히면, “다시 말씀드릴게요.”"},
+ {k:"t3_f",c:"F",kind:"long",name:"10초 이어 말하기",prob:"말하다가 자꾸 딴생각이 나요",goal:"10초 동안 이어서 말해요",rule:"2초 넘게 멈추지 않으면 성공",say:["지금 눈앞에 보이는 것","집에서 여기까지 온 길","내 방에 있는 물건"],topic:1,
+  st:[["벽의 한 점을 정하고 바라봐요","숨을 3번 쉬어요",20],["그 점을 보며 보이는 것을 이어 말해요","“벽이 있고, 창문이 있고…”",30]],use:"한 점을 보고, 보이는 것부터 말하기."},
+ {k:"t3_o",c:"O",kind:"self",name:"첫 문장에 결론 말하기",prob:"말이 길어지고 결론이 없어요",goal:"첫 문장에 결론을 말해요",rule:"첫 문장만 듣고 답을 알면 성공",ask:"첫 문장만 듣고 답을 알 수 있나요?",say:["오늘 저녁에 뭐 먹고 싶어요?","이번 주말에 뭐 할 거예요?","요즘 가장 필요한 물건은?"],topic:1,
+  st:[["답부터 한 문장으로 말해요","“저는 ○○이 좋아요.” 5번 해요",20],["답 뒤에 이유를 하나만 붙여요","“왜냐하면 ○○이니까요.”",30]],use:"“결론부터 말씀드릴게요.”"},
+ {k:"t3_s",c:"S",kind:"wait",name:"하나 세고 답하기",prob:"상대 말이 끝나기 전에 끼어들어요",goal:"상대 말이 끝나면 하나를 세고 답해요",rule:"1초 넘게 기다렸다 답하면 성공",say:["요즘 일이 너무 많아서 조금 지쳤어요","어제 친구랑 다퉈서 마음이 안 좋아요","드디어 시험이 끝나서 정말 후련해요"],ans:"그랬군요",
+  st:[["입을 다물고 속으로 하나를 세요","5번 해요",15],["하나를 세고 말해요","“그랬군요.” 5번 해요",20]],use:"끝까지 듣고, 하나 세고, “그랬군요.”"},
+ {k:"t3_x",c:"X",kind:"slow",name:"두 배 느리게 말하기",prob:"중요한 말도 똑같은 빠르기로 해요",goal:"평소보다 두 배 느리게 말해요",rule:"평소 걸린 시간의 두 배면 성공",say:["이 말은 꼭 기억해 주세요"],
+  st:[["한 글자씩 늘여서 말해요","“이— 말— 은—” 3번 해요",20],["낱말 사이를 띄워 말해요","“이 말은, 꼭, 기억해, 주세요.”",20]],use:"중요한 말 하나만 두 배 느리게."}];
+function t3Segs(F){if(F.length<6)return [];const v=F.map(x=>x.r).sort((a,b)=>a-b),q=p=>v[Math.min(v.length-1,Math.floor(v.length*p))],fl=q(.1),pk=q(.97),th=Math.max(.006,Math.min(fl*3,pk*.5),pk*.1);if(pk<Math.max(.012,fl*2.5))return [];
+  const S0=[];let a=null,b=0;F.forEach(x=>{if(x.r>th){if(a===null)a=x.t;b=x.t}else if(a!==null&&x.t-b>180){if(b-a>=80)S0.push([a,b]);a=null}});if(a!==null&&b-a>=80)S0.push([a,b]);return S0}
+const t3Gap=(L,a,b)=>{let m=0,p=a;L.forEach(([x,y])=>{if(y<=a||x>=b)return;m=Math.max(m,x-p);p=Math.max(p,y)});return Math.max(m,b-p)};
+const t3s=ms=>(Math.floor(ms/100)/10).toFixed(1)+"초";
+function t3Run(o){LASTK=o.k;stopTimers();RUN=null;show("s-run");SHOWN=null;STAGE_SET={secs:[["처음",0,35],["연습",35,65],["지금",65,100]],total:180,after:0};
+  const R=[[],[]];let base=0;window.MIC_RAW=1;try{releaseMic()}catch(_){}
+  const segs=p=>`<div class="t3-d">${[0,1,2].map(i=>`<i class="${R[p][i]===1?"y":R[p][i]===0?"n":""}">${R[p][i]===1?"✓":R[p][i]===0?"·":i+1}</i>`).join("")}</div>`;
+  const lab=p=>`<span class="tag t3-l">${p?"지금 3번":"처음 3번"}</span>`;
+  const intro=()=>{stage(o.name,3);view(`<h2 data-ftl="🎯 목표">${esc(o.goal)}</h2><div class="card t3-c"><p class="t3-r">${esc(o.rule)}</p><div class="t3-f"><span>처음 3번</span><b>→</b><span>연습</span><b>→</b><span>지금 3번</span></div></div><button class="btn" id="t3-go">시작</button>`);$("t3-go").onclick=()=>o.kind==="slow"&&!base?normal():shot(0,0)};
+  const normal=()=>listen({t:"평소 빠르기로 한 번 말해요",body:`<p class="t3-q">“${esc(o.say[0])}”</p>`,kind:"base",done:r=>{if(!r.ms)return again(normal,"소리가 잘 안 들렸어요");base=r.ms;shot(0,0)}});
+  const again=(f,t)=>{view(`<h2>${t}</h2><button class="btn" id="t3-n">다시 하기</button>`);$("t3-n").onclick=f};
+  const shot=(p,i)=>{stage(o.name,p?70+i*9:8+i*8);const q=o.say[i%o.say.length];
+    const body=o.kind==="wait"?`<p class="small">상대가 말해요</p><p class="t3-q">“${esc(q)}”</p><p class="small" style="margin-top:12px">내 대답</p><p class="t3-q">“${esc(o.ans)}”</p>`:o.topic?`<p class="small">이야깃거리</p><p class="t3-q">${esc(q)}</p>`:`<p class="t3-q">“${esc(q)}”</p>`;
+    listen({t:o.goal,body:`${lab(p)}${segs(p)}${body}`,kind:o.kind,q,cue:o.cue&&o.cue[p?2-i:i],done:r=>{if(r.nomic||o.kind==="self")return judge(p,i,r);if(r.silent)return again(()=>shot(p,i),"소리가 잘 안 들렸어요");R[p][i]=r.ok?1:0;result(p,i,r.v)}})};
+  const judge=(p,i,r)=>{view(`<h2>${esc(o.ask||"성공했나요?")}</h2><div class="card t3-c">${lab(p)}${r.url?`<button class="t3-play" id="t3-p">▶ 내 말 듣기</button>`:""}<p class="t3-r">${esc(o.rule)}</p></div><div class="t3-yn" data-keep><button class="opt" data-v="1">성공</button><button class="opt" data-v="0">아직</button></div>`);
+    if(r.url){const a=new Audio(r.url),b=$("t3-p");b.onclick=()=>{if(a.paused){a.currentTime=0;a.play().catch(()=>{});b.textContent="❚❚ 듣는 중"}else a.pause()};a.onpause=a.onended=()=>{b.textContent="▶ 내 말 듣기"};const tk=setInterval(()=>{if(!b.isConnected){a.pause();clearInterval(tk)}},400)}
+    document.querySelectorAll(".t3-yn .opt").forEach(b=>b.onclick=()=>{R[p][i]=+b.dataset.v;next(p,i)})};
+  const result=(p,i,v)=>{const ok=R[p][i]===1;view(`<h2>${ok?"성공했어요":"아직이에요"}</h2><div class="card t3-c">${lab(p)}${segs(p)}<p class="t3-v ${ok?"g":""}">${v[1]}</p><p class="small">${v[0]}</p><p class="t3-r">${esc(o.rule)}</p></div><button class="btn" id="t3-n">${i<2?"다음":p?"결과 보기":"연습하기"}</button>`);$("t3-n").onclick=()=>next(p,i)};
+  const next=(p,i)=>i<2?shot(p,i+1):p?end():prac(0);
+  const prac=j=>{if(j>=o.st.length)return shot(1,0);stage(o.name,40+j*12);const [t,b,sec]=o.st[j];timed({title:esc(t),body:`<p class="t3-q">${esc(b)}</p>`,sec,btn:"다음",onNext:()=>prac(j+1)})};
+  const end=()=>{try{releaseMic()}catch(_){}window.MIC_RAW=0;const n=x=>x.filter(y=>y===1).length,a=n(R[0]),b=n(R[1]);stage(o.name,100);S.t3=S.t3||{};S.t3[o.k]=(S.t3[o.k]||[]).concat({d:today(),a,b}).slice(-60);S.games.push({kind:o.k,date:today()});save();
+    view(`<div class="card t3-c" data-keep style="margin-top:0"><p class="t3-h">${esc(o.name)}</p><p class="t3-n"><span>${a}번</span> → ${b}번</p><p class="small">3번 중 성공</p><p class="t3-m ${b>a||b===3?"g":""}">${b===3&&a===3?"세 번 모두 성공했어요":b>a?`${b-a}번 더 성공했어요`:b===a?"처음과 같아요":"이번에는 줄었어요"}</p></div><div class="card t3-c" data-keep><p class="t3-h">오늘 써 볼 말</p><p class="t3-u">${esc(o.use)}</p></div><button class="btn endx" id="t3-a">${b===3?"끝내기":"한 번 더"}</button>`);
+    $("t3-a").onclick=()=>b===3?show(BT()):t3Run(o)};
+  /* 듣기 · 말이 끝나면 저절로 멈춰요 */
+  async function listen(L){view(`<h2>${esc(L.t)}</h2><div class="card t3-c" id="t3-live">${L.body}<div class="meter" style="margin-top:16px"><i id="t3-m"></i></div></div><button class="btn" id="t3-s">말하기</button>`);const box=$("t3-live"),btn=$("t3-s");
+    btn.onclick=async()=>{if(btn.dataset.on){btn.dataset.stop=1;return}btn.disabled=true;const ctl=await startRec();if(ctl.err){if(ctl.err&&L.kind==="base"){base=1;return shot(0,0)}return L.done({nomic:1})}
+      if(!box.isConnected){ctl.cancel();return}const F=[],lv=$("t3-m");let ps=0,cueT=0,sayEnd=0,fin=false;const need=(L.q||o.say[0]).replace(/[^가-힣]/g,"").length*80;
+      const speak=()=>{btn.textContent=L.kind==="self"?"다 했어요":"듣고 있어요";btn.disabled=L.kind!=="self";btn.dataset.on=1};
+      if(L.kind==="wait"){btn.textContent="상대가 말해요";setTimeout(()=>{let d=0;const e=()=>{if(d)return;d=1;sayEnd=ctl.elapsed();speak()};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(L.q);u.lang="ko-KR";u.rate=1;const v=speechSynthesis.getVoices().find(x=>/ko/i.test(x.lang));if(!v&&speechSynthesis.getVoices().length===0)setTimeout(e,3200);if(v)u.voice=v;u.onend=e;u.onerror=()=>setTimeout(e,2500);speechSynthesis.speak(u);setTimeout(e,9000)}catch(_){setTimeout(e,3000)}},500)}else speak();
+      const finish=async r=>{if(fin)return;fin=true;clearInterval(iv);const rec=await ctl.stop();activeRec=null;if(!box.isConnected)return;L.done({...r,url:rec.url})};
+      const iv=setInterval(()=>{if(!box.isConnected){clearInterval(iv);ctl.cancel();activeRec=null;try{speechSynthesis.cancel()}catch(_){}return}
+        const t=ctl.elapsed();F.push({t,r:ctl.level()});lv.style.width=Math.min(100,ctl.level()*600)+"%";if(L.kind==="wait"&&!sayEnd)return;
+        const G=L.kind==="wait"?F.filter(x=>x.t>=sayEnd+150||x.t<450):F,sg=t3Segs(G).filter(x=>L.kind!=="wait"||x[0]>=sayEnd+100),f0=sg[0],la=sg[sg.length-1],quiet=la?t-la[1]:0;
+        if(!f0){if(t-(sayEnd||0)>8000)finish({silent:1});return}const dur=la[1]-f0[0];
+        if(L.kind==="base"){if(quiet>1200)finish(dur>=600?{ms:dur}:{ms:0})}
+        else if(L.kind==="slow"){if(quiet>1500||dur>20000)finish({ok:dur>=base*2,v:[`평소 ${t3s(base)} · 두 배 ${t3s(base*2)}`,t3s(dur)]})}
+        else if(L.kind==="hold"){if(quiet>1400||dur>12000){const g=t3Gap(sg,f0[0],la[1]),full=dur>=need;finish({ok:full&&g<=700,v:[full?"가장 길게 멈춘 시간":"문장을 끝까지 말하지 않았어요",full?t3s(g):"중간에 멈춤"]})}}
+        else if(L.kind==="long"){const sp=t-f0[0];if(quiet>2000||t3Gap(sg,f0[0],la[1])>2000){finish({ok:false,v:["이어 말한 시간",t3s(dur)]})}else if(sp>=10000)finish({ok:true,v:["이어 말한 시간","10초"]})}
+        else if(L.kind==="back"){if(!cueT){if(t-f0[0]>4000||quiet>1500){cueT=t;const c=document.createElement("div");c.className="t3-cue";c.innerHTML=`<small>이제 이 이야기로</small>${esc(L.cue)}`;box.prepend(c)}}
+          else{const g=t3Gap(sg,cueT,t),af=sg.some(x=>x[1]>cueT+400);if(g>=3000)finish({ok:false,v:["가장 길게 멈춘 시간","3초 넘음"]});else if(t-cueT>6000)finish(af?{ok:true,v:["가장 길게 멈춘 시간",t3s(g)]}:{ok:false,v:["가장 길게 멈춘 시간","3초 넘음"]})}}
+        else if(L.kind==="wait"){if(quiet>1000){const w=f0[0]-sayEnd;finish({ok:w>=1000,v:["상대 말이 끝난 뒤 기다린 시간",t3s(w)]})}}
+        else if(btn.dataset.stop||t>20000)finish({})},50)}}
+  intro()}
+T3.forEach(o=>{PRAC.push({k:o.k,g:{A:"body",C:"mind",R:"mind",F:"mind",O:"talk",S:"talk",X:"voice"}[o.c],kw:o.name+" "+o.prob,prob:o.prob,name:o.name,how:["처음 3번 해요.","짧게 연습해요.","다시 3번 하고 비교해요."],w:{t:o.rule,use:o.use,src:""},go:()=>t3Run(o)});PW[o.k]=o.c;PK_MIN[o.k]=3});
+function t3Fold(){const box=$("p-folds")||null;if(!box)return;let d=$("pf-t3");if(!d){d=document.createElement("details");d.className="pfold";d.id="pf-t3";d.open=true;box.insertBefore(d,box.firstChild)}
+  d.innerHTML=`<summary>📈 늘었는지 바로 보는 연습</summary>${T3.map(o=>{const L=((S.t3||{})[o.k]||[]).slice(-1)[0];return `<button class="opt c3-b" data-k="${o.k}"><b>${esc(o.name)}</b><small>${L?`${L.a}번 → ${L.b}번`:"3분"}</small></button>`}).join("")}`;d.querySelectorAll(".c3-b").forEach(b=>b.onclick=()=>t3Run(T3.find(o=>o.k===b.dataset.k)))}
+{const _r=renderPractice;renderPractice=function(){const r=_r.apply(this,arguments);try{t3Fold()}catch(e){console.error(e)}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.t3-c{text-align:center}.t3-c .small{color:#6a5a4d;font-size:14px}.t3-q{font-size:20px;font-weight:800;line-height:1.5;margin-top:6px;word-break:keep-all}.t3-r{font-size:15px;font-weight:600;color:#5b4b40;margin-top:14px;word-break:keep-all}.t3-l{display:inline-block}.t3-d{display:flex;justify-content:center;gap:10px;margin:12px 0 16px}.t3-d i{width:40px;height:40px;border-radius:50%;border:3px solid #E2C5B2;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:16px;color:#8A7767;box-sizing:border-box}.t3-d i.y{background:#B4532F;border-color:#B4532F;color:#fff}.t3-d i.n{background:#EFE3D6}
+.t3-f{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px;font-weight:800;font-size:15px}.t3-f span{background:#FBEEE6;border-radius:12px;padding:10px 12px}.t3-f b{color:#B4532F}.t3-v{font-size:38px;font-weight:900;line-height:1.2;color:#5b4b40}.t3-v.g,.t3-m.g{color:#2F7A4B}.t3-cue{background:#B4532F;color:#fff;border-radius:16px;padding:12px;font-size:28px;font-weight:900;margin-bottom:14px}.t3-cue small{display:block;font-size:14px;font-weight:600}
+.t3-play{background:#FBEEE6;border:0;border-radius:16px;padding:16px 22px;font-size:17px;font-weight:800;color:#8A3A1C;margin-top:14px;width:100%;font-family:inherit}.t3-yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.t3-yn .opt{margin:0;text-align:center;font-weight:800}.t3-h{font-size:18px;font-weight:800}.t3-n{font-size:52px;font-weight:900;color:#B4532F;line-height:1.25;margin-top:8px;white-space:nowrap}.t3-n span{color:#8A7767}.t3-m{font-size:18px;font-weight:800;margin-top:10px}.t3-u{font-size:19px;font-weight:800;color:#B4532F;margin-top:8px;line-height:1.5;word-break:keep-all}`;document.head.appendChild(st)})();
+
+/* v30.0 서원 지시 · 발음 · 화면 글자를 읽고, 내 녹음을 들어서 또렷하면 통과 (목소리는 폰 밖으로 나가지 않아요) */
+const PRR=["안녕하세요 만나서 반갑습니다","오늘 날씨가 정말 좋네요","천천히 또박또박 말해 보겠습니다","저는 제주에서 왔습니다","끝까지 들어 주셔서 감사합니다"];
+function prRead(){LASTK="pr_read";stopTimers();RUN=null;show("s-run");SHOWN=null;STAGE_SET={secs:[["읽기",0,100]],total:150,after:0};
+  const tries=PRR.map(()=>0),pass=PRR.map(()=>0);
+  const dots=i=>`<div class="t3-d">${PRR.map((_,k)=>`<i class="${pass[k]?"y":""}">${pass[k]?"✓":k+1}</i>`).join("")}</div>`;
+  const ask=(i,re)=>{if(i>=PRR.length)return end();stage("글자 읽고 통과하기",5+i*19);
+    view(`<h2>${re?"한 번 더 또박또박 읽어요":"글자를 그대로 읽어요"}</h2><div class="card t3-c" id="pr-box">${dots(i)}<p class="t3-q">${esc(PRR[i])}</p><div class="meter" style="margin-top:16px"><i id="pr-m"></i></div></div><button class="btn" id="pr-go">말하기</button>`);
+    const b=$("pr-go"),box=$("pr-box");let ctl=null,iv=null;
+    b.onclick=async()=>{if(ctl){clearInterval(iv);b.disabled=true;const r=await ctl.stop();activeRec=null;ctl=null;if(box.isConnected)judge(i,r);return}
+      b.disabled=true;const c=await startRec();b.disabled=false;if(c.err){tries[i]++;return judge(i,{})}if(!box.isConnected){c.cancel();return}ctl=c;b.textContent="다 읽었어요";
+      iv=setInterval(()=>{if(!box.isConnected){clearInterval(iv);if(ctl){ctl.cancel();activeRec=null;ctl=null}return}$("pr-m").style.width=Math.min(100,ctl.level()*600)+"%";if(ctl.elapsed()>15000)b.click()},100)}};
+  const judge=(i,r)=>{tries[i]++;view(`<h2>모든 글자가 또렷하게 들리나요?</h2><div class="card t3-c">${dots(i)}<p class="t3-q">${esc(PRR[i])}</p>${r.url?`<button class="t3-play" id="t3-p">▶ 내 말 듣기</button>`:""}</div><div class="t3-yn" data-keep><button class="opt" data-v="1"${r.url?" disabled":""}>통과</button><button class="opt" data-v="0">다시</button></div>`);
+    if(r.url){const a=new Audio(r.url),p=$("t3-p");p.onclick=()=>{if(a.paused){a.currentTime=0;a.play().catch(()=>{});p.textContent="❚❚ 듣는 중"}else a.pause()};a.onpause=a.onended=()=>{p.textContent="▶ 내 말 듣기";const y=document.querySelector('.t3-yn .opt[data-v="1"]');if(y)y.disabled=false};const tk=setInterval(()=>{if(!p.isConnected){a.pause();clearInterval(tk)}},400)}
+    document.querySelectorAll(".t3-yn .opt").forEach(b=>b.onclick=()=>{if(+b.dataset.v){pass[i]=tries[i];ask(i+1)}else ask(i,1)})};
+  const end=()=>{try{releaseMic()}catch(_){}stage("글자 읽고 통과하기",100);const one=pass.filter(x=>x===1).length,L=(S.prr||[]).slice(-1)[0];S.prr=(S.prr||[]).concat({d:today(),one}).slice(-60);S.games.push({kind:"pr_read",date:today()});save();
+    view(`<div class="card t3-c" data-keep style="margin-top:0"><p class="t3-h">한 번에 통과한 문장</p><p class="t3-n">${L?`<span>${L.one}개</span> → `:""}${one}개</p><p class="small">${PRR.length}문장 중</p>${L?`<p class="t3-m ${one>=L.one?"g":""}">${one>L.one?`지난번보다 ${one-L.one}개 늘었어요`:one===L.one?"지난번과 같아요":"지난번보다 줄었어요"}</p>`:""}</div><button class="btn endx" id="pr-a">${one===PRR.length?"끝내기":"한 번 더"}</button>`);$("pr-a").onclick=()=>one===PRR.length?show(BT()):prRead()};
+  ask(0)}
+PRAC.push({k:"pr_read",g:"voice",kw:"발음 또박또박 읽기 통과",prob:"발음이 뭉개진다는 말을 들어요",name:"글자 읽고 통과하기",how:["화면의 글자를 그대로 읽어요.","내 말을 들어 봐요.","또렷하면 통과, 아니면 다시 읽어요."],w:{t:"내 발음은 말하는 동안에는 잘 안 들려요. 녹음으로 들으면 뭉개진 글자가 바로 들려요.",use:"처음 만난 사람에게 이름을 말할 때.",src:""},go:()=>prRead()});PW.pr_read="X";PK_MIN.pr_read=2;
+{const _t=t3Fold;t3Fold=function(){_t();const d=$("pf-t3");if(!d||d.querySelector("[data-pr]"))return;const L=(S.prr||[]).slice(-1)[0],b=document.createElement("button");b.className="opt c3-b";b.dataset.pr=1;b.innerHTML=`<b>글자 읽고 통과하기</b><small>${L?`한 번에 ${L.one}개`:"2분"}</small>`;b.onclick=prRead;d.appendChild(b)}}
+(()=>{const st=document.createElement("style");st.textContent=`.t3-yn .opt:disabled{opacity:.45}`;document.head.appendChild(st)})();
 </script>
 </body>
 </html>
