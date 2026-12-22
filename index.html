@@ -46,7 +46,7 @@ body.runF #run .card .useln,.useln{margin-top:8px;font-size:15px;line-height:1.6
 .mlinks{text-align:center;margin-top:10px;font-size:13px;color:var(--sub)}.mlinks .link{display:inline;margin:0 4px;color:var(--sub);font-weight:600;font-size:13px;padding:0;background:none;border:0;width:auto}
 .whyd{margin-top:12px}.whyd>summary{list-style:none;text-align:center;font-size:13.5px;font-weight:700;color:#8A6A58;cursor:pointer}.whyd>summary::-webkit-details-marker{display:none}
 #run-status{display:none!important}.rtime{display:inline-block;background:#F6E3D6;color:#7A3A1E;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
-.wx{display:block;width:100%;margin-top:8px;padding:13px 12px;border:2px solid #E6D6C4;border-radius:16px;background:#FFFAF4;color:var(--ink,#3C2F27);font:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:center;cursor:pointer}.wx.on{border-color:var(--accent,#B4532F);background:#FDEEE3}.wxe{display:block;margin:8px auto 0;padding:6px 10px;border:0;background:none;color:#8A7767;font:inherit;font-size:14px;font-weight:600;cursor:pointer}</style>
+.wx{display:block;width:100%;margin-top:8px;padding:13px 12px;border:2px solid #E6D6C4;border-radius:16px;background:#FFFAF4;color:var(--ink,#3C2F27);font:inherit;font-size:16px;font-weight:700;line-height:1.4;text-align:center;cursor:pointer}.wx.on{border-color:var(--accent,#B4532F);background:#FDEEE3}.wxe{display:block;margin:8px auto 0;padding:6px 10px;border:0;background:none;color:#8A7767;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.isg{display:flex;gap:5px;justify-content:center;margin-top:10px}.isg i{width:34px;height:6px;border-radius:6px;background:#E9C9B6}</style>
 </head>
 <body>
 <style>
@@ -2426,7 +2426,7 @@ function libRun(i){const x=LIB[i],P0=LIB_PF(i),LVn=lvNow(),P=[P0[0],P0[1].concat
     view(`${dots(-1)}<span class="tag">도서관 연습</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(LGOAL[i]||libGoal(P[2]))}</h2>
      <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${Math.max(1,Math.round(tot/60))}분</b></div></div>
      <div class="mbox"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(libGain(i,x))}</div></div>
-     <div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t"><ul class="mhl">${P[1].filter(z=>!/^🪜/.test(z)).map(z=>`<li>${esc(cut(z.replace(/^\(\d+(분|초)\)\s*/,""))[0])}</li>`).join("")}</ul></div></div>
+     
      <button class="btn" id="lr-go">시작</button>`);$("lr-go").onclick=()=>step(0)};
   const step=k=>{if(k>=N)return check();stopTimers();const s=P[1][k],sec=secOf(s),txt=s.replace(/^\(\d+(분|초)\)\s*/,"");
     {const tail=P[1].slice(k+1).reduce((a,z)=>a+(secOf(z)||30),0)+20,cur=sec||30,t0=performance.now();setLeft(cur+tail);timers.push(setInterval(()=>setLeft(Math.max(0,cur-(performance.now()-t0)/1000)+tail),500))}
@@ -5532,7 +5532,7 @@ function renderPracList(){if(typeof renderPick==="function")return renderPick();
 const PFR={"sos":["숨을 길게 내쉬고 첫 문장 하나 말하기",2,"떨릴 때 2분 안에 몸을 가라앉히는 순서"],"first":["첫 문장에 ‘무엇을 하려는지’ 넣어 말하기",2,"첫 문장에 목적을 넣어 말하는 법"],"prep":["같은 이야기를 60초 → 30초 → 10초로 줄이기",3,"결론부터 말하고 짧게 줄이는 법"],"stairs":["1미터 → 3미터 → 10미터로 소리 보내기",2,"작은 소리부터 큰 소리까지 골라 쓰는 법"],"ends":["문장 5개를 마지막 글자까지 또렷하게 말하기",2,"말끝까지 숨을 남겨 또렷하게 맺는 법"],"pace":["같은 문장을 빠르게 · 보통 · 천천히 말하기",2,"쉼표에서 쉬어 속도를 조절하는 법"],"pron":["잰말 한 문장을 또박또박 끝까지 말하기",2,"입을 크게 움직여 또렷하게 말하는 법"],"metoo":["상대 말에서 단어 하나 잡고 질문 붙이기",3,"닮은 점을 찾아 대화를 잇는 법"],"dice":["같은 문장을 감정 3가지로 다르게 말하기",2,"감정에 따라 목소리를 바꾸는 법"],"role":["같은 대사를 역할 3가지로 다르게 말하기",2,"자리에 맞게 말투를 바꾸는 법"],"sub":["같은 말을 속마음 3가지로 다르게 말하기",2,"오해 없이 마음을 말투에 담는 법"],"scene":["상대역 대사에 멈추지 않고 끝까지 답하기",3,"상대 말에 바로 답하는 힘"],"analog":["5초마다 뜨는 단어로 30초 동안 비유 말하기",2,"생각보다 말을 먼저 꺼내는 힘"],"detour":["방해 단어가 떠도 결론으로 돌아오기",2,"끊겨도 다시 이어 가는 법"],"topics":["준비 없이 질문에 1분 답하기",3,"‘음·어’를 줄이고 바로 답하는 법"],"wsn":["무엇 → 그래서 → 이제 순서로 답하기",2,"갑작스러운 질문에 순서대로 답하는 법"],"magic":["사건 → 행동 → 이득 순서로 부탁하기",2,"상대 이득으로 끝내는 부탁의 순서"],"tag":["덩어리마다 이름표를 붙여 외우지 않고 말하기",5,"이름표만 떠올려 끝까지 말하는 법"]};
 function pracFrame(x,go){const f=PFR[x.k];if(!f)return go();stopTimers();RUN=null;show("s-run");STAGE_SET=null;
   view(`<span class="tag">${esc(x.name)}</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(f[0])}</h2>
-   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${f[1]}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(f[2])}</div></div><div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t">${(typeof bfList==="function"&&bfList(x.k,x.how))||`<ul class="mhl">${x.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`}</div></div><button class="btn" id="pf-go">시작</button>`);
+   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${f[1]}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(f[2])}</div></div><button class="btn" id="pf-go">시작</button>`);
   $("pf-go").onclick=()=>{window.FRAMED=1;go();window.FRAMED=0}}
 function openPrac(k){const x=PRAC.find(p=>p.k===k);
   sheet(`<div style="text-align:center"><span class="tag">${esc(x.prob)}</span><h2 style="margin-top:10px">${esc(x.name)}</h2></div>${why(x.w)}
@@ -6203,7 +6203,7 @@ function flowAfter(k){const c=window.CUR_COURSE;if(!c)return 0;const i=c.steps.f
 function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow=!!(sp.flow&&CHAIN);if(!inFlow)SHOWN=null;STAGE_SET={secs:[["준비",0,25],["하기",25,80],["마무리",80,100]],total:specSecs(sp),after:inFlow?flowAfter(sp.k):0};const vals=[];
   stage(sp.name,5);
   view(`<span class="tag">${esc(sp.name)}</span><h2 style="margin-top:12px" data-ftl="🎯 목표">${esc(sp.title)}</h2>
-   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${sp.min}분</b></div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(specGain(sp))}</div>${(m=>m?`<div class="mbox-t" style="margin-top:6px">${m[0]}</div>`:"")(String(sp.lead||"").match(/<small>.*?<\/small>/))}</div>${sp.how?`<div class="mbox"><span class="tag">👣 순서</span><div class="mbox-t">${(typeof bfList==="function"&&bfList(sp.k,sp.how))||`<ul class="mhl">${sp.how.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>`}</div></div>`:""}${sp.caution?`<p class="small" style="margin-top:10px;text-align:left;color:var(--sub)">⚠️ 이것만 조심해요 · ${sp.caution.map(esc).join(" · ")}</p>`:""}${exBox(sp.ex,"예시",true)}<button class="btn" id="sx-go">시작</button>`);
+   <div class="mbox" style="margin-top:12px"><span class="tag">⏱ 시간</span><div class="mbox-t gd"><b>약 ${sp.min}분</b></div><div class="isg">${sp.steps.slice(0,8).map(()=>"<i></i>").join("")}</div></div><div class="mbox g-guide"><span class="tag">🎁 얻는 것</span><div class="mbox-t gd">${esc(specGain(sp))}</div></div>${sp.caution?`<p class="small" style="margin-top:10px;text-align:center;color:var(--sub)">⚠️ ${sp.caution.map(esc).join(" · ")}</p>`:""}<button class="btn" id="sx-go">시작</button>`);
   $("sx-go").onclick=()=>step(0);
   const fill=x=>String(x||"").replace(/\{(\d+)\}/g,(m,d)=>esc(vals[d]||"…"));
   if(sp.flow&&CHAIN)step(0);
@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="30.4";
+const APP_V="30.5";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};

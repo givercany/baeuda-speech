@@ -43,6 +43,9 @@ for ph in set(re.findall(r'placeholder="([^"$]*)"', HTML)):
 # 1-6 기준표 원칙 3 (누르기 먼저, 쓰기는 나중): 쓰기 화면은 예시 누르기가 먼저
 if "wxBind(s)" not in HTML or 'data-wx="${n}"' not in HTML:
     err("원칙3", "쓰기 화면에 '예시 누르기'가 빠졌어요")
+# 1-7 기준표 원칙 2 (부담 줄이기): 연습 시작 화면은 목표·시간·얻는 것만 (순서 목록 금지)
+if HTML.count('<span class="tag">👣 순서</span>'):
+    err("원칙2", "연습 시작 화면에 '순서' 목록이 다시 들어갔어요")
 print(f"정적 점검 완료 · 오류 {len(ERR)}건")
 if "--static" in sys.argv:
     for e in ERR: print(e)
