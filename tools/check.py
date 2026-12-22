@@ -82,6 +82,10 @@ for _k, _c in [("talk","m"),("interview","m"),("meeting","m"),("firstmeet","m"),
 for _t in "ABCDEFGH":
     for _d in (1, 2, 5, 9):
         FLOWS[f"루틴 {_t} {_d}일째"] = f"window.currentDay=()=>{_d};S.track='{_t}';runRoutine('full',5)"
+# 매일 3가지 (v31.0): 고민 고르기와 녹음 없이 끝까지 가는 고민 4개
+FLOWS["고민 고르기"] = "d3Pick()"
+for _w in ["gaze", "first", "refuse", "angry"]:
+    FLOWS[f"매일 3가지 {_w}"] = f"S.d3={{w:'{_w}'}};save();d3Start()"
 # 틀 F 점검: 연습 화면마다 제목 상자 1개 · 3줄 이하 · 나가기 버튼 · 안 보이는 글씨 없음
 FRAME = r"""()=>{const out=[],sr=document.getElementById('s-run');if(!sr||!sr.classList.contains('on'))return out;
  const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return out;
