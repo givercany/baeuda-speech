@@ -7164,7 +7164,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.1";
+const APP_V="29.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8980,6 +8980,97 @@ LIB_CATS.push(["rest","🔋","쉼·컨디션"]);
 ["rest","rest","끝나고 자꾸 곱씹게 될 때는?","10분만 돌아보고 덮어요. 오래 곱씹을수록 내 발표를 실제보다 나쁘게 기억해요.",["▶ 실수만 곱씹음 → 기억이 실제보다 나빠짐 → 다음이 더 불안 → 짧게 정리하고 닫기","■ 곱씹을수록 기억이 나빠져요\n끝난 말하기를 실수 위주로 되풀이해 떠올리면, 그 순간이 실제보다 더 나쁘게 기억에 남아요.","■ 짧게 정리하고 닫아요\n잘한 것 하나와 바꿀 것 하나만 적으면 배울 것은 챙기고 되새김은 끝낼 수 있어요.","■ 연구로 보면\n여러 번 짧은 발표를 한 뒤 3일 동안 지켜보니, 발표를 곱씹은 사람일수록 시간이 지나며 자기 발표를 더 나쁘게 평가했어요. 끝난 뒤 곱씹는 습관은 말하기 불안을 이어 가게 하는 고리로 알려져 있어요.","상처를 자꾸 만지면 덧나요. 소독하고 밴드를 붙였으면 그대로 둬요. 전) 발표가 끝난 밤, 실수한 순간을 계속 떠올려요. 후) 잘한 것 하나, 바꿀 것 하나를 적고 “오늘은 여기까지”라고 말해요."],"잘한 것 하나, 바꿀 것 하나만 적어요|“오늘은 여기까지” 하고 소리 내어 말해요|따뜻한 물을 마시며 어깨를 내려요"],
 ["rest","rest","내 컨디션, 3초 만에 어떻게 알까요?","몸 · 마음 · 목 세 칸에 점수를 매기고, 지금 느낌에 이름을 붙여요.",["▶ 세 칸에 점수 → 가장 낮은 칸이 보임 → 느낌에 이름 붙이기 → 맞는 쉼 고르기","■ 알아야 고를 수 있어요\n몸이 지친 날과 마음이 지친 날은 필요한 쉼이 달라요. 점수가 가장 낮은 칸이 오늘 먼저 챙길 곳이에요.","■ 이름을 붙이면 가라앉아요\n‘불안해’, ‘지쳤어’처럼 지금 느낌에 이름을 붙이면 감정이 조금 가라앉는다고 알려져 있어요.","■ 연구로 보면\n화난 얼굴 사진을 보며 그 감정에 알맞은 낱말을 고르게 하자, 그냥 사진을 볼 때보다 감정 경보기의 반응이 줄었어요. 대신 생각을 정리하는 앞쪽 뇌가 더 일했어요.","자동차 계기판을 보면 기름이 모자란지, 엔진이 뜨거운지 바로 알아요. 전) 그냥 ‘별로’라고만 느끼고 아무거나 해요. 후) 몸 3 · 마음 2 · 목 4라고 매기고, 가장 낮은 마음부터 챙겨요."],"몸 · 마음 · 목을 각각 1~5점으로 매겨요|지금 느낌을 한 낱말로 말해요 (예) 불안해, 지쳤어)|가장 낮은 칸에 맞는 쉼을 하나 골라요"]];
 N.forEach(e=>{const i=LIB.length;LIB.push([e[0],e[2],e[3],e[4][0],e[5],e[1]]);LIB_D.push(e[4][0].replace("▶ ",""));LIB_W[i]=e[4].join("\n\n");LIB_M[i]=e[5]})})();
+/* v29.2 서원 지시 · 앱 밖에서 하던 일을 앱 안으로 (음악 · 이야기 듣기 · 거울 · 쓰기/뽑기) */
+const IA={music:new Set(["bm_shake","bm_freedance","dn_followdance","dn_groove","dn_freezedance","mh_dance"]),
+ listen:new Set(["ac_mirrortalk","mv_indep","gl_active","nw_wait","nw_nod"]),
+ mirror:new Set(["bm_laughyoga","mv_mirrorgame","mv_commedia","nw_face","mv_mzrepeat","mv_namegame","nw_compl"]),
+ write:new Set(["mv_objective","mv_givencirc"]),pick:new Set(["mv_www"])};
+const IA_R=[[/춤추는 사람이 나오는 영상이나 좋아하는 음악을 틀어요/g,"음악을 켜요"],[/영상 속 사람의 움직임을 거울처럼 천천히 따라 해요\. 영상이 없으면 음악 박자에 맞춰 팔을 흔들어요\./g,"음악 박자에 맞춰 팔을 크게 흔들어요."],
+  [/보이는 움직임을 천천히 따라 해요/g,"박자에 맞춰 팔과 몸을 천천히 움직여요"],[/영상이나 음악을 틀어요/g,"음악을 켜요"],[/좋아하는 음악이 있으면 틀어요/g,"음악을 켜요"],[/좋아하는 음악을 틀어요/g,"음악을 켜요"],
+  [/음악을 틀고 타이머를 20초로 맞춘 뒤 자유롭게 춤춰요/g,"음악을 켜고 자유롭게 춤춰요. 음악이 멈추면 바로 멈춰요"],[/음악이나 손뼉 박자를 정해요/g,"음악을 켜고 박자를 느껴요"],[/음악을 틀고/g,"음악을 켜고"],[/음악을 틀어요/g,"음악을 켜요"],
+  [/사람이 (말|이야기)하는 영상을 하나 틀어요/g,"이야기를 하나 틀어요"],[/사람이 (말|이야기)하는 영상을 틀고/g,"이야기를 틀고"],[/영상이나 라디오 말을/g,"이야기를"],[/영상 속 사람 말 한 문장을/g,"이야기 한 문장을"],
+  [/영상 속 사람의 말을/g,"이야기를"],[/영상 속 말을/g,"이야기를"],[/영상을 멈추고/g,"이야기를 멈추고"],[/영상만/g,"이야기만"],[/영상을/g,"이야기를"],
+  [/\s*거울이 없으면 휴대폰 카메라도 돼요\./g,""],[/거울이나 휴대폰 카메라를 얼굴 앞에 둬요/g,"폰을 얼굴 앞에 두고 거울을 봐요"],[/종이에/g,"아래 칸에"],
+  [/쪽지 세 묶음을 만들어요\. 누가, 어디서, 무엇을/g,"누가, 어디서, 무엇을 하나씩 뽑아요"],[/쪽지에 써요\. 누가 2장\(선생님, 손님\), 어디서 2장\(교실, 카페\), 무엇을 2장\(주문하기, 사과하기\)/g,"아래 뽑기를 눌러 누가, 어디서, 무엇을 하나씩 뽑아요"]];
+(()=>{const R=IA_R;
+ const all=new Set([...IA.music,...IA.listen,...IA.mirror,...IA.write,...IA.pick]);
+ const fix=v=>typeof v==="string"?R.reduce((a,[r,t])=>a.replace(r,t),v):Array.isArray(v)?v.map(fix):v&&typeof v==="object"?(Object.keys(v).forEach(k=>v[k]=fix(v[k])),v):v;
+ try{PRAC.forEach(p=>{if(all.has(p.k))["lead","how","steps","ex","checks","done"].forEach(f=>{if(p[f]!=null)p[f]=fix(p[f])})})}catch(e){console.error(e)}})();
+/* 박자 음악 (폰 안에서 만드는 소리) */
+const BEAT={ctx:null,on:false,bpm:100,t:null,n:0,next:0,freeze:false,fz:null,
+ start(){try{this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();this.ctx.resume()}catch(e){return}this.on=true;this.n=0;this.next=this.ctx.currentTime+.05;clearInterval(this.t);this.t=setInterval(()=>this.tick(),25);if(this.freeze)this.planFreeze();iaPaint()},
+ stop(){this.on=false;clearInterval(this.t);clearTimeout(this.fz);iaPaint()},
+ tick(){const c=this.ctx,sp=60/this.bpm/2;while(this.next<c.currentTime+.12){const k=this.n%8;if(k%4===0)this.kick(this.next);if(k%4===2)this.snare(this.next);this.hat(this.next,k%2?.25:.45);
+   const d=Math.floor(k/2);setTimeout(()=>document.querySelectorAll(".ia-dots i").forEach((x,j)=>x.classList.toggle("on",j===d)),Math.max(0,(this.next-c.currentTime)*1000));this.next+=sp;this.n++}},
+ kick(t){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.26)},
+ noise(t,dur,vol,hp){const c=this.ctx,b=c.createBuffer(1,Math.ceil(c.sampleRate*dur),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="highpass";f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(c.destination);s.start(t)},
+ snare(t){this.noise(t,.18,.5,1200)},hat(t,v){this.noise(t,.05,v*.35,7000)},
+ planFreeze(){clearTimeout(this.fz);this.fz=setTimeout(()=>{if(!this.on)return;clearInterval(this.t);const b=document.querySelector(".ia-stop");if(b)b.classList.add("on");
+   setTimeout(()=>{const b=document.querySelector(".ia-stop");if(b)b.classList.remove("on");if(this.on){this.next=this.ctx.currentTime+.05;this.t=setInterval(()=>this.tick(),25);this.planFreeze()}},4000)},8000+Math.random()*10000)}};
+/* 이야기 들려주기 */
+const IA_STORY=["지난 주말에 처음으로 혼자 산에 올랐어요. 올라갈 때는 다리가 너무 아파서 몇 번이나 내려가고 싶었어요. 그런데 꼭대기에서 바람이 불어오니까 힘든 게 다 잊혔어요. 다음 달에는 친구랑 같이 가 보려고요.",
+ "요즘 아침마다 집 앞 빵집에 들러요. 사장님이 제 얼굴을 기억하시고 늘 먹던 걸 먼저 꺼내 주세요. 작은 일인데 그 한마디 덕분에 하루가 따뜻하게 시작돼요.",
+ "회사에서 처음으로 발표를 맡았어요. 전날 밤에는 잠이 안 와서 거실을 계속 걸었어요. 막상 시작하니 첫 문장만 떨렸고, 끝나고 팀장님이 정리가 잘 됐다고 말해 주셨어요.",
+ "얼마 전에 오래된 친구와 크게 다퉜어요. 저는 서운한 마음을 말하지 못하고 그냥 연락을 끊었어요. 시간이 지나 보니 제가 먼저 솔직하게 말했으면 좋았겠다는 생각이 들어요.",
+ "동생이 이번에 운전면허 시험에 붙었어요. 세 번이나 떨어져서 많이 속상해했거든요. 합격 소식을 듣자마자 저한테 제일 먼저 전화해서 한참을 웃었어요."];
+const STORY={i:Math.floor(Math.random()*IA_STORY.length),on:false,
+ play(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(IA_STORY[this.i]);u.lang="ko-KR";u.rate=.95;const v=speechSynthesis.getVoices().find(x=>/ko/i.test(x.lang));if(v)u.voice=v;u.onend=()=>{this.on=false;iaPaint()};this.on=true;speechSynthesis.speak(u);iaPaint()}catch(e){}},
+ stop(){try{speechSynthesis.cancel()}catch(e){}this.on=false;iaPaint()},nextOne(){this.stop();this.i=(this.i+1)%IA_STORY.length;this.play()}};
+/* 거울 */
+const MIRROR={st:null,async start(v){try{if(!this.st)this.st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});v.srcObject=this.st;v.play().catch(()=>{})}catch(e){const b=v.closest(".ia-box");if(b)b.innerHTML=`<p class="small">카메라를 켤 수 없어요</p>`}},
+ stop(){if(this.st){this.st.getTracks().forEach(t=>t.stop());this.st=null}}};
+const IA_PICK={"누가":["선생님","손님","사장님","친구","면접관","아이"],"어디서":["교실","카페","회의실","엘리베이터","병원","시장"],"무엇을":["주문하기","사과하기","부탁하기","거절하기","칭찬하기","길 묻기"]};
+function iaKind(k,t){if(IA.music.has(k)&&/음악|박자|춤/.test(t))return "music";if(IA.listen.has(k)&&/이야기|들어요|듣/.test(t))return "listen";if(IA.mirror.has(k)&&/거울/.test(t))return "mirror";
+  if(IA.write.has(k)&&/아래 칸|써요|적어/.test(t))return "write";if(IA.pick.has(k)&&/뽑/.test(t))return "pick";return ""}
+function iaHTML(kind,k){if(kind==="music")return `<div class="ia-box"><button class="ia-pl" id="ia-pl">${BEAT.on?"❚❚":"▶"}</button><div class="ia-dots"><i></i><i></i><i></i><i></i></div><div class="ia-sp">${[[80,"느리게"],[100,"보통"],[124,"빠르게"]].map(([b,l])=>`<button data-b="${b}" class="${BEAT.bpm===b?"on":""}">${l}</button>`).join("")}</div>${k==="dn_freezedance"?`<div class="ia-stop">✋ 멈춰요! 한마디!</div>`:""}</div>`;
+  if(kind==="listen")return `<div class="ia-box"><button class="ia-pl" id="ia-st">${STORY.on?"❚❚":"▶"}</button><button class="link" id="ia-nx">다른 이야기</button></div>`;
+  if(kind==="mirror")return `<div class="ia-box ia-mir"><video id="ia-v" playsinline muted autoplay></video></div>`;
+  if(kind==="write")return `<div class="ia-box"><textarea id="ia-t" rows="3" placeholder="여기에 써요">${esc((S.pnote||{})[k]||"")}</textarea></div>`;
+  if(kind==="pick")return `<div class="ia-box"><div class="ia-picks">${Object.keys(IA_PICK).map(g=>`<div><small>${g}</small><b id="ia-p-${g}">?</b></div>`).join("")}</div><button class="btn soft" id="ia-pk" style="margin-top:10px">🎲 뽑기</button></div>`;return ""}
+function iaPaint(){const p=$("ia-pl");if(p)p.textContent=BEAT.on?"❚❚":"▶";const s=$("ia-st");if(s)s.textContent=STORY.on?"❚❚":"▶";document.querySelectorAll(".ia-sp button").forEach(b=>b.classList.toggle("on",+b.dataset.b===BEAT.bpm))}
+function iaBind(kind,k){if(kind==="music"){BEAT.freeze=k==="dn_freezedance";$("ia-pl").onclick=()=>BEAT.on?BEAT.stop():BEAT.start();document.querySelectorAll(".ia-sp button").forEach(b=>b.onclick=()=>{BEAT.bpm=+b.dataset.b;iaPaint()})}
+  if(kind==="listen"){$("ia-st").onclick=()=>STORY.on?STORY.stop():STORY.play();$("ia-nx").onclick=()=>STORY.nextOne()}
+  if(kind==="mirror")MIRROR.start($("ia-v"));
+  if(kind==="write"){const t=$("ia-t");t.oninput=()=>{S.pnote=S.pnote||{};S.pnote[k]=t.value.slice(0,300);save()}}
+  if(kind==="pick")$("ia-pk").onclick=()=>Object.entries(IA_PICK).forEach(([g,L])=>{$("ia-p-"+g).textContent=L[Math.floor(Math.random()*L.length)]})}
+let IA_LAST="";
+function iaScan(){const run=$("run"),sr=$("s-run");const k=typeof LASTK==="string"?LASTK:"";
+  const inRun=sr&&sr.classList.contains("on")&&run;
+  if(!inRun||![...IA.music].includes(k)){if(BEAT.on)BEAT.stop()}
+  if(!inRun){STORY.stop&&STORY.on&&STORY.stop();MIRROR.stop();return}
+  if(k&&[IA.music,IA.listen,IA.mirror,IA.write,IA.pick].some(x=>x.has(k))){const w=document.createTreeWalker(run,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest(".ia-box"))continue;const v=IA_R.reduce((a,[r,t])=>a.replace(r,t),n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+  if(run.querySelector(".ia-box"))return;
+  if($("sx-go")||$("lr-go")){MIRROR.stop();return}
+  if(!$("ia-v"))MIRROR.stop();
+  const t=(run.querySelector("h2")||{}).textContent+" "+[...run.querySelectorAll(".mbox-t,.sub,.mhl,li")].map(x=>x.textContent).join(" ");const kind=iaKind(k,t);if(!kind)return;
+  if(kind!=="listen"&&STORY.on)STORY.stop();
+  const anchor=run.querySelector(".mbox")||run.querySelector("h2");if(!anchor)return;const d=document.createElement("div");d.innerHTML=iaHTML(kind,k);const box=d.firstElementChild;box.setAttribute("data-keep","");anchor.after(box);iaBind(kind,k)}
+(()=>{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=1;setTimeout(()=>{q=0;try{iaScan()}catch(e){console.error(e)}},60)});const go=()=>{const r=$("run");if(r)mo.observe(r,{childList:true,subtree:true});};go();
+ document.addEventListener("visibilitychange",()=>{if(document.hidden){BEAT.on&&BEAT.stop();STORY.on&&STORY.stop()}});setInterval(()=>{try{iaScan()}catch(_){}},1500);
+ const st=document.createElement("style");st.textContent=`.ia-box{background:#fffaf4;border-radius:18px;padding:14px;margin-top:10px;text-align:center}.ia-pl{width:64px;height:64px;border-radius:50%;border:0;background:#b95c36;color:#fff;font-size:24px;cursor:pointer}
+.ia-dots{display:flex;gap:8px;justify-content:center;margin-top:10px}.ia-dots i{width:14px;height:14px;border-radius:50%;background:#e5d5c6;transition:transform .08s}.ia-dots i.on{background:#b95c36;transform:scale(1.35)}
+.ia-sp{display:flex;gap:6px;justify-content:center;margin-top:10px}.ia-sp button{background:#fff;border:1.5px solid #ecdccd;border-radius:99px;padding:7px 12px;font-size:14px;font-weight:700;color:#3c2f27;cursor:pointer}.ia-sp button.on{background:#fbeee6;border-color:#b95c36}
+.ia-stop{display:none;background:#3c2f27;color:#fff;border-radius:14px;padding:16px;font-size:22px;font-weight:800;margin-top:10px}.ia-stop.on{display:block}
+.ia-mir{padding:6px}.ia-mir video{width:100%;max-height:46vh;object-fit:cover;border-radius:14px;transform:scaleX(-1);background:#3c2f27;display:block}
+.ia-box textarea{width:100%;border:1.5px solid #ecdccd;border-radius:12px;padding:10px;font-size:15px;font-family:inherit;resize:vertical}
+.ia-picks{display:flex;gap:6px}.ia-picks div{flex:1;background:#fff;border:1.5px solid #ecdccd;border-radius:12px;padding:8px 4px}.ia-picks small{display:block;font-size:12px;color:#8a7767}.ia-picks b{font-size:15px}`;document.head.appendChild(st)})();
+
+/* v29.2 서원 지시 · 연습실 '핵심 3' · 7가지 힘마다 꼭 할 연습 3개 */
+const CORE3=[["A","떨림을 없애는 게 아니라, 떨릴 때 몸에 브레이크를 거는 힘이에요",["gl_cyclic","bm_pmr","gl_ladder"]],
+ ["C","내 말버릇과 몸 상태를 있는 그대로 보는 힘이에요",["mv_recordlisten","gl_label","nw_scan3"]],
+ ["R","실수 뒤 나를 몰아세우지 않고 빨리 돌아오는 힘이에요",["gl_selfcomp","ac_brecht3","mv_failcheer"]],
+ ["F","주의를 '내가 어떻게 보일까'에서 '전할 내용'으로 옮기는 힘이에요",["ac_pointconc","mv_radiate","bm_countbreath"]],
+ ["O","결론 하나와 이유 몇 개로 짧게 묶는 힘이에요",["gl_tabletopic","mv_www","gl_feynman"]],
+ ["S","동의하기 전에 이해했다는 걸 먼저 보여 주는 힘이에요",["gl_active","gl_openq","nw_wait"]],
+ ["X","같은 말을 상황과 상대에 맞게 다르게 내는 힘이에요",["mv_pitchstairs","mv_fiveemo","mv_status"]]];
+function core3Fold(){const box=$("p-folds");if(!box||$("pf-core3"))return;const L=(()=>{try{return pwLast()}catch(_){return null}})(),wk=L?(()=>{try{return pwWeak(L)}catch(_){return ""}})():"";
+  const rows=CORE3.slice().sort((a,b)=>(b[0]===wk)-(a[0]===wk));const d=document.createElement("details");d.className="pfold";d.id="pf-core3";
+  d.innerHTML=`<summary>⭐ 핵심 3 · 힘마다 꼭 할 연습</summary>${rows.map(([c,why,ks])=>`<div class="c3"><p class="c3-h">${esc(pwLab(c))}${c===wk?` <span class="tag">키울 힘</span>`:""}</p><p class="c3-w">${esc(why)}</p>${ks.filter(k=>PRAC.some(p=>p.k===k)).map(k=>{const x=PRAC.find(p=>p.k===k);return `<button class="opt c3-b" data-k="${k}"><b>${esc(x.name)}</b><small>${(typeof PK_MIN!=="undefined"&&PK_MIN[k])||x.min||3}분</small></button>`}).join("")}</div>`).join("")}`;
+  box.insertBefore(d,box.firstChild);d.querySelectorAll(".c3-b").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
+{const _rp2=renderPractice;renderPractice=function(){const r=_rp2.apply(this,arguments);try{core3Fold()}catch(e){console.error(e)}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.c3{padding:12px 0;border-top:1px solid #f1e4d7}.c3:first-of-type{border-top:0}.c3-h{font-weight:800;font-size:16px;text-align:center}.c3-w{font-size:13.5px;color:#6a5a4d;text-align:center;margin:4px 0 8px;line-height:1.5}
+.c3-b{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;text-align:left!important}.c3-b small{color:#8a7767;font-size:13px;flex:none}`;document.head.appendChild(st)})();
+
 </script>
 </body>
 </html>
