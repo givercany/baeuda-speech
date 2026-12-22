@@ -86,6 +86,9 @@ for _t in "ABCDEFGH":
 FLOWS["고민 고르기"] = "d3Pick()"
 for _w in ["gaze", "first", "refuse", "angry"]:
     FLOWS[f"매일 3가지 {_w}"] = f"S.d3={{w:'{_w}'}};save();d3Start()"
+FLOWS["면접 준비"] = "S.iv={date:addDays(today(),5)};save();ivOpen()"
+FLOWS["면접 답변 만들기"] = "ivBuild(IVQ[0])"
+FLOWS["면접 압박 질문"] = "ivPress()"
 # 틀 F 점검: 연습 화면마다 제목 상자 1개 · 3줄 이하 · 나가기 버튼 · 안 보이는 글씨 없음
 FRAME = r"""()=>{const out=[],sr=document.getElementById('s-run');if(!sr||!sr.classList.contains('on'))return out;
  const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return out;
@@ -120,7 +123,7 @@ with sync_playwright() as p:
         pg.evaluate(INIT)
         try: pg.evaluate("()=>{show('s-run');" + js + "}")
         except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
-        pg.evaluate("()=>{window.__rr=0;['runRoutine','runSOS','runPack','runCourse','runSim','repeat3','runMetoo','runPron','runWsn','runMagic','runPrep','runSpec','runTag','runTopics','runDetour','runAnalog','runWarm'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){window.__rr++;return f.apply(this,arguments)}})}")
+        pg.evaluate("()=>{window.__rr=0;['runRoutine','runSOS','runPack','runCourse','runSim','repeat3','runMetoo','runPron','runWsn','runMagic','runPrep','runSpec','runTag','runTopics','runDetour','runAnalog','runWarm','ivOpen','ivList','ivBuild','ivShow','ivPress','ivDk','ivSit','ivMock','ivWait','ivSpeak','ivSpeakIntro'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){window.__rr++;return f.apply(this,arguments)}})}")
         found = set(); prevsig = None; prevsec = None; prevrr = 0
         for step in range(40):
             pg.clock.run_for(1500)
