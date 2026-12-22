@@ -6218,6 +6218,7 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow
     else if(s.k==="timed"){const nm=/^\d+\.\s/.test(s.t||"");let ti=s.t,bd=s.b||"";if(nm){const m=/^(.+?[.?!요])(\s+[\s\S]*)?$/.exec(String(bd).replace(/<br>/g," "));if(m&&m[1].length<=46){ti=m[1].replace(/\.$/,"");bd=(m[2]||"").trim()}else ti="차례대로 따라 해요"}
       const pk=s.pic&&window.MHPIC&&MHPIC[s.pic]?`<div class="mhpic">${MHPIC[s.pic]}</div>`:(typeof bfStep==="function"?bfStep(sp,i):"");const lns=s.ln||(s.pic&&bd?bd.split(/(?<=[.!?])\s+/).map(x=>x.replace(/[.]$/,"").replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).filter(Boolean):null);const lb=lns?`<ul class="mhl">${lns.map(x=>`<li>${hiSay(esc(x).replace(/&quot;/g,'"').replace(/(\d+(?:~\d+)?(?:초|번|걸음)?)/g,"<b class=mhn>$1</b>"))}</li>`).join("")}</ul>`:"";
       timed({title:esc(String(ti).replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).replace(/&quot;/g,'"'),sec:s.sec,btn:"다음",body:pk+(lb?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${lb}</div></div>`:(bd?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${hiSay(bd)}</div></div>`:`<p class="sub">${esc(sp.name)}</p>`)),onNext:nx});if(pk&&typeof RM==="function"&&RM())document.querySelectorAll("#s-run .mhpic svg").forEach(v=>v.pauseAnimations&&v.pauseAnimations())}
+    else if(s.k==="me"){meStep(sp,s,nx)}
     else if(s.k==="write"){view(`<h2>${s.t}</h2>${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.f.map((f,n)=>`<div class="card" style="margin-top:10px"><p class="small">${esc(f[0])}</p><input type="text" id="sx-f${n}" maxlength="60" placeholder="${esc(f[1])}" autocomplete="off" style="margin-top:6px"></div>`).join("")}<p class="small" id="sx-m" style="margin-top:6px;color:var(--accent)"></p><button class="btn" id="sx-n">다음</button>`);
       $("sx-n").onclick=()=>{const v=s.f.map((_,n)=>$("sx-f"+n).value.trim());if(v.some(x=>!x)){$("sx-m").textContent="빈칸을 모두 채워 주세요.";return}v.forEach(x=>vals.push(x));nx()}}
     else if(s.k==="pick"){view(`<h2>${s.t}</h2><p class="sub g-guide" style="margin-top:6px">${s.p}</p>${s.o.map((o,n)=>`<button class="btn ghost" data-n="${n}" style="margin-top:8px">${esc(o.n)}</button>`).join("")}`);
@@ -7164,7 +7165,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.5";
+const APP_V="29.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9089,6 +9090,79 @@ const PHOTO_MAP={gl_cyclic:[[/들이마신 뒤/,["breath"]],[/어깨 힘을 빼/
 /* v29.5 서원 지시 · 예전 사람 그림은 모두 빼고, 사진이 있는 단계만 사진을 보여 줘요 */
 {const _b=bfStep;bfStep=function(sp,i){const h=_b(sp,i);return h&&h.includes('class="phs')?h:""}}
 bfList=function(){return ""};onePic=function(){return ""};bfAutoPic=function(){};window.MHPIC={};
+
+/* v29.6 서원 지시 · 비언어 연습 10개 · 빈 사진 칸을 내 얼굴로 채우고 나란히 비교해요 (3초 움직임, 이 폰 화면에만 잠깐 있고 저장·전송 안 함) */
+const NV=[
+ ["nv_signal","mind","C","상대의 몸짓을 보고 혼자 넘겨짚어요","몸 신호 겹쳐 보기",
+  [["팔짱을 껴요","팔짱만"],["팔짱 끼고 몸을 옆으로 돌려요","팔짱 + 옆으로"],["옆으로 돌린 채 시선도 돌려요","셋 다"]],
+  "빨리 끝내고 싶어 보이는 건 어느 모습인가요?",0,"신호가 겹칠수록 느낌이 또렷해져요. 하나만 보고 정하지 말고, 겹치는지 본 다음 물어봐요.",
+  "혹시 급한 일 있으세요?","몸 신호는 하나로 정하지 말고, 겹치는지 보고 묻는다.","대화 중에 상대가 팔짱을 낄 때."],
+ ["nv_change","mind","C","가족이나 친구의 기분 변화를 늦게 알아채요","평소와 달라진 곳 찾기",
+  [["힘을 뺀 평소 얼굴","평소"],["많이 피곤한 날의 얼굴","피곤"],["서운한데 참는 얼굴","참는 중"]],
+  "평소와 가장 달라진 곳은 어디인가요?",["눈","입","어깨"],"좋아요. 상대를 볼 때도 그곳부터 보면 돼요. 평소 얼굴을 알아야 달라진 것도 보여요.",
+  "오늘 평소랑 조금 달라 보여요. 괜찮아요?","평소를 알아야 달라진 것이 보인다.","집에 돌아온 가족을 만날 때."],
+ ["nv_mute","mind","C","표정만 보고는 기분을 잘 모르겠어요","소리 없이 표정 읽기",
+  [["소리 없이, 기쁜 얼굴","기쁨"],["소리 없이, 걱정하는 얼굴","걱정"],["소리 없이, 서운한 얼굴","서운함"]],
+  "내 얼굴에서 알아보기 가장 어려운 건 무엇인가요?",["기쁨","걱정","서운함"],"그 마음은 상대도 알아보기 어려워요. 표정만으로 부족하면 말로 한마디 붙여요.",
+  "저 지금 조금 걱정돼요.","표정으로 다 전해지지 않는 마음은 말로 붙인다.","내 마음을 몰라준다고 느낄 때."],
+ ["nv_ask","mind","C","“화났죠?” 하고 물었다가 분위기가 나빠져요","넘겨짚지 않고 묻는 얼굴",
+  [["무표정으로 “화났죠?”","따지는 얼굴"],["부드럽게 “혹시 힘든 일 있으세요?”","묻는 얼굴"],["고개를 살짝 기울이고 한 번 더","기울인 얼굴"]],
+  "어느 얼굴에 대답하고 싶나요?",0,"그 얼굴을 기억해요. 정해 놓고 묻는 말보다 ‘혹시’로 여는 말에 대답하기 편해요.",
+  "혹시 힘든 일 있으세요?","정하지 말고, 혹시로 묻는다.","상대 기분이 안 좋아 보일 때."],
+ ["nv_warm","mind","C","상대의 “괜찮아”가 진짜인지 모르겠어요","세 가지 “괜찮아”",
+  [["편하게 웃으며 “괜찮아”","편한"],["굳은 얼굴로 “괜찮아”","굳은"],["아래를 보며 “괜찮아”","아래 보는"]],
+  "정말 괜찮아 보이는 건 어느 모습인가요?",0,"말은 같아도 얼굴이 다르면 다르게 들려요. 말과 얼굴이 다를 때는 한 번 더 물어봐요.",
+  "정말 괜찮아요? 천천히 말해도 돼요.","말과 얼굴이 다르면 한 번 더 묻는다.","“괜찮아”라는 말이 마음에 걸릴 때."],
+ ["nv_body3","talk","X","반가운데 차가워 보인다는 말을 들어요","같은 말, 세 가지 몸",
+  [["팔짱 끼고 옆으로, “만나서 반가워요”","닫힌 몸"],["손 보이고 어깨 펴고, “만나서 반가워요”","열린 몸"],["상체를 살짝 앞으로, “만나서 반가워요”","다가가는 몸"]],
+  "가장 반가워 보이는 건 어느 모습인가요?",0,"그 몸이 오늘 쓸 몸이에요. 말은 같아도 몸이 다르면 느낌이 달라요.",
+  "만나서 반가워요.","말은 같아도 몸이 다르면 느낌이 다르다.","처음 만난 사람에게 인사할 때."],
+ ["nv_open3","talk","X","서 있으면 몸이 움츠러들어요","열린 몸 3점",
+  [["두 손을 가슴 앞에 보여요","손"],["손은 그대로, 어깨를 펴요","손 + 어깨"],["몸통까지 정면으로 돌려요","셋 다"]],
+  "가장 편해 보이는 건 어느 모습인가요?",0,"편해 보이는 몸부터 써요. 손, 어깨, 몸통 순서로 하나씩 열면 돼요.",
+  "안녕하세요. 이야기 시작하겠습니다.","손, 어깨, 몸통 순서로 연다.","발표나 소개를 시작하기 직전."],
+ ["nv_eye3","talk","X","눈을 어디에 둬야 할지 모르겠어요","눈 맞춤 3초 리듬",
+  [["카메라를 계속 봐요","계속 보기"],["카메라를 한 번도 안 봐요","안 보기"],["2초 보고, 옆을 잠깐 보고, 돌아와요","보고 떼고"]],
+  "가장 편하게 느껴지는 건 어느 모습인가요?",0,"그 리듬을 대화에서 써요. 뚫어지게 볼 필요는 없어요. 잠깐 떼었다 돌아오면 돼요.",
+  "네, 그 이야기 더 듣고 싶어요.","보고, 잠깐 떼고, 다시 돌아온다.","마주 앉아 이야기할 때."],
+ ["nv_nod3","talk","X","열심히 듣는데 건성으로 보인대요","끄덕임 세 가지",
+  [["천천히 한 번 끄덕여요","한 번"],["천천히 두 번 끄덕여요","두 번"],["빠르게 계속 끄덕여요","빠르게"]],
+  "내 말을 잘 들어 준다고 느껴지는 건 어느 모습인가요?",0,"그 끄덕임을 써요. 빠르게 계속 끄덕이면 ‘빨리 끝내 달라’로 보일 때도 있어요.",
+  "아, 그랬군요.","끄덕임은 천천히, 문장이 끝날 때.","상대 이야기를 들을 때."],
+ ["nv_first3","talk","X","첫인상이 굳어 보여요","첫 3초 얼굴",
+  [["평소처럼 “안녕하세요”","평소"],["숨을 내쉬고 “안녕하세요”","숨 먼저"],["숨 내쉬고, 눈 보고, 웃으며","셋 다"]],
+  "먼저 말 걸고 싶은 얼굴은 어느 것인가요?",0,"오늘 첫인사는 그 얼굴로 해요. 숨을 먼저 내쉬면 얼굴 힘도 풀리기 쉬워요.",
+  "안녕하세요. 반갑습니다.","숨, 눈, 웃음 순서로 인사한다.","문을 열고 들어가 처음 인사할 때."]];
+const ME={shots:[],busy:false,st:null,stop(){if(this.st){this.st.getTracks().forEach(x=>x.stop());this.st=null}},clear(){this.shots=[];this.busy=false;this.stop()}};
+function mePaint(c,fr){if(!fr||!fr.length)return;c.width=fr[0].width;c.height=fr[0].height;const x=c.getContext("2d");let i=0;const t=setInterval(()=>{if(!c.isConnected){if(c.dataset.seen)clearInterval(t);return}c.dataset.seen=1;x.drawImage(fr[i%fr.length],0,0);i++},125);x.drawImage(fr[0],0,0)}
+function meStep(sp,s,nx){ME.clear();const N=s.shots.length;
+  const slots=n=>`<div class="me-slots">${s.shots.map((q,j)=>`<div class="me-slot${j===n?" on":""}"><canvas data-j="${j}"${ME.shots[j]?"":" hidden"}></canvas>${ME.shots[j]?"":`<i>${j+1}</i>`}<span>${esc(q[1])}</span></div>`).join("")}</div>`;
+  const fill=()=>document.querySelectorAll("#run .me-slots canvas").forEach(c=>mePaint(c,ME.shots[+c.dataset.j]));
+  const shot=n=>{let ready=false;view(`<h2>${esc(s.shots[n][0])}</h2><div class="me-cam" data-keep><video id="me-v" playsinline muted autoplay></video><b id="me-c"></b></div>${slots(n)}<button class="btn" id="me-go">찍기 · 3초</button>`);fill();
+    const v=$("me-v"),go=$("me-go");
+    (async()=>{try{if(!ME.st||ME.st.getTracks().some(x=>x.readyState==="ended")){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});ME.stop();ME.st=st}if(!v.isConnected){ME.stop();return}v.srcObject=ME.st;await v.play().catch(()=>{});ready=true}
+      catch(e){const b=v.closest(".me-cam");if(b)b.innerHTML=`<p>카메라를 켤 수 없어요</p>`;go.textContent="다음";go.onclick=()=>n+1<N?shot(n+1):pick()}})();
+    go.onclick=()=>{if(!ready||ME.busy)return;if(!ME.st){meReopen();return}ME.busy=true;go.disabled=true;const c=$("me-c");let k=3;c.textContent=k;
+      const ct=setInterval(()=>{if(!v.isConnected){clearInterval(ct);ME.busy=false;return}k--;if(k>0){c.textContent=k;return}clearInterval(ct);c.textContent="";v.parentNode.classList.add("rec");const fr=[];
+        const W=240,H=300,gt=setInterval(()=>{if(!v.isConnected){clearInterval(gt);ME.busy=false;return}
+          const f=document.createElement("canvas");f.width=W;f.height=H;const x=f.getContext("2d"),vw=v.videoWidth||W,vh=v.videoHeight||H,r=Math.max(W/vw,H/vh),w=vw*r,h=vh*r;x.translate(W,0);x.scale(-1,1);x.drawImage(v,(W-w)/2,(H-h)/2,w,h);fr.push(f);
+          if(fr.length>=24){clearInterval(gt);ME.shots[n]=fr;ME.busy=false;n+1<N?shot(n+1):pick()}},125)},800)}};
+  const pick=()=>{ME.stop();view(`<h2>${esc(s.q)}</h2>${slots(-1)}<div id="me-o">${(s.o||s.shots.map(x=>x[1])).map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}</div><div id="me-r"></div>`);fill();
+    document.querySelectorAll("#me-o .opt").forEach(b=>b.onclick=()=>{document.querySelectorAll("#me-o .opt").forEach(x=>x.classList.toggle("sel",x===b));if($("me-n"))return;$("me-r").innerHTML=`<div class="card"><p>${esc(s.r)}</p></div><button class="btn" id="me-n">다음</button>`;$("me-n").onclick=nx})};
+  shot(0)}
+setInterval(()=>{const r=$("s-run"),on=r&&r.classList.contains("on");if(!on&&(ME.shots.length||ME.st))ME.clear();else if(ME.st&&!$("me-v"))ME.stop();else if(on&&!ME.st)meReopen()},700);
+function meReopen(){const v=$("me-v");if(!v||ME.op||document.hidden||!v.srcObject)return;ME.op=true;navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(st=>{const w=$("me-v");if(!w||ME.st){st.getTracks().forEach(x=>x.stop());return}ME.st=st;w.srcObject=st;w.play().catch(()=>{})}).catch(()=>{}).finally(()=>{ME.op=false})}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&ME.st)ME.stop()});
+NV.forEach(([k,g,pw,prob,name,shots,q,o,r,say,key,use])=>{const sp={k,g,prob,name,min:2,title:name,lead:"세 가지 모습을 3초씩 찍고, 나란히 보며 고르는 연습이에요.",ex:"“"+say+"”",kw:"비언어 표정 몸짓 얼굴 "+name+" "+prob,how:["세 가지 모습을 3초씩 찍어요.","나란히 보고 하나를 골라요.","고른 모습 그대로 한 문장 말해요."],
+  steps:[{k:"me",t:name,sec:60,shots,q,o,r},{k:"rec",t:"고른 모습 그대로 말해요",say,max:20}],done:name+" 연습을 마쳤어요",checks:["세 가지 모습을 찍었다","하나를 골랐다","고른 모습으로 말했다"],w:{t:"내 표정과 몸짓은 말하는 동안 내 눈에 안 보여요. 나란히 보면 어떤 모습이 어떻게 느껴지는지 바로 알 수 있어요.",use},key};
+  SPECS.push(sp);SPEC_KEYS[k]=name;KEYG[k]=key;PRAC.push({k,g,kw:sp.kw,prob,name,how:sp.how,min:2,w:{t:sp.w.t,use,src:""},go:()=>runSpec(sp)});PW[k]=pw});
+[["mind","👀 표정·몸짓 읽기","C"],["talk","🙆 내가 주는 느낌","X"]].forEach(([g,l,c])=>(MV_SUB[g]=MV_SUB[g]||[]).push([l,NV.filter(x=>x[2]===c).map(x=>x[0])]));
+function nvFold(){const box=$("p-folds");if(!box||$("pf-nv"))return;const d=document.createElement("details");d.className="pfold";d.id="pf-nv";
+  d.innerHTML=`<summary>👀 비언어 · 내 얼굴로 연습</summary>${[["상대 마음 읽기","C"],["내가 주는 느낌","X"]].map(([h,c])=>`<div class="c3"><p class="c3-h">${h}</p>${NV.filter(x=>x[2]===c).map(x=>`<button class="opt c3-b" data-k="${x[0]}"><b>${esc(x[4])}</b><small>2분</small></button>`).join("")}</div>`).join("")}`;
+  const a=$("pf-core3");a?a.after(d):box.insertBefore(d,box.firstChild);d.querySelectorAll(".c3-b").forEach(b=>b.onclick=()=>openPrac(b.dataset.k))}
+{const _r=renderPractice;renderPractice=function(){const r=_r.apply(this,arguments);try{nvFold()}catch(e){console.error(e)}return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.me-cam{position:relative;margin:12px auto 0;width:min(100%,300px);aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#3c2f27;display:flex;align-items:center;justify-content:center;color:#fff}.me-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.me-cam.rec{outline:5px solid #fff;outline-offset:-5px}.me-cam b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:84px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.me-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.me-slot{position:relative;text-align:center;min-width:0}.me-slot canvas{width:100%;aspect-ratio:4/5;border-radius:14px;display:block;object-fit:cover}.me-slot canvas[hidden]{display:none}.me-slot i{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/5;border-radius:14px;border:2px dashed rgba(255,255,255,.6);color:#fff;font-style:normal;font-weight:800;font-size:22px;box-sizing:border-box}.me-slot.on i{border-style:solid;background:rgba(255,255,255,.18)}.me-slot span{display:block;margin-top:6px;color:#fff;font-weight:700;font-size:14px;line-height:1.3;word-break:keep-all}#me-r .card p{word-break:keep-all;text-align:center;font-size:16px;line-height:1.6}`;document.head.appendChild(st)})();
 </script>
 </body>
 </html>
