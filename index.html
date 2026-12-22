@@ -4787,7 +4787,7 @@ function runRoutine(mode,len){PREQ=null;window.RJUMP=null;
 /* 영상 녹화 · 시선·손짓 보기. 폰 안에서 바로 보고 끝 (저장하지 않음) */
 let VCAM=null;function releaseCam(){if(VCAM){try{const c=document.getElementById("vb-c");c&&c.captureStream&&0}catch(e){}VCAM.getTracks().forEach(t=>t.stop());VCAM=null}}
 function videoBlock(el,{max,checks,back,onDone}){
-  el.innerHTML=`<div class="card" data-keep><p class="sub">폰을 눈높이에 세우고, 상체가 다 나오게 해 주세요. 찍은 영상은 이 폰 안에만 자동으로 저장돼요. 다른 곳으로 올라가지 않아요. 얼굴 점도 폰 밖으로 나가지 않아요.</p>
+  el.innerHTML=`<div class="card" data-keep><p class="sub" id="vb-tip" style="text-align:center">폰을 눈높이에 세워 주세요<br>영상은 이 폰에만 저장돼요</p>
    <canvas id="vb-c" style="width:100%;border-radius:14px;margin-top:10px;background:#2b211c;display:none"></canvas>
    <div class="timer" id="vb-t" style="display:none">0:00</div>
    <button class="btn" id="vb-on">📹 카메라 켜기</button><button class="btn" id="vb-go" style="display:none">녹화 시작</button>
@@ -4806,12 +4806,12 @@ function videoBlock(el,{max,checks,back,onDone}){
     try{rec=new MediaRecorder(MIRR||VCAM)}catch(e){try{rec=new MediaRecorder(VCAM)}catch(e2){releaseCam();return self(null)}}
     chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
     rec.onstop=async()=>{clearInterval(tick);const type=rec.mimeType||"video/webm";const blob=new Blob(chunks,{type});let fst;try{fst=VBF.stop()}catch(e){}releaseCam();let ok=false;try{const k="vid:"+Date.now();ok=await IDB.put(k,{date:today(),type,blob});const all=await IDB.vids();for(const o of all.slice(20))await IDB.del(o.k);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){}self(URL.createObjectURL(blob),ok,type,fst)};
-    rec.start();try{VBF.rec(true)}catch(e){}t0=Date.now();q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
+    rec.start();try{VBF.rec(true)}catch(e){}t0=Date.now();q("#vb-tip").style.display="none";q("#vb-skip").style.display="none";q("#vb-t").style.display="block";q("#vb-go").textContent="녹화 끝내기";
     tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);q("#vb-t").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s>=max)rec.state==="recording"&&rec.stop()},250)};
   function self(url,saved,type,fst){
     const list=checks||[],ans=[];
     const dots=k=>`<div class="steps" style="margin:6px 0 20px"><div class="ph now"><em>${Array.from({length:list.length+1},(_,x)=>`<u class="${x<=k?"on":""}"></u>`).join("")}</em></div></div>`;
-    const watch=()=>{view(`${dots(0)}<h2>${url?"영상을 한 번 다시 봐요":"스스로 체크해요"}</h2><p class="sub" style="margin-top:8px">${url?"끝까지 보고 나면 질문 "+list.length+"개만 해요.":"방금 말한 모습을 떠올려 보고 질문 "+list.length+"개만 해요."}</p>${url?`<video id="vb-pl" controls playsinline src="${url}" style="width:100%;border-radius:14px;margin-top:12px"></video><p class="small" style="margin-top:8px">${saved?"✓ 이 폰에 저장됐어요 · 나의 성장 › 🎥 내 영상에서 다시 볼 수 있어요":"저장하지 못했어요 (저장 공간이 부족할 수 있어요)"}</p><button class="out" id="vb-mute" style="margin-top:8px;width:100%">🔇 소리 끄고 몸만 보기</button>${vbFaceHTML(fst)}`:""}<button class="btn" id="vb-seen" style="margin-top:14px">${url?"다 봤어요":"시작하기"}</button>`);
+    const watch=()=>{view(`${dots(0)}<h2>${url?"영상을 한 번 다시 봐요":"스스로 체크해요"}</h2>${url?"":`<p class="sub" style="margin-top:8px">방금 말한 모습을 떠올려 봐요</p>`}${url?`<video id="vb-pl" controls playsinline src="${url}" style="display:block;margin:12px auto 0;max-width:100%;max-height:25vh;border-radius:14px"></video>${saved?"":`<p class="small" style="margin-top:8px;text-align:center">저장 공간이 부족해서 저장하지 못했어요</p>`}<button class="out" id="vb-mute" style="margin-top:8px;width:100%">🔇 소리 끄고 몸만 보기</button>${vbFaceHTML(fst)}`:""}<button class="btn" id="vb-seen" style="margin-top:14px">${url?"다 봤어요":"시작하기"}</button>`);
       if(url){const pl=$("vb-pl"),mb=$("vb-mute");mb.onclick=()=>{pl.muted=!pl.muted;mb.textContent=pl.muted?"🔊 소리 켜고 보기":"🔇 소리 끄고 몸만 보기";pl.currentTime=0;pl.play()}}
       $("vb-seen").onclick=()=>ask(0)};
     const ask=k=>{if(k>=list.length)return fin();
@@ -7165,7 +7165,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="29.6";
+const APP_V="29.7";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -8697,8 +8697,21 @@ function fcStop(){FC.run=false;FM_CB=null;if(FC.stream){FC.stream.getTracks().fo
 function fcFeat(lm,W,H){const P=i=>[lm[i].x*W,lm[i].y*H],D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const L33=P(33),R263=P(263),iod=D(L33,R263);if(!iod)return null;
   const ear=(D(P(159),P(145))/D(L33,P(133))+D(P(386),P(374))/D(P(362),R263))/2,nose=P(1),mx=(L33[0]+R263[0])/2,my=(L33[1]+R263[1])/2,lip=P(13);
   let iris=.5;if(lm.length>=478){const a=(lm[468].x*W-L33[0])/(P(133)[0]-L33[0]),b=(lm[473].x*W-P(362)[0])/(R263[0]-P(362)[0]);iris=(a+b)/2}
-  return {ear,yaw:(nose[0]-mx)/iod,pitch:(nose[1]-my)/iod,iris,nx:nose[0]/iod,ny:nose[1]/iod,
+  const po=fcPose(lm,W,H);return {ey:fcEyes(lm,W,H),yw:po[0],pt:po[1],ear,yaw:(nose[0]-mx)/iod,pitch:(nose[1]-my)/iod,iris,nx:nose[0]/iod,ny:nose[1]/iod,
    ex:[D(P(61),P(291))/iod,(P(61)[1]-lip[1])/iod,(P(291)[1]-lip[1])/iod,(P(159)[1]-P(105)[1])/iod,(P(386)[1]-P(334)[1])/iod,D(lip,P(14))/iod,ear]}}
+function fcPose(lm,W,H){const d=(a,b)=>[(lm[b].x-lm[a].x)*W,(lm[b].y-lm[a].y)*H,(lm[b].z-lm[a].z)*W],D=180/Math.PI,h=d(234,454),v=d(10,152);return [Math.atan2(h[2],Math.hypot(h[0],h[1]))*D,Math.atan2(v[2],Math.hypot(v[0],v[1]))*D]}
+function fcEyes(lm,W,H){const D=(a,b)=>Math.hypot((lm[a].x-lm[b].x)*W,(lm[a].y-lm[b].y)*H);const e=(t,b,t2,b2,o,i)=>(D(t,b)+D(t2,b2))/2/D(o,i);return [e(159,145,158,153,33,133),e(386,374,385,380,263,362)]}
+/* F: [{f,t}] · 실제로 찍은 시간 안에서 몇 번인지만 세요 */
+function fcCount(F){const ok=F.filter(x=>x.f);if(F.length<10||ok.length/F.length<.5)return null;const secs=(F[F.length-1].t-F[0].t)/1000;
+  const q=(a,p)=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(b.length*p))]},my=q(ok.map(x=>x.f.yw),.5),mp=q(ok.map(x=>x.f.pt),.5);
+  /* 고개 · 평소 방향에서 20도 넘게 움직였다가 돌아오면 1번 (폰이 흔들리는 건 빼요) */
+  let turn=0,out=false,n=0;ok.forEach(x=>{const a=Math.max(Math.abs(x.f.yw-my),Math.abs(x.f.pt-mp));if(!out){n=a>20?n+1:0;if(n>=2){out=true;turn++}}else if(a<12){out=false;n=0}});
+  /* 눈 · 앞뒤 2초의 뜬 눈과 비교해 두 눈이 함께 감겼다 0.6초 안에 뜨면 1번 */
+  const r=ok.map((x,i)=>{const w=ok.filter(y=>Math.abs(y.t-x.t)<2000);return [0,1].map(k=>x.f.ey[k]/(q(w.map(y=>y.f.ey[k]),.6)||1))});
+  let blink=0,st=null,deep=1,last=-1e9;ok.forEach((x,i)=>{const m=Math.max(r[i][0],r[i][1]);if(st===null){if(m<.72&&Math.abs(x.f.yw-my)<25){st=x.t;deep=m}}else{deep=Math.min(deep,m);if(m>.82){if(x.t-st<=700&&deep<.65&&st-last>200){blink++;last=x.t}st=null}}});
+  /* 정면 · 얼굴이 카메라 쪽 15도 안에 있던 시간 */
+  const look=ok.filter(x=>Math.abs(x.f.yw)<15&&Math.abs(x.f.pt-mp)<15&&x.f.iris>.3&&x.f.iris<.7).length/F.length;
+  const S0=Math.max(1,Math.floor(secs+.15));return {v:3,blink,turn,look:Math.min(S0,Math.round(look*S0)),secs:S0}}
 const fcSd=a=>{if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
 const fcMed=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:0};
 function fcTalkStats(F,secs,total){const ok=F.filter(f=>f.f);if(total<10||ok.length/total<.4)return null;
@@ -8717,25 +8730,18 @@ function fcErr(e){const why=e&&e.name==="NotAllowedError"?"카메라 권한이 �
   sheet(`<h3 style="text-align:center">${why}</h3><button class="btn" id="fc-x" style="margin-top:14px">닫기</button>`,()=>$("fc-x").onclick=closeSheet)}
 async function faceTalk(){const LIM=30;sheet(`<h3 style="text-align:center">🎥 30초 촬영</h3><p class="small" style="text-align:center;margin-top:4px">“요즘 내가 하는 일을 소개해 주세요”</p>
   <div class="fc-box" id="fc-box"><div class="fc-ov"></div><span class="fc-rec" id="fc-st">준비 중</span><span class="fc-tm" id="fc-tm">0:00</span><p class="fc-cap" id="fc-cap">얼굴 점 찾기 도구를 불러오는 중이에요</p></div>
-  <button class="btn" id="fc-go" disabled>촬영 시작</button><p class="small" style="text-align:center;margin-top:8px">영상은 저장하지 않아요 · 얼굴 점은 폰 밖으로 나가지 않아요<br>표정으로 감정을 맞히지 않아요</p><button class="link" id="fc-x" style="width:100%">닫기</button>`,async()=>{
+  <button class="btn" id="fc-go" disabled>촬영 시작</button><p class="small" style="text-align:center;margin-top:8px">영상은 저장하지 않아요</p><button class="link" id="fc-x" style="width:100%">닫기</button>`,async()=>{
   $("fc-x").onclick=closeSheet;let cam;try{[cam]=await Promise.all([fcCam($("fc-box")),fmLoad()])}catch(e){fcStop();return fcErr(e)}
   const F=[];let t0=0,on=false,tm=null;$("fc-cap").textContent="얼굴이 점선 안에 오게 해 주세요";$("fc-st").textContent="대기";const go=$("fc-go");go.disabled=false;
-  fcLoop(cam.v,cam.c,f=>{if(on)F.push({f})});
-  const end=()=>{if(!on)return;on=false;clearInterval(tm);const secs=(performance.now()-t0)/1000;fcStop();const st=fcTalkStats(F,secs,F.length);faceTalkResult(st)};
-  go.onclick=()=>{if(on)return end();on=true;t0=performance.now();go.textContent="촬영 끝내기";$("fc-st").innerHTML='<i></i>촬영 중';$("fc-cap").textContent="얼굴 위 점으로 움직임만 재요";
+  fcLoop(cam.v,cam.c,f=>{if(on)F.push({f,t:performance.now()})});
+  const end=()=>{if(!on)return;on=false;clearInterval(tm);const secs=(performance.now()-t0)/1000;fcStop();const st=fcCount(F);faceTalkResult(st)};
+  go.onclick=()=>{if(on)return end();on=true;t0=performance.now();go.textContent="촬영 끝내기";$("fc-st").innerHTML='<i></i>촬영 중';$("fc-cap").textContent="";
    tm=setInterval(()=>{const s=(performance.now()-t0)/1000;$("fc-tm").textContent="0:"+String(Math.floor(s)).padStart(2,"0");if(s>=LIM)end()},200)}})}
 function faceTalkResult(st){if(!st)return sheet(`<h3 style="text-align:center">얼굴이 잘 안 보였어요</h3><p class="sub" style="text-align:center;margin-top:8px">밝은 곳에서 얼굴 정면이 점선 안에 오게 다시 찍어 주세요.</p><button class="btn" id="fc-re" style="margin-top:14px">다시 찍기</button><button class="link" id="fc-x" style="width:100%">닫기</button>`,()=>{$("fc-re").onclick=faceTalk;$("fc-x").onclick=closeSheet});
-  const prev=(S.face||[]).filter(x=>x.t==="talk").slice(-1)[0],rec={d:today(),t:"talk",...st};S.face=(S.face||[]).concat(rec).slice(-30);save();
-  const pb=(a,b,mx)=>`<div class="fc-cmp"><b>지난번</b><div class="fc-bar"><i style="width:${Math.min(100,a/mx*100)}%"></i></div><span>${a}</span></div>`;
-  const row=(ic,t,val,cur,old,mx,unit)=>`<div class="fc-m"><div class="fc-t">${ic} ${t}<span>${val}</span></div>${old!=null?pb(old,0,mx)+`<div class="fc-cmp"><b>오늘</b><div class="fc-bar"><i class="n" style="width:${Math.min(100,cur/mx*100)}%"></i></div><span>${cur}</span></div>`:`<small>처음 잰 기록이에요 · 다음에 비교해 드려요</small>`}</div>`;
-  const mxB=Math.max(40,st.blink,prev?prev.blink:0),lab=(cur,old,f)=>old==null?"":cur===old?" · 지난번과 같아요":` · 지난번 ‘${f(old)}’`;
-  sheet(`<h3 style="text-align:center">내 얼굴 움직임</h3><p class="small" style="text-align:center;margin-top:4px">좋고 나쁨이 아니라, 지난번과 달라진 것만 보여 줘요</p>
-   ${row("👁","눈 깜빡임",`1분에 ${st.blink}번`,st.blink,prev?prev.blink:null,mxB)}
-   ${row("🎯","카메라 쪽을 본 시간",`${st.secs}초 중 ${st.look}초`,st.look,prev?Math.round(prev.look*st.secs/(prev.secs||st.secs)):null,st.secs)}
-   <div class="fc-m"><div class="fc-t">🙂 입꼬리·눈썹 움직임<span>${fcExL(st.expr)}</span></div><small>말하는 동안 얼굴이 움직인 크기${prev?lab(fcExL(st.expr),fcExL(prev.expr),x=>x):""}</small></div>
-   <div class="fc-m"><div class="fc-t">↔ 고개 흔들림<span>${fcHdL(st.head)}</span></div><small>${prev?(fcHdL(st.head)===fcHdL(prev.head)?"지난번과 비슷해요":`지난번 ‘${fcHdL(prev.head)}’`):"처음 잰 기록이에요"}</small></div>
+  const [prev,rec]=fcSave(st,"talk");
+  sheet(`<h3 style="text-align:center">${st.secs}초 동안 내 얼굴</h3>${fcRows(st,prev||null)}
    <p style="font-weight:600;margin-top:14px">찍을 때 내 느낌은?</p><div class="fc-f">${["편했어요","조금 떨렸어요","많이 떨렸어요"].map((t,i)=>`<button data-i="${i}">${t}</button>`).join("")}</div>
-   <p class="small" style="text-align:center;margin-top:10px">숫자와 내 느낌을 나란히 쌓아 두면 나만의 변화가 보여요</p><button class="btn" id="fc-re" style="margin-top:10px">다시 찍기</button><button class="link" id="fc-x" style="width:100%">닫기</button>`,()=>{
+   <button class="btn" id="fc-re" style="margin-top:10px">다시 찍기</button><button class="link" id="fc-x" style="width:100%">닫기</button>`,()=>{
    document.querySelectorAll("#ov-body .fc-f button").forEach(b=>b.onclick=()=>{rec.feel=+b.dataset.i;save();document.querySelectorAll("#ov-body .fc-f button").forEach(x=>x.classList.toggle("on",x===b))});
    $("fc-re").onclick=faceTalk;$("fc-x").onclick=closeSheet})}
 const FC_EMO=[["🙂","평소처럼","평소"],["😊","기쁘게","기쁨"],["😢","슬프게","슬픔"],["😠","화나게","화남"],["😨","걱정스럽게","걱정"],["😲","놀라서","놀람"]],FC_SAY="오늘 비가 오네요";
@@ -8756,7 +8762,7 @@ function faceEmoResult(seg){const base=seg[0].F;if(base.length<8||seg.some(s=>s.
    <div class="fc-m hot"><div class="fc-t">👉 다음엔 이것만</div><small>${low.length?`${low.length===5?"다섯 감정 모두":low.map(x=>x.e[2]).join(" · ")+"이"} 평소 얼굴과 거의 같아요. 눈썹과 입꼬리를 조금 더 움직여 다시 해 봐요`:"다섯 감정 모두 평소 얼굴과 달라졌어요. 이번엔 목소리도 같이 바꿔 봐요"}</small></div>
    <button class="btn" id="fc-re" style="margin-top:12px">다시 하기</button><button class="link" id="fc-x" style="width:100%">닫기</button>`,()=>{$("fc-re").onclick=faceEmo;$("fc-x").onclick=closeSheet})}
 function fcFold(){const box=$("p-folds");if(!box||$("pf-face"))return;const d=document.createElement("details");d.className="pfold";d.id="pf-face";
-  d.innerHTML=`<summary>🎥 얼굴 움직임 재기</summary><button class="opt" id="fc-a"><b>30초 말하며 재기</b><small style="display:block;margin-top:2px">깜빡임 · 카메라 본 시간 · 표정 · 고개</small></button><button class="opt" id="fc-b"><b>같은 말 다섯 가지 감정</b><small style="display:block;margin-top:2px">감정마다 얼굴이 얼마나 달라졌나</small></button>`;
+  d.innerHTML=`<summary>🎥 얼굴 움직임 재기</summary><button class="opt" id="fc-a"><b>30초 말하며 재기</b><small style="display:block;margin-top:2px">깜빡임 · 고개 · 정면을 본 시간</small></button><button class="opt" id="fc-b"><b>같은 말 다섯 가지 감정</b><small style="display:block;margin-top:2px">감정마다 얼굴이 얼마나 달라졌나</small></button>`;
   box.appendChild(d);$("fc-a").onclick=faceTalk;$("fc-b").onclick=faceEmo}
 {const _rp=renderPractice;renderPractice=function(){const r=_rp.apply(this,arguments);try{fcFold()}catch(e){console.error(e)}return r}}
 (()=>{const st=document.createElement("style");st.textContent=`.fc-box{position:relative;height:300px;border-radius:14px;background:linear-gradient(#5b4a40,#3a2e27);overflow:hidden;margin-top:12px}
@@ -8877,25 +8883,23 @@ const VBF={F:[],on:false,ok:false,slow:false,
  start(v,c){this.F=[];this.on=false;this.ok=false;this.slow=false;try{
    const w=document.createElement("div");w.style.cssText="position:relative;margin-top:10px";c.parentNode.insertBefore(w,c);c.style.marginTop="0";w.appendChild(c);
    const ov=document.createElement("canvas");ov.style.cssText="position:absolute;left:0;top:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none";w.appendChild(ov);
-   const cap=document.createElement("p");cap.className="small";cap.id="vb-fcap";cap.style.cssText="text-align:center;margin-top:6px";cap.textContent="얼굴 움직임 재기를 준비하는 중이에요";w.after(cap);
-   fmLoad().then(()=>{if(!VCAM||!c.isConnected)return;this.ok=true;cap.textContent="촬영하는 동안 얼굴 움직임을 저절로 재요 · 감정은 맞히지 않아요";let n=0,t0=performance.now();
+   const cap=document.createElement("p");cap.className="small";cap.id="vb-fcap";cap.style.cssText="text-align:center;margin-top:6px";cap.textContent="";w.after(cap);
+   fmLoad().then(()=>{if(!VCAM||!c.isConnected)return;this.ok=true;cap.remove();let n=0,t0=performance.now();
      fcLoop(v,ov,f=>{if(!VCAM||!c.isConnected){FC.run=false;FM_CB=null;return}n++;const now=performance.now();
        if(now-t0>4000){if(n/((now-t0)/1000)<4){this.slow=true;FC.run=false;FM_CB=null;cap.textContent="";try{ov.getContext("2d").clearRect(0,0,ov.width,ov.height)}catch(_){}return}n=0;t0=now}
        if(this.on)this.F.push({f,t:now})})}).catch(()=>{cap.textContent=""})}catch(e){}},
  rec(b){this.on=b;if(b)this.F=[]},
  stop(){this.on=false;const ran=this.ok;if(ran){FC.run=false;FM_CB=null}const F=this.F;this.F=[];this.ok=false;if(!ran)return undefined;
-   if(this.slow)return {na:"폰이 느려져서 얼굴 움직임 재기는 껐어요"};if(F.length<10)return {na:"얼굴 움직임은 이번에 못 쟀어요"};
-   const secs=(F[F.length-1].t-F[0].t)/1000;if(secs<8)return {na:"촬영이 짧아서 얼굴 움직임은 못 쟀어요"};
-   return fcTalkStats(F,secs,F.length)||{na:"얼굴이 잘 안 보여서 못 쟀어요 · 밝은 곳에서 얼굴이 가운데 오게 해 주세요"}}};
+   if(this.slow)return undefined;if(F.length<10)return undefined;
+   const secs=(F[F.length-1].t-F[0].t)/1000;if(secs<3)return undefined;
+   return fcCount(F)||{na:"얼굴이 잘 안 보여서 못 쟀어요"}}};
+function fcRows(st,p){const r=(ic,t,how,val,old)=>`<div class="vf-r"><div>${ic} ${t}<span>${how}</span></div><b>${val}${old?`<small>지난번 ${old}</small>`:""}</b></div>`;
+  return r("👁","눈 깜빡임","두 눈을 감았다 뜨면 1번",`${st.blink}번`,p&&`${p.secs}초 동안 ${p.blink}번`)+r("↔️","고개 크게 움직임","옆이나 위아래로 20도 넘게 움직이면 1번",`${st.turn}번`,p&&`${p.secs}초 동안 ${p.turn}번`)+r("🎯","정면을 본 시간","얼굴이 카메라를 향한 시간",`${st.look}초`,p&&`${p.secs}초 중 ${p.look}초`)}
+function fcSave(st,src){const p=(S.face||[]).filter(x=>x.t==="talk"&&x.v===3).slice(-1)[0]||0,rec={d:today(),t:"talk",src,v:3,blink:st.blink,turn:st.turn,look:st.look,secs:st.secs};S.face=(S.face||[]).concat(rec).slice(-30);save();return [p,rec]}
 function vbFaceHTML(st){if(st===undefined||st===null)return "";if(st.na)return `<p class="small" style="margin-top:10px;text-align:center">${st.na}</p>`;
-  if(!st._p){st._p=(S.face||[]).filter(x=>x.t==="talk").slice(-1)[0]||0;const rec={d:today(),t:"talk",src:"vid",blink:st.blink,look:st.look,secs:st.secs,expr:st.expr,head:st.head};S.face=(S.face||[]).concat(rec).slice(-30);save()}
-  const p=st._p||null,r=(ic,t,val,old)=>`<div class="vf-r"><div>${ic} ${t}<span>${old}</span></div><b>${val}</b></div>`,same="지난번과 같아요",first="처음 잰 기록이에요";
-  return `<div class="card vf" data-keep><p class="vf-h">내 얼굴 움직임</p><p class="small" style="text-align:center;margin-top:2px">좋고 나쁨이 아니라 지난번과 달라진 것만 보여 줘요</p>
-   ${r("👁","눈 깜빡임",`1분에 ${st.blink}번`,p?(p.blink===st.blink?same:`지난번 1분에 ${p.blink}번`):first)}
-   ${r("🎯","카메라 쪽을 본 시간",`${st.secs}초 중 ${st.look}초`,p?`지난번 ${p.secs}초 중 ${p.look}초`:first)}
-   ${r("🙂","표정 움직임",fcExL(st.expr),p?(fcExL(p.expr)===fcExL(st.expr)?same:`지난번 ‘${fcExL(p.expr)}’`):first)}
-   ${r("↔️","고개 움직임",fcHdL(st.head),p?(fcHdL(p.head)===fcHdL(st.head)?same:`지난번 ‘${fcHdL(p.head)}’`):first)}</div>`}
-(()=>{const st=document.createElement("style");st.textContent=`.vf{margin-top:12px;padding:12px 14px}.vf-h{text-align:center;font-weight:800;font-size:16px}.vf-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #f1e4d7;font-size:14.5px;text-align:left}.vf-r:first-of-type{margin-top:8px}.vf-r span{display:block;font-size:12px;color:#8a7767;margin-top:1px}.vf-r b{font-weight:800;white-space:nowrap}`;document.head.appendChild(st)})();
+  if(st._p===undefined)st._p=fcSave(st,"vid")[0];
+  return `<div class="card vf" data-keep><p class="vf-h">${st.secs}초 동안 내 얼굴</p>${fcRows(st,st._p||null)}</div>`}
+(()=>{const st=document.createElement("style");st.textContent=`.vf{margin-top:12px;padding:12px 14px}.vf-h{text-align:center;font-weight:800;font-size:16px}.vf-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #f1e4d7;font-size:14.5px;text-align:left}.vf-r:first-of-type{margin-top:8px}.vf-r span{display:block;font-size:13px;color:#6a5a4d;margin-top:2px}.vf-r b{font-weight:800;white-space:nowrap;text-align:right;font-size:17px}.vf-r b small{display:block;font-size:12px;font-weight:500;color:#6a5a4d;margin-top:2px}.vf-r span{word-break:keep-all;line-height:1.4}`;document.head.appendChild(st)})();
 
 /* v28.7 · 내 귀로 전후 비교 · 첫 녹음과 오늘 녹음을 A·B로 섞어 듣고, 더 편하게 들리는 쪽을 고르면 어느 쪽이 오늘인지 알려 줘요 (녹음은 폰에만) */
 const AB_Q="요즘 내가 하는 일을 소개해 주세요",AB_CH=["덜 떨려요","속도가 알맞아요","말끝이 또렷해요","목소리가 커요","멈춤이 자연스러워요","할 말이 정리돼요"];
