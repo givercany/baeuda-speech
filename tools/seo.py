@@ -154,7 +154,8 @@ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isInter
 els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();
 (function(){try{var d=document,b=d.createElement('div');b.id='pbar';d.body.appendChild(b);var ls=[].slice.call(d.querySelectorAll('.hnav,.mnav a')),secs=['find','program','class','review','price','qa','apply'].map(function(i){return d.getElementById(i)}).filter(Boolean),cur=null,tk=0;
 function up(){tk=0;var m=d.documentElement.scrollHeight-innerHeight;b.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')';var y=innerHeight*.4,c='';secs.forEach(function(s){if(s.getBoundingClientRect().top<=y)c=s.id});if(c!==cur){cur=c;ls.forEach(function(a){var on=a.getAttribute('href')==='#'+c;a.classList.toggle('on',on);var p=a.parentNode;if(on&&p.classList.contains('mnav'))p.scrollLeft=a.offsetLeft-(p.clientWidth-a.offsetWidth)/2})}}
-addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(up)}},{passive:true});addEventListener('resize',up);up()}catch(e){}})();</script>'''
+addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(up)}},{passive:true});addEventListener('resize',up);up()}catch(e){}})();
+(function(){try{var d=document,ns=[].slice.call(d.querySelectorAll('[data-count]'));if(!ns.length||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);var el=x.target,v=el.getAttribute('data-count'),to=parseFloat(v),dec=(v.split('.')[1]||'').length,t0=0;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)})},{threshold:.4});ns.forEach(function(n){io.observe(n)})}catch(e){}})();</script>'''
 
 
 def write_sitemap():
