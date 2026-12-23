@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="33.1";
+const APP_V="33.2";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9316,13 +9316,13 @@ function wxBind(s){document.querySelectorAll("[data-wx]").forEach(b=>{const n=b.
 const D3B={sp:["긴장돼요","말할 내용이 흐트러져요","소리와 몸이 마음대로 안 돼요"],cv:["말 꺼내기가 어려워요","하기 어려운 말이 있어요","전화가 무서워요"]};
 const D3WHEN=[["발표·보고할 때","sp"],["면접 볼 때","sp"],["처음 만난 사람과 말할 때","cv"],["가까운 사람과 다툴 때","cv"],["여럿이 이야기할 때","cv"],["전화할 때","cv"]];
 const D3SAY={
- wide:{l:"두 팔 뻗고 한 문장 말하기",t:"두 팔을 양옆으로 끝까지 뻗고 말해요",say:["안녕하세요, 반갑습니다.","오늘 말씀드릴 것은 하나입니다.","끝까지 들어 주셔서 감사합니다."],sh:["안녕하세요.","반갑습니다.","감사합니다."]},
- lip:{l:"아랫입술에 혀를 넣고 정확하게 말하기",t:"혀끝을 아랫입술 안쪽에 넣고 말해요",say:["안녕하세요, 만나서 반갑습니다.","오늘 날씨가 정말 좋네요.","천천히 또박또박 말해 보겠습니다."],sh:["안녕하세요.","반갑습니다.","감사합니다."]},
- eye1:{l:"한 점 보고 한 문장 말하기",t:"벽의 한 점을 보면서 말해요",say:["오늘 말씀드릴 것은 하나입니다.","이 부분이 가장 중요합니다.","끝까지 들어 주셔서 감사합니다."],sh:["하나입니다.","이게 중요합니다.","감사합니다."]},
- common:{l:"눈앞의 상황 한 줄 말하기",t:"처음 만난 사람에게 건네듯 말해요",say:["오늘 날씨가 참 좋네요.","여기 분위기가 편안하네요.","이 커피 향이 좋네요."],sh:["날씨 좋네요.","여기 좋네요.","향이 좋네요."]},
- no1:{l:"고맙게 거절하는 한 문장 말하기",t:"부탁을 받았다고 생각하고 말해요",say:["고맙지만 이번엔 어려워요.","불러 줘서 고마워요. 이번엔 어려워요.","마음은 고맙지만 이번엔 못 해요."],sh:["이번엔 어려워요.","고맙지만 못 해요.","다음에 할게요."]},
- iwish:{l:"내 마음과 부탁 말하기",t:"상대에게 건네듯 차분히 말해요",say:["나는 걱정됐어. 늦으면 미리 말해 주면 좋겠어.","나는 속상했어. 끝까지 들어 주면 좋겠어.","나는 서운했어. 먼저 물어봐 주면 좋겠어."],sh:["나는 걱정됐어.","나는 속상했어.","나는 서운했어."]},
- phone1:{l:"전화 첫 문장 말하기",t:"전화를 걸었다고 생각하고 말해요",say:["안녕하세요, 예약 건으로 전화드렸습니다.","안녕하세요, 문의드릴 것이 있어 전화드렸습니다.","안녕하세요, 일정 확인차 전화드렸습니다."],sh:["안녕하세요.","전화드렸습니다.","문의드립니다."]}};
+ wide:{l:"두 팔 뻗고 한 문장 말하기",t:"두 팔을 양옆으로 끝까지 뻗고 말해요",say:["안녕하세요, 반갑습니다.","오늘 말씀드릴 것은 하나입니다.","끝까지 들어 주셔서 감사합니다."],more:["제 이야기를 시작하겠습니다.", "질문이 있으시면 말씀해 주세요.", "오늘 이 자리에 와 주셔서 고맙습니다.", "먼저 결론부터 말씀드리겠습니다."],sh:["안녕하세요.","반갑습니다.","감사합니다."]},
+ lip:{l:"아랫입술에 혀를 넣고 정확하게 말하기",t:"혀끝을 아랫입술 안쪽에 넣고 말해요",say:["안녕하세요, 만나서 반갑습니다.","오늘 날씨가 정말 좋네요.","천천히 또박또박 말해 보겠습니다."],more:["내일 아침 아홉 시에 만나요.", "따뜻한 커피 한 잔 주세요.", "제 이름을 또렷하게 말하겠습니다.", "이 길로 쭉 가시면 됩니다."],sh:["안녕하세요.","반갑습니다.","감사합니다."]},
+ eye1:{l:"한 점 보고 한 문장 말하기",t:"벽의 한 점을 보면서 말해요",say:["오늘 말씀드릴 것은 하나입니다.","이 부분이 가장 중요합니다.","끝까지 들어 주셔서 감사합니다."],more:["먼저 결론부터 말씀드리겠습니다.", "여기까지 질문 있으신가요?", "제 생각은 이렇습니다.", "다음 내용으로 넘어가겠습니다."],sh:["하나입니다.","이게 중요합니다.","감사합니다."]},
+ common:{l:"눈앞의 상황 한 줄 말하기",t:"처음 만난 사람에게 건네듯 말해요",say:["오늘 날씨가 참 좋네요.","여기 분위기가 편안하네요.","이 커피 향이 좋네요."],more:["여기 자주 오세요?", "오늘 사람이 많네요.", "이 노래 좋네요.", "자리가 참 편하네요."],sh:["날씨 좋네요.","여기 좋네요.","향이 좋네요."]},
+ no1:{l:"고맙게 거절하는 한 문장 말하기",t:"부탁을 받았다고 생각하고 말해요",say:["고맙지만 이번엔 어려워요.","불러 줘서 고마워요. 이번엔 어려워요.","마음은 고맙지만 이번엔 못 해요."],more:["생각해 줘서 고마워요. 이번엔 쉴게요.", "말해 줘서 고마워요. 그날은 안 돼요.", "좋은 제안인데 지금은 어려워요.", "도와주고 싶지만 이번엔 못 해요."],sh:["이번엔 어려워요.","고맙지만 못 해요.","다음에 할게요."]},
+ iwish:{l:"내 마음과 부탁 말하기",t:"상대에게 건네듯 차분히 말해요",say:["나는 걱정됐어. 늦으면 미리 말해 주면 좋겠어.","나는 속상했어. 끝까지 들어 주면 좋겠어.","나는 서운했어. 먼저 물어봐 주면 좋겠어."],more:["나는 놀랐어. 미리 알려 주면 좋겠어.", "나는 힘들었어. 조금만 기다려 주면 좋겠어.", "나는 불안했어. 한 번만 확인해 주면 좋겠어.", "나는 아쉬웠어. 같이 정하면 좋겠어."],sh:["나는 걱정됐어.","나는 속상했어.","나는 서운했어."]},
+ phone1:{l:"전화 첫 문장 말하기",t:"전화를 걸었다고 생각하고 말해요",say:["안녕하세요, 예약 건으로 전화드렸습니다.","안녕하세요, 문의드릴 것이 있어 전화드렸습니다.","안녕하세요, 일정 확인차 전화드렸습니다."],more:["안녕하세요, 주문 건으로 전화드렸습니다.", "안녕하세요, 시간 변경하려고 전화드렸습니다.", "안녕하세요, 확인 부탁드리려고 전화드렸습니다.", "안녕하세요, 담당자분과 통화하고 싶습니다."],sh:["안녕하세요.","전화드렸습니다.","문의드립니다."]}};
 const D3SH={t3_a:["안녕하세요, 반갑습니다","오늘은 하나만 말할게요","끝까지 들어 주세요"],t3_x:["꼭 기억해 주세요"]};
 const D3HOW="‘말하기’를 누르고 읽어요 · 다 읽으면 저절로 멈춰요";
 const D3W=[
@@ -9343,11 +9343,12 @@ const D3W=[
  {k:"phone",g:"cv",b:2,t:"전화 통화가 무서워요",c:"O",s:"phone1",id:"나는 첫 문장부터 말하는 사람이다"}];
 const D3ID=["나는 말을 잘하는 사람이다","나는 내 말을 끝까지 하는 사람이다"];
 const D3PW={A:"안정력",C:"인지력",R:"회복력",F:"집중력",O:"정리력",S:"수용력",X:"유연력"};
-const D3SEC=()=>({secs:[["몸",0,34],["마음",34,67],["말",67,100]],total:180,after:0});
+const D3SEC=()=>({secs:[["몸",0,45],["마음",45,62],["말",62,100]],total:window.D3_MINI?60:d3BodyShort()?200:300,after:0});
 const PRR_ALL=PRR.slice();
 function d3S(){S.d3=S.d3||{};const d=S.d3;d.log=d.log||{};d.m=d.m||{};d.gift=d.gift||{};d.id=d.id||{};d.fx=d.fx||{};d.fx.zero=d.fx.zero||{};d.fx.short=d.fx.short||{};return d}
 /* 막히면 스스로 바꾸는 규칙 (기준표 원칙 14) · 폰 안에서만 */
 function d3Mini(){try{if(window.D3_FULL||doneToday())return false;const ds=[...fullDays()].sort(),last=ds[ds.length-1];return !!last&&pwDays(last,today())>=3}catch(_){return false}}
+function d3Rot(sp){const M=sp.more||[],P=sp.say.slice(1).concat(M),d=fullDays().size;if(!M.length)return sp.say;return [sp.say[0],P[(d*2)%P.length],P[(d*2+1)%P.length]]}
 function d3BodyShort(){return !!d3S().fx.bodyShort}
 function d3Short(W){return !!d3S().fx.short[W.k]&&!!(D3SAY[W.s]||D3SH[W.s])}
 function d3Cur(){return D3W.find(w=>w.k===d3S().w)||null}
@@ -9355,7 +9356,7 @@ function d3Sp(W){if(/^t3_/.test(W.s)){const o=T3.find(x=>x.k===W.s);return {l:o.
 function d3Id(W){return d3S().id[W.k]||""}
 function d3Done(){return (d3S().log[today()]||[]).slice()}
 function d3Ok(t){return `<p class="d3ok"><b>이러면 성공</b>${esc(t)}</p>`}
-function d3Rows(W,done,now){const mini=d3Done().length&&window.D3_MINI!==undefined?!!window.D3_MINI:d3Mini(),bs=d3BodyShort();const R=[["몸",mini?"숨 2번":bs?"숨 2번 · 기지개 · 발바닥":"숨 3번 · 기지개 · 발바닥",mini?"20초":bs?"30초":"1분"],["마음",d3Id(W)||"나는 ~하는 사람이다","1번"],["말",d3Sp(W).l,mini?"1번":"3번"]];
+function d3Rows(W,done,now){const mini=d3Done().length&&window.D3_MINI!==undefined?!!window.D3_MINI:d3Mini(),bs=d3BodyShort();const R=[["몸",mini?"숨 2번":bs?"숨 2번 · 기지개 · 발바닥":"숨 6번 · 기지개 · 발바닥",mini?"20초":bs?"30초":"2분"],["마음",d3Id(W)||"나는 ~하는 사람이다",mini?"1번":"2번"],["말",d3Sp(W).l,mini?"1번":"3번"]];
   return R.map(([k,t,n],i)=>{const ok=done.includes(i);return `<div class="d3r${ok?" d":i===now?" nw":""}"><span class="d3k">${k}</span><span class="d3t">${esc(t)}</span><b>${ok?"✓":n}</b></div>`}).join("")}
 function d3Open(name){LASTK="d3";stopTimers();RUN=null;show("s-run");SHOWN=null;try{$("run").classList.add("d3fx")}catch(_){ }try{PRR.splice(0,PRR.length,...PRR_ALL)}catch(_){ }STAGE_SET=D3SEC();stage(name,1)}
 /* 첫날 진단 · 누르기만으로: 언제 → 누구 앞 → 묶음 → 고민 → 확인 → 나는 어떤 사람 → 내 연습 */
@@ -9373,26 +9374,26 @@ function d3Pick(){LASTK="d3";stopTimers();RUN=null;show("s-run");SHOWN=null;try{
   const s2=g=>{stage("내 고민 찾기",28);const B=D3B[g].filter((_,i)=>!(g==="cv"&&i===2));view(`<h2>어느 쪽에 가까운가요?</h2><div data-keep>${opts(B)}</div>`);bind(i=>s3(g,i))};
   const s3=(g,b)=>{stage("내 고민 찾기",44);const L=D3W.filter(w=>w.g===g&&w.b===b);view(`<h2>가장 가까운 고민을 골라요</h2><div data-keep>${opts(L.map(w=>w.t))}</div>`);bind(i=>s5(L[i]))};
   const s5=W=>{stage("내 고민 찾기",62);view(`<h2>이 고민이 맞나요?</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:6px">${esc(W.t)}</p></div><div data-keep>${opts(["네, 딱 맞아요","조금 달라요 · 다시 고를게요"])}</div>`);bind(i=>i?s1():(d3S().w=W.k,save(),d3Name(()=>d3IdPick(W,()=>s4(W),72))))};
-  const s4=W=>{stage("내 고민 찾기",82);view(`<h2 data-ftl="🎯 내 연습">${S.name?esc(S.name)+"님의 ":""}14일 연습이 준비됐어요</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:4px">${esc(W.t)}</p>${d3Rows(W,[],-1)}<p class="d3plan">${D3M[W.k]?`재는 숫자 · <b>${esc(D3M[W.k][1].split(" · ")[0])}</b><br>`:""}3일 · 7일 · 14일째에 선물이 있어요 🎁</p></div><button class="btn" id="d3-go">오늘 연습 시작 · 3분</button>`);$("d3-go").onclick=d3Start};
+  const s4=W=>{stage("내 고민 찾기",82);view(`<h2 data-ftl="🎯 내 연습">${S.name?esc(S.name)+"님의 ":""}14일 연습이 준비됐어요</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:4px">${esc(W.t)}</p>${d3Rows(W,[],-1)}<p class="d3plan">${D3M[W.k]?`재는 숫자 · <b>${esc(D3M[W.k][1].split(" · ")[0])}</b><br>`:""}3일 · 7일 · 14일째에 선물이 있어요 🎁</p></div><button class="btn" id="d3-go">오늘 연습 시작 · 5분</button>`);$("d3-go").onclick=d3Start};
   s1()}
 /* 오늘의 연습 */
 function d3Start(){const W=d3Cur();if(!W)return d3Pick();if(!d3Done().length)window.D3_MINI=d3Mini();d3Open(W.t);const done=d3Done(),i=[0,1,2].find(x=>!done.includes(x));if(i===undefined)return d3End(W);d3Step(W,i)}
 function d3Mark(W,i){const d=d3S(),L=d.log[today()]||[];if(!L.includes(i))L.push(i);d.log[today()]=L;const ks=Object.keys(d.log).sort();while(ks.length>40)delete d.log[ks.shift()];save()}
 function d3Step(W,i){const mini=!!window.D3_MINI,fx=d3S().fx;
   const nx=()=>{LASTK="d3";STAGE_SET=D3SEC();d3Mark(W,i);const done=d3Done(),j=[0,1,2].find(x=>!done.includes(x));j===undefined?d3End(W):d3Step(W,j)};
-  if(i===0)return d3Body(W,nx,mini?{rounds:2,hold:0}:d3BodyShort()?{rounds:2,hold:5}:{rounds:3,hold:10});if(i===1)return d3Mind(W,nx);
+  if(i===0)return d3Body(W,nx,mini?{rounds:2,hold:0}:d3BodyShort()?{rounds:2,hold:5}:{rounds:6,hold:30});if(i===1)return d3Mind(W,nx);
   const sp=d3Sp(W),short=d3Short(W),n=mini?1:3;if(short)try{cheer("오늘은 짧은 문장으로 해요",2200)}catch(_){ }
   const fin=(cnt,man)=>{const today_=today();if(!mini&&!man){if(cnt===0){if(fx.zeroD!==today_+W.k){fx.zero[W.k]=(fx.zero[W.k]||0)+1;fx.zeroD=today_+W.k}if(fx.zero[W.k]>=2)fx.short[W.k]=1}else{fx.zero[W.k]=0;if(cnt===3&&fx.short[W.k]){delete fx.short[W.k]}}}save();nx()};
   const keep=(c,man,D,X)=>{if(!mini&&!man&&!short){const s_=d3S(),v=d3Val(W,D,X),e={d:today(),n:c},sh=d3Shots(W,D,X);if(v!=null)e.v=v;if(sh.length>=2)e.s=sh;s_.m[W.k]=(s_.m[W.k]||[]).filter(x=>x.d!==today()).concat(e).slice(-60)}fin(c,man)};
   if(sp.t3)return t3Run(Object.assign({},sp.t3,short&&D3SH[W.s]?{say:D3SH[W.s]}:{},{daily:1,dp:69,n,how:sp.t3.kind==="self"?"‘말하기’를 누르고 말해요 · 다 말하면 ‘다 했어요’를 눌러요":sp.t3.kind==="wait"?"‘말하기’를 누르면 상대가 먼저 말해요 · 끝나면 하나 세고 답해요":"‘말하기’를 누르고 말해요 · 다 말하면 저절로 멈춰요",onDone:keep}));
-  t3Run({k:"d3_"+W.s,name:sp.l,goal:sp.t,kind:"say",say:short?sp.sh:sp.say,rule:"문장을 끝까지 소리 내어 읽으면 성공 · 앱이 들어요",how:W.k==="quiet"?"폰을 팔 길이만큼 두고, 숫자가 끝나면 읽어요":D3HOW,daily:1,dp:69,n,onDone:keep})}
+  t3Run({k:"d3_"+W.s,name:sp.l,goal:sp.t,kind:"say",say:short?sp.sh:d3Rot(sp),rule:"문장을 끝까지 소리 내어 읽으면 성공 · 앱이 들어요",how:W.k==="quiet"?"폰을 팔 길이만큼 두고, 숫자가 끝나면 읽어요":D3HOW,daily:1,dp:69,n,onDone:keep})}
 /* 몸 · 시간이 지나면 저절로 넘어가요 (원이 부드럽게 차고 비워져요) */
 const D3C=326.7;
 function d3Ring(n,sub){return `<div class="d3ring" id="d3-c"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="d3-fg" style="stroke-dasharray:${D3C};stroke-dashoffset:${D3C}"/></svg><div class="d3rc"><b id="d3-n">${n}</b><small id="d3-p">${sub}</small></div></div>`}
 function d3Sweep(sec,to){const f=$("d3-fg");if(!f)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`stroke-dashoffset ${sec}s linear`;f.style.strokeDashoffset=to}))}
 function d3Vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(_){ }}
 function d3Tick(done){const n=$("d3-n"),c=$("d3-c");if(n){n.textContent="✓";n.classList.add("ok")}if(c)c.classList.add("fin");d3Vib(12);const t=setTimeout(done,520);timers.push(t)}
-function d3Body(W,cb,o){o=o||{rounds:3,hold:10};const fx=d3S().fx;let skipped=false;window.D3_IN_BODY=true;if(o.hold===5)try{cheer("오늘 몸은 30초만 해요",2200)}catch(_){ }
+function d3Body(W,cb,o){o=o||{rounds:6,hold:30};const fx=d3S().fx;let skipped=false;window.D3_IN_BODY=true;if(o.hold===5)try{cheer("오늘 몸은 30초만 해요",2200)}catch(_){ }
   const tick=(f)=>{const iv=setInterval(f,1000);timers.push(iv);return iv};
   const out=()=>{window.D3_IN_BODY=false;if(!skipped){fx.bodyExit=0;if(fx.bodyShort){fx.bodyOk=(fx.bodyOk||0)+1;if(fx.bodyOk>=3){fx.bodyShort=0;fx.bodyOk=0}}save()}cb()};
   const skipBtn=`<button class="btn soft" id="d3-skip">다음으로</button>`,bindSkip=(iv,to)=>{const b=$("d3-skip");if(b)b.onclick=()=>{skipped=true;clearInterval(iv);to()}};
@@ -9407,7 +9408,7 @@ function d3Body(W,cb,o){o=o||{rounds:3,hold:10};const fx=d3S().fx;let skipped=fa
   breath()}
 /* 마음 · 나는 ~하는 사람이다 */
 function d3Mind(W,cb){const d=d3S(),nm=S.name||"";
-  const say=()=>t3Run({k:"d3_mind",name:W.t,goal:"아래 문장을 소리 내어 읽어요",kind:"say",say:[`${nm?nm+", ":""}${d.id[W.k]}.`],rule:"끝까지 소리 내어 읽으면 끝 · 앱이 들어요",how:D3HOW,daily:1,dp:40,n:1,plain:1,auto:1,retry:1,onDone:cb});
+  const say=()=>t3Run({k:"d3_mind",name:W.t,goal:"아래 문장을 소리 내어 읽어요",kind:"say",say:Array(window.D3_MINI?1:2).fill(`${nm?nm+", ":""}${d.id[W.k]}.`),rule:"끝까지 소리 내어 읽으면 끝 · 앱이 들어요",how:D3HOW,daily:1,dp:40,n:window.D3_MINI?1:2,plain:1,auto:1,retry:1,onDone:cb});
   if(d.id[W.k])return say();d3IdPick(W,say,36)}
 function d3End(W){STAGE_SET=D3SEC();stage(W.t,100);d3Vib([14,60,14]);const d=d3S(),first=!doneToday();if(first){S.sessions.push({date:today(),day:currentDay(),mode:"full",track:T_(),d3:W.k});save()}
   const nd=Math.min(14,fullDays().size),M=d.m[W.k]||[],td=M.find(x=>x.d===today()),pv=M.filter(x=>x.d<today()).slice(-1)[0],sp=d3Sp(W);
@@ -9432,7 +9433,7 @@ function d3Home(){const card=$("h-start")&&$("h-start").closest(".card");if(!car
 {const _ph=pwHome;pwHome=function(){const r=_ph.apply(this,arguments);try{d3Home()}catch(e){console.error(e)}return r}}
 {const _hx=renderHomeX;renderHomeX=function(){const r=_hx.apply(this,arguments);try{d3Home()}catch(e){console.error(e)}return r}}
 [0,400,1200].forEach(ms=>setTimeout(()=>{try{d3Home()}catch(_){}},ms));
-(()=>{try{const wl=document.querySelector("#s-welcome h1");if(wl)wl.textContent="14일, 하루 3분";const ws=document.querySelector("#s-welcome .sub");if(ws)ws.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>누르기 몇 번이면 나에게 맞는 연습이 나와요.";
+(()=>{try{const wl=document.querySelector("#s-welcome h1");if(wl)wl.textContent="14일, 하루 5분";const ws=document.querySelector("#s-welcome .sub");if(ws)ws.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>누르기 몇 번이면 나에게 맞는 연습이 나와요.";
   const bl=$("b-login");if(!bl)return;bl.textContent="시작";const old=bl.onclick;bl.onclick=function(){const n=$("in-name").value.trim(),c=$("in-code").value.trim();if(!n||!ACCESS_CODES.includes(c))return old&&old.apply(this,arguments);
     $("code-err").style.display="none";S.name=n;S.code=c;S.track=S.track||"A";S.onboarded=true;save();show("s-home");try{renderHome()}catch(_){ }if(!d3Cur())d3Pick()}}catch(e){console.error(e)}})();
 {const _s3=show;show=function(id){if(id!=="s-run"){if(window.D3_IN_BODY){window.D3_IN_BODY=false;try{const f=d3S().fx;f.bodyExit=(f.bodyExit||0)+1;if(f.bodyExit>=2){f.bodyShort=1;f.bodyOk=0}save()}catch(_){}}window.D3_PR=null;try{PRR.splice(0,PRR.length,...PRR_ALL)}catch(_){}try{$("run").classList.remove("d3fx")}catch(_){}}return _s3.apply(this,arguments)}}
@@ -9449,16 +9450,16 @@ function d3Home(){const card=$("h-start")&&$("h-start").closest(".card");if(!car
 .d3n{font-size:15px;font-weight:800;color:#B4532F;margin-top:10px}.d3x{display:block;margin:10px auto 0;border:0;background:none;color:#8A7767;font:inherit;font-size:14px;font-weight:600;padding:6px 10px}.d3xw{color:#fff;margin-top:14px}#d3-wb input{margin-top:12px}`;document.head.appendChild(st)})();
 
 /* v31.1 서원 지시 · 발음 인식 시험 화면 (주소 끝에 ?asr) — 구글로 보내지 않고 폰 안에서만 도는 음성 인식이 갤럭시에서 쓸 만한지 확인해요. 목소리는 폰 밖으로 나가지 않고, 밖에서 받는 것은 프로그램 파일뿐이에요 */
-const ASR_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",ASR_MODEL="Xenova/whisper-tiny";
+const ASR_URL="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2",ASR_M=/[?&]m=small/.test(location.search)?"small":/[?&]m=base/.test(location.search)?"base":"tiny",ASR_MODEL="Xenova/whisper-"+ASR_M;
 const ASR_S=["안녕하세요, 만나서 반갑습니다.","오늘 날씨가 정말 좋네요.","천천히 또박또박 말해 보겠습니다."];
 let ASR_P=null,ASR_I=0;
 function asrHan(t){return String(t||"").replace(/[^가-힣]/g,"")}
 function asrLcs(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},()=>new Array(n+1).fill(0));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return d[m][n]}
 function asrSec(ms){return (Math.round(ms/100)/10).toFixed(1)+"초"}
 function asrOpen(){if(document.getElementById("asr-ov"))return;const o=document.createElement("div");o.id="asr-ov";
-  o.innerHTML=`<div class="asr-in"><h1>발음 인식 시험</h1><p class="asr-s">목소리는 이 폰 안에서만 처리돼요</p><div class="asr-c"><p class="asr-l">말할 문장</p><p class="asr-q" id="asr-q"></p></div><button class="asr-b" id="asr-b">준비하기</button><p class="asr-st" id="asr-st">처음 한 번 약 75MB를 내려받아요 · 와이파이에서 해 주세요</p><div id="asr-out"></div><button class="asr-x" id="asr-x">닫기</button></div>`;
+  o.innerHTML=`<div class="asr-in"><h1>발음 인식 시험</h1><p class="asr-s">목소리는 이 폰 안에서만 처리돼요</p><div class="asr-c"><p class="asr-l">말할 문장</p><p class="asr-q" id="asr-q"></p></div><button class="asr-b" id="asr-b">준비하기</button><p class="asr-st" id="asr-st">${ASR_M==="tiny"?"처음 한 번 약 75MB를 내려받아요":"큰 파일을 내려받아요"} · 와이파이에서 해 주세요</p><div id="asr-out"></div><p class="asr-st">지금 · ${({tiny:"가장 작은 것",base:"중간 것",small:"큰 것"})[ASR_M]}</p>${["tiny","base","small"].filter(m=>m!==ASR_M).map(m=>`<button class="asr-x" data-m="${m}">${({tiny:"가장 작은 것",base:"중간 것",small:"큰 것 · 더 정확하고 느려요"})[m]}으로 다시 시험</button>`).join("")}<button class="asr-x" id="asr-x">닫기</button></div>`;
   document.body.appendChild(o);const q=o.querySelector("#asr-q"),b=o.querySelector("#asr-b"),st=o.querySelector("#asr-st"),out=o.querySelector("#asr-out");
-  const setQ=()=>{q.textContent="“"+ASR_S[ASR_I%ASR_S.length]+"”"};setQ();o.querySelector("#asr-x").onclick=()=>{stopAll();o.remove()};
+  const setQ=()=>{q.textContent="“"+ASR_S[ASR_I%ASR_S.length]+"”"};setQ();o.querySelector("#asr-x").onclick=()=>{stopAll();o.remove()};o.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{location.href=location.pathname+"?v="+APP_V+"&asr=1&m="+b.dataset.m});
   let mode=ASR_P?"ready":"idle",mr=null,stream=null,chunks=[],tmr=null,loadMs=0;if(ASR_P){b.textContent="말하기";st.textContent="준비됐어요"}
   const stopAll=()=>{try{if(tmr)clearTimeout(tmr)}catch(_){ }try{if(mr&&mr.state!=="inactive")mr.stop()}catch(_){ }try{if(stream)stream.getTracks().forEach(t=>t.stop())}catch(_){ }};
   const fail=(t,e)=>{st.textContent=t+(e?" · "+String(e&&e.message||e).slice(0,140):"");b.disabled=false};
@@ -9583,7 +9584,7 @@ function d3NumCard(W,needToday){const N=d3Num(W);if(!N||(needToday&&!N.today))re
 /* ② 연습실 · 첫 화면은 4가지만, 나머지는 접어요 */
 function d3Prac(){const sc=$("s-practice");if(!sc)return;let top=$("d3-ptop");if(!top){const h=sc.querySelector("h1");if(!h)return;top=document.createElement("div");top.id="d3-ptop";h.after(top);const all=document.createElement("details");all.id="p-all";all.innerHTML=`<summary>전체 연습 ${PRAC.length}개 보기</summary>`;top.after(all);let n=all.nextSibling;while(n){const nx=n.nextSibling;all.appendChild(n);n=nx}const hv=$("h-iv");if(hv)hv.style.display="none"}
   const W=d3Cur(),done=d3Done().length>=3,v=S.iv||{},dl=v.date?pwDays(today(),v.date):null;
-  top.innerHTML=`<div class="card"><p class="small d3w">${W?`내 고민 · ${esc(W.t)}`:"아직 고민을 고르지 않았어요"}</p><button class="d3r ivr nw" id="pt-d"><span class="d3t">${W?"오늘 연습 · 몸 → 마음 → 말":"내 고민 고르기"}</span><b>${W?(done?"✓ 끝":"3분"):"약 1분"}</b></button></div><div class="card"><button class="d3r ivr" id="pt-iv"><span class="d3t">🎯 면접 준비</span><b>${dl===null?"열기":dl<=0?"오늘":`면접까지 ${dl}일`}</b></button><button class="d3r ivr" id="pt-sos"><span class="d3t">🆘 지금 너무 떨려요</span><b>1분</b></button>${W?`<button class="d3r ivr" id="pt-ch"><span class="d3t">🔁 고민 바꾸기</span><b>15가지</b></button>`:""}</div>`;
+  top.innerHTML=`<div class="card"><p class="small d3w">${W?`내 고민 · ${esc(W.t)}`:"아직 고민을 고르지 않았어요"}</p><button class="d3r ivr nw" id="pt-d"><span class="d3t">${W?"오늘 연습 · 몸 → 마음 → 말":"내 고민 고르기"}</span><b>${W?(done?"✓ 끝":"5분"):"약 1분"}</b></button></div><div class="card"><button class="d3r ivr" id="pt-iv"><span class="d3t">🎯 면접 준비</span><b>${dl===null?"열기":dl<=0?"오늘":`면접까지 ${dl}일`}</b></button><button class="d3r ivr" id="pt-sos"><span class="d3t">🆘 지금 너무 떨려요</span><b>1분</b></button>${W?`<button class="d3r ivr" id="pt-ch"><span class="d3t">🔁 고민 바꾸기</span><b>15가지</b></button>`:""}</div>`;
   $("pt-d").onclick=()=>{if(W&&done){d3S().log[today()]=[];save()}W?d3Start():d3Pick()};$("pt-iv").onclick=ivOpen;$("pt-sos").onclick=()=>runSOS();if($("pt-ch"))$("pt-ch").onclick=d3Pick}
 {const _rp10=renderPractice;renderPractice=function(){const r=_rp10.apply(this,arguments);try{d3Prac()}catch(e){console.error(e)}return r}}
 /* ② 성장 탭 · 성공한 날과 내 숫자 */
@@ -9599,7 +9600,7 @@ function ovOpen(id,html){let o=document.getElementById(id);if(o)o.remove();o=doc
 function ovCopy(t,btn){const done=()=>{if(btn)btn.textContent="복사했어요 ✓"};try{navigator.clipboard.writeText(t).then(done,()=>{})}catch(_){ }const ta=document.getElementById("bd-ta");if(ta){ta.value=t;ta.style.display="block";ta.focus();ta.select();try{if(document.execCommand("copy"))done()}catch(_){ }}}
 function rvItems(){const L=[],add=(g,c,t,id)=>L.push({g,c,t,id});
   D3W.forEach(w=>add("정체성 문장","고민 · "+w.t,w.id,"id_"+w.k));D3ID.forEach((t,i)=>add("정체성 문장","모든 고민 공통",t,"idc_"+i));
-  Object.keys(D3SAY).forEach(k=>{const v=D3SAY[k];v.say.forEach((t,i)=>add("매일 말하기 문장",v.l,t,"say_"+k+i));(v.sh||[]).forEach((t,i)=>add("매일 말하기 문장",v.l+" · 짧은 문장",t,"sh_"+k+i))});
+  Object.keys(D3SAY).forEach(k=>{const v=D3SAY[k];v.say.forEach((t,i)=>add("매일 말하기 문장",v.l,t,"say_"+k+i));(v.more||[]).forEach((t,i)=>add("매일 말하기 문장",v.l+" · 날마다 바뀌는 문장",t,"more_"+k+i));(v.sh||[]).forEach((t,i)=>add("매일 말하기 문장",v.l+" · 짧은 문장",t,"sh_"+k+i))});
   [IVINTRO].concat(IVQ).forEach(Q=>Q.f.forEach((f,j)=>f[1].forEach((t,i)=>add("면접 답변 보기",Q.t+" · "+f[0],t,"iv_"+Q.k+j+i))));
   Object.keys(IVTAIL).forEach(k=>add("면접 질문","꼬리 질문 · "+IVQ.find(q=>q.k===k).t,IVTAIL[k],"tl_"+k));IVPRESS.forEach((t,i)=>add("면접 질문","압박 질문",t,"pr_"+i));IVDK.forEach((t,i)=>add("면접 질문","모르는 질문",t,"dk_"+i));IVSIT.forEach((x,i)=>add("면접 질문","돌발 상황 · "+x[0],x[1],"st_"+i));Object.keys(T3TIP).forEach(k=>add("안 됐을 때 한마디",({hold:"중간에 멈췄을 때",full:"문장을 끝까지 안 말했을 때",slow:"느리게 말하기가 안 됐을 때",long:"이어 말하기가 끊겼을 때",back:"다시 잇기가 늦었을 때",wait:"기다리지 않고 답했을 때"})[k],T3TIP[k],"tip_"+k));return L}
 function rvGet(){try{return JSON.parse(localStorage.getItem("bd_rvw")||"{}")}catch(_){return {}}}
@@ -9649,9 +9650,9 @@ try{if(/[?&]rvw=1/.test(location.search))setTimeout(rvOpen,900);if(/[?&]check=1/
 
 /* v33.0 서원 지시 · 잘된 앱의 공식을 적용: ① 가입 벽 없이 바로 첫 연습 ② 내 계획을 먼저 보여 주기 ③ 내일 돌아올 이유(홈 화면에 추가 · 내일 예고) ④ 값을 느낀 뒤에만 상담 안내 */
 (function(){try{const w=$("s-welcome");if(!w)return;const card=w.querySelector(".card"),h=w.querySelector("h1"),sub=w.querySelector(".sub");if(!card||$("b-free"))return;
-  if(h)h.textContent="14일, 하루 3분";if(sub)sub.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>달라지는 건 숫자로 확인해요.";
+  if(h)h.textContent="14일, 하루 5분";if(sub)sub.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>달라지는 건 숫자로 확인해요.";
   const box=document.createElement("div");box.id="w-code";box.style.display="none";while(card.firstChild)box.appendChild(card.firstChild);
-  card.innerHTML=`<div class="wv"><div><b>1</b><span>내 고민 고르기</span><i>약 1분</i></div><div><b>2</b><span>오늘 연습</span><i>3분</i></div><div><b>3</b><span>숫자로 확인</span><i>첫날 → 오늘</i></div></div><button class="btn" id="b-free">내 고민 고르고 시작</button><button class="wcode" id="b-code">수강 코드가 있어요</button>`;card.appendChild(box);
+  card.innerHTML=`<div class="wv"><div><b>1</b><span>내 고민 고르기</span><i>약 1분</i></div><div><b>2</b><span>오늘 연습</span><i>5분</i></div><div><b>3</b><span>숫자로 확인</span><i>첫날 → 오늘</i></div></div><button class="btn" id="b-free">내 고민 고르고 시작</button><button class="wcode" id="b-code">수강 코드가 있어요</button>`;card.appendChild(box);
   $("b-free").onclick=()=>{S.track=S.track||"A";S.onboarded=true;S.trial=S.trial||{start:today()};save();d3Pick()};
   $("b-code").onclick=()=>{box.style.display="block";$("b-code").style.display="none";$("b-free").className="btn soft";try{$("in-name").focus()}catch(_){ }}}catch(e){console.error(e)}})();
 /* 이름은 고민을 고른 뒤에 한 번만 물어요 */
