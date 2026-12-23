@@ -4418,7 +4418,7 @@ function speechStepsD(st,next){
   const m=MISS()[st.day]||MISS()[1],qz=m.quiz,recs=[];
   function quiz(){stage("말 · 1/6 골라 보기",52);
   clickQuiz({items:quizItems({tag:"상대가 이렇게 말해요",bubble:m.say,q:"어떻게 답할까요?",ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo},st.day),
-    more:esc(m.principle),src:m.evi?esc(m.evi):"",use:USES.D[st.day],onNext:how})}
+    more:esc(m.principle),src:m.evi?esc(noRef(m.evi)):"",use:USES.D[st.day],onNext:how})}
   quiz();
   function how(){stage("말 · 2/6 공식",62);
     timed({title:m.title,sec:20,body:`<span class="tag">공식</span><p class="big" style="margin-top:10px;text-align:left">${LN(m.formula)}</p><p class="sub" style="margin-top:12px">예시<br>${LN(m.example)}</p>`,onNext:practice,back:quiz})}
@@ -4483,7 +4483,7 @@ function runVoiceGame({kind,st,onEnd,standalone}){
 
 function firstStep({m,sec,onNext}){const qz=m.quiz;
   const use=(USES[T()]||{})[RUN&&RUN.day];
-  if(qz){const sp=sayParts(m.say,qz.q);return clickQuiz({items:quizItems({tag:m.title,bubble:sp.bubble,q:sp.q,ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo},RUN&&RUN.day),more:fmt(m.principle),use,src:m.evi?esc(m.evi):"",onNext})}
+  if(qz){const sp=sayParts(m.say,qz.q);return clickQuiz({items:quizItems({tag:m.title,bubble:sp.bubble,q:sp.q,ok:qz.ok,no:qz.no,why:qz.why,whyNo:qz.whyNo},RUN&&RUN.day),more:fmt(m.principle),use,src:m.evi?esc(noRef(m.evi)):"",onNext})}
   timed({title:m.title,sec,body:`<span class="tag">원리</span><p style="margin-top:8px">${fmt(m.principle)}</p>`,extra:use?`<div class="why">${use?`<p class="use" style="margin-top:0">👉 <b>이럴 때도 써요</b> · ${use}</p>`:""}</div>`:"",onNext})}
 const USES={
  A:{1:"좋아하는 영화·장소를 말할 때도 ‘하나 + 이유 하나’면 끝까지 가요.",2:"모임 첫인사, 전화 첫마디에서도 이름 뒤 1초.",4:"발표·면접 준비도 문장 대신 단어 3개만 적어 가요.",5:"식당 주문, 택배 문의도 ‘무엇을 + 언제까지’를 한 문장에.",7:"말하다 막히면 어디서든 “다시 말씀드리면”으로 다시 시작.",8:"모임·추가 업무 거절도 ‘고마움 → 안 되는 이유 → 대안’.",10:"가족회의, 친구 약속 정할 때도 의견을 한 문장으로.",11:"가족·선생님께 상황 알릴 때도 ‘지금 상태 → 이유 → 다음 할 일’.",13:"모르는 질문을 받아도 ‘아는 것 → 확인할 것 → 언제 알려 줄지’.",14:"새 모임마다 이 30초를 꺼내 써요."},
@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="33.0";
+const APP_V="33.1";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9181,6 +9181,7 @@ const T3=[
   st:[["입을 다물고 속으로 하나를 세요","5번 해요",15],["하나를 세고 말해요","“그랬군요.” 5번 해요",20]],use:"끝까지 듣고, 하나 세고, “그랬군요.”"},
  {k:"t3_x",c:"X",kind:"slow",name:"두 배 느리게 말하기",prob:"중요한 말도 똑같은 빠르기로 해요",goal:"평소보다 두 배 느리게 말해요",rule:"평소 걸린 시간의 두 배면 성공",say:["이 말은 꼭 기억해 주세요"],
   st:[["한 글자씩 늘여서 말해요","“이— 말— 은—” 3번 해요",20],["낱말 사이를 띄워 말해요","“이 말은, 꼭, 기억해, 주세요.”",20]],use:"중요한 말 하나만 두 배 느리게."}];
+function noRef(t){return String(t||"").replace(/\s*\((?:[A-Za-z가-힣·&\- ]+ 외|[A-Z][A-Za-z·&\- ]+),? ?\d{4}[^()]*\)/g,"").replace(/\s+\./g,".").trim()}
 function t3Segs(F){if(F.length<6)return [];const v=F.map(x=>x.r).sort((a,b)=>a-b),q=p=>v[Math.min(v.length-1,Math.floor(v.length*p))],fl=q(.1),pk=q(.97),th=Math.max(.006,Math.min(fl*3,pk*.5),pk*.1);if(pk<Math.max(.012,fl*2.5))return [];
   const S0=[];let a=null,b=0;F.forEach(x=>{if(x.r>th){if(a===null)a=x.t;b=x.t}else if(a!==null&&x.t-b>180){if(b-a>=80)S0.push([a,b]);a=null}});if(a!==null&&b-a>=80)S0.push([a,b]);return S0}
 const t3Gap=(L,a,b)=>{let m=0,p=a;L.forEach(([x,y])=>{if(y<=a||x>=b)return;m=Math.max(m,x-p);p=Math.max(p,y)});return Math.max(m,b-p)};
@@ -9422,7 +9423,7 @@ function d3Gift(n,W){const d=d3S();d.gift[n]=today();save();if(!$("s-run").class
 /* 홈 · 오늘의 몸 → 마음 → 말, 성공한 날 */
 function d3Home(){const card=$("h-start")&&$("h-start").closest(".card");if(!card)return;const W=d3Cur(),lr=card.querySelector(".lenrow"),ld=$("h-lendesc"),pm=$("h-pwmore");
   if(lr)lr.style.display="none";if(ld)ld.style.display="none";if(pm)pm.remove();const st=$("h-start"),done=d3Done(),all=done.length>=3;
-  if(!W){$("h-title").textContent="내 고민부터 골라요";$("h-benefit").innerHTML=`<p class="sub" style="margin-top:12px">누르기 3번이면 매일 할 연습이 나와요</p>`;st.textContent="내 고민 고르기";st.className="btn";st.style.display="";st.onclick=d3Pick}
+  if(!W){$("h-title").textContent="내 고민부터 골라요";$("h-benefit").innerHTML=`<p class="sub" style="margin-top:12px">1분이면 매일 할 연습이 나와요</p>`;st.textContent="내 고민 고르기";st.className="btn";st.style.display="";st.onclick=d3Pick}
   else{const mini=d3Mini()&&!done.length;$("h-title").textContent=all?"오늘 연습 끝!":mini?"오랜만이에요 · 오늘은 1분만 해요":"몸 → 마음 → 말";$("h-benefit").innerHTML=`<p class="small d3w">내 고민 · ${esc(W.t)}</p>${d3Rows(W,done,all?-1:[0,1,2].find(x=>!done.includes(x)))}`;
    st.textContent=all?"한 번 더 하기":done.length?"이어서 하기":"시작";st.className=all?"btn soft":"btn";st.onclick=()=>{if(all){d3S().log[today()]=[];save()}d3Start()}}
   const nd=Math.min(14,fullDays().size),nxt=[3,7,14].find(n=>n>nd),hs=$("h-streak"),pend=W?[3,7].find(n=>nd>=n&&!d3S().gift[n]):0;
@@ -9529,7 +9530,7 @@ function ivList(){ivFrame("예상 질문",4);ivMenu();const nx=IVQ.find(q=>!ivBu
 /* 말해 보기 · 면접관이 묻고, 앱이 시간을 재요 */
 function ivAsk(o){t3Run(Object.assign({k:"iv_"+o.id,kind:"ans",daily:1,sec:IVSEC(),dp:52,chk:["결론 한 줄","근거 하나","맺는 말"],how:o.noTts?"‘말하기’를 누르고 답해요 · 끝나면 ‘다 말했어요’를 눌러요":"‘말하기’를 누르면 면접관이 물어요 · 답이 끝나면 ‘다 말했어요’를 눌러요"},o))}
 function ivDone(t){try{cheer(t||"잘했어요!",1600)}catch(_){ }ivOpen()}
-function ivSpeak(Q){const tl=IVTAIL[Q.k];ivAsk({id:Q.k,name:Q.t,goal:"면접관에게 답하듯 말해요",say:tl?[Q.q,tl]:[Q.q],who:["면접관","면접관 · 꼬리 질문"],crit:[{min:10,max:60},{min:5,max:40,lat:4}],n:tl?2:1,min:10,max:60,rule:tl?"준비한 답을 하고, 꼬리 질문에도 이어 답하면 성공":"10~60초 동안 답하면 성공 · 앱이 재요",card:i=>i?"":ivCard(Q.k),onDone:(c,man,D)=>{ivRec("a_"+Q.k,{n:c,sec:D[0]||0});ivDone(c?"답변 하나가 입에 붙었어요":"한 번 더 하면 더 편해져요")}})}
+function ivSpeak(Q){const tl=IVTAIL[Q.k];ivAsk({id:Q.k,name:Q.t,goal:"면접관에게 답하듯 말해요",say:tl?[Q.q,tl]:[Q.q],who:["면접관","면접관 · 꼬리 질문"],crit:[{min:10,max:60},{min:5,max:40,lat:4}],n:tl?2:1,min:10,max:60,rule:tl?"준비한 답을 하고, 꼬리 질문에도 이어 답하면 성공":"10~60초 동안 답하면 성공 · 앱이 재요",card:i=>i?"":ivCard(Q.k),onDone:(c,man,D)=>{ivRec("a_"+Q.k,{n:c,sec:D[0]||0});ivDone(c?"답변 하나를 끝까지 말했어요":"한 번 더 말해 봐요")}})}
 function ivSpeakIntro(){ivAsk({id:"intro",name:"자기소개",chk:["첫 인사","경험 하나","다짐 한 줄"],goal:"자기소개를 소리 내어 말해요",say:[IVINTRO.q],n:1,min:15,max:70,rule:"15~70초 동안 말하면 성공 · 앱이 재요",card:()=>ivCard("intro"),onDone:(c,man,D)=>{ivRec("intro",{n:c,sec:D[0]||0});ivDone("자기소개를 끝까지 말했어요")}})}
 function ivGuide(name,title,boxes,go){ivFrame(name,20);view(`<h2 data-ftl="🧭 순서">${title}</h2><div class="card t3-c" data-keep>${boxes.map((b,i)=>`<div class="ivb${i===boxes.length-1?" l":""}"><b>${i+1}.</b> ${b}</div>${i<boxes.length-1?`<p class="iva">↓</p>`:""}`).join("")}</div><button class="btn" id="iv-go">질문 받아 보기</button>`);$("iv-go").onclick=go}
 function ivPick(P,n){const day=pwDays("2026-01-01",today());return Array.from({length:n},(_,i)=>P[(day+i)%P.length])}
@@ -9541,7 +9542,7 @@ function ivDk(){ivGuide("모르는 질문","모르는 질문은 이 순서로 �
 function ivMock(){const day=pwDays("2026-01-01",today()),mid=IVQ[[1,2,3,4,5][day%5]];const Q=[IVINTRO.q,IVQ[0].q,mid.q,ivPick(IVPRESS,1)[0],IVQ[6].q],C=[{min:15,max:70},{min:10,max:60,lat:4},{min:10,max:60,lat:4},{min:6,max:45,lat:3},{min:5,max:40,lat:4}],K=["intro","why",mid.k,"","last"];
   ivFrame("실전처럼 5문항",20);view(`<h2 data-ftl="🎬 실전">면접장에 들어왔다고 생각해요</h2><div class="card t3-c" data-keep><div class="ivb"><b>1.</b> 면접관이 5가지를 차례로 물어요</div><p class="iva">↓</p><div class="ivb"><b>2.</b> 질문이 끝나면 바로 답해요</div><p class="iva">↓</p><div class="ivb l"><b>3.</b> 답이 끝나면 ‘다 말했어요’를 눌러요</div></div><button class="btn" id="iv-go">시작</button>`);
   $("iv-go").onclick=()=>ivAsk({id:"mock",name:"실전처럼 5문항",goal:"면접관에게 답하듯 말해요",say:Q,crit:C,n:5,min:10,max:60,rule:"질문 뒤 바로 시작해 알맞은 길이로 답하면 성공",card:i=>K[i]&&ivBuilt(K[i])?ivCard(K[i]):"",onDone:(c,man,D,X)=>{const pv=ivLast("mock"),ck=((X&&X.chk)||[]).reduce((a,b)=>a+(b||0),0);ivRec("mock",{n:c,ck});ivFrame("실전처럼 5문항",100);view(`<h2 data-ftl="🎉 잘했어요">5문항을 끝까지 답했어요</h2><div class="card t3-c" data-keep><p class="t3-h">성공한 답변</p><p class="t3-n">${pv?`<span>${pv.n}번</span> → `:""}${c}번</p><p class="small">${pv?"지난번 → 오늘 · 5문항 중":"5문항 중"}</p>${ck?`<p class="t3-m g">내 답에 들어간 것 · 15가지 중 ${ck}가지</p>`:""}</div><button class="btn endx" id="iv-e">면접 준비로</button>`);$("iv-e").onclick=ivOpen}})}
-function ivWait(){ivFrame("대기실 2분",4);STAGE_SET=D3SEC();const a=ivS().ans.intro||[],first=((a[0]||ivNm(IVINTRO.f[0][1][0]))+".").replace(/\.\.$/,".");d3Body({t:"대기실 2분"},()=>{stage("대기실 2분",80);view(`<h2 data-ftl="🗣 말해요">첫 문장을 입 모양으로 말해요</h2><div class="card t3-c" data-keep><p class="small">소리는 내지 않아도 돼요</p><p class="ivq">${esc(first)}</p></div><button class="btn" id="iv-sd">말했어요</button>`);$("iv-sd").onclick=()=>{ivRec("wait",{n:1});ivFrame("대기실 2분",100);STAGE_SET=D3SEC();stage("대기실 2분",100);view(`<h2 data-ftl="🎉 준비 끝">몸이 풀렸어요 · 이제 들어가요</h2><div class="card t3-c" data-keep><p class="t3-h">들어가서 할 첫 문장</p><p class="t3-u">${esc(first)}</p></div><button class="btn endx" id="iv-e">끝내기</button>`);$("iv-e").onclick=()=>show("s-home")}})}
+function ivWait(){ivFrame("대기실 2분",4);STAGE_SET=D3SEC();const a=ivS().ans.intro||[],first=((a[0]||ivNm(IVINTRO.f[0][1][0]))+".").replace(/\.\.$/,".");d3Body({t:"대기실 2분"},()=>{stage("대기실 2분",80);view(`<h2 data-ftl="🗣 말해요">첫 문장을 입 모양으로 말해요</h2><div class="card t3-c" data-keep><p class="small">소리는 내지 않아도 돼요</p><p class="ivq">${esc(first)}</p></div><button class="btn" id="iv-sd">말했어요</button>`);$("iv-sd").onclick=()=>{ivRec("wait",{n:1});ivFrame("대기실 2분",100);STAGE_SET=D3SEC();stage("대기실 2분",100);view(`<h2 data-ftl="🎉 준비 끝">준비 끝 · 이제 들어가요</h2><div class="card t3-c" data-keep><p class="t3-h">들어가서 할 첫 문장</p><p class="t3-u">${esc(first)}</p></div><button class="btn endx" id="iv-e">끝내기</button>`);$("iv-e").onclick=()=>show("s-home")}})}
 /* 들어가는 문 · 연습실 맨 위, 그리고 ‘면접 볼 때’를 고른 사람의 홈 */
 function ivDoor(){const hs=$("h-streak");if(hs&&!$("d3-iv")&&d3S().when==="면접 볼 때"){const b=document.createElement("button");b.className="btn soft";b.id="d3-iv";b.style.marginTop="10px";b.textContent="🎯 면접 준비 열기";b.onclick=ivOpen;const s=hs.querySelector(".d3s");if(s)s.insertBefore(b,s.querySelector(".d3x")||null)}}
 {const _dh=d3Home;d3Home=function(){const r=_dh.apply(this,arguments);try{ivDoor()}catch(e){console.error(e)}return r}}
@@ -9582,7 +9583,7 @@ function d3NumCard(W,needToday){const N=d3Num(W);if(!N||(needToday&&!N.today))re
 /* ② 연습실 · 첫 화면은 4가지만, 나머지는 접어요 */
 function d3Prac(){const sc=$("s-practice");if(!sc)return;let top=$("d3-ptop");if(!top){const h=sc.querySelector("h1");if(!h)return;top=document.createElement("div");top.id="d3-ptop";h.after(top);const all=document.createElement("details");all.id="p-all";all.innerHTML=`<summary>전체 연습 ${PRAC.length}개 보기</summary>`;top.after(all);let n=all.nextSibling;while(n){const nx=n.nextSibling;all.appendChild(n);n=nx}const hv=$("h-iv");if(hv)hv.style.display="none"}
   const W=d3Cur(),done=d3Done().length>=3,v=S.iv||{},dl=v.date?pwDays(today(),v.date):null;
-  top.innerHTML=`<div class="card"><p class="small d3w">${W?`내 고민 · ${esc(W.t)}`:"아직 고민을 고르지 않았어요"}</p><button class="d3r ivr nw" id="pt-d"><span class="d3t">${W?"오늘 연습 · 몸 → 마음 → 말":"내 고민 고르기"}</span><b>${W?(done?"✓ 끝":"3분"):"누르기 3번"}</b></button></div><div class="card"><button class="d3r ivr" id="pt-iv"><span class="d3t">🎯 면접 준비</span><b>${dl===null?"열기":dl<=0?"오늘":`면접까지 ${dl}일`}</b></button><button class="d3r ivr" id="pt-sos"><span class="d3t">🆘 지금 너무 떨려요</span><b>1분</b></button>${W?`<button class="d3r ivr" id="pt-ch"><span class="d3t">🔁 고민 바꾸기</span><b>15가지</b></button>`:""}</div>`;
+  top.innerHTML=`<div class="card"><p class="small d3w">${W?`내 고민 · ${esc(W.t)}`:"아직 고민을 고르지 않았어요"}</p><button class="d3r ivr nw" id="pt-d"><span class="d3t">${W?"오늘 연습 · 몸 → 마음 → 말":"내 고민 고르기"}</span><b>${W?(done?"✓ 끝":"3분"):"약 1분"}</b></button></div><div class="card"><button class="d3r ivr" id="pt-iv"><span class="d3t">🎯 면접 준비</span><b>${dl===null?"열기":dl<=0?"오늘":`면접까지 ${dl}일`}</b></button><button class="d3r ivr" id="pt-sos"><span class="d3t">🆘 지금 너무 떨려요</span><b>1분</b></button>${W?`<button class="d3r ivr" id="pt-ch"><span class="d3t">🔁 고민 바꾸기</span><b>15가지</b></button>`:""}</div>`;
   $("pt-d").onclick=()=>{if(W&&done){d3S().log[today()]=[];save()}W?d3Start():d3Pick()};$("pt-iv").onclick=ivOpen;$("pt-sos").onclick=()=>runSOS();if($("pt-ch"))$("pt-ch").onclick=d3Pick}
 {const _rp10=renderPractice;renderPractice=function(){const r=_rp10.apply(this,arguments);try{d3Prac()}catch(e){console.error(e)}return r}}
 /* ② 성장 탭 · 성공한 날과 내 숫자 */
@@ -9650,7 +9651,7 @@ try{if(/[?&]rvw=1/.test(location.search))setTimeout(rvOpen,900);if(/[?&]check=1/
 (function(){try{const w=$("s-welcome");if(!w)return;const card=w.querySelector(".card"),h=w.querySelector("h1"),sub=w.querySelector(".sub");if(!card||$("b-free"))return;
   if(h)h.textContent="14일, 하루 3분";if(sub)sub.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>달라지는 건 숫자로 확인해요.";
   const box=document.createElement("div");box.id="w-code";box.style.display="none";while(card.firstChild)box.appendChild(card.firstChild);
-  card.innerHTML=`<div class="wv"><div><b>1</b><span>내 고민 고르기</span><i>누르기 5번</i></div><div><b>2</b><span>오늘 연습</span><i>3분</i></div><div><b>3</b><span>숫자로 확인</span><i>첫날 → 오늘</i></div></div><button class="btn" id="b-free">내 고민 고르고 시작</button><button class="wcode" id="b-code">수강 코드가 있어요</button>`;card.appendChild(box);
+  card.innerHTML=`<div class="wv"><div><b>1</b><span>내 고민 고르기</span><i>약 1분</i></div><div><b>2</b><span>오늘 연습</span><i>3분</i></div><div><b>3</b><span>숫자로 확인</span><i>첫날 → 오늘</i></div></div><button class="btn" id="b-free">내 고민 고르고 시작</button><button class="wcode" id="b-code">수강 코드가 있어요</button>`;card.appendChild(box);
   $("b-free").onclick=()=>{S.track=S.track||"A";S.onboarded=true;S.trial=S.trial||{start:today()};save();d3Pick()};
   $("b-code").onclick=()=>{box.style.display="block";$("b-code").style.display="none";$("b-free").className="btn soft";try{$("in-name").focus()}catch(_){ }}}catch(e){console.error(e)}})();
 /* 이름은 고민을 고른 뒤에 한 번만 물어요 */
@@ -9667,6 +9668,23 @@ function d3Coach(id){if(S.code)return null;const b=document.createElement("butto
 {const _dgw=d3Grow;d3Grow=function(){const r=_dgw.apply(this,arguments);try{const g=$("d3-grow");if(g&&fullDays().size>=7&&!$("d3-gcoach")){const b=d3Coach("d3-gcoach");if(b)g.appendChild(b)}}catch(_){ }return r}}
 {const _dh2=d3Home;d3Home=function(){const r=_dh2.apply(this,arguments);try{const hs=$("h-streak");if(hs&&!$("d3-hinst")&&fullDays().size>=1){const b=d3InstBtn("d3-hinst");if(b){b.style.marginTop="10px";hs.appendChild(b)}}}catch(_){ }return r}}
 (()=>{const st=document.createElement("style");st.textContent=`.wv{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.wv div{display:flex;align-items:center;gap:10px;border:2px solid #EADCCD;background:#FFFAF4;border-radius:14px;padding:11px 12px;font-size:15.5px;font-weight:700}.wv b{flex:none;width:26px;height:26px;border-radius:50%;background:#B4532F;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}.wv i{margin-left:auto;font-style:normal;font-size:13.5px;color:#B4532F;font-weight:700}.wcode{display:block;width:100%;margin-top:12px;background:none;border:0;font:inherit;font-size:14.5px;font-weight:700;color:#8A3A1C;padding:8px}#run>.btn.soft{margin-top:10px;background:#FFF1E4;color:#8A3A1C;opacity:1}#w-code{margin-top:14px;border-top:1px solid #EADCCD;padding-top:12px}#d3-nm{width:100%;box-sizing:border-box;font-size:20px;text-align:center;padding:14px;border:2px solid #EADCCD;border-radius:14px;font-family:inherit}.d3tm{text-align:center;color:#fff;font-size:14.5px;font-weight:700;margin:6px 0 10px}.d3plan{margin-top:10px;border-top:1px solid #EADCCD;padding-top:10px;font-size:14px;line-height:1.7;color:#5b4a3d;font-weight:600}.d3plan b{color:#B4532F}`;document.head.appendChild(st)})();
+
+/* v33.1 서원 지시 · 사실과 맞게: 화면에 연구자 이름을 쓰지 않아요 · 시간 약속을 실제와 맞춰요 / 실제 상황에서 풀렸는지 한 번 눌러 확인하고, 안 풀리면 길을 바꿔요 */
+function d3RealNeed(){const d=d3S(),W=d3Cur();if(!W||d3Done().length)return false;const R=d.real||[],last=R[R.length-1],days=[...fullDays()].filter(x=>x<today());if(!days.length)return false;if(last&&pwDays(last.d,today())<2)return false;return true}
+function d3RealAsk(cb){const d=d3S(),W=d3Cur();d3Open(W.t);STAGE_SET=D3SEC();stage(W.t,2);const O=["있었어요 · 전보다 편했어요","있었어요 · 비슷했어요","있었어요 · 더 힘들었어요","아직 없었어요"];
+  view(`<h2 data-ftl="🌱 실제 상황">지난 연습 뒤, 실제로 말할 일이 있었나요?</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:4px">${esc(W.t)}</p></div><div data-keep>${O.map((t,i)=>`<button class="opt d3o" data-i="${i}">${t}</button>`).join("")}</div>`);
+  document.querySelectorAll(".d3o").forEach(b=>b.onclick=()=>{if(b.classList.contains("sel"))return;b.classList.add("sel");d3Vib(8);const i=+b.dataset.i;d.real=(d.real||[]).concat({d:today(),r:i,w:W.k}).slice(-40);save();
+    const X=d.real.filter(x=>x.w===W.k&&x.r<3),bad=X.length>=2&&X.slice(-2).every(x=>x.r===2);setTimeout(()=>{if(i===0)try{cheer("실제 상황에서 편해졌어요 · 기록했어요",2200)}catch(_){ }bad?d3RealFix(cb):cb()},190)})}
+function d3RealFix(cb){const W=d3Cur();stage(W.t,2);view(`<h2 data-ftl="🧭 길 바꾸기">두 번 힘들었다면 연습을 바꿔 봐요</h2><div class="card t3-c" data-keep><p class="t3-h">지금 고민</p><p class="t3-u">${esc(W.t)}</p></div><div data-keep><button class="opt d3o" id="rf-a">가장 가까운 고민 다시 고르기</button><button class="opt d3o" id="rf-b">이 연습 그대로 계속하기</button>${S.code?"":`<button class="opt d3o" id="rf-c">서원 코치에게 물어보기</button>`}</div>`);
+  $("rf-a").onclick=d3Pick;$("rf-b").onclick=cb;if($("rf-c"))$("rf-c").onclick=()=>d3CoachGo()}
+function d3RealSum(){const W=d3Cur();if(!W)return null;const X=(d3S().real||[]).filter(x=>x.w===W.k&&x.r<3);if(!X.length)return null;return {n:X.length,good:X.filter(x=>x.r===0).length}}
+function d3RealCard(){const s=d3RealSum();if(!s)return "";return `<div class="card t3-c" data-keep><p class="t3-h">실제 상황에서</p><p class="t3-n d3num${s.good?" g":""}">${s.good}번</p><p class="small">말할 일 ${s.n}번 중 ‘전보다 편했어요’</p></div>`}
+function d3Record(){const W=d3Cur(),N=W&&d3Num(W),s=d3RealSum(),L=[`[배우다스피치 내 기록] ${S.name||""}`,W?`고민 · ${d3Line(W)} · ${W.t}`:"",`성공한 날 · ${Math.min(14,fullDays().size)}일`];if(N&&N.n>1)L.push(`${N.m[1]} · ${N.first.toFixed(1)} → ${d3Fmt(N.last,N.m[2])}`);if(s)L.push(`실제 상황 · 말할 일 ${s.n}번 중 ${s.good}번 편했어요`);return L.filter(Boolean).join("\n")}
+function d3CoachGo(){try{navigator.clipboard.writeText(d3Record()).then(()=>{try{cheer("내 기록을 복사했어요 · 신청서에 붙여 넣어요",2600)}catch(_){ }},()=>{})}catch(_){ }setTimeout(()=>{try{window.open(D3_FORM,"_blank","noopener")}catch(_){location.href=D3_FORM}},500)}
+{const _ds=d3Start;d3Start=function(){try{if(d3RealNeed())return d3RealAsk(()=>_ds.apply(this,arguments))}catch(e){console.error(e)}return _ds.apply(this,arguments)}}
+{const _dc=d3Coach;d3Coach=function(id){const b=_dc.apply(this,arguments);if(b)b.onclick=d3CoachGo;return b}}
+{const _dgw2=d3Grow;d3Grow=function(){const r=_dgw2.apply(this,arguments);try{const g=$("d3-grow"),c=d3RealCard();if(g&&c&&!$("d3-greal")){const w=document.createElement("div");w.id="d3-greal";w.innerHTML=c;const k=g.querySelectorAll(".card");(k[k.length-1]||g.lastChild).after(w)}}catch(_){ }return r}}
+{const _dg2=d3Gift;d3Gift=function(n,W){const r=_dg2.apply(this,arguments);try{if(n===7){const c=d3RealCard(),C=document.querySelectorAll("#run .card");if(c&&C.length&&!$("d3-giftreal")){const w=document.createElement("div");w.id="d3-giftreal";w.setAttribute("data-keep","");w.innerHTML=c;C[C.length-1].before(w)}}}catch(_){ }return r}}
 </script>
 </body>
 </html>
