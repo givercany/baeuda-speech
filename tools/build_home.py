@@ -21,6 +21,7 @@ body=body.replace(nd,'<p id="left" style="font-size:15px;color:#6E6056;margin:20
 body=body.replace(per,'<div id="personas" style="display:contents"></div>')
 body=body.replace(goals,'<div id="goals"></div>')
 body=body.replace('"{{cur.feel}}"','"<span id="feel"></span>"').replace('{{cur.first}}','<span id="first"></span>')
+body=body.replace('{{cur.who}}','<span id="pwho"></span>').replace('{{cur.said}}','<span id="psaid"></span>').replace('{{cur.src}}','<span id="psrc"></span>')
 body=body.replace('onClick="{{copyRes}}"','id="copyBtn"').replace('{{copyLabel}}','결과 복사하기')
 body=body.replace('{{formUrl}}','https://naver.me/Gxr9Xw2q')
 BLOBMAP={'82c711257f76c84e547e427616c4fca0': 'hero-mc', '6a2756fc25037f2b6799c484ad7227b6': 'suseong-lecture', '50543cff3cecdfc4442d6a9d5021defe': 'profile', '2b7d328b153886615ba09f7209ad6645': 'kindness-lecture', 'cdb091288c3111e8ffd77fcc50e6399d': 'cs-workshop-1', '4911095adaa75491783dd386a4bcb263': 'cs-workshop-2', 'b8ba1a6fa5e51ee9132199955605f9f3': 'class-studio', '7b0a599faa570b6eb344ebd236518c75': 'class-circle', 'bcd6260ae3be17de19badad807eafb08': 'jeju-sotong', '0e9306f33beed826dc91eb22009791a5': 'jeju-office-workshop', '5a748b1f01823a9131b12252eb7b9173': 'class-pair'}
