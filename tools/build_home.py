@@ -27,11 +27,12 @@ BLOBMAP={'82c711257f76c84e547e427616c4fca0': 'hero-mc', '6a2756fc25037f2b6799c48
 for k,v in BLOBMAP.items(): body=body.replace('/_blob/'+k,'img/'+v+'.jpg')
 body=body.replace('/_blob/18dcce13c2915ad4915dbdf40d4b553e','img/app-today.jpg').replace('/_blob/4efd1a60b851d419ec234382e31876b1','img/class-move.mp4').replace('/_blob/c20ac66c315f8e762876246f0695fb6d','img/stage-group.jpg').replace('/_blob/b35a5559aec0a70f6fb6390f87ceefc5','img/stage-talk.jpg').replace('/_blob/b7488b5cdb098fc2fc2e3069557d85bc','img/class-promo.mp4').replace('/_blob/5e58af0d99d678f1936ef19abec5a459','img/class-promo-poster.jpg').replace('/_blob/ebe88f1d8d0caa58e846f8f108eaa70c','img/class-stage.mp4').replace('/_blob/25f354c55510894c8d6dcdfc738cf26a','img/class-stage-poster.jpg').replace('/_blob/121b1cd4751af4e02dc1d19cdc0e5bcd','img/class-move-poster.jpg')
 body=body.replace('<img ','<img loading="lazy" ')
+body=body.replace('<img loading="lazy" ','<img ',2)  # 첫 화면 사진 2장은 바로 불러오기
 assert '{{' not in body and 'sc-' not in body
 old=open('home/index.html').read()
 head=old[:old.index('<link rel="preconnect"')].replace('<!-- 네이버 폼 주소: 본문의 https://naver.me/ 두 곳을 실제 폼 주소로 바꾸세요 -->\n','')
 script=old[old.index('<script>'):old.rindex('</script>')+9]
-if 'copyBtn' not in script: script=script.replace('drawPersonas(); drawQs();',"drawPersonas(); drawQs();\ndocument.getElementById('copyBtn').addEventListener('click', (e) => { const t = '[1분 자가체크] ' + document.getElementById('resTitle').textContent + ' — ' + document.getElementById('resDesc').textContent; navigator.clipboard.writeText(t).then(() => { e.target.textContent = '복사됐어요'; }).catch(() => {}); });")
+if 'copyBtn' not in script: script=script.replace('drawPersonas(); drawQs();',"drawPersonas(); drawQs();\ndocument.getElementById('copyBtn').addEventListener('click', (e) => { const t = '[1분 고민 확인] ' + document.getElementById('resTitle').textContent + ' — ' + document.getElementById('resDesc').textContent; navigator.clipboard.writeText(t).then(() => { e.target.textContent = '복사됐어요'; }).catch(() => {}); });")
 out=head+helm.strip()+'\n<style>html{scroll-behavior:smooth}[data-picture-slot]{overflow:hidden}</style>\n</head>\n<body>\n'+body.strip()+'\n'+script+'\n</body>\n</html>\n'
 open('home/index.html','w').write(out)
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath('tools/build_home.py')))
