@@ -7162,7 +7162,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="32.2";
+const APP_V="33.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9371,8 +9371,8 @@ function d3Pick(){LASTK="d3";stopTimers();RUN=null;show("s-run");SHOWN=null;try{
   const sw=()=>{stage("내 고민 찾기",14);view(`<h2>누구 앞에서 가장 힘든가요?</h2><div data-keep>${opts(D3WHO)}</div>`);bind(i=>{d3S().who=D3WHO[i];save();s2("sp")})};
   const s2=g=>{stage("내 고민 찾기",28);const B=D3B[g].filter((_,i)=>!(g==="cv"&&i===2));view(`<h2>어느 쪽에 가까운가요?</h2><div data-keep>${opts(B)}</div>`);bind(i=>s3(g,i))};
   const s3=(g,b)=>{stage("내 고민 찾기",44);const L=D3W.filter(w=>w.g===g&&w.b===b);view(`<h2>가장 가까운 고민을 골라요</h2><div data-keep>${opts(L.map(w=>w.t))}</div>`);bind(i=>s5(L[i]))};
-  const s5=W=>{stage("내 고민 찾기",62);view(`<h2>이 고민이 맞나요?</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:6px">${esc(W.t)}</p></div><div data-keep>${opts(["네, 딱 맞아요","조금 달라요 · 다시 고를게요"])}</div>`);bind(i=>i?s1():(d3S().w=W.k,save(),d3IdPick(W,()=>s4(W),72)))};
-  const s4=W=>{stage("내 고민 찾기",82);view(`<h2 data-ftl="🎯 매일 할 연습">매일 몸 → 마음 → 말로 해요</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:4px">${esc(W.t)}</p><p class="small" style="margin-top:6px">키울 힘 · ${D3PW[W.c]}</p>${d3Rows(W,[],-1)}</div><button class="btn" id="d3-go">시작</button>`);$("d3-go").onclick=d3Start};
+  const s5=W=>{stage("내 고민 찾기",62);view(`<h2>이 고민이 맞나요?</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:6px">${esc(W.t)}</p></div><div data-keep>${opts(["네, 딱 맞아요","조금 달라요 · 다시 고를게요"])}</div>`);bind(i=>i?s1():(d3S().w=W.k,save(),d3Name(()=>d3IdPick(W,()=>s4(W),72))))};
+  const s4=W=>{stage("내 고민 찾기",82);view(`<h2 data-ftl="🎯 내 연습">${S.name?esc(S.name)+"님의 ":""}14일 연습이 준비됐어요</h2><div class="card t3-c" data-keep><p class="small">${esc(d3Line(W))}</p><p class="t3-h" style="margin-top:4px">${esc(W.t)}</p>${d3Rows(W,[],-1)}<p class="d3plan">${D3M[W.k]?`재는 숫자 · <b>${esc(D3M[W.k][1].split(" · ")[0])}</b><br>`:""}3일 · 7일 · 14일째에 선물이 있어요 🎁</p></div><button class="btn" id="d3-go">오늘 연습 시작 · 3분</button>`);$("d3-go").onclick=d3Start};
   s1()}
 /* 오늘의 연습 */
 function d3Start(){const W=d3Cur();if(!W)return d3Pick();if(!d3Done().length)window.D3_MINI=d3Mini();d3Open(W.t);const done=d3Done(),i=[0,1,2].find(x=>!done.includes(x));if(i===undefined)return d3End(W);d3Step(W,i)}
@@ -9405,8 +9405,8 @@ function d3Body(W,cb,o){o=o||{rounds:3,hold:10};const fx=d3S().fx;let skipped=fa
   const ground=()=>hold("두 발바닥으로 바닥을 꾹 눌러요","두 발을 바닥에 붙이고, 허벅지에 힘이 들어가게 눌러요",o.hold,`${o.hold}초가 끝날 때까지 누르고 있으면 끝`,24,out);
   breath()}
 /* 마음 · 나는 ~하는 사람이다 */
-function d3Mind(W,cb){const d=d3S(),nm=S.name||"나";
-  const say=()=>t3Run({k:"d3_mind",name:W.t,goal:"아래 문장을 소리 내어 읽어요",kind:"say",say:[`${nm}, ${d.id[W.k]}.`],rule:"끝까지 소리 내어 읽으면 끝 · 앱이 들어요",how:D3HOW,daily:1,dp:40,n:1,plain:1,auto:1,retry:1,onDone:cb});
+function d3Mind(W,cb){const d=d3S(),nm=S.name||"";
+  const say=()=>t3Run({k:"d3_mind",name:W.t,goal:"아래 문장을 소리 내어 읽어요",kind:"say",say:[`${nm?nm+", ":""}${d.id[W.k]}.`],rule:"끝까지 소리 내어 읽으면 끝 · 앱이 들어요",how:D3HOW,daily:1,dp:40,n:1,plain:1,auto:1,retry:1,onDone:cb});
   if(d.id[W.k])return say();d3IdPick(W,say,36)}
 function d3End(W){STAGE_SET=D3SEC();stage(W.t,100);d3Vib([14,60,14]);const d=d3S(),first=!doneToday();if(first){S.sessions.push({date:today(),day:currentDay(),mode:"full",track:T_(),d3:W.k});save()}
   const nd=Math.min(14,fullDays().size),M=d.m[W.k]||[],td=M.find(x=>x.d===today()),pv=M.filter(x=>x.d<today()).slice(-1)[0],sp=d3Sp(W);
@@ -9645,6 +9645,28 @@ try{if(/[?&]rvw=1/.test(location.search))setTimeout(rvOpen,900);if(/[?&]check=1/
 .bd-sg{display:flex;gap:4px;margin:0 0 12px}.bd-sg i{flex:1;height:6px;border-radius:6px;background:#E2C5B2}.bd-sg i.on{background:#B4532F}#rv-in{width:100%;box-sizing:border-box;margin-top:12px;border:2px solid #EADCCD;border-radius:14px;padding:13px;font:inherit;font-size:16px}#bd-ta{display:none;width:100%;box-sizing:border-box;margin-top:10px;border:2px solid #EADCCD;border-radius:14px;padding:10px;font:inherit;font-size:13px}
 .bd-ck{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #EFE3D6;padding:9px 2px;font-size:14.5px;font-weight:700;text-align:left}.bd-ck:last-child{border:0}.bd-ck.nw{color:#B4532F}.bd-ck small{display:block;font-size:12px;font-weight:500;color:#6a5a4d}.bd-ck b{flex:none;font-size:13px;border-radius:20px;padding:3px 10px}.bd-ck .o{background:#E3F1E7;color:#1F5E3A}.bd-ck .x{background:#FBE3DC;color:#A33A1E}.bd-ck .w{background:#EFE3D6;color:#6a5a4d}
 .bd-ring{width:90px;height:90px;border-radius:50%;border:8px solid #F1D9C8;border-top-color:#B4532F;margin:16px auto 0;animation:bdsp 1.2s linear infinite}@keyframes bdsp{to{transform:rotate(360deg)}}`;document.head.appendChild(st)})();
+
+/* v33.0 서원 지시 · 잘된 앱의 공식을 적용: ① 가입 벽 없이 바로 첫 연습 ② 내 계획을 먼저 보여 주기 ③ 내일 돌아올 이유(홈 화면에 추가 · 내일 예고) ④ 값을 느낀 뒤에만 상담 안내 */
+(function(){try{const w=$("s-welcome");if(!w)return;const card=w.querySelector(".card"),h=w.querySelector("h1"),sub=w.querySelector(".sub");if(!card||$("b-free"))return;
+  if(h)h.textContent="14일, 하루 3분";if(sub)sub.innerHTML="몸 → 마음 → 말 순서로 풀어요.<br>달라지는 건 숫자로 확인해요.";
+  const box=document.createElement("div");box.id="w-code";box.style.display="none";while(card.firstChild)box.appendChild(card.firstChild);
+  card.innerHTML=`<div class="wv"><div><b>1</b><span>내 고민 고르기</span><i>누르기 5번</i></div><div><b>2</b><span>오늘 연습</span><i>3분</i></div><div><b>3</b><span>숫자로 확인</span><i>첫날 → 오늘</i></div></div><button class="btn" id="b-free">내 고민 고르고 시작</button><button class="wcode" id="b-code">수강 코드가 있어요</button>`;card.appendChild(box);
+  $("b-free").onclick=()=>{S.track=S.track||"A";S.onboarded=true;S.trial=S.trial||{start:today()};save();d3Pick()};
+  $("b-code").onclick=()=>{box.style.display="block";$("b-code").style.display="none";$("b-free").className="btn soft";try{$("in-name").focus()}catch(_){ }}}catch(e){console.error(e)}})();
+/* 이름은 고민을 고른 뒤에 한 번만 물어요 */
+function d3Name(cb){if(S.name)return cb();stage("내 고민 찾기",68);view(`<h2 data-ftl="👋 반가워요">뭐라고 불러 드릴까요?</h2><div class="card t3-c" data-keep><input type="text" id="d3-nm" maxlength="12" placeholder="예) 지우" autocomplete="off"><p class="small" id="d3-nme" style="margin-top:8px;min-height:18px"></p></div><button class="btn" id="d3-nmok">다음</button>`);
+  const go=()=>{const t=$("d3-nm").value.trim();if(!t){$("d3-nme").textContent="이름을 한 글자 넘게 적어 주세요.";$("d3-nm").focus();return}S.name=t;save();cb()};$("d3-nmok").onclick=go;$("d3-nm").onkeydown=e=>{if(e.key==="Enter")go()}}
+{const _sh10=show;show=function(id){if(id==="s-home"&&!S.name)id="s-welcome";return _sh10.call(this,id)}}
+/* 홈 화면에 추가 · 폰이 허락할 때만 보여요 */
+let D3_INST=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();D3_INST=e;try{d3Home()}catch(_){ }});window.addEventListener("appinstalled",()=>{D3_INST=null;try{d3S().inst=1;save()}catch(_){ }});
+function d3InstBtn(id){if(!D3_INST||d3S().inst)return null;try{if(matchMedia("(display-mode: standalone)").matches)return null}catch(_){ }const b=document.createElement("button");b.className="btn soft";b.id=id;b.textContent="📲 홈 화면에 추가 · 내일 바로 열기";b.onclick=async()=>{try{D3_INST.prompt();const r=await D3_INST.userChoice;if(r&&r.outcome==="accepted"){d3S().inst=1;save()}D3_INST=null;b.remove()}catch(_){ }};return b}
+const D3_FORM="https://naver.me/Gxr9Xw2q";
+function d3Coach(id){if(S.code)return null;const b=document.createElement("button");b.className="btn soft";b.id=id;b.textContent="서원 코치와 1:1 · 체험 상담 신청";b.onclick=()=>{try{window.open(D3_FORM,"_blank","noopener")}catch(_){location.href=D3_FORM}};return b}
+{const _de=d3End;d3End=function(W){const r=_de.apply(this,arguments);try{const C=document.querySelectorAll("#run .card"),e=C[C.length-1];if(e&&!$("d3-tm")){const nd=Math.min(14,fullDays().size),b=d3InstBtn("d3-inst");if(b){b.setAttribute("data-keep","");e.after(b)}if(nd<14){const p=document.createElement("p");p.id="d3-tm";p.className="d3tm";p.setAttribute("data-keep","");p.textContent=`내일은 ${nd+1}일째 · 같은 연습으로 숫자를 다시 재요`;e.after(p)}}}catch(x){console.error(x)}return r}}
+{const _dg=d3Gift;d3Gift=function(n,W){const r=_dg.apply(this,arguments);try{if(n===7){const C=document.querySelectorAll("#run .card"),e=C[C.length-1],b=d3Coach("d3-coach");if(e&&b&&!$("d3-coach")){b.setAttribute("data-keep","");e.after(b)}}}catch(x){console.error(x)}return r}}
+{const _dgw=d3Grow;d3Grow=function(){const r=_dgw.apply(this,arguments);try{const g=$("d3-grow");if(g&&fullDays().size>=7&&!$("d3-gcoach")){const b=d3Coach("d3-gcoach");if(b)g.appendChild(b)}}catch(_){ }return r}}
+{const _dh2=d3Home;d3Home=function(){const r=_dh2.apply(this,arguments);try{const hs=$("h-streak");if(hs&&!$("d3-hinst")&&fullDays().size>=1){const b=d3InstBtn("d3-hinst");if(b){b.style.marginTop="10px";hs.appendChild(b)}}}catch(_){ }return r}}
+(()=>{const st=document.createElement("style");st.textContent=`.wv{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.wv div{display:flex;align-items:center;gap:10px;border:2px solid #EADCCD;background:#FFFAF4;border-radius:14px;padding:11px 12px;font-size:15.5px;font-weight:700}.wv b{flex:none;width:26px;height:26px;border-radius:50%;background:#B4532F;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}.wv i{margin-left:auto;font-style:normal;font-size:13.5px;color:#B4532F;font-weight:700}.wcode{display:block;width:100%;margin-top:12px;background:none;border:0;font:inherit;font-size:14.5px;font-weight:700;color:#8A3A1C;padding:8px}#run>.btn.soft{margin-top:10px;background:#FFF1E4;color:#8A3A1C;opacity:1}#w-code{margin-top:14px;border-top:1px solid #EADCCD;padding-top:12px}#d3-nm{width:100%;box-sizing:border-box;font-size:20px;text-align:center;padding:14px;border:2px solid #EADCCD;border-radius:14px;font-family:inherit}.d3tm{text-align:center;color:#fff;font-size:14.5px;font-weight:700;margin:6px 0 10px}.d3plan{margin-top:10px;border-top:1px solid #EADCCD;padding-top:10px;font-size:14px;line-height:1.7;color:#5b4a3d;font-weight:600}.d3plan b{color:#B4532F}`;document.head.appendChild(st)})();
 </script>
 </body>
 </html>
