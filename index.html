@@ -4017,8 +4017,9 @@ function mtFix(p){const s=p.s,M={"코로 들이마셔요":[`코로 ${s}초 동�
   "뱉으면서 아래로 끌어내리기":["숨을 내쉬며 어깨를 툭 내려놓아요","shDown","힘을 한 번에 풀어요"],"내쉬면서 툭 내려놓기":["숨을 내쉬며 어깨를 툭 내려놓아요","shDown","힘을 한 번에 풀어요"],
   "두 발바닥으로 바닥 꾹 누르기":["두 발바닥으로 바닥을 꾹 눌러요","feetOn","발바닥 전체로 눌러요"],"숨 내쉬며 어깨 툭 내려놓기":["힘을 빼고 발바닥 느낌을 느껴요","feetOff","바닥에 닿은 느낌에 집중해요"]}[p.t];
   return M?{...p,t:M[0],p:M[1],h:M[2]}:p}
-function motion({title,desc,phases,reps,evi,alt,onNext}){
-  let i=0,rep=0,left=0,end=0;const L0=$("run-stage").textContent;
+function motion({title,desc,phases,reps,evi,alt,br,onNext}){
+  let i=0,rep=0,left=0,end=0;const L0=$("run-stage").textContent,B=br||brOf(phases);
+  if(B){const n=reps||1;stepClock(((B.i||4)+(B.h||0)+(B.o||6)+(B.e||0))*n);return brScreen({...B,n,done:()=>{stopTimers();stepCheer(L0);onNext()},skip:()=>{stopTimers();onNext()}})}
   phases=phases.map(mtFix);title=MT_NAME[title]||title;reps=reps||1;
   /* 틀 F 동작 화면 · 훈련 이름 → 지금 할 일 → 그림 → 남은 초 → 도움말 한 줄 → 세트 수 → 왜 할까요 */
   view(`<span class="tag">${esc(title)}</span><div class="nowbar"><small>👉 따라 해요</small><b id="ph-t"></b></div>
@@ -6210,7 +6211,7 @@ function runSpec(sp){LASTK=sp.k;stopTimers();RUN=null;show("s-run");const inFlow
   function step(i){if(i>=sp.steps.length)return end();const s=sp.steps[i];stage(sp.name+" · "+s.t,25+Math.round(i*55/sp.steps.length));
     const nx=()=>{if(s.cheer)cheer(s.cheer,2600);step(i+1)};
     if(s.k==="card"){view(`<h2>${s.t}</h2>${s.html||""}${s.p?`<p class="sub g-guide" style="margin-top:6px">${s.p}</p>`:""}${s.ex?exBox(s.ex,s.exh||"예)"):""}<button class="btn" id="sx-n">다음</button>`);$("sx-n").onclick=nx}
-    else if(s.k==="motion"){motion({title:s.t,desc:s.p,reps:s.reps||1,phases:s.ph,evi:s.w?why(s.w):undefined,onNext:nx})}
+    else if(s.k==="motion"){motion({title:s.t,desc:s.p,reps:s.reps||1,phases:s.ph,br:s.br,evi:s.w?why(s.w):undefined,onNext:nx})}
     else if(s.k==="timed"){const nm=/^\d+\.\s/.test(s.t||"");let ti=s.t,bd=s.b||"";if(nm){const m=/^(.+?[.?!요])(\s+[\s\S]*)?$/.exec(String(bd).replace(/<br>/g," "));if(m&&m[1].length<=46){ti=m[1].replace(/\.$/,"");bd=(m[2]||"").trim()}else ti="차례대로 따라 해요"}
       const pk=s.pic&&window.MHPIC&&MHPIC[s.pic]?`<div class="mhpic">${MHPIC[s.pic]}</div>`:(typeof bfStep==="function"?bfStep(sp,i):"");const lns=s.ln||(s.pic&&bd?bd.split(/(?<=[.!?])\s+/).map(x=>x.replace(/[.]$/,"").replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).filter(Boolean):null);const lb=lns?`<ul class="mhl">${lns.map(x=>`<li>${hiSay(esc(x).replace(/&quot;/g,'"').replace(/(\d+(?:~\d+)?(?:초|번|걸음)?)/g,"<b class=mhn>$1</b>"))}</li>`).join("")}</ul>`:"";
       timed({title:esc(String(ti).replace(/^([^\s:]{1,4}) · (.+)$/,"$2 ($1)")).replace(/&quot;/g,'"'),sec:s.sec,btn:"다음",body:pk+(lb?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${lb}</div></div>`:(bd?`<div class="mbox"><span class="tag">할 일</span><div class="mbox-t">${hiSay(bd)}</div></div>`:`<p class="sub">${esc(sp.name)}</p>`)),onNext:nx});if(pk&&typeof RM==="function"&&RM())document.querySelectorAll("#s-run .mhpic svg").forEach(v=>v.pauseAnimations&&v.pauseAnimations())}
@@ -7162,7 +7163,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="33.5";
+const APP_V="33.6";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!document.querySelector("#s-run.on")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -9396,16 +9397,28 @@ function d3Ring(n,sub){return `<div class="d3ring" id="d3-c"><svg viewBox="0 0 1
 function d3Sweep(sec,to){const f=$("d3-fg");if(!f)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.transition=`stroke-dashoffset ${sec}s linear`;f.style.strokeDashoffset=to}))}
 function d3Vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(_){ }}
 function d3Tick(done){const n=$("d3-n"),c=$("d3-c");if(n){n.textContent="✓";n.classList.add("ok")}if(c)c.classList.add("fin");d3Vib(12);const t=setTimeout(done,520);timers.push(t)}
+/* 숨 쉬는 화면은 앱 전체에서 이것 하나만 써요 */
+function brScreen(o){const I=o.i||4,H=o.h||0,O=o.o||6,E=o.e||0,N=o.n||1,PH=[["i",I],["h",H],["o",O],["h",E]].filter(x=>x[1]);let r=0,k=0,end=0,off=false;
+  const dots=()=>Array.from({length:N},(_,j)=>`<i class="${j<r?"y":""}">${j<r?"✓":j+1}</i>`).join("");
+  const T=H&&E&&I===H&&H===O&&O===E?`${I}초씩 마시고, 멈추고, 내쉬고, 멈춰요`:`코로 ${I}초 마시고, ${H?`${H}초 멈추고, `:"입으로 "}${O}초 ${E?`내쉬고, ${E}초 멈춰요`:"내쉬어요"}`;
+  view(`<h2 data-ftl="🌬 숨 쉬어요">${T}</h2><div class="card t3-c" data-keep>${d3Ring(I,"코로 들이마셔요")}<div class="t3-d" id="d3-d">${dots()}</div><p class="small d3how">${o.how||"앉아서 등을 펴고 어깨 힘을 빼요"}</p>${d3Ok(`원이 ${N}번 차고 비워지면 끝 · 앱이 세요`)}</div><button class="btn" id="d3-skip">다음</button>`);
+  const own=$("d3-c"),go=()=>{const c=own,[p,sec]=PH[k];if(!c||!c.isConnected)return;end=performance.now()+sec*1000;$("d3-n").textContent=sec;c.style.transitionDuration=sec+"s";
+    if(p==="i"){c.classList.remove("d3ex");c.classList.add("d3inh");$("d3-p").textContent="코로 들이마셔요";d3Sweep(sec,0)}
+    else if(p==="h")$("d3-p").textContent="그대로 멈춰요";
+    else{c.classList.remove("d3inh");c.classList.add("d3ex");$("d3-p").textContent=`입으로 ‘${o.snd||"후—"}’ 내쉬어요`;d3Sweep(sec,D3C)}};
+  const iv=setInterval(()=>{const n=$("d3-n");if(!n||off||!own.isConnected)return clearInterval(iv);const l=Math.ceil((end-performance.now())/1000);if(l>0){n.textContent=l;return}
+    k++;if(k>=PH.length){k=0;r++;$("d3-d").innerHTML=dots();d3Vib(8);if(r>=N){off=true;clearInterval(iv);return d3Tick(o.done)}}go()},100);timers.push(iv);
+  $("d3-skip").onclick=()=>{if(off)return;off=true;clearInterval(iv);(o.skip||o.done)()};go()}
+function brOf(ph){const T=ph.map(p=>p.t||"").join(" | ");if(ph.length<2||/팔을|어깨를|마시면서|하품/.test(T))return null;
+  const i=ph.find(p=>p.o==="in"&&/들이쉬|들이마|코로 \d초/.test(p.t)),u=ph.find(p=>p.o==="out"&&/내쉬|입으로 \d초/.test(p.t)),h=ph.find(p=>p.o==="hold");
+  return i&&u&&ph.length===2+(h?1:0)?{i:i.s,h:h?h.s:0,o:u.s,snd:/스~/.test(T)?"스—":"",how:/배 손/.test(T)?"배에 손을 얹어요 · 마실 때 손이 올라와요":""}:null}
 function d3Body(W,cb,o){o=o||{rounds:6,hold:30};const fx=d3S().fx;let skipped=false;window.D3_IN_BODY=true;if(o.hold===5)try{cheer("오늘 몸은 30초만 해요",2200)}catch(_){ }
   const tick=(f)=>{const iv=setInterval(f,1000);timers.push(iv);return iv};
   const out=()=>{window.D3_IN_BODY=false;if(!skipped){fx.bodyExit=0;if(fx.bodyShort){fx.bodyOk=(fx.bodyOk||0)+1;if(fx.bodyOk>=3){fx.bodyShort=0;fx.bodyOk=0}}save()}cb()};
   const skipBtn=`<button class="btn" id="d3-skip">다음</button>`,bindSkip=(iv,to)=>{const b=$("d3-skip");if(b)b.onclick=()=>{skipped=true;clearInterval(iv);to()}};
   const hold=(title,how,sec,rule,pct,done)=>{stage(W.t,pct);let left=sec;view(`<h2>${title}</h2><div class="card t3-c" data-keep>${d3Ring(sec,"초")}<p class="small d3how">${how}</p>${d3Ok(rule)}</div>${skipBtn}`);d3Sweep(sec,0);const iv=tick(()=>{const n=$("d3-n");if(!n)return clearInterval(iv);left--;if(left<=0){clearInterval(iv);return d3Tick(done)}n.textContent=left});bindSkip(iv,done)};
   const after=()=>o.hold?stretch():out();
-  const breath=()=>{stage(W.t,2);let r=0,ph=0,left=4;const dots=()=>Array.from({length:o.rounds},(_,k)=>`<i class="${k<r?"y":""}">${k<r?"✓":k+1}</i>`).join("");
-    view(`<h2>코로 4초 마시고, 입으로 6초 내쉬어요</h2><div class="card t3-c" data-keep>${d3Ring(4,"코로 들이마셔요")}<div class="t3-d" id="d3-d">${dots()}</div><p class="small d3how">앉아서 등을 펴고 어깨 힘을 빼요</p>${d3Ok(`원이 ${o.rounds}번 차고 비워지면 끝 · 앱이 세요`)}</div>${skipBtn}`);
-    const inh=()=>{const c=$("d3-c");if(!c)return;c.classList.remove("d3ex");c.classList.add("d3inh");$("d3-p").textContent="코로 들이마셔요";d3Sweep(4,0)},exh=()=>{const c=$("d3-c");if(!c)return;c.classList.remove("d3inh");c.classList.add("d3ex");$("d3-p").textContent="입으로 ‘후—’ 내쉬어요";d3Sweep(6,D3C)};inh();
-    const iv=tick(()=>{const n=$("d3-n");if(!n)return clearInterval(iv);left--;if(left<=0){if(ph===0){ph=1;left=6;exh()}else{r++;$("d3-d").innerHTML=dots();d3Vib(8);if(r>=o.rounds){clearInterval(iv);return d3Tick(after)}ph=0;left=4;inh()}}n.textContent=left});bindSkip(iv,after)};
+  const breath=()=>{stage(W.t,2);brScreen({n:o.rounds,done:after,skip:()=>{skipped=true;after()}})};
   const stretch=()=>hold("두 손을 깍지 끼고 머리 위로 쭉 밀어요","앉은 채로 해도 돼요 · 팔꿈치를 쭉 펴요",o.hold,`${o.hold}초가 끝날 때까지 밀고 있으면 끝`,14,ground);
   const ground=()=>hold("두 발바닥으로 바닥을 꾹 눌러요","두 발을 바닥에 붙이고, 허벅지에 힘이 들어가게 눌러요",o.hold,`${o.hold}초가 끝날 때까지 누르고 있으면 끝`,24,out);
   breath()}
@@ -9706,6 +9719,13 @@ function d3GzAsk(W,cb){const d=d3S();if(d.cam===0)return cb();if(d.cam===1)retur
 async function d3GzReady(W,cb){stage(W.t,67);view(`<h2 data-ftl="🎥 시선">카메라를 준비하고 있어요</h2><div class="card t3-c" data-keep><p class="t3-h">폰을 눈높이에 세워요</p><p class="small" style="margin-top:6px">말할 때 카메라 렌즈를 한 점으로 봐요</p></div>`);const mark=$("run").firstElementChild,r=await d3GzOn();if(!mark||!mark.isConnected){d3GzStop();return}
   if(r===true)return cb();if(r===false)return;view(`<h2 data-ftl="🎥 시선">${r==="perm"?"카메라 허용이 꺼져 있어요":"카메라를 켜지 못했어요"}</h2><div class="card t3-c" data-keep><p class="small">오늘은 시선 숫자 없이 연습해요</p></div><button class="btn" id="gz-go">다음</button>`);$("gz-go").onclick=cb}
 {(window.SHK=window.SHK||[]).push({pre(id){if(id!=="s-run")d3GzStop();return id}})}
+
+/* 글로만 숨을 안내하던 걸음 → 공용 숨 화면 */
+(()=>{const M={"crowd.1":{n:2},"mh_breath.1":{n:4,how:"편하게 앉아서 해요"},"mv_berry.1":{n:6,how:"누워서 배에 손을 얹어요"},"bm_routine5.1":{n:6},"gl_stop.1":{n:3},"nw_scan3.0":{n:1,how:"서서 어깨 힘을 빼요"},
+  "bm_box.1":{n:4,h:4,o:4,e:4},"bm_box.2":{n:4,h:4,o:4,e:4,how:"숫자를 속으로 세며 한 번 더 해요"},"bm_box.3":{n:3,h:4,o:6,e:4,how:"이번에는 내쉬는 숨을 조금 더 길게 해요"},"bm_b478.1":{n:3,h:7,o:8,how:"혀끝을 윗니 뒤에 가볍게 대요"},"bm_b478.2":{n:1,h:7,o:8,how:"한 번 더 해서 4번을 채워요"}};
+  const how=b=>String(b||"").split(/<br>/).map(x=>x.trim()).filter(x=>x&&!/^(4초 들이쉬고|6초 내쉬어요|코로 들이쉬고|길게 내쉬어요|숨을 내쉬고)[.]?$/.test(x)).join(" ").replace(/^어깨 툭 내리고$/,"어깨를 툭 내려요").replace(/[.]$/,"");
+  let c=0;const done=new Set();[...SPECS,...PRAC].forEach(p=>{if(done.has(p)||!Array.isArray(p.steps))return;done.add(p);p.steps.forEach((x,j)=>{if(!x||x.k!=="timed")return;const m=M[p.k+"."+j],g=/^(먼저 )?숨을 한 번 길게 내쉬어요$/.test(x.t||"");if(!m&&!g)return;
+    const b=Object.assign({i:4,h:0,o:6,e:0,n:1,how:m&&p.k!=="crowd"?"":how(x.b)},m||{});x.k="motion";x.br=b;x.reps=b.n;x.sec=(b.i+b.h+b.o+b.e)*b.n;x.ph=[{t:"코로 들이마셔요",s:b.i,o:"in"},{t:"입으로 천천히 내쉬어요",s:b.o+b.h+b.e,o:"out"}];c++})});window.BR_N=c})();
 </script>
 </body>
 </html>
