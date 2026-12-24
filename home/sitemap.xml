@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://givercany.github.io/baeuda-speech/home/</loc><lastmod>2026-12-23</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://givercany.github.io/baeuda-speech/home/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/profile.jpg</image:loc><image:title>배우다스피치 대표 서원</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/hero-mc.jpg</image:loc><image:title>제주 스피치 학원 배우다스피치 수업에서 마이크를 들고 코칭하는 서원 대표</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/class-pair.jpg</image:loc><image:title>제주 스피치 수업에서 짝을 지어 대화를 연습하는 수강생들</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/class-studio.jpg</image:loc><image:title>배우다스피치 스튜디오에서 진행하는 그룹 스피치 훈련</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/stage-group.jpg</image:loc><image:title>2026 제주패스파인더 성장공유회 무대에서 서원과 수강생들</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/jeju-office-workshop.jpg</image:loc><image:title>2026 제주청 성과관리 소통 워크숍</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/jeju-sotong.jpg</image:loc><image:title>2026 제주 소통협력주간 · 제주소통협력센터</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/cs-workshop-2.jpg</image:loc><image:title>기업 CS본부 워크숍 진행</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/suseong-lecture.jpg</image:loc><image:title>수성구 &#x27;최고의 강연&#x27; 초청 강사</image:title></image:image>
+    <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/app-today.jpg</image:loc><image:title>배우다스피치 데일리 훈련 앱 오늘의 5분 화면</image:title></image:image>
+  </url>
 </urlset>

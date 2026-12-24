@@ -16,11 +16,12 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'seo_config.json'), encoding='u
 
 TITLE = '제주 스피치 학원 배우다스피치 | 면접 스피치·발표 불안·말하기 1:1 수업'
 DESC = ('제주시 연삼로 배우다 스피치 스튜디오. 면접 스피치·발표 불안·말하기를 몸·마음·말 3단계로 코칭합니다. '
-        '첫 수업 후 불만족 시 100% 환불, 매달 선착순 3명 무료 체험 상담.')
+        '1:1 개인 레슨과 5주 단체 클래스. 첫 수업 후 불만족 시 100% 환불, 매달 3명 무료 체험 상담.')
 KEYWORDS = ('제주 스피치 학원, 제주도 스피치 학원, 제주 면접 스피치, 제주 면접 컨설팅, 제주 발표 불안, '
-            '제주 말하기 수업, 제주 1:1 스피치, 제주 소통 강의, 제주 웅변학원, 배우다스피치, 배우다 스피치 스튜디오')
+            '제주 말하기 수업, 제주 1:1 스피치, 제주 스피치 단체 클래스, 제주 스피치 커리큘럼, 제주 소통 강의, 제주 웅변학원, '
+            '배우다스피치, 배우다 스피치 스튜디오')
 OG_TITLE = '제주 스피치 학원 배우다스피치 — 말하기 전에, 몸부터'
-OG_DESC = '몸·마음·말 3단계로 떨림을 줄이고 원하는 삶에 가까워지는 제주 스피치 코칭. 매달 선착순 3명 무료 체험 상담.'
+OG_DESC = '몸·마음·말 3단계로 떨림을 줄이고 원하는 삶에 가까워지는 제주 스피치 코칭. 매달 3명 무료 체험 상담.'
 PLACE = 'https://m.place.naver.com/place/2004998477'
 
 
@@ -80,6 +81,18 @@ def jsonld(h):
          'inLanguage': 'ko-KR', 'isPartOf': {'@id': url + '#website'}, 'about': {'@id': url + '#org'},
          'primaryImageOfPage': {'@type': 'ImageObject', 'url': img}},
     ]
+    weeks = re.findall(r'<div class="cur-n">(.*?)<b>(.*?)</b></div><div><p class="cur-q">(.*?)</p><p class="cur-d">(.*?)</p>', h, re.S)
+    if weeks:
+        clean = lambda x: html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<br\s*/?>', ', ', x))).strip()
+        graph.append({
+            '@type': 'Course', '@id': url + '#group-class', 'name': '배우다스피치 단체 클래스 5주 과정',
+            'description': '사람 앞에서 말하는 연습을 실제로 해 보는 5주 과정. 몸·마음·말 순서로 주 1회 진행합니다.',
+            'provider': {'@id': url + '#org'}, 'inLanguage': 'ko',
+            'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'Onsite', 'courseWorkload': 'PT2H',
+                                  'location': {'@type': 'Place', 'name': '배우다 스피치 스튜디오', 'address': '제주시 연삼로 379 지하 1층'}},
+            'offers': {'@type': 'Offer', 'category': 'Paid', 'priceCurrency': 'KRW', 'price': '500000'},
+            'syllabusSections': [{'@type': 'Syllabus', 'name': clean(n) + ' · ' + clean(b), 'description': clean(q).strip('"') + ' → ' + clean(d)} for n, b, q, d in weeks],
+        })
     faq = faq_from_body(h)
     if faq:
         graph.append({'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': faq})
@@ -160,9 +173,21 @@ addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(up)}},{p
 
 def write_sitemap():
     today = datetime.date.today().isoformat()
+    url = CFG['site_url']
+    imgs = ''
+    try:
+        h = open(os.path.join(ROOT, 'home', 'index.html'), encoding='utf-8').read()
+        seen = []
+        for m in re.finditer(r'<img[^>]*>', h):
+            src = re.search(r'src="(img/[^"]+)"', m.group(0)); alt = re.search(r'alt="([^"]*)"', m.group(0))
+            if src and src.group(1) not in seen:
+                seen.append(src.group(1))
+                imgs += f'    <image:image><image:loc>{url}{src.group(1)}</image:loc>' + (f'<image:title>{esc(alt.group(1))}</image:title>' if alt and alt.group(1) else '') + '</image:image>\n'
+    except Exception:
+        pass
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-           f'  <url><loc>{CFG["site_url"]}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+           f'  <url>\n    <loc>{url}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>\n{imgs}  </url>\n'
            '</urlset>\n')
     open(os.path.join(ROOT, 'home', 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
 
@@ -175,6 +200,8 @@ def write_robots_llms():
     url = CFG['site_url']
     r = ''.join(f'User-agent: {b}\nAllow: /\n\n' for b in AI_BOTS)
     r += f'User-agent: *\nAllow: /\n\nSitemap: {url}sitemap.xml\n'
+    if CFG.get('daum_pin'):
+        r += f"#DaumWebMasterTool:{CFG['daum_pin']}:{url}\n"
     open(os.path.join(ROOT, 'home', 'robots.txt'), 'w', encoding='utf-8').write(r)
     l = f'''# 배우다스피치 (제주 스피치 학원)
 
@@ -183,6 +210,7 @@ def write_robots_llms():
 ## 핵심 정보
 - 위치: 제주시 연삼로 379 지하 1층 배우다스피치 스튜디오 (주차: 근처 갓길 또는 공영주차장)
 - 수업: 개인 레슨(1시간 10만 원, 4시간 38만 원, 10시간 90만 원, 30시간 260만 원), 단체 클래스(5주 과정, 50만 원)
+- 단체 클래스 5주 흐름: 1주 몸(긴장 낮추기) → 2주 마음(첫 문장 끝까지) → 3주 말(결론·이유·예시) → 4주 대화·관계(공감·부탁·거절) → 5주 실전 무대
 - 수강료는 부가세 10% 별도입니다.
 - 첫 수업 후 불만족 시 100% 환불합니다.
 - 상담 신청: 홈페이지의 '상담 신청하기' 버튼(네이버 폼)
