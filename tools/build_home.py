@@ -24,6 +24,7 @@ body=body.replace('"{{cur.feel}}"','"<span id="feel"></span>"').replace('{{cur.f
 body=body.replace('{{cur.who}}','<span id="pwho"></span>').replace('{{cur.said}}','<span id="psaid"></span>').replace('{{cur.src}}','<span id="psrc"></span>')
 body=body.replace('onClick="{{copyRes}}"','id="copyBtn"').replace('{{copyLabel}}','결과 복사하기')
 body=body.replace('{{formUrl}}','https://naver.me/Gxr9Xw2q')
+body=body.replace('https://givercany.github.io/baeuda-speech/home/lecture/','lecture/')
 BLOBMAP={'82c711257f76c84e547e427616c4fca0': 'hero-mc', '6a2756fc25037f2b6799c484ad7227b6': 'suseong-lecture', '50543cff3cecdfc4442d6a9d5021defe': 'profile', '2b7d328b153886615ba09f7209ad6645': 'kindness-lecture', 'cdb091288c3111e8ffd77fcc50e6399d': 'cs-workshop-1', '4911095adaa75491783dd386a4bcb263': 'cs-workshop-2', 'b8ba1a6fa5e51ee9132199955605f9f3': 'class-studio', '7b0a599faa570b6eb344ebd236518c75': 'class-circle', 'bcd6260ae3be17de19badad807eafb08': 'jeju-sotong', '0e9306f33beed826dc91eb22009791a5': 'jeju-office-workshop', '5a748b1f01823a9131b12252eb7b9173': 'class-pair'}
 for k,v in BLOBMAP.items(): body=body.replace('/_blob/'+k,'img/'+v+'.jpg')
 body=body.replace('/_blob/18dcce13c2915ad4915dbdf40d4b553e','img/app-today.jpg').replace('/_blob/4efd1a60b851d419ec234382e31876b1','img/class-move.mp4').replace('/_blob/c20ac66c315f8e762876246f0695fb6d','img/stage-group.jpg').replace('/_blob/b35a5559aec0a70f6fb6390f87ceefc5','img/stage-talk.jpg').replace('/_blob/b7488b5cdb098fc2fc2e3069557d85bc','img/class-promo.mp4').replace('/_blob/5e58af0d99d678f1936ef19abec5a459','img/class-promo-poster.jpg').replace('/_blob/ebe88f1d8d0caa58e846f8f108eaa70c','img/class-stage.mp4').replace('/_blob/25f354c55510894c8d6dcdfc738cf26a','img/class-stage-poster.jpg').replace('/_blob/121b1cd4751af4e02dc1d19cdc0e5bcd','img/class-move-poster.jpg')
@@ -39,3 +40,4 @@ open('home/index.html','w').write(out)
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath('tools/build_home.py')))
 import seo
 _h=seo.apply(open('home/index.html').read()); open('home/index.html','w').write(_h); seo.write_sitemap(); seo.write_robots_llms()
+import build_lecture; build_lecture.build()

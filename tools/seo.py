@@ -16,9 +16,10 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'seo_config.json'), encoding='u
 
 TITLE = '제주 스피치 학원 배우다스피치 | 면접 스피치·발표 불안·말하기 1:1 수업'
 DESC = ('제주시 연삼로 배우다 스피치 스튜디오. 면접 스피치·발표 불안·말하기를 몸·마음·말 3단계로 코칭합니다. '
-        '1:1 개인 레슨과 5주 단체 클래스. 첫 수업 후 불만족 시 100% 환불, 매달 3명 무료 체험 상담.')
+        '1:1 개인 레슨과 5주 단체 클래스, 기업·공공기관 출강. 첫 수업 후 불만족 시 100% 환불, 매달 3명 무료 체험 상담.')
 KEYWORDS = ('제주 스피치 학원, 제주도 스피치 학원, 제주 면접 스피치, 제주 면접 컨설팅, 제주 발표 불안, '
             '제주 말하기 수업, 제주 1:1 스피치, 제주 스피치 단체 클래스, 제주 스피치 커리큘럼, 제주 소통 강의, 제주 웅변학원, '
+            '제주 스피치 강의, 제주도 스피치 강의, 제주 면접 강의, 제주 기업 강의, 제주 공공기관 강의, 제주 스피치 강사, '
             '배우다스피치, 배우다 스피치 스튜디오')
 OG_TITLE = '제주 스피치 학원 배우다스피치 — 말하기 전에, 몸부터'
 OG_DESC = '몸·마음·말 3단계로 떨림을 줄이고 원하는 삶에 가까워지는 제주 스피치 코칭. 매달 3명 무료 체험 상담.'
@@ -64,14 +65,14 @@ def jsonld(h):
             '@id': url + '#org',
             'name': '배우다스피치',
             'alternateName': ['배우다 스피치 스튜디오', '제주 배우다스피치'],
-            'description': '제주 스피치 학원. 면접 스피치·발표 불안·말하기·소통을 몸·마음·말 3단계로 코칭합니다.',
+            'description': '제주 스피치 학원. 면접 스피치·발표 불안·말하기·소통을 몸·마음·말 3단계로 코칭하고, 제주 기업·공공기관·학교로 스피치·소통·면접 강의를 나갑니다.',
             'url': url,
             'image': img,
             'address': {'@type': 'PostalAddress', 'streetAddress': '연삼로 379 지하 1층',
                         'addressLocality': '제주시', 'addressRegion': '제주특별자치도', 'addressCountry': 'KR'},
             'areaServed': [{'@type': 'AdministrativeArea', 'name': '제주특별자치도'}],
             'founder': {'@type': 'Person', 'name': '서원', 'alternateName': '현모양처', 'jobTitle': '스피치 디렉터'},
-            'knowsAbout': ['면접 스피치', '발표 불안', '말하기', '소통', '몸·마음·말 코칭'],
+            'knowsAbout': ['면접 스피치', '발표 불안', '말하기', '소통', '몸·마음·말 코칭', '기업 스피치 강의', '공공기관 소통 강의', '면접 강의'],
             'sameAs': [PLACE],
             'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': '수업 과정과 수강료', 'itemListElement': offers()},
         },
@@ -165,7 +166,7 @@ var hs=[].slice.call(d.querySelectorAll('h1,h2'));hs.forEach(split);
 var els=[].slice.call(d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*')).filter(function(e){return !e.matches('h1,h2')});els.forEach(function(e){e.classList.add('rv');var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});r.classList.add('rvjs');
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
 els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();
-(function(){try{var d=document,b=d.createElement('div');b.id='pbar';d.body.appendChild(b);var ls=[].slice.call(d.querySelectorAll('.hnav,.mnav a')),secs=['find','program','class','review','price','qa','apply'].map(function(i){return d.getElementById(i)}).filter(Boolean),cur=null,tk=0;
+(function(){try{var d=document,b=d.createElement('div');b.id='pbar';d.body.appendChild(b);var ls=[].slice.call(d.querySelectorAll('.hnav,.mnav a')),secs=['find','program','class','review','price','lecture','qa','apply'].map(function(i){return d.getElementById(i)}).filter(Boolean),cur=null,tk=0;
 function up(){tk=0;var m=d.documentElement.scrollHeight-innerHeight;b.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')';var y=innerHeight*.4,c='';secs.forEach(function(s){if(s.getBoundingClientRect().top<=y)c=s.id});if(c!==cur){cur=c;ls.forEach(function(a){var on=a.getAttribute('href')==='#'+c;a.classList.toggle('on',on);var p=a.parentNode;if(on&&p.classList.contains('mnav'))p.scrollLeft=a.offsetLeft-(p.clientWidth-a.offsetWidth)/2})}}
 addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(up)}},{passive:true});addEventListener('resize',up);up()}catch(e){}})();
 (function(){try{var d=document,ns=[].slice.call(d.querySelectorAll('[data-count]'));if(!ns.length||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);var el=x.target,v=el.getAttribute('data-count'),to=parseFloat(v),dec=(v.split('.')[1]||'').length,t0=0;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)})},{threshold:.4});ns.forEach(function(n){io.observe(n)})}catch(e){}})();</script>'''
@@ -188,6 +189,7 @@ def write_sitemap():
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
            f'  <url>\n    <loc>{url}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>\n{imgs}  </url>\n'
+           f'  <url>\n    <loc>{url}lecture/</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority>\n  </url>\n'
            '</urlset>\n')
     open(os.path.join(ROOT, 'home', 'sitemap.xml'), 'w', encoding='utf-8').write(xml)
 
@@ -213,10 +215,13 @@ def write_robots_llms():
 - 단체 클래스 5주 흐름: 1주 몸(긴장 낮추기) → 2주 마음(첫 문장 끝까지) → 3주 말(결론·이유·예시) → 4주 대화·관계(공감·부탁·거절) → 5주 실전 무대
 - 수강료는 부가세 10% 별도입니다.
 - 첫 수업 후 불만족 시 100% 환불합니다.
+- 출강: 제주도 기업·공공기관·학교 대상 스피치 강의, 소통 강의, 면접 강의, 청소년 말하기 강의
+- 출강 이력: 2026 제주청 성과관리 소통 워크숍, 2026 제주 소통협력주간(제주소통협력센터), 기업 CS본부 워크숍, 수성구 '최고의 강연' 초청
 - 상담 신청: 홈페이지의 '상담 신청하기' 버튼(네이버 폼)
 
 ## 주요 페이지
 - [홈페이지 전체 안내]({url}): 수업 소개, 수강료, 후기, 자주 묻는 질문, 상담 신청
+- [기업·공공기관 출강 안내]({url}lecture/): 강의 주제, 강의한 곳, 진행 방식, 문의
 - [사이트맵]({url}sitemap.xml)
 
 ## 자주 받는 질문
