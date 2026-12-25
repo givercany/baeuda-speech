@@ -158,7 +158,7 @@ if UNI:
     _new = {k: v for k, v in FLOWS.items() if k.startswith(("매일 연습", "내 말 만들기"))}
     _pre = "S.nw={w:'pt',n:3,d:'',al:'no',mg:1,h:[[],[],[],[]]};save();show('s-practice');"
     for i in range(0, 353): _new[f"연습실 {i + 1}번째"] = _pre + f"uGo(uPrac(PRAC[{i}].k))"
-    for i in range(0, 940, 19): _new[f"도서관 {i}번"] = _pre + f"uGo(uLib(LIB_HIDE[{i}]!==undefined?LIB_HIDE[{i}]:{i}))"
+    for i in range(0, 940, 19): _new[f"도서관 {i}번"] = _pre + f"uGo(uLib(LIB.map((_,j)=>j).find(j=>j>={i}&&LIB_HIDE[j]===undefined&&LIB_PF(j))))"
     for g in "order pick feel catch walk beat stop pose dice".split(): _new[f"놀이 {g}"] = _pre + f"uGo(uPlay('{g}'))"
     for i in range(4): _new[f"훈련 {i + 1}"] = _pre + f"uGo(uTr({i}))"
     for i in range(0, 38, 5): _new[f"코스 {i + 1}"] = _pre + f"runCourse(COURSES[{i}].k)"
