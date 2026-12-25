@@ -16,6 +16,7 @@ def err(kind, msg):
     ERR.append(f"[{kind}] {msg}")
 
 # ---------- 1. 정적 점검 ----------
+if os.path.exists(os.path.join(ROOT, 'learn', 'weekly.json')) and subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'learn_check.py')]).returncode: err('새 연습', 'learn/weekly.json 을 고쳐 주세요')
 # 1-1 금지어 (서원 규칙: 고객 화면에 쓰면 안 되는 말)
 for w, why in [("시제품", "'시제품' 금지"), ("장면", "고객 화면엔 '상황'만 사용"), ("성공이란", "'성공이란' 문구 금지")]:
     n = HTML.count(w)
@@ -135,17 +136,34 @@ def over(pg, name):
             if x not in found: found.add(x); err("새 흐름", f"{name} · {n}번째 화면 · {x}")
         return r is not None
     for n in range(90):
-        pg.clock.run_for(700)
+        pg.clock.run_for(450)
         if not look(): break
         if finish(pg, name): continue
-        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};
-          if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/언제 말해요/.test(h)?0:0;(g[i]||g[0]).click();return h}
+        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};if(/왜 할까요/.test(e.innerText)){const w=[...e.querySelectorAll('.u-w b')].map(b=>b.textContent.trim());if(w.length!==3||w.some(x=>x.length<3))window.__why=(window.__why||0)+100;else window.__why=(window.__why||0)+1}if(/두 번째|2번째/.test(e.innerText))window.__two=1;
+          if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/무엇을 준비할까요/.test(h)?window.__iv||0:0;(g[i]||g[0]).click();return h}
           const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
         left = left + 1 if not t else 0
         if left > 25: err("새 흐름", f"{name} · {n}번째 화면에서 멈춰요"); break
     else: err("새 흐름", f"{name} · 끝까지 가지 못했어요")
     if HASFIN and pg.evaluate("window.__fin||0") != 1: err("끝 화면", f"{name} · 같은 끝 화면이 {pg.evaluate('window.__fin||0')}번 나와요")
+    if UNI and not name.startswith("내 말"):
+        w = pg.evaluate("window.__why||0")
+        if not w or w >= 100: err("새 흐름", f"{name} · 왜 · 효과 · 행동이 다 보이지 않아요")
+        if not name.startswith(("매일", "훈련")) and not pg.evaluate("window.__two||0"): err("새 흐름", f"{name} · 두 번 되풀이하지 않아요")
     if n < 5: err("새 흐름", f"{name} · 화면이 {n}개뿐이에요")
+# 한 가지 방식(v48.0): 연습실 353개 · 놀이 · 훈련 · 도서관 · 코스 · 면접이 모두 시작 화면 → 두 번 되풀이 → 같은 끝 화면
+UNI = "function uGo(" in HTML
+if UNI:
+    _k = re.findall(r'"k":"([a-zA-Z0-9_]+)"', "")
+    _new = {k: v for k, v in FLOWS.items() if k.startswith(("매일 연습", "내 말 만들기"))}
+    _pre = "S.nw={w:'pt',n:3,d:'',al:'no',mg:1,h:[[],[],[],[]]};save();show('s-practice');"
+    for i in range(0, 353): _new[f"연습실 {i + 1}번째"] = _pre + f"uGo(uPrac(PRAC[{i}].k))"
+    for i in range(0, 940, 19): _new[f"도서관 {i}번"] = _pre + f"uGo(uLib(LIB_HIDE[{i}]!==undefined?LIB_HIDE[{i}]:{i}))"
+    for g in "order pick feel catch walk beat stop pose dice".split(): _new[f"놀이 {g}"] = _pre + f"uGo(uPlay('{g}'))"
+    for i in range(4): _new[f"훈련 {i + 1}"] = _pre + f"uGo(uTr({i}))"
+    for i in range(0, 38, 5): _new[f"코스 {i + 1}"] = _pre + f"runCourse(COURSES[{i}].k)"
+    for i in range(1, 5): _new[f"면접 준비 {i}"] = _pre + f"window.__iv={i};ivOpen()"
+    FLOWS.clear(); FLOWS.update(_new)
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
 for a in sys.argv[1:]:
     if a.startswith("--shard="):
@@ -166,7 +184,7 @@ with sync_playwright() as p:
         try: pg.evaluate("()=>{show('s-run');" + js + "}")
         except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
         pg.evaluate("()=>{window.__rr=0;['runRoutine','runSOS','runPack','runCourse','runSim','repeat3','runMetoo','runPron','runWsn','runMagic','runPrep','runSpec','runTag','runTopics','runDetour','runAnalog','runWarm','ivOpen','ivList','ivBuild','ivShow','ivPress','ivDk','ivSit','ivMock','ivWait','ivSpeak','ivSpeakIntro'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){window.__rr++;return f.apply(this,arguments)}})}")
-        if name.startswith(("매일 연습", "내 말 만들기")):
+        if UNI or name.startswith(("매일 연습", "내 말 만들기")):
             over(pg, name)
             for e in perr[:2]: err("자바스크립트 오류", f"{name}: {e}")
             print(f"  {name} 점검 끝"); pg.close(); continue
