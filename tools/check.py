@@ -5,7 +5,11 @@
 """
 import re, sys, os, json, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HTML = open(os.path.join(ROOT, "index.html"), encoding="utf8").read()
+_rd = lambda n: open(os.path.join(ROOT, n), encoding="utf8").read()
+# 시험 주소(new.html)가 고객 앱과 다르면 새로 바뀐 쪽을 점검해요. 고객 앱을 점검하려면 PAGE=index.html
+PAGE = os.environ.get("PAGE") or ("new.html" if os.path.exists(os.path.join(ROOT, "new.html")) and _rd("new.html") != _rd("index.html") else "index.html")
+HTML = _rd(PAGE); print("점검하는 쪽 ·", PAGE)
+HASFIN = "function fin(" in HTML
 ERR = []
 
 def err(kind, msg):
@@ -111,8 +115,18 @@ FRAME = r"""()=>{const out=[],sr=document.getElementById('s-run');if(!sr||!sr.cl
  return out.slice(0,4)}"""
 # 새 흐름 화면 점검: 제목이 있고, 넘치지 않고, 코드 글자가 안 보이는지
 OVER = r"""()=>{const e=document.getElementById('dp');if(!e)return null;const out=[],m=e.querySelector('.dp-m'),T=e.innerText;if(!m)return out;const h=m.querySelector('h2,.nw-in');if(!h||!h.textContent.trim())out.push('제목이 없어요');
- if(/undefined|NaN|\[object|null/.test(T))out.push('코드 글자 노출: '+T.replace(/\s+/g,' ').slice(0,60));if(/장면|시제품|성공이란/.test(T))out.push('금지어: '+T.slice(0,40));if(e.scrollWidth>392)out.push('가로 넘침');
+ if(/undefined|NaN|\[object|null/.test(T))out.push('코드 글자 노출: '+T.replace(/\s+/g,' ').slice(0,60));if(/장면|시제품|성공이란/.test(T))out.push('금지어: '+T.slice(0,40));if([...m.querySelectorAll('*')].some(x=>{const r=x.getBoundingClientRect();return r.width&&!x.closest('.g3')&&(r.right>392||r.left<-2)}))out.push('가로 넘침');
  if(m.scrollHeight-m.clientHeight>12&&!m.querySelector('.nw-gd,.nw-co'))out.push('세로 넘침 '+(m.scrollHeight-m.clientHeight)+' · '+h.textContent.trim().slice(0,20));return out}"""
+# 끝 화면 통일(v46.0): 어떤 연습이든 같은 끝 화면 · 도장 7칸 · 얼굴 3개 · 한 번 누르면 끝
+FIN = r"""()=>{const e=document.getElementById('dp');if(!e||!e.querySelector('.fn-f'))return null;const out=[],q=s=>e.querySelectorAll(s).length;if(e.querySelector('h2').textContent!=='해냈어요!')out.push('끝 제목이 달라요');if(q('.fn-f button')!==3)out.push('얼굴이 3개가 아니에요');if(q('.fn-w span')!==7||!q('.fn-w .y.t'))out.push('오늘 도장이 없어요');if(q('.fn-m')>1||q('.fn-g')+q('.rl-c')+q('.my-v')>1)out.push('끝 화면에 할 일이 두 가지예요');if(q('.dp-m button')>6)out.push('끝 화면 버튼이 많아요');return out}"""
+OLDEND = "()=>{const r=document.getElementById('run'),e=r&&r.querySelector('.celeb');return !!(e&&e.offsetParent&&!document.getElementById('dp')&&!window.__fin)}"
+def finish(pg, name):
+    r = pg.evaluate(FIN)
+    if r is None: return False
+    for x in r + (pg.evaluate(OVER) or []): err("끝 화면", f"{name} · {x}")
+    pg.evaluate("()=>{window.__fin=(window.__fin||0)+1;document.querySelectorAll('#dp .fn-f button')[1].click()}"); pg.clock.run_for(1300)
+    if pg.evaluate("!!document.querySelector('#dp .fn-f')"): err("끝 화면", f"{name} · 한 번 눌러도 안 끝나요")
+    return True
 def over(pg, name):
     found = set(); n = 0; left = 0
     def look():
@@ -123,12 +137,14 @@ def over(pg, name):
     for n in range(90):
         pg.clock.run_for(700)
         if not look(): break
+        if finish(pg, name): continue
         t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};
-          const c=e.querySelector('#my-end');if(c){c.click();return '끝'}if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/언제 말해요/.test(h)?0:0;(g[i]||g[0]).click();return h}
+          if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/언제 말해요/.test(h)?0:0;(g[i]||g[0]).click();return h}
           const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
         left = left + 1 if not t else 0
         if left > 25: err("새 흐름", f"{name} · {n}번째 화면에서 멈춰요"); break
     else: err("새 흐름", f"{name} · 끝까지 가지 못했어요")
+    if HASFIN and pg.evaluate("window.__fin||0") != 1: err("끝 화면", f"{name} · 같은 끝 화면이 {pg.evaluate('window.__fin||0')}번 나와요")
     if n < 5: err("새 흐름", f"{name} · 화면이 {n}개뿐이에요")
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
 for a in sys.argv[1:]:
@@ -145,7 +161,7 @@ with sync_playwright() as p:
         pg = ctx.new_page(); pg.clock.install(); perr = []
         pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")  # 그림은 자리만, 빠르게
         pg.on("pageerror", lambda x: perr.append(str(x)[:100]))
-        pg.goto("file://" + os.path.join(ROOT, "index.html")); pg.clock.run_for(800)
+        pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.clock.run_for(800)
         pg.evaluate(INIT)
         try: pg.evaluate("()=>{show('s-run');" + js + "}")
         except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
@@ -160,6 +176,10 @@ with sync_playwright() as p:
             if os.environ.get("DUMP"):
                 for x in pg.evaluate(os.environ["DUMP"]): print("DUMP|"+name+"|"+x)
                 if os.environ.get("SHOT") and (os.environ.get("SHOTALL") or pg.evaluate("()=>!!document.querySelector('#run .sayq')")): pg.screenshot(path=os.environ["SHOT"]+"/"+str(abs(hash(name))%9999)+"_"+str(step)+".png")
+            if HASFIN and pg.evaluate(OLDEND):
+                pg.clock.run_for(300)
+                if pg.evaluate(OLDEND) and "옛 끝" not in found: found.add("옛 끝"); err("끝 화면", f"{name} · 예전 끝 화면이 그대로예요")
+            if finish(pg, name): pg.clock.run_for(300); continue
             for x in pg.evaluate(CHK):
                 if x not in found: found.add(x); err("화면", f"{name} · {step}번째 화면 · {x}")
             for x in pg.evaluate(FRAME):
@@ -188,7 +208,7 @@ with sync_playwright() as p:
         for e in perr[:2]:
             if "no supported sources" in e: continue  # 시험 환경에 녹음 파일이 없어서 생기는 경고
             err("자바스크립트 오류", f"{name}: {e}")
-        print(f"  {name} 점검 끝")
+        print(f"  {name} 점검 끝 · 끝 화면 {pg.evaluate('window.__fin||0')}번")
         pg.close()
     b.close()
 
