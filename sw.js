@@ -5,7 +5,7 @@ self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 async function cfg(){try{const r=await (await caches.open(CFG)).match("cfg");return r?await r.json():null}catch(e){return null}}
 async function save(o){try{await (await caches.open(CFG)).put("cfg",new Response(JSON.stringify(o)))}catch(e){}}
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-const LINES=["오늘의 5분, 기다리고 있어요.","한 문장만 말해도 오늘은 성공이에요.","목소리 깨울 시간이에요. 5분이면 돼요.","어제의 나보다 한 걸음, 지금 시작해요."];
+const LINES=["오늘의 말하기, 기다리고 있어요.","한 문장만 말해도 오늘은 성공이에요.","목소리 깨울 시간이에요. 한 문장부터 해요.","어제의 나보다 한 걸음, 지금 시작해요."];
 async function check(){const o=await cfg();if(!o||!o.on)return;const n=new Date(),t=ymd(n);
   if(o.done===t||o.noted===t)return;if(n.getHours()*60+n.getMinutes()<(o.min||0))return;
   await self.registration.showNotification("배우다스피치",{body:LINES[n.getDate()%LINES.length],icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"baeuda-daily",data:{url:"./"}});
