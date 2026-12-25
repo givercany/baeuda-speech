@@ -1,0 +1,13 @@
+한국어 글자 인식 모델
+- sherpa-onnx-zipformer-korean-2024-06-24 (int8) · Apache License 2.0
+  https://huggingface.co/k2-fsa/sherpa-onnx-zipformer-korean-2024-06-24
+  원 모델 johnBamma/icefall-asr-ksponspeech-zipformer-2024-06-24 · Apache License 2.0
+  https://huggingface.co/johnBamma/icefall-asr-ksponspeech-zipformer-2024-06-24
+- 학습 데이터: 한국지능정보사회진흥원(NIA) AI 허브 '한국어 음성'(KsponSpeech)
+- 바꾼 점: 파일을 gzip으로 압축했고 내용은 바꾸지 않았습니다.
+
+브라우저 실행기
+- ONNX Runtime Web 1.31.1 · MIT License · Copyright (c) Microsoft Corporation
+
+Apache License 2.0 전문: https://www.apache.org/licenses/LICENSE-2.0
+MIT License 전문: https://opensource.org/license/mit
