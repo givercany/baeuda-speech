@@ -84,8 +84,12 @@ for _t in "ABCDEFGH":
         FLOWS[f"루틴 {_t} {_d}일째"] = f"window.currentDay=()=>{_d};S.track='{_t}';runRoutine('full',5)"
 # 매일 3가지 (v31.0): 고민 고르기와 녹음 없이 끝까지 가는 고민 4개
 FLOWS["고민 고르기"] = "d3Pick()"
-for _w in ["gaze", "first", "refuse", "angry"]:
-    FLOWS[f"매일 3가지 {_w}"] = f"S.d3={{w:'{_w}'}};save();d3Start()"
+# 매일 연습 (v45.0): 홈의 시작부터 끝까지 '다음'으로 넘기며 모든 화면을 봐요. 며칠째 · 상황 6가지
+for _n, _w in [(0, ""), (1, "pt"), (3, "iv"), (5, "cl"), (9, "nw"), (12, "gr"), (13, "ph")]:
+    FLOWS[f"매일 연습 {_n + 1}일째"] = f"S.nw={{w:'{_w}',n:{_n},d:'',al:'no',mg:1,h:[[],[],[],[]]}};save();show('s-home');dpStart()"
+# 내 말 만들기 12가지 · 고르기 → 완성 → 훈련 네 단계
+for _k in range(12):
+    FLOWS[f"내 말 만들기 {_k + 1}"] = f"window.__k={_k};S.nw={{w:'',n:2,d:'',al:'no',mg:1,h:[[],[],[],[]]}};save();show('s-home');myMake()"
 FLOWS["면접 준비"] = "S.iv={date:addDays(today(),5)};save();ivOpen()"
 FLOWS["면접 답변 만들기"] = "ivBuild(IVQ[0])"
 FLOWS["면접 압박 질문"] = "ivPress()"
@@ -105,6 +109,27 @@ FRAME = r"""()=>{const out=[],sr=document.getElementById('s-run');if(!sr||!sr.cl
   const t=lum(cs.color),b=bgOf(e);if(t===null)return;const d=Math.abs(t-b);
   if(d<0.22){const k=e.textContent.trim().slice(0,18);if(!seen.has(k)){seen.add(k);out.push('글씨가 잘 안 보여요: '+k)}}});
  return out.slice(0,4)}"""
+# 새 흐름 화면 점검: 제목이 있고, 넘치지 않고, 코드 글자가 안 보이는지
+OVER = r"""()=>{const e=document.getElementById('dp');if(!e)return null;const out=[],m=e.querySelector('.dp-m'),T=e.innerText;if(!m)return out;const h=m.querySelector('h2,.nw-in');if(!h||!h.textContent.trim())out.push('제목이 없어요');
+ if(/undefined|NaN|\[object|null/.test(T))out.push('코드 글자 노출: '+T.replace(/\s+/g,' ').slice(0,60));if(/장면|시제품|성공이란/.test(T))out.push('금지어: '+T.slice(0,40));if(e.scrollWidth>392)out.push('가로 넘침');
+ if(m.scrollHeight-m.clientHeight>12&&!m.querySelector('.nw-gd,.nw-co'))out.push('세로 넘침 '+(m.scrollHeight-m.clientHeight)+' · '+h.textContent.trim().slice(0,20));return out}"""
+def over(pg, name):
+    found = set(); n = 0; left = 0
+    def look():
+        r = pg.evaluate(OVER)
+        for x in r or []:
+            if x not in found: found.add(x); err("새 흐름", f"{name} · {n}번째 화면 · {x}")
+        return r is not None
+    for n in range(90):
+        pg.clock.run_for(700)
+        if not look(): break
+        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};
+          const c=e.querySelector('#my-end');if(c){c.click();return '끝'}if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/언제 말해요/.test(h)?0:0;(g[i]||g[0]).click();return h}
+          const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
+        left = left + 1 if not t else 0
+        if left > 25: err("새 흐름", f"{name} · {n}번째 화면에서 멈춰요"); break
+    else: err("새 흐름", f"{name} · 끝까지 가지 못했어요")
+    if n < 5: err("새 흐름", f"{name} · 화면이 {n}개뿐이에요")
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
 for a in sys.argv[1:]:
     if a.startswith("--shard="):
@@ -118,12 +143,17 @@ with sync_playwright() as p:
     for name, js in FLOWS.items():
         if only and name not in only: continue
         pg = ctx.new_page(); pg.clock.install(); perr = []
+        pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")  # 그림은 자리만, 빠르게
         pg.on("pageerror", lambda x: perr.append(str(x)[:100]))
         pg.goto("file://" + os.path.join(ROOT, "index.html")); pg.clock.run_for(800)
         pg.evaluate(INIT)
         try: pg.evaluate("()=>{show('s-run');" + js + "}")
         except Exception as e: err("시작 실패", f"{name}: {str(e)[:80]}"); pg.close(); continue
         pg.evaluate("()=>{window.__rr=0;['runRoutine','runSOS','runPack','runCourse','runSim','repeat3','runMetoo','runPron','runWsn','runMagic','runPrep','runSpec','runTag','runTopics','runDetour','runAnalog','runWarm','ivOpen','ivList','ivBuild','ivShow','ivPress','ivDk','ivSit','ivMock','ivWait','ivSpeak','ivSpeakIntro'].forEach(n=>{const f=window[n];if(typeof f==='function')window[n]=function(){window.__rr++;return f.apply(this,arguments)}})}")
+        if name.startswith(("매일 연습", "내 말 만들기")):
+            over(pg, name)
+            for e in perr[:2]: err("자바스크립트 오류", f"{name}: {e}")
+            print(f"  {name} 점검 끝"); pg.close(); continue
         found = set(); prevsig = None; prevsec = None; prevrr = 0
         for step in range(40):
             pg.clock.run_for(1500)
