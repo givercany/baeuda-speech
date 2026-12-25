@@ -7204,7 +7204,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="48.1";
+const APP_V="49.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!/new\.html/.test(location.pathname)&&!document.querySelector("#s-run.on")&&!document.getElementById("dp")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -10076,7 +10076,7 @@ const SM=1024;
 function setup(){
  pr1=prog(VS(),FS);prS=prog(VS(),`#version 300 es
 precision mediump float;void main(){}`);prG=prog(GV,GF);
- const all=()=>[body(),...HAIRS.map(hair),DOG(),CAT(),CAP(),((m)=>{egg(m,[0,1.63,-.03],[.085,.075,.08],2,3,16,12);return m})(hair(HAIRS[0])),BALD(),GLS()].map(upload);LQ=.7;VA=all();LQ=.4;VL=all();LQ=1;gVA=gl.createVertexArray();gl.bindVertexArray(gVA);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());const G=40;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-G,0,-G,G,0,-G,-G,0,G,G,0,G]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ const all=()=>[body(),...HAIRS.map(hair),DOG(),CAT(),CAP(),((m)=>{egg(m,[0,1.63,-.03],[.085,.075,.08],2,3,16,12);return m})(hair(HAIRS[0])),BALD(),GLS()].map(upload);LQ=.7;VA=all();LQ=.4;VL=all();LQ=1;BX=upload(boxM());EG=upload((m=>{egg(m,[0,0,0],[1,1,1],0,1,18,12);return m})(mesh()));CU=upload(cupM());gVA=gl.createVertexArray();gl.bindVertexArray(gVA);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());const G=40;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-G,0,-G,G,0,-G,-G,0,G,G,0,G]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
  shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SM,SM);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]].forEach(a=>gl.texParameteri(gl.TEXTURE_2D,...a));
  shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.DEPTH_TEST)}
 const look=(e,c)=>{const z=nor(sub(e,c)),x=nor(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
@@ -10103,9 +10103,267 @@ const VOW=[[1.25,1.5],[1.5,.75],[1.7,.32],[.72,1.25],[.46,.62]];
 const POSE=[['high','high'],['wide','wide'],['hip','high'],['high','hip'],['chest','chest'],['hip','brow'],['hip','hip'],['side','side',.62]];
 let goT=0,goX=0,goV=0,gone=0,PA=-1,PB=-1,pbT=0;
 let sc='hello',J=0,wd=0,n=0,mood='away',lv=0,t0=0,t1=0,last=0,P=[],R=[],W=0,H=0,cam={},vow=0,br={a:0,b:0,t:0,d:1},ball=null,beam=0,beamT=0,raf=0,slow=0,q=1,lvl=0,cap=0,dl=0,wt=0,wn=0,host=null,F_=0,ltk=0,still=0;
-let CAST=null;const CROWD=(m,x0,z0,sx)=>Array.from({length:14},(_,i)=>i).filter(i=>i>1&&(!CAST||CAST.includes(i))&&i!==wd).sort((a,b)=>CAST?CAST.indexOf(a)-CAST.indexOf(b):0).slice(0,min(13,m)).map((w,j)=>{const r=floor(j/5),c=j%5,s=c%2?1:-1,k=(c+1)>>1;return mk(w,{role:'cr',x:x0+s*k*sx+(r%2)*sx*.5,z:z0-r*.62,yaw:0})});
+let CAST=null;/* ═════ 훈련마다 맞는 움직임 · 글에 적힌 동작을 그대로 해요 ═════
+   o · dy 골반 높이, rx 몸 앞뒤로 눕기, bend 상체 숙이기, sb 옆으로 기울기, tw 비틀기, sh 어깨 올리기, hp·hy·hz 고개, L·R 손(가슴 기준), GL·GR 손(바닥 기준), FL·FR 발 [x,y,z,방향,기울기], KL·KR 무릎 방향 */
+const bob=(t,w,a=1)=>sin(t*w)*a,pul=(t,p,a,b)=>sm(a,a+.12,(t/p)%1)*(1-sm(b,b+.12,(t/p)%1)),tri=(t,p)=>{const u=(t/p)%1;return u<.5?sm(0,.5,u):1-sm(.5,1,u)},alt=(t,p)=>floor(t/p)%2?1:-1;
+const FT=(x,y=0,z=-.02,yw=0,a=0)=>[x,y,z,yw,a],SIT=o=>{o.yaw=.5;o.dy=-.25;o.pz=-.06;o.FL=FT(-.1,0,.24);o.FR=FT(.1,0,.24);o.KL=[-.1,.5,1];o.KR=[.1,.5,1];o.L=[.13,.62,.24];o.R=[.13,.62,.24];o.prop=['chair']},
+ QUAD=(o,up=0)=>{o.dy=-.31+up;o.rx=1.18-up*.6;o.hp=-.55;o.GL=[-.17,.045,.4];o.GR=[.17,.045,.4];o.FL=FT(-.1,.03,-.3,0,up?.9:2.7);o.FR=FT(.1,.03,-.3,0,up?.9:2.7);o.KL=o.KR=[0,-1,.35];o.EP=[0,.1,-1];o.yaw=1.12;o.prop=['mat']},
+ LIE=o=>{o.dy=-.5;o.rx=-1.57;o.GL=[-.34,.05,-.18];o.GR=[.34,.05,-.18];o.FL=FT(-.13,.09,.585,-.25,-1.45);o.FR=FT(.13,.09,.585,.25,-1.45);o.KL=o.KR=[0,1,0];o.EP=[0,1,0];o.yaw=1.2;o.hp=.05;o.prop=['mat']},
+ AIR=(o,t,i=4,x=6)=>{const T=i+x,u=t%T,k=u<i?sm(0,i,u):1-sm(i,T,u);o.ch=k;o.air=u<i?1:-1;o.br=k;o.mo=u<i?0:1;return k};
+const A3={
+ sitin:(t,o)=>{SIT(o);const k=sm(0,4,t%5);o.air=1;o.ch=k;o.L=[.03,.8,.16+.05*k];o.sh=.02*k},sitout:(t,o)=>{SIT(o);const k=1-sm(0,6,t%7);o.air=-1;o.ch=k;o.mo=1;o.L=[.03,.8,.16+.05*k]},
+ sithum:(t,o)=>{SIT(o);const k=AIR(o,t,4,7);o.L=[.03,.8,.17];o.R=[.03,1.0,.16];o.mo=0;if(t%11>4){o.say='음~';o.air=0}},sitshd:(t,o)=>{SIT(o);const u=t%2.6;o.sh=u<1.4?.11*sm(0,1.1,u):.11*(1-sm(1.4,1.55,u))},
+ sitmass:(t,o)=>{A3.massage(t,o)},sitheart:(t,o)=>{SIT(o);AIR(o,t);o.L=[.03,.96,.17];o.R=[.02,1.0,.18];o.eye=.1},sitfist:(t,o)=>{SIT(o);const k=abs(sin(t*2.4));o.L=o.R=[.16,.86,.3];o.fs=k;o.eye=sm(.6,1.6,t)},
+ tense:(t,o)=>{SIT(o);const k=pul(t,4,.08,.55);o.sh=.1*k;o.fs=k;o.L=o.R=[.2,lerp(.64,.95,k),.26];o.fr=k>.4?1:0;o.eye=k>.4?.25:1;o.FL=FT(-.1,.08*k,lerp(.24,.34,k));o.FR=FT(.1,.08*k,lerp(.24,.34,k))},
+ scan:(t,o)=>{LIE(o);AIR(o,t);o.air=0;o.mo=0;o.eye=.1;o.scan=t/1.5},sitscan:(t,o)=>{SIT(o);o.eye=.1;o.scan=t/1.5},scanup:(t,o)=>{LIE(o);o.eye=.1;o.scan=4+(t/1.5)%5},
+ liesiss:(t,o)=>{A3.deadbug(t,o);const u=t%8;o.say=u<4?0:'스~'},liesiss2:(t,o)=>{A3.liebelly(t,o);if(t%10>4)o.say='스~'},liecnt:(t,o)=>{A3.liebelly(t,o);if(t%10>4)o.say=['하나','둘','셋'][min(2,floor((t%10-4)/2))]},lietalk:(t,o)=>{LIE(o);o.eye=.1;o.talk0=1},
+ shy:(t,o)=>{o.sh=.05;o.bend=.18;o.hp=.34;o.L=o.R=[.02,.82,.2];o.px=.01*sin(t*9)},proud:(t,o)=>{o.bend=-.06;o.hp=-.05;o.L=[.3,.75,.03];o.R=[.26+.05*sin(t*1.5),.98,.27]},
+ quadrest:(t,o)=>{A3.child(t,o)},onefoot:(t,o)=>{A3.stand(t,o)},joy:(t,o)=>{o.L=o.R=[.34,1.5,.05];o.hop=.06*abs(sin(t*4.6));o.eye=.14},
+ handL:(t,o)=>{A3.palmface(t,o);const q=o.R;o.R=o.L;o.L=q},ballput:(t,o)=>{const k=sm(.5,2,t%5);o.rx=.7*sin(k*PI);o.hp=.3*sin(k*PI);o.yaw=.7;o.K1=.4;A3.ball(t,o);if(k>.55){o.prop=null;o.L=o.R=[.22,.64,.04]}},deskpat:(t,o)=>{SIT(o);const k=max(0,sin(t*3));o.L=o.R=[.14,.86+.1*k,.3];o.prop=['chair','desk']},
+ march1:(t,o)=>{A3.march(t*1.4,o)},stompt:(t,o)=>{A3.stomp(t*.5,o)},stompf:(t,o)=>{A3.stomp(t*1.5,o)},
+ beat:(t,o)=>{const u=t%2.6,k=u<.35?1:u<.8?0:u<2?1:0;o.L=o.R=[.22,.9+.12*k,.26];o.vw=k?[1.1,1.2]:null;o.say=u<.8?'짧게':'길~게'},
+ mic:(t,o)=>{o.R=[.08,1.08,.3];o.L=[.2,.64,.04];o.yaw=.5;o.prop=['mic'];o.talk0=1},
+ fast:(t,o)=>{o.L=o.R=[.26+.05*sin(t*10),.95+.05*cos(t*10),.26];o.talk0=1;o.say='빠르게'},
+ slow:(t,o)=>{o.L=o.R=[.26+.08*sin(t*1.6),.95+.07*cos(t*1.6),.26];o.vw=[.9,.35+.9*abs(sin(t*2))];o.say='천천히'},
+ standup:(t,o)=>{const k=sm(.8,2.2,t%4.6);SIT(o);o.dy=lerp(-.25,0,k);o.pz=lerp(-.06,.12,k);o.bend=.4*sin(k*PI);o.FL=FT(-.1,0,lerp(.24,.16,k));o.FR=FT(.1,0,lerp(.24,.16,k));o.L=o.R=[lerp(.13,.22,k),lerp(.62,.64,k),lerp(.24,.04,k)]},
+ salsa:(t,o)=>{const u=(t%4.8)/4.8,c=floor(u*6),l=sin(((u*6)%1)*PI),f=c===0?sm(0,1,u*6):c===1?1:c===2?1-sm(0,1,u*6-2):0,b=c===3?sm(0,1,u*6-3):c===4?1:c===5?1-sm(0,1,u*6-5):0;o.yaw=.55;o.FR=FT(.1,(c===0||c===2)?.06*l:0,.24*f);o.FL=FT(-.1,(c===3||c===5)?.06*l:0,-.26*b);o.pz=.1*f-.1*b;o.sb=.06*sin(u*6*PI);o.L=[.2,.88,.2];o.R=[.2,.88,.2];o.say=['하나','둘','셋'][c%3]},
+ swallow:(t,o)=>{const k=pul(t,3,.2,.45);o.hp=.12*k;o.sm0=1;o.eye=1-.5*k},
+ handshake:(t,o)=>{},
+ rec:(t,o)=>{o.L=[.2,.66,.05];o.R=[.1,1.1,.33];o.yaw=.35;o.prop=['phoneh'];o.talk0=1},
+ phonedown:(t,o)=>{SIT(o);const k=sm(1,2.2,t%5);o.R=[.14,lerp(1.0,.86,k),.3];o.L=[.14,.68,.24];o.hp=lerp(.2,0,k);o.prop=['chair','desk','phoneh']},
+ readp:(t,o)=>{A3.paper(t,o);o.talk0=1},
+ handup:(t,o)=>{const k=sm(.3,1,t%4);o.R=[.24,lerp(.7,1.52,k),.06];o.L=[.2,.64,.04]},
+ speak:(t,o)=>{const G=pick(TALK,t,1,1),a=HAND[G[0]],b=HAND[G[1]];o.L=a;o.R=b;o.talk0=1},
+ calm:(t,o)=>{const u=t%4;o.L=o.R=[.03,.8,.2];o.ch=.5+.5*sin(t*.8);o.b=['…',1]},
+ happy:(t,o)=>{o.eye=.14;o.L=o.R=[.05,1.0,.2];o.sm0=1;o.smk=1.3;o.hz=.08*sin(t*2)},
+ smallbig:(t,o)=>{const i=floor(t/2)%2;o.say=i?'크게':'작게';o.L=o.R=i?[.5,1.1,.2]:[.1,.86,.24];o.talk0=1;o.vw=null},
+ fastslow:(t,o)=>{const i=floor(t/2)%2;o.say=i?'천천히':'빠르게';o.L=o.R=[.26+.06*sin(t*(i?2:9)),.95+.05*cos(t*(i?2:9)),.26];o.talk0=1},
+ highlow:(t,o)=>{const k=.5+.5*sin(t*1.6);o.R=[.3,lerp(.7,1.4,k),.24];o.L=[.2,.64,.04];o.hp=.12-.2*k;o.vw=[1,1.1];o.say='아~'},
+ stopgo:(t,o)=>{const u=t%3.6;o.say=u<2?0:'쉼';if(u<2){A3.speak(t,o)}else{o.L=o.R=[.03,.8,.2];o.air=1}},
+ turnbody:(t,o)=>{const k=sin(t*1.1);o.yaw=.9*k;o.L=[.03,.8,.2];o.R=[.03,.8,.2]},
+ /* 숨 */
+ breath:(t,o)=>{const k=AIR(o,t);o.L=o.R=[lerp(.235,.66,k),lerp(.63,1.05,k)+.1*sin(k*PI),lerp(.03,.02,k)+.16*sin(k*PI)];o.hp=-.05*k},
+ belly:(t,o)=>{const k=AIR(o,t);o.L=[.03,.8,.15+.07*k];o.R=[.03,.76,.16+.07*k]},
+ chestb:(t,o)=>{const k=AIR(o,t);o.L=[.03,.8,.16+.05*k];o.R=[.03,1.0,.15+.03*k]},
+ rib:(t,o)=>{const k=AIR(o,t);o.L=o.R=[.17+.07*k,.88,.07]},
+ exhale:(t,o)=>{const k=AIR(o,t,2.5,6);o.L=o.R=[.22,.64,.04];o.sh=.03*k;o.hp=.1*(1-k)},
+ inhale:(t,o)=>{const k=AIR(o,t,4,3);o.L=o.R=[.22,.64,.04];o.sh=.02*k},
+ sigh:(t,o)=>{const k=AIR(o,t,2.4,2.6);o.sh=.05*k;o.hp=.22*(1-k);o.L=o.R=[.22,.62,.05];o.say='하아~'},
+ dbl:(t,o)=>{const u=t%9,k=u<1.6?sm(0,1.6,u)*.75:u<2.2?.75-.08*sm(1.6,1.9,u):u<3?.67+.33*sm(2.2,3,u):1-sm(3,9,u);o.ch=k;o.air=u<3?1:-1;o.mo=u<3?0:1;o.L=o.R=[.22,.64,.04];o.sh=.04*k},
+ boxb:(t,o)=>{SIT(o);const u=t%16,k=u<4?u/4:u<8?1:u<12?1-(u-8)/4:0;o.ch=k;o.air=u<4?1:u<8?0:u<12?-1:0;o.mo=u>=8&&u<12?1:0;o.say=['마셔요','멈춰요','내쉬어요','쉬어요'][floor(u/4)]},
+ siss:(t,o)=>{const k=AIR(o,t,3,6);o.L=[.03,.8,.16+.06*k];o.R=[.03,.76,.17+.06*k];if(t%9>3){o.say='스~';o.sm0=1}},
+ ha:(t,o)=>{const u=t%1.6;o.L=o.R=[.03,.8,.17];o.vw=u>.3&&u<.8?[1.3,1.4]:null;o.bend=u>.3&&u<.6?.14:0;o.say=u>.3&&u<1?'하!':0},
+ hum:(t,o)=>{const k=AIR(o,t,3,6);o.L=[.03,.8,.17];o.R=[.03,1.0,.16];o.mo=0;if(t%9>3){o.say='음~';o.air=0}},
+ humlip:(t,o)=>{o.L=[.2,.64,.04];o.R=[.02,1.19,.27];o.say='음~'},
+ nose1:(t,o)=>{SIT(o);const u=floor(t/4)%2;o.R=[.03-.02*u,1.25,.27];o.hp=.05;o.air=u?-1:1;o.ch=u?.2:.9;o.say=u?'오른쪽으로 내쉬기':'왼쪽으로 마시기'},
+ lion:(t,o)=>{SIT(o);const u=t%6;if(u<2.4){o.air=1;o.ch=sm(0,2.4,u)}else{o.vw=[1.7,1.7];o.tong=1;o.eye=1.35;o.say='하~';o.air=-1;o.bend=.14}},
+ /* 어깨, 목, 등 */
+ shdrop:(t,o)=>{const u=t%2.6;o.sh=u<1.4?.11*sm(0,1.1,u):.11*(1-sm(1.4,1.55,u));o.L=o.R=[.23,.63,.03]},
+ shroll:(t,o)=>{const a=t*2.4;o.sh=.05+.055*cos(a);o.sz=-.05*sin(a);o.L=o.R=[.23,.64,.03]},
+ shalt:(t,o)=>{const k=bob(t,4.4);o.shL=.07*max(0,k);o.shR=.07*max(0,-k);o.sb=.08*k;o.L=[.34,.86+.08*k,.16];o.R=[.34,.86-.08*k,.16]},
+ chestopen:(t,o)=>{const k=tri(t,5);o.L=o.R=[lerp(.2,.12,k),lerp(.64,.7,k),lerp(.05,-.2,k)];o.bend=-.2*k;o.hp=-.12*k;o.ch=k},
+ necktilt:(t,o)=>{const k=sin(t*1.05);o.hz=.55*k;o.L=o.R=[.23,.62,.03];o.sh=-.01},
+ necktiltR:(t,o)=>{o.hz=-.55*tri(t,5)},necktiltL:(t,o)=>{o.hz=.55*tri(t,5)},
+ neckdown:(t,o)=>{o.hp=.6*tri(t,5)},
+ chinlevel:(t,o)=>{o.yaw=1.1;o.hp=.42*(1-sm(.6,1.8,t%4.5));o.dot=1},
+ chintuck:(t,o)=>{const k=tri(t,3.4);o.yaw=1.25;o.hp=.12*k;o.hzf=-.05*k},
+ neckturn:(t,o)=>{o.hy=.75*sin(t*1.2)},
+ standtall:(t,o)=>{const k=tri(t,5);o.L=o.R=[.22,.62,.02];o.dy=.0;o.sh=-.02*k;o.hp=-.03;o.up=k},
+ rolldown:(t,o)=>{const u=t%9,k=u<3.6?sm(0,3.6,u):u<5?1:1-sm(5,8.6,u);o.rx=1.55*k*.75;o.bend=.62*k;o.hp=.55*k;o.L=o.R=[.16,lerp(.62,1.32,k*0)+0,.06+.5*k*0];o.GL=k>.02?[-.14,lerp(.62,.12,k),lerp(.06,.3,k)]:null;o.GR=k>.02?[.14,lerp(.62,.12,k),lerp(.06,.3,k)]:null;o.pz=-.1*k;o.yaw=.95},
+ rolldownhold:(t,o)=>{o.rx=1.16;o.bend=.62;o.hp=.55;o.GL=[-.14,.13,.3];o.GR=[.14,.13,.3];o.pz=-.1;o.yaw=.95},
+ rollup:(t,o)=>{A3.rolldown((t%4)+5,o)},
+ sunup:(t,o)=>{const k=tri(t,6);o.L=o.R=[lerp(.3,.27,k),lerp(.7,1.5,k),.1];o.bend=-.12*k;o.hp=-.2*k;o.ch=k},
+ sunfold:(t,o)=>{const u=t%8,k=u<2.6?sm(0,2.6,u):u<4?1-.42*sm(2.6,3.6,u):u<5?.58:1;o.rx=1.5*k*.8;o.bend=.35*k-(u>2.6&&u<5?.4:0);o.hp=u>2.6&&u<5?-.3:.4*k;o.dy=-.05;o.GL=[-.14,lerp(.7,u>2.6&&u<5?.4:.13,k),.3*k+.05];o.GR=[.14,lerp(.7,u>2.6&&u<5?.4:.13,k),.3*k+.05];o.pz=-.1*k;o.yaw=.95},
+ pray:(t,o)=>{const k=AIR(o,t);o.L=o.R=[.012,.98,.19]},
+ reach:(t,o)=>{const u=t%7,k=u<2.8?sm(0,2.8,u):u<4?1:1-sm(4,6.4,u);if(u<4){o.L=o.R=[.04+.2*k,lerp(.72,1.52,k),lerp(.18,.1,k)+.16*sin(k*PI)]}else{const a=k*PI;o.L=o.R=[.24+.42*sin(a),1.1-.44*cos(a),.05]}o.hp=-.18*k;o.ch=k},
+ sidebend:(t,o)=>{const k=sin(t*.95);o.sb=-.42*k;const w=max(0,k),z=max(0,-k);o.L=[.25,lerp(.66,1.5,w),.08+.2*sin(w*PI)];o.R=[.25,lerp(.66,1.5,z),.08+.2*sin(z*PI)]},
+ twist:(t,o)=>{SIT(o);o.yaw=.3;const k=tri(t,6);o.tw=.75*k;o.hy=.4*k;o.L=[-.06-.02*k,.66,.24];o.R=[.2,.62,-.1*k]},
+ slump:(t,o)=>{SIT(o);const k=sm(.8,2,t%5);o.bend=lerp(.36,-.02,k);o.hp=lerp(.2,0,k)},
+ /* 앉기 */
+ sit:(t,o)=>{SIT(o);o.L=o.R=[.12,.63,.22]},sitbreath:(t,o)=>{SIT(o);AIR(o,t)},siteye:(t,o)=>{SIT(o);AIR(o,t);o.eye=.1;o.sm0=1},
+ sitfoot:(t,o)=>{SIT(o);const k=tri(t,3);o.FR=FT(.1,.07,.24+.07*sin(t*2.1),0,.1*sin(t*2.1));o.hp=.3;o.prop=['chair','ball']},
+ sitsh:(t,o)=>{SIT(o);A3.shroll(t,o);o.L=o.R=[.13,.62,.24]},
+ sitneck:(t,o)=>{SIT(o);o.hz=.5*sin(t*1.05)},
+ massage:(t,o)=>{const a=t*4;o.L=o.R=[.13+.02*cos(a),1.27+.025*sin(a),.2];o.eye=.3},
+ legtense:(t,o)=>{SIT(o);const k=pul(t,3.4,.1,.6);o.FL=FT(-.1,.16*k,lerp(.24,.42,k),0,-.3*k);o.FR=FT(.1,.16*k,lerp(.24,.42,k),0,-.3*k);o.fr=k>.4?1:0;o.eye=k>.4?.3:1},
+ squat:(t,o)=>{const k=tri(t,3.6);o.dy=-.2*k;o.pz=-.16*k;o.bend=.42*k;o.L=o.R=[.14,lerp(.7,1.0,k),lerp(.1,.36,k)];o.FL=FT(-.13);o.FR=FT(.13);o.prop=['chairB'];o.yaw=.7;o.say=(t%3.6)>1.9&&(t%3.6)<2.7&&o.live0?'하!':0},
+ /* 바닥 */
+ quad:(t,o)=>{QUAD(o)},
+ catcow:(t,o)=>{const u=t%7,k=u<3.5?sm(0,3.2,u):1-sm(3.5,6.7,u);QUAD(o);o.bend=lerp(.5,-.4,k);o.hp=lerp(.75,-.75,k);o.air=u<3.5?1:-1;o.ch=k},
+ beast:(t,o)=>{const k=pul(t,6,.08,.8);QUAD(o,.11*k+.001);o.hp=-.4},
+ beasthand:(t,o)=>{QUAD(o,.11);const s=alt(t,1.6),k=sin((t%1.6)/1.6*PI);if(s>0)o.GR=[.17,.045+.12*k,.42+.05*k];else o.GL=[-.17,.045+.12*k,.42+.05*k]},
+ bear:(t,o)=>{QUAD(o,.13);const a=t*3.2,f=(p)=>[max(0,sin(a+p))*.07,cos(a+p)*.07],A=f(0),B=f(PI);o.GR=[.17,.045+A[0],.4-A[1]];o.FL=FT(-.1,.03+A[0],-.3-A[1],0,.9);o.GL=[-.17,.045+B[0],.4-B[1]];o.FR=FT(.1,.03+B[0],-.3-B[1],0,.9);o.go=1},
+ child:(t,o)=>{const k=AIR(o,t);o.air=0;o.mo=0;o.dy=-.4;o.pz=-.22;o.rx=1.62;o.bend=.12-.05*k;o.hp=.25;o.GL=[-.16,.045,.62];o.GR=[.16,.045,.62];o.FL=FT(-.1,.03,-.3,0,2.8);o.FR=FT(.1,.03,-.3,0,2.8);o.KL=[-.3,0,1];o.KR=[.3,0,1];o.eye=.1;o.yaw=1.12;o.EP=[1,.4,0];o.prop=['mat']},
+ kneel:(t,o)=>{o.dy=-.34;o.pz=-.16;o.FL=FT(-.09,.03,-.22,0,2.8);o.FR=FT(.09,.03,-.22,0,2.8);o.KL=[-.15,.2,1];o.KR=[.15,.2,1];o.L=o.R=[.1,.68,.2];o.yaw=.9;o.prop=['mat'];AIR(o,t)},
+ prone:(t,o)=>{o.dy=-.5;o.rx=1.55;o.hp=-.05;o.GL=[-.24,.045,.36];o.GR=[.24,.045,.36];o.FL=FT(-.09,.06,-.52,0,2.8);o.FR=FT(.09,.06,-.52,0,2.8);o.KL=o.KR=[0,-1,0];o.EP=[0,.8,-.6];o.yaw=1.12;o.prop=['mat']},
+ cobra:(t,o)=>{const u=t%8,k=u<3.2?sm(0,3,u):u<5?1:1-sm(5,7.6,u);A3.prone(t,o);o.rx=1.55-.42*k;o.bend=-.42*k;o.hp=-.05-.4*k;o.air=u<3.2?1:-1},
+ lie:(t,o)=>{LIE(o);o.br=.5+.5*sin(t*.7);o.ch=o.br;o.eye=.1},
+ lieair:(t,o)=>{LIE(o);AIR(o,t);o.eye=.1},
+ liebelly:(t,o)=>{LIE(o);const k=AIR(o,t);o.GL=[-.05,.27+.05*k,-.12];o.GR=[.05,.27+.05*k,-.08];o.eye=.1},
+ liewake:(t,o)=>{LIE(o);o.eye=sm(1,2.2,t%5);o.GR=[.34,.06+.02*max(0,sin(t*6)),-.18];o.GL=[-.34,.06+.02*max(0,sin(t*6+1)),-.18]},
+ legswall:(t,o)=>{LIE(o);AIR(o,t);o.FL=FT(-.09,.6,.1,0,-1.45);o.FR=FT(.09,.6,.1,0,-1.45);o.KL=o.KR=[0,0,-1];o.eye=.1;o.prop=['mat','wallz']},
+ deadbug:(t,o)=>{LIE(o);const s=alt(t,4),k=tri(t%4,4);o.eye=1;o.GL=[-.12,.62,-.36];o.GR=[.12,.62,-.36];o.FL=FT(-.1,.36,.3,0,-.4);o.FR=FT(.1,.36,.3,0,-.4);if(s>0){o.GR=[.14,lerp(.62,.16,k),lerp(-.36,-.8,k)];o.FL=FT(-.1,lerp(.36,.14,k),lerp(.3,.54,k),0,-1)}else{o.GL=[-.14,lerp(.62,.16,k),lerp(-.36,-.8,k)];o.FR=FT(.1,lerp(.36,.14,k),lerp(.3,.54,k),0,-1)}o.air=k>.5?-1:0},
+ crabsit:(t,o)=>{const k=o.K0||0;o.dy=-.5+.2*k;o.rx=lerp(-.42,-1.2,k);o.GL=[-.2,.045,-.26-.1*k];o.GR=[.2,.045,-.26-.1*k];o.FL=FT(-.12,0,.3);o.FR=FT(.12,0,.3);o.KL=[0,1,.2];o.KR=[0,1,.2];o.EP=[0,.2,-1];o.hp=.25*k;o.yaw=1.12;o.prop=['mat']},
+ crab:(t,o)=>{o.K0=pul(t,6,.12,.75);A3.crabsit(t,o)},
+ crabarm:(t,o)=>{o.K0=1;A3.crabsit(t,o);const s=alt(t,2),k=sin((t%2)/2*PI);if(s>0)o.GR=[.2,.045+.75*k,-.34];else o.GL=[-.2,.045+.75*k,-.34]},
+ crabwalk:(t,o)=>{o.K0=.8;A3.crabsit(t,o);const a=t*4;o.GR[1]+=max(0,sin(a))*.06;o.FL[1]+=max(0,sin(a))*.06;o.GL[1]+=max(0,-sin(a))*.06;o.FR[1]+=max(0,-sin(a))*.06;o.yaw=.35;o.go=1},
+ ape:(t,o)=>{o.dy=-.33;o.pz=-.04;o.rx=.62;o.hp=-.4;o.GL=[-.1,.05,.36];o.GR=[.1,.05,.36];o.FL=FT(-.24,0,0,-.5);o.FR=FT(.24,0,0,.5);o.KL=[-.8,.3,1];o.KR=[.8,.3,1];o.yaw=.45},
+ apeup:(t,o)=>{const k=tri(t,3.6);A3.ape(t,o);o.dy=-.33*k;o.rx=.62*k;o.hp=-.4*k;o.GL=[-.1,lerp(.66,.05,k),lerp(.12,.36,k)];o.GR=[.1,lerp(.66,.05,k),lerp(.12,.36,k)]},
+ apesway:(t,o)=>{A3.ape(t,o);o.px=.1*sin(t*1.8);o.sb=.1*sin(t*1.8)},
+ /* 서기, 다리 */
+ stand:(t,o)=>{o.L=o.R=[.22,.63,.03];o.ch=.5+.5*sin(t*.8)},
+ feet:(t,o)=>{const k=sm(.4,1.4,t%4.4);o.FL=FT(-lerp(.05,.15,k),.03*sin(k*PI));o.FR=FT(lerp(.05,.15,k),.03*sin(k*PI));o.dy=-.03*k;o.hp=.18*(1-k)},
+ press:(t,o)=>{const k=pul(t,3,.1,.7);o.dy=-.035*k;o.press=k;o.hp=.1;o.FL=FT(-.12);o.FR=FT(.12);o.L=o.R=[.22,.62,.03]},
+ weight:(t,o)=>{const k=sin(t*1.1);o.px=.12*k;o.FL=FT(-.13,k>.25?.06*(k-.25):0);o.FR=FT(.13,k<-.25?.06*(-k-.25):0);o.sb=-.05*k;o.presd=k},
+ tree:(t,o)=>{const s=alt(t,7);o.L=o.R=[.012,.98,.19];if(s>0){o.FL=FT(-.02,.2,.04,-1.2,.5);o.KL=[-1,0,.35]}else{o.FR=FT(.02,.2,.04,1.2,.5);o.KR=[1,0,.35]}o.px=.05*s;o.sb=.012*sin(t*2.1)},
+ warrior:(t,o)=>{const k=sm(.3,2,t%9);o.FL=FT(-lerp(.1,.36,k),0,-.02,-.2);o.FR=FT(lerp(.1,.36,k),0,-.02,1.45*k);o.KR=[1,0,.3];o.dy=-.14*k;o.px=.07*k;o.L=o.R=[lerp(.24,.67,k),lerp(.64,1.05,k),.02];o.hy=1.05*k},
+ hips:(t,o)=>{o.L=o.R=[.3,.75,.03];AIR(o,t)},
+ tree2:(t,o)=>{o.dy=-.07;o.FL=FT(-.14);o.FR=FT(.14);o.L=o.R=[.07,.98,.34];o.ch=.5+.5*sin(t*.7)},
+ lowbelly:(t,o)=>{const k=AIR(o,t);o.L=[.03,.72,.17+.03*k];o.R=[.03,.7,.18+.03*k]},
+ cloud:(t,o)=>{const k=sin(t*1.0);o.px=.1*k;o.FL=FT(-.19);o.FR=FT(.19);o.dy=-.05;const hi=(a)=>[.06+.14*a,.92+.24*a,.32],a=(k+1)/2;o.R=hi(a);o.L=hi(1-a);o.tw=.3*k;o.hy=.3*k},
+ shakehands:(t,o)=>{const a=t*26;o.L=[.27+.05*sin(a),.78+.04*sin(a*1.3),.2];o.R=[.27+.05*sin(a+2),.78+.04*sin(a*1.3+1),.2];o.wr=.7*sin(a)},
+ shakebody:(t,o)=>{const a=t*17;o.L=[.27+.05*sin(a),.76+.05*sin(a*1.2),.16];o.R=[.27+.05*sin(a+2),.76+.05*sin(a*1.2+1),.16];o.dy=-.03+.025*sin(a);o.sb=.05*sin(a*.5);o.hz=.08*sin(a*.5+1);o.tw=.12*sin(a*.5)},
+ shakeleg:(t,o)=>{const s=alt(t,2.2),y=.07+.02*sin(t*24);if(s>0){o.FR=FT(.16+.02*sin(t*24),y,.1);o.px=-.05}else{o.FL=FT(-.16+.02*sin(t*24),y,.1);o.px=.05}o.L=o.R=[.36,.78,.05]},
+ stomp:(t,o)=>{const a=t*5.6,l=max(0,sin(a)),r=max(0,-sin(a));o.FL=FT(-.1,.17*l,.06*l);o.FR=FT(.1,.17*r,.06*r);o.L=[.2,.72+.12*r,.05+.2*r];o.R=[.2,.72+.12*l,.05+.2*l];o.say=o.st?0:'쿵!'},
+ march:(t,o)=>{const a=t*4.4,l=max(0,sin(a)),r=max(0,-sin(a));o.FL=FT(-.09,.24*l,.14*l,0,.3*l);o.FR=FT(.09,.24*r,.14*r,0,.3*r);o.L=[.2,.7+.26*r,.02+.3*r-.12*l];o.R=[.2,.7+.26*l,.02+.3*l-.12*r];o.yaw=.35},
+ walk:(t,o)=>{o.v=1;o.yaw=1.05;o.go=1},walkslow:(t,o)=>{o.v=.7;o.slow=.42;o.yaw=1.05;o.go=1},walkfast:(t,o)=>{o.v=1;o.slow=1.8;o.yaw=1.05;o.go=1},
+ walkbig:(t,o)=>{o.v=1;o.slow=1.15;o.yaw=1.05;o.go=1;o.L=o.R=[.62,1.05,.05]},
+ walkcat:(t,o)=>{o.v=.8;o.slow=.5;o.yaw=1.05;o.go=1;o.dy=-.03;o.L=o.R=[.3,.8,.02]},
+ walkstop:(t,o)=>{const u=t%6;if(u<3.4){o.v=1;o.go=1}else o.say='멈춤';o.yaw=1.05},
+ stepf:(t,o)=>{const k=sm(.6,1.4,t%4);o.FR=FT(.1,.07*sin(k*PI),.24*k);o.pz=.13*k;o.yaw=.6},
+ lunge:(t,o)=>{const k=tri(t,5);o.FR=FT(.1,0,.26);o.pz=.06+.06*k;o.yaw=.55;o.L=o.R=[.42,1.1,.0-.05*k];o.EP=[1,0,0];o.prop=['door'];o.ch=k},
+ wallpush:(t,o)=>{const k=tri(t,3);o.yaw=1.2;o.FL=FT(-.09,0,-.26);o.FR=FT(.09,0,-.26);o.pz=lerp(-.1,.04,k);o.rx=.22+.1*k;o.GL=[-.17,1.06,.42];o.GR=[.17,1.06,.42];o.EP=[1,-.6,-.3];o.prop=['wallf'];o.say=(t%3)>1.7&&(t%3)<2.5?'야!':0},
+ wallstand:(t,o)=>{o.yaw=.75;o.prop=['wallb'];o.L=o.R=[.22,.63,.03];o.pz=0},
+ wallangel:(t,o)=>{const k=tri(t,4.4);o.prop=['wallb'];o.yaw=.35;o.L=o.R=[lerp(.4,.24,k),lerp(1.26,1.6,k),-.02];o.EP=[1,-.5,-.1]},
+ jump:(t,o)=>{const k=abs(sin(t*5));o.hop=.12*k;o.L=o.R=[.34,1.5,.05];o.eye=.14},
+ punchup:(t,o)=>{const k=pul(t,2.2,.1,.6);o.L=o.R=[lerp(.24,.3,k),lerp(.8,1.6,k),.1];o.vw=k>.5?[1.3,1.4]:null;o.say=k>.5?'아~':0},
+ xarm:(t,o)=>{o.L=[.62,1.05,.03];o.R=[.27,1.5,.05];const s=alt(t,2.4);if(s<0){const q=o.L;o.L=o.R;o.R=q}},
+ armup:(t,o)=>{const k=tri(t,6);o.L=o.R=[lerp(.24,.3,k)+.2*sin(k*PI),lerp(.64,1.55,k),.05]},
+ wide:(t,o)=>{const k=sm(.2,.9,t%4);o.L=o.R=[lerp(.24,.66,k),lerp(.64,1.08,k),.03];o.FL=FT(-.2*k-.06);o.FR=FT(.2*k+.06);o.dy=-.02*k;o.say=k>.9&&o.st!==1?0:0},
+ bigpose:(t,o)=>{A3.wide(t,o);o.L=o.R=[.6,1.35,.05]},
+ closedopen:(t,o)=>{const k=sm(2,3.4,t%6);o.sh=.06*(1-k);o.bend=.22*(1-k);o.hp=.3*(1-k);o.L=o.R=[lerp(-.05,.5,k),lerp(.92,1.02,k),lerp(.22,.12,k)];o.fr=k<.4?1:0},
+ port:(t,o)=>{const k=tri(t,7);o.L=o.R=[lerp(.08,.12,k),lerp(.74,1.05,k),lerp(.24,.34,k)]},
+ portside:(t,o)=>{const k=tri(t,6);o.L=o.R=[lerp(.1,.6,k),1.04,lerp(.34,.12,k)]},
+ /* 춤, 박자 */
+ clap:(t,o)=>{const u=(t%.62)/.62,k=u<.35?1-u/.35:u<.45?0:(u-.45)/.55;o.L=o.R=[.02+.15*k,1.02,.3];o.say=k<.25?'짝':0},
+ groove:(t,o)=>{const k=abs(sin(t*4));o.dy=-.07*k;o.L=[.22,.86+.06*k,.22];o.R=[.22,.86+.06*(1-k),.22];o.hp=.08*k},
+ sidestep:(t,o)=>{const u=(t%3.2)/3.2,x=u<.5?tri(u*2,1)*0+sm(0,.25,u)-0:1-sm(.5,.75,u),l=sin(((u*4)%1)*PI);o.px=.0;o.xo=.22*(x-.5);const c=floor(u*4);o.FR=FT(.09,c===0?.06*l:c===3?.06*l:0);o.FL=FT(-.09,c===1||c===2?.06*l:0);o.dy=-.02*l;o.L=o.R=[.3,.88,.18];o.sb=.05*sin(u*2*PI)},
+ waltz:(t,o)=>{const u=(t%2.4)/2.4,c=floor(u*3),l=sin(((u*3)%1)*PI);o.xo=.16*sin(t*1.31);o.dy=c===0?-.06*l:.0;o.FL=FT(-.09,c%2?.05*l:0);o.FR=FT(.09,c%2?0:.05*l);o.L=o.R=[.5,1.0,.1];o.say=['하나','둘','셋'][c]},
+ count8:(t,o)=>{A3.march(t*.85,o);o.say=String(1+floor(t*1.19)%8)},
+ dance:(t,o)=>{const a=t*3.4;o.dy=-.05*abs(sin(a));o.L=[.36+.12*sin(a),1.1+.3*sin(a*.5),.1];o.R=[.36+.12*sin(a+2),1.1+.3*sin(a*.5+2),.1];o.tw=.25*sin(a*.5);o.sb=.12*sin(a*.5+1);o.px=.05*sin(a*.5)},
+ danceslow:(t,o)=>{A3.dance(t*.32,o);o.eye=.1},wave:(t,o)=>{A3.dance(t*.45,o)},robot:(t,o)=>{A3.dance(floor(t*1.6)*.9,o)},
+ freeze:(t,o)=>{const u=t%5.4;A3.dance(u<2.6?t:t-u+2.6,o);if(u>=2.6)o.say='멈춤'},
+ swing:(t,o)=>{A3.march(t,o)},
+ /* 손 */
+ fist:(t,o)=>{const k=pul(t,3.2,.08,.55);o.L=o.R=[.2,.94,.26];o.fs=k;o.sh=.03*k;o.fr=k>.5?1:0;if(k<.2){o.wr=.5*sin(t*24)*(1-k)}},
+ fist10:(t,o)=>{const k=abs(sin(t*3.2));o.L=o.R=[.2,1.0,.28];o.fs=k},
+ fingers:(t,o)=>{o.L=o.R=[.2,1.0,.28];o.fs=.5+.5*sin(t*2.4)},
+ wrist:(t,o)=>{o.L=o.R=[.2,1.0,.26];o.wr=.75*sin(t*3);o.wr2=.75*cos(t*3)},
+ wristpull:(t,o)=>{o.L=[.02,1.02,.4];o.R=[-.02,1.08,.36];o.EP=[1,-.4,0];o.wrL=-.9},
+ rub:(t,o)=>{o.L=[.015,.98,.27+.035*sin(t*13)];o.R=[.015,.98,.27-.035*sin(t*13)]},
+ blowhand:(t,o)=>{o.L=o.R=[.03,1.16,.3];o.mo=1;o.air=-1;o.hp=.15},
+ clasp:(t,o)=>{o.L=o.R=[.03,.8,.2]},
+ openhand:(t,o)=>{const k=pul(t,3,.35,.85);o.L=[.03,.8,.2];o.R=[lerp(.03,.36,k),lerp(.8,1.0,k),lerp(.2,.3,k)];o.talk0=1},
+ heart:(t,o)=>{AIR(o,t);o.L=[.03,.96,.17];o.R=[.02,1.0,.18]},
+ feelb:(t,o)=>{AIR(o,t);o.eye=.12;o.L=[.2,.63,.04];o.R=[.03,.98,.17]},
+ hug:(t,o)=>{const k=abs(sin(t*3));o.L=[-.13,1.06,.15+.02*k];o.R=[-.13,1.0,.17+.02*(1-k)];o.eye=.15},
+ palmface:(t,o)=>{const x=.2*sin(t*1.2);o.R=[x,1.28,.44];o.hy=x*2.2;o.L=[.22,.64,.03]},
+ palmface2:(t,o)=>{const y=sin(t*1.2);o.R=[0,1.28+.14*y,.42+.06*cos(t*.7)];o.hp=-.35*y;o.L=[.22,.64,.03]},
+ palmeye:(t,o)=>{const u=t%7;if(u<2.4)A3.rub(t,o);else{o.L=o.R=[.085,1.31,.235];o.eye=.1}},
+ push:(t,o)=>{const k=pul(t,2.6,.1,.6);o.L=o.R=[.16,1.02,lerp(.18,.46,k)];o.yaw=.6;o.bend=.12*k;o.FR=FT(.1,0,.12)},
+ point:(t,o)=>{const k=pul(t,3,.12,.8);o.R=[.12,lerp(.8,1.14,k),lerp(.1,.46,k)];o.hy=-.1;o.yaw=.35},
+ look5:(t,o)=>{const i=floor(t/1.5)%5,X=[-.8,.55,-.3,.8,.1][i];o.hy=X;o.R=[.1-X*.42,1.05,.4];o.say=String(i+1)},
+ ball:(t,o)=>{const k=o.K1===undefined?.5:o.K1;o.L=o.R=[.07+.12*k,.98,.32];o.prop=['balls',.05+.12*k]},
+ ballbig:(t,o)=>{o.K1=tri(t,5);A3.ball(t,o);o.dy=-.05*o.K1},ballsmall:(t,o)=>{o.K1=1-sm(.5,3,t%5);A3.ball(t,o)},
+ count3:(t,o)=>{const i=floor(t/1.3)%3;o.R=[.2,1.2,.24];o.L=[.2,.64,.04];o.say=['첫째','둘째','셋째'][i]},
+ sec3:(t,o)=>{const i=floor(t)%3;o.L=o.R=[.03,.8,.2];o.say=['하나','둘','셋'][i];o.sm0=1},
+ think:(t,o)=>{const u=t%5;o.R=[.05,1.11,.2];o.L=[.02,.86,.2];o.hz=.12;o.hp=-.06;o.hy=.25;o.b=['…',1]},
+ choose:(t,o)=>{const u=t%4.4;if(u<2.4)A3.think(t,o);else{o.R=[.22,1.3,.2];o.L=[.2,.64,.04];o.say='이거!';o.hop=.05*max(0,sin((u-2.4)*7))*(u<2.9?1:0)}},
+ search:(t,o)=>{o.R=[.16,1.46,.2];o.L=[.2,.64,.04];o.hy=.7*sin(t*1.3)},
+ far:(t,o)=>{o.yaw=.9;o.L=o.R=[.22,.63,.03];o.prop=['window'];o.eye=1.1},
+ dot:(t,o)=>{o.L=o.R=[.22,.63,.03];o.dot=1;o.yaw=1.1},
+ blink:(t,o)=>{const u=t%3.4;o.eye=u<1?1:u<2.2?.08:sm(2.2,2.8,u);o.close=1},
+ eyeclosed:(t,o)=>{AIR(o,t);o.eye=.08;o.L=o.R=[.22,.63,.03];o.sm0=1},
+ hear:(t,o)=>{o.R=[.225,1.31,.1];o.L=[.2,.64,.04];o.hz=-.16;o.b=['♪',1]},
+ /* 물건 */
+ water:(t,o)=>{const k=pul(t,4.2,.18,.7);o.R=[lerp(.16,.02,k),lerp(.95,1.21,k),lerp(.28,.29,k)];o.L=[.2,.64,.04];o.hp=-.24*k;o.prop=['cup',k]},
+ cup:(t,o)=>{const k=.5+.5*sin(t*.9);o.L=[.05,1.0,.27];o.R=[.05,1.0,.27];o.hp=.18;o.prop=['cup',0];AIR(o,t);o.air=o.air>0?1:0},
+ paper:(t,o)=>{o.L=o.R=[.13,.96,.27];o.hp=.24;o.prop=['paper'];o.talk0=o.sp},
+ paperup:(t,o)=>{const k=pul(t,4,.45,.9);o.L=o.R=[.13,.96,.27];o.hp=lerp(.28,-.02,k);o.prop=['paper']},
+ write:(t,o)=>{SIT(o);o.L=[.14,.86,.3];o.R=[.04+.05*sin(t*5),.87,.3+.012*sin(t*13)];o.hp=.42;o.bend=.12;o.prop=['chair','desk']},
+ phone:(t,o)=>{o.R=[.2,1.3,.11];o.L=[.2,.66,.05];o.prop=['phone'];o.talk0=1},
+ ring:(t,o)=>{const u=t%4;o.R=[.16,1.02,.32];o.hp=.24;o.prop=['phoneh'];o.say='따르릉'},
+ video:(t,o)=>{o.L=[.2,.66,.05];o.R=[.14,.98,.34];o.hp=.2;o.hy=-.1;o.prop=['phoneh']},
+ cam:(t,o)=>{o.R=[.02,1.24,.48];o.yaw=.8;o.prop=['phoneh'];o.talk0=o.sp},
+ mirror:(t,o)=>{o.L=o.R=[.22,.63,.03];o.mir=1},
+ mirrorarm:(t,o)=>{A3.armup(t,o);o.mir=1},mirrorhead:(t,o)=>{o.hy=.5*sin(t);o.sb=.15*sin(t*.5);o.mir=1},mirrortalk:(t,o)=>{o.mir=1;o.talk0=1;o.R=[.24,1.0,.24]},
+ knock:(t,o)=>{const k=max(0,sin(t*7))*(t%3<1.4?1:0);o.R=[.08,1.2,.36+.06*k];o.L=[.2,.64,.04];o.yaw=.9;o.prop=['doorf'];o.say=k>.7?'똑!':0},
+ chairs:(t,o)=>{SIT(o);const s=floor(t/4)%2;o.xo=s?.36:-.36;o.yaw=s?-1.1:1.1;o.prop=['chairs2'];o.K2=1;o.talk0=1},
+ /* 사람 앞 */
+ bow:(t,o)=>{const k=pul(t,3.4,.15,.6);o.rx=.55*k;o.pz=-.06*k;o.hp=.2*k;o.L=o.R=[.03,.8,.18];o.yaw=.55;o.talk0=k<.1?1:0},
+ greet:(t,o)=>{o.R=[.36+.06*sin(t*9.5),1.25,.2];o.L=[.2,.64,.04];o.talk0=1},
+ nod:(t,o)=>{o.hp=.24*max(0,sin(t*4));o.L=o.R=[.03,.8,.2];o.b=['음.',max(0,sin(t*4))>.4&&o.sp?1:0]},
+ stopsay:(t,o)=>{o.R=[.14,1.06,.42];o.L=[.2,.64,.04];o.say='잠깐'},
+ low:(t,o)=>{const k=sm(.5,1.8,t%5);o.dy=-.24*k;o.FL=FT(-.1,0,-.16,0,.6*k);o.FR=FT(.1,0,.1);o.L=o.R=[.12,.72,.24];o.yaw=.6},
+ rest:(t,o)=>{SIT(o);o.eye=.15;o.ch=.5+.5*sin(t*.8);o.sh=-.01},
+ energy:(t,o)=>{const l=1+floor(t/1.5)%7;const k=(l-1)/6;o.bend=lerp(.42,-.05,k);o.hp=lerp(.5,-.05,k);o.sh=.09*max(0,k-.6)*2.5;o.L=o.R=[.21,.62,.05];o.fs=k>.8?1:0;o.say=l+'단계'},
+ emotion3:(t,o)=>{const i=floor(t/2)%3;if(i===0){o.L=o.R=[.34,1.5,.06];o.eye=.14;o.hop=.08*abs(sin(t*6))}else if(i===1){o.fr=1;o.L=o.R=[.3,.75,.03];o.bend=.12}else{o.fr=1;o.hp=.42;o.L=o.R=[.03,.8,.2]}o.say=['기뻐요','화나요','슬퍼요'][i];o.talk0=1},
+ sorrybow:(t,o)=>{o.hp=.42;o.bend=.16;o.L=o.R=[.03,.82,.2];o.fr=1},
+ angry:(t,o)=>{o.fr=1;o.L=o.R=[.3,.75,.03];o.eye=.6},
+ cheer:(t,o)=>{A3.jump(t,o)},
+ light:(t,o)=>{o.L=o.R=[lerp(.05,.42,tri(t,4)),1.0,lerp(.2,.3,tri(t,4))];o.rays=1},
+ /* 얼굴 가까이 */
+ fsmile:(t,o)=>{const k=sm(.3,1.2,t%3.6);o.sm0=1;o.smk=1+.45*k;o.eye=1-.3*k},
+ fopen:(t,o)=>{const k=pul(t,3.4,.12,.7);o.vw=k>.08?[.7+.75*k,.3+1.5*k]:null},
+ fyawn:(t,o)=>{const k=pul(t,4,.12,.72);o.vw=k>.08?[.6+.5*k,.3+1.7*k]:null;o.eye=1-.75*k;o.hp=-.12*k},
+ fjaw:(t,o)=>{const k=pul(t,3,.12,.7);o.vw=k>.08?[.62,.3+1.3*k]:null;o.hp=.04*k},
+ fpurse:(t,o)=>{const k=tri(t,2);o.vw=[lerp(.75,.34,k),lerp(.3,.42,k)]},
+ fbig:(t,o)=>{const k=t%3<1.5;o.eye=k?1.4:.06;o.vw=k?[1.5,1.6]:[.34,.4]},
+ ftrill:(t,o)=>{o.vw=[.62+.12*sin(t*34),.3+.14*sin(t*41)];o.say='부르르'},
+ ftongue:(t,o)=>{o.vw=[.9,.7];o.tong=.5+.5*sin(t*2.4)},
+ fcheek:(t,o)=>{const s=sin(t*2.6);o.vw=[.3,.22];o.chk=s},
+ fteeth:(t,o)=>{o.sm0=1;o.hp=.02},
+ fvow:(t,o)=>{const i=floor(t/.85)%5,k=abs(sin((t/.85%1)*PI))*.9+.1,V=VOW[i];o.vw=[V[0]*(.55+.45*k),V[1]*k];o.say='아에이오우'[i]},
+ flow1:(t,o)=>{o.vw=[1.05,1.2+.1*sin(t*9)];o.say=o.sx||'아~'},
+ fpitchup:(t,o)=>{const k=(t%3)/3;o.vw=[.5,.6];o.hp=.12-.26*k;o.say='우~~';o.sy=k},
+ flaugh:(t,o)=>{o.vw=[1.35,.95+.4*abs(sin(t*9))];o.eye=.14;o.hop=0;o.hz=.05*sin(t*7);o.say='하하하'},
+ fface3:(t,o)=>{const i=floor(t/1.7)%3;if(i===0){o.eye=.3;o.smk=1.4;o.sm0=1}else if(i===1){o.eye=1.4;o.vw=[.8,1.3]}else{o.fr=1;o.eye=.7}o.say=['기쁨','놀람','슬픔'][i]},
+ frelax:(t,o)=>{const k=sm(.8,2.4,t%5);o.fr=k<.3?1:0;o.eye=k<.3?.45:1-.3*k;o.vw=k>.6?[.5,.24]:null},
+ fsay:(t,o)=>{o.talk0=1},
+ fnose:(t,o)=>{A3.hum(t,o)}};
+/* 화면에 담는 넓이 · f 바닥, h 얼굴, u 윗몸, c 앉기 */
+const AK={f:'scan scanup liesiss liesiss2 liecnt lietalk quadrest quad catcow beast beasthand bear child kneel prone cobra lie lieair liebelly liewake legswall deadbug crabsit crab crabarm crabwalk',h:'sitmass fsmile fopen fyawn fjaw fpurse fbig ftrill ftongue fcheek fteeth fvow flow1 fpitchup flaugh fface3 frelax fsay massage humlip',u:'handL rec mic swallow fast slow readp calm happy necktilt necktiltR necktiltL neckdown chinlevel chintuck neckturn shdrop shroll fist fist10 fingers wrist wristpull rub blowhand palmface palmface2 palmeye blink water cup paper paperup phone ring video cam think choose search hear heart hug nod count3 sec3 clasp openhand clap knock stopsay push point palmface',c:'sitin sitout sithum sitshd sitheart sitfist tense sitscan deskpat phonedown standup sit sitbreath siteye sitfoot sitsh sitneck twist slump boxb nose1 lion write rest legtense'},AKM={};for(const k in AK)AK[k].split(' ').forEach(n=>AKM[n]=k);
+
+let an='',sp=0,PR=[],BX,EG,CU;
+const isA=()=>sc[1]===':',ACT=()=>{an=isA()?sc.slice(2).replace('!',''):'';sp=isA()&&sc.endsWith('!')?1:0};
+const EYE3={eyeL:0,eyeC:1,eyeR:2,eye3:3};
+function props3(p,o,root,hd,hea){const M=(x,y,z,a,b,c,col,R)=>PR.push([BX,mul(root,R?mul(mul(TR(x,y,z),R),SC(a,b,c)):mul(TR(x,y,z),SC(a,b,c))),col]),W='#C98F62',D='#A66A43',wl='#F3DFC8',pr=o.prop||[],k=pr[0],k2=pr[1];
+ pr.forEach(k=>{
+  if(k==='mat')M(0,.006,0,.62,.012,2.0,'#E9B48D');
+  if(k==='chair'||k==='chairB'){const z=k==='chairB'?-.2:-.04;M(0,.27,z,.36,.035,.34,W);M(0,.52,z-.17,.36,.44,.03,W);[[-.15,.14],[.15,.14],[-.15,-.15],[.15,-.15]].forEach(q=>M(q[0],.13,z+q[1],.03,.26,.03,D))}
+  if(k==='desk'){M(0,.555,.36,.66,.025,.3,W);[[-.29,.46],[.29,.46]].forEach(q=>M(q[0],.27,q[1],.03,.54,.03,D));M(.02,.572,.32,.2,.008,.16,'#ffffff')}
+  if(k==='wallb')M(0,.95,-.2,1.5,1.9,.05,wl);
+  if(k==='wallf')M(.42,.95,.47,.8,1.9,.05,wl);
+  if(k==='wallz')M(.3,.62,.2,.9,1.24,.05,wl);
+  if(k==='door'){M(-.5,.95,.02,.07,1.9,.12,D);M(.5,.95,.02,.07,1.9,.12,D);M(0,1.93,.02,1.07,.07,.12,D)}
+  if(k==='doorf'){M(.38,.92,.5,.8,1.84,.05,W);PR.push([EG,mul(root,mul(TR(.08,.85,.45),SC(.035,.035,.035))),'#F5D9A8'])}
+  if(k==='window'){M(0,1.2,.9,1.0,.9,.02,'#BFE3F2');M(0,1.67,.9,1.08,.06,.05,W);M(0,.73,.9,1.08,.06,.05,W);M(-.52,1.2,.9,.06,1,.05,W);M(.52,1.2,.9,.06,1,.05,W);M(0,1.2,.89,.03,.9,.03,W)}
+  if(k==='chairs2'){[-.36,.36].forEach(x=>{const s=x>0?-1:1,yw=s*1.1,q=(a,y,b,...r)=>PR.push([BX,mul(TR(x+cos(yw)*a+sin(yw)*b,y,-sin(yw)*a+cos(yw)*b),mul(RY(yw),SC(...r))),W]);q(0,.27,-.04,.36,.035,.34);q(0,.52,-.21,.36,.44,.03);[[-.15,.1],[.15,.1],[-.15,-.19],[.15,-.19]].forEach(e=>q(e[0],.13,e[1],.03,.26,.03))})}
+  const h=hd[1],l=hd[0],mid=[0,1,2].map(i=>(h[i]+l[i])/2),R=RY(p.yw_||0);
+  if(k==='cup'){const tl=-(k2||0)*1.0;PR.push([CU,mul(TR(...add(o.L&&o.L[1]>.9?mid:h,at(R,[0,.02,.06]))),mul(R,mul(RX(tl),SC(1.3,1.3,1.3)))),'#6FB7D6'])}
+  if(k==='paper')PR.push([BX,mul(TR(...add(mid,at(R,[0,.07,.03]))),mul(R,mul(RX(-.45),SC(.24,.3,.006)))),'#ffffff']);
+  if(k==='phone')PR.push([BX,mul(TR(...add(h,at(R,[.03,.06,.03]))),mul(R,mul(RX(-.1),SC(.03,.22,.1)))),'#3A2A22']);
+  if(k==='mic'){PR.push([BX,mul(TR(...add(h,at(R,[-.02,.03,.0]))),mul(R,mul(RX(-.5),SC(.03,.15,.03)))),'#3A2A22']);PR.push([EG,mul(TR(...add(h,at(R,[-.02,.11,-.035]))),SC(.036,.036,.036)),'#6b5a50'])}
+  if(k==='phoneh'){PR.push([BX,mul(TR(...add(h,at(R,[-.02,.09,.03]))),mul(R,mul(RX(-.3),SC(.1,.18,.014)))),'#3A2A22'])}
+  if(k==='balls')PR.push([EG,mul(TR(...mid),SC(k2,k2,k2)),'#FF9F43']);
+  if(k==='ball')PR.push([EG,mul(root,mul(TR(.1,.035,.28+.06*sin(p.t_*2.1)),SC(.035,.035,.035))),'#FF9F43'])});
+ if(p.fr3){const f=(x,y,a,b)=>PR.push([BX,mul(mul(TR(p.x,0,-.24),RY(-.35)),mul(TR(x,y,0),SC(a,b,.05))),D]);f(-.45,.9,.05,1.75);f(.45,.9,.05,1.75);f(0,1.78,.95,.05);f(0,.03,.95,.05);PR.push([BX,mul(mul(TR(p.x,0,-.28),RY(-.35)),mul(TR(0,.9,0),SC(.88,1.72,.02))),'#DDEFF5'])}
+ if(o.tong)PR.push([EG,mul(hea,mul(TR(0,HC[1]-.115-.02*o.tong,.215+.02*o.tong),mul(RX(.75),SC(.026,.012,.045*o.tong)))),'#F0707A']);
+ if(o.chk)PR.push([EG,mul(hea,mul(TR(o.chk*.125,HC[1]-.09,.135),SC(.05*abs(o.chk),.045*abs(o.chk),.05*abs(o.chk)))),'@'])}
+const CROWD=(m,x0,z0,sx)=>Array.from({length:14},(_,i)=>i).filter(i=>i>1&&(!CAST||CAST.includes(i))&&i!==wd).sort((a,b)=>CAST?CAST.indexOf(a)-CAST.indexOf(b):0).slice(0,min(13,m)).map((w,j)=>{const r=floor(j/5),c=j%5,s=c%2?1:-1,k=(c+1)>>1;return mk(w,{role:'cr',x:x0+s*k*sx+(r%2)*sx*.5,z:z0-r*.62,yaw:0})});
 function make(){const me=o=>mk(14,Object.assign({role:'me'},o)),who=o=>mk(wd,Object.assign({role:'who'},o));R=[];
- if(sc==='breath'||sc==='mind'||sc==='mouth'||sc==='look')P=[me({})];
+ ACT();if(an){if(EYE3[an]!==undefined)P=[me({x:-1,yaw:1.35}),...[[.3,-.95],[1.0,-.3],[1.35,.6]].map((q,i)=>mk([2,5,3][i],{role:'li',x:q[0],z:q[1],yaw:atan2(-1-q[0],-q[1]),k:i}))];else if(/^mirror/.test(an))P=[me({x:-.5,z:.1,yaw:.85}),mk(14,{role:'mi',x:.5,z:-.05,yaw:-.45,fr3:1})];else if(an==='handshake')P=[me({x:-.36,yaw:1.35}),mk(wd,{role:'hs',x:.36,yaw:-1.35})];else P=[me({})]}
+ else if(sc==='breath'||sc==='mind'||sc==='mouth'||sc==='look')P=[me({})];
  else if(sc==='feel')P=[who({})];
  else if(sc==='pose')P=[me({x:.74}),who({x:-.74})];
  else if(sc==='walk'){P=[me({x:-1.15,z:.3,yaw:1.15}),who({x:1.2,z:0,yaw:-.75})];R=[[-1.15,.3,.27],[-.62,.24,.2],[-.12,.18,.2],[.38,.12,.2],[1.2,0,.34]]}
@@ -10115,6 +10373,12 @@ function make(){const me=o=>mk(14,Object.assign({role:'me'},o)),who=o=>mk(wd,Obj
  else{P=[me({x:-.6,z:.35,yaw:1.12}),who({x:.6,z:.3,yaw:-1.05}),...CROWD(min(n,[5,4,2,1][lvl]),0,-1.15,.62)];R=[[0,.33,1.02]]}
  frame()}
 function frame(){if(!W)return;const f=.5,a=W/H;
+ if(an){const K_=AKM[an]||'',pts=[],pitch=K_==='h'?.03:K_==='u'?.07:K_==='f'?.2:.13;let top=0;
+  for(let e=0;e<9.2;e+=.43)P.forEach(p=>{const S=p.s;p.s={};pose(p,e,e,.03);const hc=at(p.B.subarray(32,48),HC),q=(v,r)=>pts.push([v[0]-r,v[1]-r,v[2]],[v[0]+r,v[1]+r,v[2]]);q(hc,.25*p.body);const O_=p.o_,z=(...v)=>pts.push(at(p.root,v)),h_=O_&&O_.prop||[];if(h_[0]==='window')z(.5,1.7,.9),z(-.5,.7,.9);if(h_[0]==='door')z(.55,1.96,0),z(-.55,0,0);if(h_[0]==='wallz')z(0,1.1,.3);if(h_[0]==='doorf'||h_[0]==='wallf')z(.3,1.6,.5);if(O_&&O_.dot)z(0,1.33,1.05);if(p.b&&p.b[1]>0)top=1;if(K_==='h'){if(p.L[7]>1.1)q([p.L[6],p.L[7],p.L[8]],.05)}else{[0,1].forEach(k=>{const w=[p.L[k*12+6],p.L[k*12+7],p.L[k*12+8]];if(K_!=='u'||w[1]>.66)q(w,.09);if(K_!=='u'){const g_=[p.L[24+k*12+6],p.L[24+k*12+7],p.L[24+k*12+8]];q(g_,.08)}});if(K_==='u')pts.push([p.x-.2,.72,0],[p.x+.2,.72,0])}p.s=S});
+  if(K_==='h'){const m=max(...pts.map(v=>v[1]));pts.push([0,m-.5,0])}if(top)pts.push([P[0].x,max(...pts.map(v=>v[1]))+(K_==='h'?.34:.46),0]);if(P[1]&&P[1].fr3)pts.push([.95,1.8,-.2],[0,0,0]);
+  const xs=pts.map(v=>v[0]),ys=pts.map(v=>v[1]),cx=(min(...xs)+max(...xs))/2;let oy=(min(...ys)+max(...ys))/2,hi=30;const V=d=>[[cx,oy,0],[cx,oy+sin(pitch)*d,cos(pitch)*d]];
+  for(let r_=0;r_<3;r_++){let lo=.8;hi=40;for(let k=0;k<24;k++){const d=(lo+hi)/2,[c,e]=V(d),m=mul(persp(f,a,.3,80),look(e,c)),Q=pts.map(p=>proj(m,p)),y=Q.map(v=>v[1]);max(...Q.map(v=>abs(v[0])))<.93&&max(...y)-min(...y)<1.84&&Q.every(v=>v[2]>.3)?hi=d:lo=d}const [c,e]=V(hi),m=mul(persp(f,a,.3,80),look(e,c)),y=pts.map(p=>proj(m,p)[1]);oy+=(max(...y)+min(...y))/2*Math.tan(f/2)*hi}
+  cam={c:[cx,oy,0],d:hi,pitch,f,cz:0};SC2=2.1;return}
  if(sc==='mouth'){cam={c:[0,1.31,0],d:1.75/min(1,a*.8),pitch:.04,f,cz:0};SC2=2;return}
  const pitch={breath:.1,mind:.1,hello:.1,look:.08,feel:.08,pose:.1,walk:.3,throw:.3,cheer:.3}[sc]||(n>4?.36:.24),wx=sc==='breath'||sc==='pose'?.66:sc==='feel'?.42:.3,lo_=sc==='mind'?.55:sc==='feel'?.5:sc==='look'||sc==='pose'||sc==='walk'?0:a>1.75&&sc!=='breath'&&sc!=='throw'&&sc!=='hello'?.66:0,pts=P.flatMap(p=>[[p.x-wx,lo_,p.z+.12],[p.x+wx,lo_,p.z+.12],[p.x-wx,1.55*p.body,p.z],[p.x+wx,1.55*p.body,p.z],[p.x,(sc==='cheer'?1.78:(P.length>1&&sc!=='pose'||sc==='mind'||sc==='feel')&&p.role!=='cr'?2.02:1.62)*p.body,p.z]]);
  if(sc==='throw')pts.push([(P[0].x+P[1].x)/2,1.75+hypot(P[0].x-P[1].x,P[0].z-P[1].z)*.09,(P[0].z+P[1].z)/2]);const zs=P.map(p=>p.z),cz=(min(...zs)+max(...zs))/2,cx=sc==='throw'?(P[0].x+P[1].x)/2:0;let oy=0,hi=30;const view=(d)=>{const c=[cx,.8+oy,cz];return [c,[cx,c[1]+sin(pitch)*d,cz+cos(pitch)*d]]};
@@ -10125,6 +10389,15 @@ const CYC=.66;
 function play(p,e,t){const o={x:p.x,z:p.z,yaw:p.yaw,hl:'side',hr:'side',bend:.02,tw:0,hp:.02+.03*sin(t*.9+p.ph),hy:.06*sin(t*.43+p.ph),hz:.03*sin(t*.61+p.ph),talk:0,smile:1,eye:1,v:0,gone:0,wv:0,b:null,u1:1};p.vw=null;
  const live=mood==='hear'&&lv>.12,demo=mood==='away',sim=abs(sin(t*8.3))*(.45+.55*abs(sin(t*3.1))),hopp=()=>abs(sin(t*7.5+p.ph*.4))*.13;
  const PZ=k=>{const z=POSE[k];if(!z)return;o.hl=z[0];o.hr=z[1];if(z[2]){o.bend=z[2];o.hp=.2}};
+ if(an){Object.assign(o,{hy:0,hp:.02,hz:0,smile:1});p.t_=e;
+  if(p.role==='li'){o.hl=o.hr='clasp';const u=an==='eye3'?floor(e/2.4)%3:EYE3[an];if(u===p.k){o.hp=.16*max(0,sin(e*3.4));o.b=['heart',1]}return o}
+  if(EYE3[an]!==undefined){const u=an==='eye3'?floor(e/2.4)%3:EYE3[an];o.yaw=p.yaw+[.42,0,-.42][u];o.hy=[.3,0,-.3][u];p.gz=u;o.hl=o.hr='clasp';o.talk=live?lv:sp?sim*.8:0;return o}
+  if(an==='handshake'){const y=.84+.035*sin(e*7);o.GR=[p.role==='me'?-.02:.02,y*(p.role==='me'?1:1/p.body),.33/p.body];o.hl='side';o.hp=.06;o.talk=p.role==='me'&&live?lv:0;o.sm=1.2;return o}
+  o.sp=sp;const y0=p.yaw;(A3[an]||A3.stand)(e,o);if(p.fr3||p.role==='me'&&/^mirror/.test(an))o.yaw=y0;
+  if(p.role==='mi'){const q=o.L;o.L=o.R;o.R=q;o.hy=-o.hy;o.sb=-(o.sb||0);o.b=null}
+  if(live)o.talk=lv;else if((sp||o.talk0)&&mood!=='hear')o.talk=sim*.8;p.vw=o.vw||(o.mo&&!o.talk?[.42,.5]:null);
+  if(o.say&&p.role!=='mi')o.b=[o.say,1];else if(sp&&!o.b&&p.role!=='mi')o.b=['talk',1];if(o.v){o.gone=e*.8*(o.slow||1)}if(o.smk)o.sm=o.smk;
+  if(mood==='hap'){o.b=null;o.eye=min(o.eye,.3)}return o}
  if(p.role==='me'){
   if(sc==='look'){o.yaw=sin(t*.7)*.55;o.hr='wave';o.wv=1;if(mood==='hap'){o.hl=o.hr='high';o.hop=hopp();o.eye=.14}return o}
   if(sc==='pose'){o.yaw=-.12;o.hy=0;o.hp=0;if(PB>=0){PZ(PB);const k=t-pbT;o.hop=k<.42?sin(k/.42*PI)*.12:0;o.talk=k<.35?1:0}if(mood==='hap'){o.hl=o.hr='high';o.hop=hopp();o.eye=.14}return o}
@@ -10164,28 +10437,31 @@ function ik(S,Wt,a,b,pole){let d=sub(Wt,S),l=hypot(...d),m=(a+b)*.998;const u=no
 function pose(p,e,t,dt){
  const o=play(p,e,t),s=p.s,hop=o.hop||0,K=r=>s.on?1-Math.exp(-dt*r):1,f=(n,v,r)=>s[n]=s[n]===undefined?v:s[n]+(v-s[n])*K(r);
  // 목표로 부드럽게 따라가서 동작이 끊기지 않는다
- f('bend',o.bend,8);f('tw',o.tw,5);f('hp',o.hp,11);f('hy',o.hy,6);f('hz',o.hz,5);f('talk',o.talk,24);const L=(n,k)=>{const h=HAND[k];s[n]=s[n]?SL(s[n],h,K(k==='side'?6:7.5)):h.slice()};L('hl',o.hl);L('hr',o.hr);
+ const q_=an?16:8;f('bend',o.bend,q_);if(an){f('sb',o.sb||0,14);f('rx',o.rx||0,14);f('dy',o.dy||0,16);f('px',o.px||0,14);f('pz',o.pz||0,14);f('xo',o.xo||0,12);f('v',o.v||0,6);o.v=s.v<.03?0:s.v}const Z=an?s:{sb:0,rx:0,dy:0,px:0,pz:0,xo:0};f('tw',o.tw,5);f('hp',o.hp,11);f('hy',o.hy,6);f('hz',o.hz,5);f('talk',o.talk,24);const L=(n,k)=>{if(Array.isArray(k)){s[n]=s[n]?SL(s[n],k,K(30)):k.slice();return}const h=HAND[k];s[n]=s[n]?SL(s[n],h,K(k==='side'?6:7.5)):h.slice()};L('hl',o.L||o.hl);L('hr',o.R||o.hr);
  const bl=(t*.27+p.ph)%1,blink=bl>.965?abs(bl-.9825)/.0175:1;f('eye',o.eye,14);s.on=1;
- const sway=(1-o.v)*sin(t*.62+p.ph),ph=o.gone/CYC*2*PI+(p.i%2)*PI,br=sin(t*1.7+p.ph),A=(1-Math.pow(1-o.v,2)),root=mul(TR(o.x,hop,o.z),mul(RY(o.yaw),SC(p.body,p.body,p.body)));
- const pel=mul(root,mul(TR(sway*.018,-.004-A*.02+A*.016*cos(2*ph)-s.bend*.008,-s.bend*.09),about([0,HIP,0],mul(RY(A*.12*sin(ph)),RZ(-sway*.03+A*.03*sin(ph)))))),
-  che=mul(pel,about([0,WAIST,0],mul(SC(1+(o.ch||0)*.07,1+(o.ch||0)*.02,1+(o.ch||0)*.1),mul(mul(RY(s.tw-A*.2*sin(ph)),RX(s.bend+br*.008)),RZ(sway*.035))))),
-  hea=mul(che,about([0,NECK,0],mul(mul(RY(s.hy+A*.08*sin(ph)),RX(s.hp-s.bend*.15)),RZ(s.hz))));
- const B=[pel,che,hea],Lm=[],hands=[],feet=[];
+ const sway=(1-o.v)*sin(t*.62+p.ph),ph=o.gone/CYC*2*PI+(p.i%2)*PI,br=sin(t*1.7+p.ph),A=(1-Math.pow(1-o.v,2)),root=mul(TR(o.x+Z.xo,hop,o.z),mul(RY(o.yaw),SC(p.body,p.body,p.body)));
+ const pel=mul(root,mul(mul(TR(Z.px,Z.dy,Z.pz),about([0,HIP,0],mul(RX(Z.rx),RZ(Z.sb*.35)))),mul(TR(sway*.018*(Z.rx||Z.dy?0:1),-.004-A*.02+A*.016*cos(2*ph)-s.bend*.008,-s.bend*.09),about([0,HIP,0],mul(RY(A*.12*sin(ph)),RZ(-sway*.03+A*.03*sin(ph))))))),
+  che=mul(pel,about([0,WAIST,0],mul(SC(1+(o.ch||0)*.07,1+(o.ch||0)*.02,1+(o.ch||0)*.1),mul(mul(RY(s.tw-A*.2*sin(ph)),RX(s.bend+br*.008)),RZ(sway*.035+Z.sb*.75))))),
+  hea=mul(che,mul(TR(0,0,o.hzf||0),about([0,NECK,0],mul(mul(RY(s.hy+A*.08*sin(ph)),RX(s.hp-s.bend*.15)),RZ(s.hz)))));
+ const B=[pel,che,hea],Lm=[],hands=[],feet=[],hw=[];
  [-1,1].forEach((sd,k)=>{ // 팔
   const h=(k?s.hr:s.hl).slice(),sw=sin(ph)*A*sd;let q=[h[0]*sd,h[1]+br*.004,h[2]];if(o.v>0)q=add(q,[-sd*.02*A,.03*A*abs(sw),sw*.2]);if(o.wv&&k)q[0]+=.06*sin(t*9.5);
-  const S=at(che,[sd*.158,1.02+br*.005,0]),up=h[1]>1.15&&h[0]<.5,I=ik(S,at(che,q),.235*p.body,.215*p.body,at(root,[0,0,0]).map((v,i)=>at(root,up?[sd*.8,-.7,.1]:[sd*.55,-.45,-.75])[i]-v));Lm.push(S,I.E,I.W,I.n);
-  const y=nor(sub(I.W,I.E)),x=I.n,z=cross(x,y),c=p.body*1.12;hands.push(new Float32Array([x[0]*c,x[1]*c,x[2]*c,0,y[0]*c,y[1]*c,y[2]*c,0,z[0]*c,z[1]*c,z[2]*c,0,...I.W,1]))});
+  const sU=(o.sh||0)+((k?o.shR:o.shL)||0),G_=k?o.GR:o.GL,S=at(che,[sd*(.158-sU*.25),1.02+br*.005+sU,(o.sz||0)]),up=h[1]>1.15&&h[0]<.5,I=ik(S,G_?at(root,G_):at(che,q),.235*p.body,.215*p.body,at(root,[0,0,0]).map((v,i)=>at(root,o.EP?[o.EP[0]*sd,o.EP[1],o.EP[2]]:up?[sd*.8,-.7,.1]:[sd*.55,-.45,-.75])[i]-v));Lm.push(S,I.E,I.W,I.n);
+  const y=nor(sub(I.W,I.E)),x=I.n,z=cross(x,y),c=p.body*1.12;let HM=new Float32Array([x[0]*c,x[1]*c,x[2]*c,0,y[0]*c,y[1]*c,y[2]*c,0,z[0]*c,z[1]*c,z[2]*c,0,...I.W,1]);const wa=o.wr||0,wb=k?(o.wr2||0):(o.wrL||o.wr2||0);if(wa||wb)HM=mul(HM,mul(RZ(wa),RX(wb)));if(o.fs!==undefined)HM=mul(HM,SC(1+.12*o.fs,1.12-.42*o.fs,1+.16*o.fs));hands.push(HM);hw.push(I.W)});
  [-1,1].forEach((sd,k)=>{ // 다리: 디딘 발은 바닥에 붙어 있다
   let fz=.0,ly=0,tilt=0,yw=0;if(o.v>0){const u=((ph/(2*PI)+(k?.5:0))%1+1)%1,a=CYC/4;if(u<.5){fz=lerp(a,-a,u*2);tilt=u>.38?(u-.38)*3:u<.08?-(.08-u)*4:0}else{const w=u*2-1;fz=lerp(-a,a,w*w*(3-2*w));ly=sin(w*PI)*.085;tilt=lerp(.42,-.32,w)}fz*=A;tilt*=A;ly*=A}
   if(o.walk&&o.u1>0&&o.u1<1){const w=k?sm(.4,1,o.u1):sm(0,.6,o.u1),all=wrap(p.yaw-p.dirY);yw=all*(w-sm(0,1,o.u1));ly+=sin(cl(k?(o.u1-.4)/.6:o.u1/.6)*PI)*.035*min(1,abs(all))}
-  const F=mul(root,mul(RY(yw),mul(TR(sd*.088,ly,fz-.02),mul(RY(sd*.2*(1-A*.7)),about([0,0,tilt>0?.12:-.05],RX(tilt)))))),An=at(F,[0,.075,-.012]),S=at(pel,[sd*.078,.585,0]),kn=sub(at(root,[sd*.12,0,1]),at(root,[0,0,0])),I=ik(S,An,.26*p.body,.254*p.body,kn);Lm.push(S,I.E,I.W,I.n);feet.push(F)});
+  let Fq=an&&!(o.v>0)?(k?o.FR:o.FL):null;if(an&&!(o.v>0)){Fq=Fq||[sd*.09,0,-.02,0,0];const n_=k?'fr_':'fl_';s[n_]=s[n_]?SL(s[n_],Fq,K(18)):Fq.slice();Fq=s[n_]}const F=Fq?mul(root,mul(TR(Fq[0],Fq[1],Fq[2]),mul(RY(Fq[3]+sd*.12),RX(Fq[4])))):mul(root,mul(RY(yw),mul(TR(sd*.088,ly,fz-.02),mul(RY(sd*.2*(1-A*.7)),about([0,0,tilt>0?.12:-.05],RX(tilt)))))),An=at(F,[0,.075,-.012]),S=at(pel,[sd*.078,.585,0]),kn=sub(at(root,an&&(k?o.KR:o.KL)||[sd*.12,0,1]),at(root,[0,0,0])),I=ik(S,An,.26*p.body,.254*p.body,kn);Lm.push(S,I.E,I.W,I.n);feet.push(F)});
  const eY=HC[1]-.007,mo=[0,HC[1]-.087,.2],tk=s.talk;
- B.push(...hands,...feet,mul(hea,about([0,eY,0],SC(1,max(.1,min(s.eye,blink)),1))),mul(hea,about(mo,p.vw?SC(p.vw[0],p.vw[1],1):tk>.12?SC(.75+.35*tk,.25+.95*tk,1):SC(.01,.01,.01))),mul(hea,about(mo,p.vw||tk>.12?SC(.01,.01,.01):o.fr?RZ(PI):SC(o.sm||1,o.sm||1,1))));
- p.B=new Float32Array(160);B.forEach((m,i)=>p.B.set(m,i*16));p.L=new Float32Array(Lm.flat());p.top=at(hea,[0,1.68,0]);p.b=o.b;p.fx=o.x;p.fz=o.z}
+ B.push(...hands,...feet,mul(hea,about([0,eY,0],SC(1,max(.1,o.close||s.eye>1?s.eye:min(s.eye,blink)),1))),mul(hea,about(mo,p.vw?SC(p.vw[0],p.vw[1],1):tk>.12?SC(.75+.35*tk,.25+.95*tk,1):SC(.01,.01,.01))),mul(hea,about(mo,p.vw||tk>.12?SC(.01,.01,.01):o.fr?RZ(PI):SC(o.sm||1,o.sm||1,1))));
+ p.B=new Float32Array(160);B.forEach((m,i)=>p.B.set(m,i*16));p.L=new Float32Array(Lm.flat());p.top=at(hea,[0,1.68,0]);if(an&&abs(Z.rx)>.9){const c=at(hea,HC);p.top=[c[0],c[1]+.36,c[2]]}p.b=o.b;p.fx=o.x+Z.xo+Z.px*cos(o.yaw)+Z.pz*sin(o.yaw);p.fz=o.z+Z.pz*cos(o.yaw)-Z.px*sin(o.yaw);if(an){p.yw_=o.yaw;p.o_=o;p.root=root;p.hea=hea;p.che=che;p.hw=hw}}
 
 
 function people(pr,vp,lp){gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u('VP'),false,vp);gl.uniformMatrix4fv(pr.u('LP'),false,lp);P.forEach(p=>{if(p.off)return;gl.uniformMatrix4fv(pr.u('B'),false,p.B);gl.uniform3fv(pr.u('L'),p.L);if(pr===pr1)gl.uniform3fv(pr.u('C'),p.cl||(p.cl=new Float32Array(p.col)));(V=>[V[0],V[p.hair],...(p.gl?[V[10]]:[])])(p.role==="cr"?VL:VA).forEach(m=>{gl.bindVertexArray(m.a);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)})})}
 
+function things(pr,vp,lp){gl.useProgram(pr.p);gl.uniformMatrix4fv(pr.u('VP'),false,vp);gl.uniformMatrix4fv(pr.u('LP'),false,lp);const B=new Float32Array(160);PR.forEach(q=>{B.set(q[1]);gl.uniformMatrix4fv(pr.u('B'),false,B);if(pr===pr1){const c=q[2]==='@'?WHO[14].k:q[2],h=hex(c),C=new Float32Array(24);for(let i=0;i<8;i++)C.set(h,i*3);gl.uniform3fv(pr.u('C'),C)}gl.bindVertexArray(q[0].a);gl.drawElements(gl.TRIANGLES,q[0].n,gl.UNSIGNED_SHORT,0)})}
+function boxM(){const M=mesh(),F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];F.forEach(n=>{const u=n[0]?[0,1,0]:n[1]?[0,0,1]:[1,0,0],v=cross(n,u),b=M.v.length/11;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(q=>{const p=[0,1,2].map(i=>(n[i]+u[i]*q[0]+v[i]*q[1])*.5);M.v.push(...p,...n,0,0,0,0,1)});M.i.push(b,b+1,b+2,b,b+2,b+3)});return M}
+function cupM(){const M=mesh();lathe(M,[[-.045,.001,.001,0],[-.045,.03,.03,0],[0,.038,.038,0],[.05,.043,.043,0],[.052,.036,.036,0],[.02,.03,.03,0],[.02,.001,.001,0]],0,1);return M}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function bubble(b,kind,k,time){if(k<=0)return;const s=max(13,b[2])*k,x=b[0],y=b[1]-s*.8;g.save();g.shadowColor='rgba(110,60,35,.25)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle='#fff';g.font=`800 ${s*.86}px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;const tx=kind!=='talk'&&kind!=='heart',w=tx?max(s*2,g.measureText(kind).width+s*1.1):s*2.4;g.beginPath();g.moveTo(x-s*.25,y+s*.5);g.lineTo(x,y+s*1.2);g.lineTo(x+s*.3,y+s*.5);g.fill();rr(x-w/2,y-s*.78,w,s*1.56,s*.78);g.fill();g.restore();
  if(kind==='talk')[-1,0,1].forEach(i=>{g.fillStyle='#B85C38';g.beginPath();g.arc(x+i*s*.5,y-max(0,sin(time*6-i*.9))*s*.18,s*.15,0,7);g.fill()});
@@ -10194,16 +10470,25 @@ function bubble(b,kind,k,time){if(k<=0)return;const s=max(13,b[2])*k,x=b[0],y=b[
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw(now){const t=now/1000,dt=min(.05,max(0,t-last));last=t;if(sc==='walk'){const b=goX;goX+=(goT-goX)*(1-Math.exp(-dt*5));const v=abs(goX-b)*1.9/max(.001,dt);goV+=(min(1,v)-goV)*(1-Math.exp(-dt*9));gone+=(goX-b)*1.9}P.forEach(p=>pose(p,t-t0,t,dt));g.clearRect(0,0,W,H);
  const yaw=calm||sc==='mouth'?0:sin(t*.22)*.08,c=cam.c,d=cam.d,ey=[c[0]+sin(yaw)*cos(cam.pitch)*d,c[1]+sin(cam.pitch)*d,c[2]+cos(yaw)*cos(cam.pitch)*d],vp=mul(persp(cam.f,W/H,.3,80),look(ey,c)),lc=[c[0],.6,cam.cz],lp=mul(ortho(SC2,.1,26),look(add(lc,nor([-.45,.95,.75]),13),lc));
- gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);people(prS,lp,lp);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);PR=[];if(an)P.forEach(p=>{if(p.o_&&p.role!=='li')props3(p,p.o_,p.root,p.hw,p.hea)});people(prS,lp,lp);if(PR.length)things(prS,lp,lp);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,c3.width,c3.height);gl.clearColor(.988,.925,.855,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,shT);
  if(!B3.shot){gl.useProgram(prG.p);gl.uniformMatrix4fv(prG.u('VP'),false,vp);gl.uniformMatrix4fv(prG.u('LP'),false,lp);gl.uniform3fv(prG.u('R'),new Float32Array([...R.flat(),...Array(18-R.length*3).fill(0)]));const f=P.slice(0,16).flatMap(p=>[p.fx,p.fz,1]);gl.uniform3fv(prG.u('F'),new Float32Array([...f,...Array(48-f.length).fill(0)]));gl.uniform1f(prG.u('ra'),1);gl.bindVertexArray(gVA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- gl.useProgram(pr1.p);gl.uniform3fv(pr1.u('eye'),ey);people(pr1,vp,lp);
+ gl.useProgram(pr1.p);gl.uniform3fv(pr1.u('eye'),ey);people(pr1,vp,lp);if(PR.length)things(pr1,vp,lp);
  const px=v=>{const q=proj(vp,v);return [(q[0]*.5+.5)*W,(.5-q[1]*.5)*H,.17*H/(2*Math.tan(cam.f/2)*q[2])*1.24]},me=P[0],wh=P[1];
+ if(an&&me.o_){const o=me.o_,dot=(v,r,c,a)=>{const s=px(v);g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(s[0],s[1],max(1.5,s[2]*r),0,7);g.fill();g.globalAlpha=1},arrow=(a,b,c)=>{const A=px(a),B=px(b),w=max(3,A[2]*.16),q=atan2(B[1]-A[1],B[0]-A[0]);g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke();g.beginPath();g.moveTo(B[0]+cos(q)*w*1.7,B[1]+sin(q)*w*1.7);g.lineTo(B[0]+cos(q+2.3)*w*1.9,B[1]+sin(q+2.3)*w*1.9);g.lineTo(B[0]+cos(q-2.3)*w*1.9,B[1]+sin(q-2.3)*w*1.9);g.fill()};
+  if(o.air)for(let i=0;i<7;i++){let u=((t*.55+i/7)%1),z=(i%3-1);if(o.air>0)u=1-u;const v=at(me.hea,[z*.05*u+.02*sin(i*5),HC[1]-(o.air>0?.03:.085)-.06*u,.24+.42*u]),fr=cl(1-abs(o.yaw)*1.4)*(o.rx?0:1);if(fr){const s=i%2?1:-1;v[0]+=s*fr*.42*u;v[1]-=fr*.05*u}dot(v,.075+.07*u,o.air>0?'#4FA3C7':'#FF9F6B',.85*sin(PI*cl(u*.86+.14)))}
+  if(o.up!==undefined){const k=.05*sin(t*3),h=at(me.hea,[0,1.66,0]);arrow([h[0],h[1]+.02+k,h[2]],[h[0],h[1]+.16+k,h[2]],'#D8623C')}
+  if(o.press!==undefined)[-.12,.12].forEach(x=>{const k=.05*(1-o.press);arrow([x*1.9,.3+k,.12],[x*1.9,.1+k,.12],'#D8623C')});
+  if(o.scan!==undefined){const q=me.L,w=[[q[30],q[31],q[32]],[q[27],q[28],q[29]],[q[24],q[25],q[26]],at(me.che,[0,.82,.12]),at(me.che,[0,1,.12]),[q[6],q[7],q[8]],[q[0],q[1],q[2]],at(me.hea,[0,1.2,.2]),at(me.hea,[0,1.55,.1])][floor(o.scan)%9],u=o.scan%1;dot(w,.42+.25*u,'#FFB03A',.5*(1-u));dot(w,.24,'#FF8A3A',.9)}
+  if(o.rays){const c=at(me.che,[0,.96,.16]);for(let i=0;i<12;i++){const q=i/12*2*PI,u=(t*.5+i*.37)%1;dot([c[0]+cos(q)*(.12+.5*u),c[1]+sin(q)*(.12+.42*u),c[2]+.15],.1,'#FFB03A',.9*(1-u))}}
+  if(o.dot){const h=at(me.hea,[0,HC[1],.2]),q=[h[0]+sin(o.yaw)*.75,1.33,h[2]+cos(o.yaw)*.75];g.setLineDash([2,8]);g.lineWidth=2.5;g.strokeStyle='rgba(216,98,60,.8)';const A=px(h),Q=px(q);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Q[0],Q[1]);g.stroke();g.setLineDash([]);dot(q,.16,'#D8623C',1);dot(q,.07,'#fff',1)}
+  if(me.gz!==undefined&&P[1+me.gz]){const w=P[1+me.gz],A=px(at(me.hea,[0,HC[1],.2])),Q=px([w.x-.2,1.33*w.body,w.z]);g.setLineDash([2,8]);g.lineWidth=3;g.strokeStyle='rgba(216,98,60,.85)';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Q[0],Q[1]);g.stroke();g.setLineDash([])}
+  if(o.go){const y=o.yaw,s0=(me.o_.gone||t*.35)%.4;for(let i=-4;i<5;i++){const u=i*.4-s0;const a=[sin(y)*u+cos(y)*.34,.0,cos(y)*u-sin(y)*.34],a2=[a[0]+sin(y)*.16,0,a[2]+cos(y)*.16],A=px([a[0],.005,abs(a[2])<9?a[2]+.55:a[2]]),B=px([a2[0],.005,a2[2]+.55]);g.strokeStyle='rgba(184,92,56,.4)';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}}}
  if(sc==='throw'&&wh){const A=add([me.x,1.2,me.z],nor([wh.x-me.x,0,wh.z-me.z]),.3),B=[wh.x,1.15*wh.body,wh.z],L=hypot(B[0]-A[0],B[2]-A[2]),at_=k=>[lerp(A[0],B[0],k),lerp(A[1],B[1],k)+sin(k*PI)*(.28+L*.09),lerp(A[2],B[2],k)];g.setLineDash([3,9]);g.lineCap='round';g.lineWidth=3;g.strokeStyle='rgba(184,92,56,.55)';g.beginPath();for(let i=0;i<=24;i++){const s=px(at_(i/24));i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1])}g.stroke();g.setLineDash([]);
   if(ball){const k=cl((t-ball.t)/ball.d)*ball.to;ball.k=k;const s=px(at_(k)),r=max(7,s[2]*.62);for(let i=4;i>0;i--){const z=px(at_(max(0,k-i*.035)));g.fillStyle=`rgba(255,150,60,${.09*(5-i)})`;g.beginPath();g.arc(z[0],z[1],r*(1-i*.12),0,7);g.fill()}const G=g.createRadialGradient(s[0]-r*.3,s[1]-r*.35,r*.1,s[0],s[1],r);G.addColorStop(0,'#FFE9B8');G.addColorStop(.6,'#FF9F43');G.addColorStop(1,'#E0672B');g.fillStyle=G;g.globalAlpha=ball.gh?.55:1;g.beginPath();g.arc(s[0],s[1],r,0,7);g.fill();g.globalAlpha=1}}
  if(sc==='end'&&wh){const live=mood==='hear'&&lv>.12,to=mood==='hap'?1:mood==='hear'?beamT:mood==='q'?beam:((t-t0)%2.6)/1.7;beam+=(cl(to)-beam)*(mood==='away'&&to<.05?1:1-Math.exp(-dt*(mood==='hap'?9:6)));const A=[me.x+.26,1.2,me.z],B=[wh.x-.24,1.2*wh.body,wh.z],N_=26;g.lineCap='round';for(let i=0;i<N_*1;i++){const k=i/N_;if(k>beam)break;const s=px([lerp(A[0],B[0],k),lerp(A[1],B[1],k)+.05*sin(k*18-t*9)*(live||mood==='away'?1:.4),lerp(A[2],B[2],k)]);g.fillStyle=`hsl(${22+k*14} 88% ${58-k*8}%)`;g.beginPath();g.arc(s[0],s[1],max(2.5,s[2]*.17),0,7);g.fill()}
   if(J===2){const a=px([me.x+.1,1.33,me.z]),b=px([wh.x-.1,1.33*wh.body,wh.z]);g.setLineDash([2,8]);g.lineWidth=2.5;g.strokeStyle='rgba(47,122,75,.8)';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.setLineDash([])}}
- if(!B3.shot)P.filter(p=>p.b&&p.role!=='cr').map(p=>{const b=px(p.top);return [b,p.b]}).forEach(a=>bubble(a[0],a[1][0],a[1][1],t))}
+ if(!B3.shot)P.filter(p=>p.b&&p.role!=='cr').map(p=>{const b=px(p.top);if(AKM[an]==='h')b[2]*=.6;return [b,p.b]}).forEach(a=>bubble(a[0],a[1][0],a[1][1],t))}
 function size(){if(!host)return;const r=cv.getBoundingClientRect(),d=min(1.6,devicePixelRatio||1)*q;if(!r.width)return;W=r.width;H=r.height;[cv,c3].forEach(c=>{c.width=W*d;c.height=H*d});g.setTransform(d,0,0,d,0,0);frame();if(P.length)try{draw(performance.now())}catch(_){ }}
 function loop(now){raf=0;if(!host||!host.isConnected||document.hidden||!cv.offsetWidth||still&&F_>3){ltk=0;raf=host&&host.isConnected?setTimeout(()=>requestAnimationFrame(loop),still?120:300):0;return}
  /* 폰이 바빠지면 1초 안에 알아차리고 더 가볍게 그려요. 한 번 맞춘 값은 다음에도 써요 */
@@ -10212,7 +10497,7 @@ function loop(now){raf=0;if(!host||!host.isConnected||document.hidden||!cv.offse
  raf=requestAnimationFrame(loop)}
 function setL(k,quiet){lvl=k;q=[1,.75,.55,.5][k];B3.lvl=k;if(quiet)return;F_=0;wt=wn=0;try{localStorage.setItem('bd_3l',JSON.stringify([k,Date.now()]))}catch(_){ }size();make()}
 function boot(){if(ok!==null)return ok;try{try{const o=JSON.parse(localStorage.getItem('bd_3l')||'null');if(o&&Date.now()-o[1]<12096e5)setL(cl(o[0],0,3),1)}catch(_){ }box=document.createElement('div');box.className='b3';box.innerHTML='<canvas></canvas><canvas></canvas>';[c3,cv]=box.children;gl=c3.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:!!window.B3_KEEP});g=cv.getContext('2d');if(!gl)return ok=false;setup();c3.addEventListener('webglcontextlost',e=>e.preventDefault());c3.addEventListener('webglcontextrestored',()=>{try{setup()}catch(_){ }});new ResizeObserver(size).observe(box);return ok=true}catch(e){console.warn('3d',e);return ok=false}}
-return {get ok(){return boot()},vi:-1,ms:0,lvl:0,setL,
+return {get ok(){return boot()},has:k=>k in A3||k in EYE3,acts:()=>Object.keys(A3).concat(Object.keys(EYE3)),vi:-1,ms:0,lvl:0,setL,
  mount(h,o){if(!boot()||!h)return false;CAST=o.cast||null;const same=host===h&&sc===o.sc&&J===(o.j||0);host=h;sc=o.sc;J=o.j||0;wd=o.w||0;n=o.n||0;mood=o.m||'away';F_=0;wt=wn=0;cap=o.cap||0;ltk=0;if(!same){t0=last=performance.now()/1000;ball=null;beam=beamT=0;lv=0;vow=0;br={a:0,b:0,t:0,d:1};goT=goX=goV=gone=0;PA=PB=-1}h.replaceChildren(box);const r=box.getBoundingClientRect();W=r.width;H=r.height;make();size();if(!raf)raf=requestAnimationFrame(loop);return true},
  mood(m){if(mood===m||!host)return;mood=m;t1=performance.now()/1000;if(m==='away'){t0=t1;beam=0}if(m==='hear')beamT=0},
  level(v){lv+=(v-lv)*.5},vowel(i){vow=cl(i,0,4)},reach(v){beamT=max(beamT,v)},
@@ -10940,15 +11225,93 @@ nwId=function(){const s=nwS(),n=nwNo();if(NWU){const L=NWMP[NWU.c]||NWM[s.w]||NW
 /* 두 번씩 · 두 번째는 몸에 붙이는 시간이에요 */
 const uTwo=f=>async tk=>{DP.two=1;let a,b;try{a=await f(tk);DP.two=2;DP.told="";b=await f(tk)}finally{DP.two=0}return b&&(b.ok||0)>=((a&&a.ok)||0)?b:a};
 /* 그림 고르기 */
-const uG=(x,c)=>/숨|내쉬|들이|호흡|한숨/.test(x)?["breath",0]:/입|혀|발음|허밍|모음|아에이오우|턱/.test(x)?["mouth",0]:/마음|느낌|떠올|상상|이름표|생각/.test(x)?["mind",0]:/멀리|크게 말|맨 뒤|벽까지/.test(x)?["throw",1]:/까닭|이유|왜|결론|핵심/.test(x)?["why",0]:/끝까지|말끝|끝 글자/.test(x)?["end",1]:/상대|대화|사람|질문|물어|인사/.test(x)?["talk",1]:/말해|말하|읽/.test(x)?["talk",1]:["mind","rel"].includes(c)?["mind",0]:["look",0];
+/* 글 → 움직임. 위에서부터 먼저 맞는 것을 써요 */
+const UA=[
+ [/허리 뒤에서 깍지|뒤로 깍지/,"chestopen"],[/손바닥을? ?(위로 )?펴/,"openhand"],[/( 말 |["”’'])[^.]{0,3}(을|를)? ?(\S+ )?(붙여|더해|덧붙)/,"speak"],[/자세를 .{0,12}바꿔/,"weight"],
+ [/제자리 걸음으로/,"count8"],[/푸르르|브르르/,"ftrill"],[/오른손이 무겁/,"siteye"],[/눈높이(를 맞|로 앉)/,"low"],[/눈썹 사이|눈을 맞|눈을 들어/,"eye3"],[/손을 입술|입술에 손|코 옆/,"humlip"],[/입술이 둥글/,"fpurse"],[/손을 바닥에 짚/,"ape"],[/어깨를 털고/,"shakehands"],[/팔도 크게 흔/,"march"],[/손을 폈다 쥐/,"fist10"],[/박수 쳐/,"clap"],[/심장이 빨리/,"heart"],[/팔을 들거나/,"armup"],[/맞대고 가볍게 감싸|뒤 손을 놓/,"handshake"],[/입속으로/,"fsay"],[/혀를 입 안에서/,"fcheek"],[/쪽 발로 옮|체중을 왼쪽으로/,"cloud"],
+ [/^(핵심 단어에서 )손 열기/,"openhand"],[/반대쪽도 번갈아 6번/,"deadbug"],[/손을 몸 옆으로 툭/,"shakehands"],[/허리를 부드럽게 돌/,"turnbody"],[/멈춰서 가볍게 서|자리에 서 봐|같은 자세로 서|벽에서 떨어져/,"stand"],[/눈으로 손을 따라/,"cloud"],[/오른쪽 발로 옮기며|왼쪽으로 옮기며/,"cloud"],[/한 번에 조였다/,"fist"],[/어깨를 한 번 털/,"shakehands"],[/집!|잽!/,"clap"],[/손 흔들기, 한 바퀴/,"dance"],[/팔꿈치와 어깨를 따로/,"shalt"],[/눈썹, 입, 어깨를 봐|소리를 끄고/,"video"],[/넓은 자세를 유지/,"wide"],[/맞은편 벽을/,"dot"],[/자세와 표정을 따라/,"mirror"],[/원 ?→|작은 원|큰 원/,"look5"],
+ [/턱을 좌우로/,"fjaw"],[/무릎은 직각|팔을 탁자에|허벅지에/,"sit"],[/발목을/,"shakeleg"],[/리모컨|손난로/,"cup"],[/어깨뼈/,"chestopen"],[/코로 \d초 편하게 마셔/,"inhale"],[/입술을 가볍게 비/,"fpurse"],[/설거지|몸을 움직여/,"shakebody"],[/무릎을 편하게/,"groove"],[/귀를 어깨 위/,"chintuck"],[/턱을 들지 말고/,"chinlevel"],[/속도를? ?(조금 )?늦|천천히 해요$|낮고 차분/,"slow"],[/가장 낮은 음|낮은 음으로|끝을 부드럽게 내/,"highlow"],[/음 어|습관어/,"stopgo"],[/횟수를 세|세어 봐|점수 매|번호를/,"write"],[/메시지 하나를|한 줄을 보내|한 곳에 연락|오늘 (한 번 )?보내/,"video"],
+ [/악수/,"handshake"],[/마이크|주먹 하나/,"mic"],[/[1-7](~[1-7])?단계 ?[(（]/,"energy"],[/가장 작은 한 걸음|한 걸음을 정/,"choose"],[/종이에|한 줄로 써|를 써요|로 써요|적어요|써 둬|메모해요/,"write"],[/카드.{0,8}뽑|뽑기|뽑아/,"choose"],
+ [/공을 커지게/,"ballbig"],[/공을 작게/,"ballsmall"],[/보이지 않는 공|공을 두 손/,"ball"],[/손을 위, 아래/,"palmface2"],[/얼굴 앞 20|얼굴이 손을/,"palmface"],[/팔을 서로 다르게/,"xarm"],
+ [/오른발 앞으로, 왼발/,"salsa"],[/옆으로 한 걸음/,"sidestep"],[/한 걸음 크게, 두 걸음/,"waltz"],[/여덟|제자리 걸음으로/,"count8"],[/물이 흐르듯/,"wave"],[/딱딱 끊어/,"robot"],[/느린 박자|원하는 대로 움직|가고 싶은 쪽|아주 작게 천천히 움직/,"danceslow"],[/그 자세로 멈춰|자유롭게 춤/,"freeze"],[/마음대로 크게 흔들|빠른 박자/,"dance"],[/옆으로 둥글게/,"portside"],[/배꼽 앞에 둥글|둥글게 가슴 높이/,"port"],[/크게 흥을/,"shalt"],[/박자를 타|박자에 맞춰 더/,"groove"],[/빛이 나온|빛이 퍼/,"light"],
+ [/의자 두 개|자리를 바꿔 가며/,"chairs"],[/오른손 너머|다리의 단단함을/,"warrior"],[/부위 이름|이름 부르며/,"lieair"],[/크고 단단하다고|천장으로/,"standtall"],[/마음을 자세 하나로|편해지는 자세/,"closedopen"],[/팔.{0,10}앞으로 나간|팔을 가져와|두 팔을 앞으로/,"push"],
+ [/한 걸음.{0,10}(앞|가까이|나와|옮기)/,"stepf"],[/목을 좌우/,"necktilt"],[/고개만 돌/,"neckturn"],[/끄덕/,"nod"],
+ /* 바닥 자세 */
+ [/네 발로[^.]*(?=발가락|무릎을 (살짝 )?(띄|손바닥))|무릎을 손바닥 하나 높이|버티기 → 쉬기|곰.*버/,"beast"],[/버틴 채로 손을 번갈아/,"beasthand"],[/곰처럼|곰 걸음|뒤로도 걸어/,"bear"],[/게처럼|게 걸음/,"crabwalk"],[/한 팔씩 위로 들어/,"crabarm"],[/배가 하늘을 향/,"crab"],[/손을 뒤에 짚/,"crabsit"],
+ [/등을 (천천히 )?둥글게|고양이.*소|배꼽을 보며/,"catcow"],[/절반으로 줄여 숨만/,"catcow"],[/네 발로|네발/,"quad"],[/엉덩이를 뒤로 보내|이마를 바닥|엎드려 쉬/,"child"],[/무릎을 꿇/,"kneel"],[/가슴을 천천히 들어요\. 팔은/,"cobra"],[/엎드려 손을 가슴/,"prone"],
+ [/다리를 벽에|벽에 다리/,"legswall"],[/오른팔과 왼다리|무릎을 90도로 들고|반대쪽도 번갈아 6번/,"deadbug"],[/쪼그려|엉덩이는 낮게/,"ape"],[/내려가서 좌우로/,"apesway"],[/일어났다 내려가/,"apeup"],
+ [/누워.*배에 손|누워서 배/,"liebelly"],[/눈을 뜨고 손가락을 움직|손가락과 발가락/,"liewake"],[/(등을 대고 |편하게 |바로 )?누워|눕거나|누운/,"lie"],
+ [/의자에.{0,14}(앉았다 일어|앉기 직전)|엉덩이를 뒤로 빼|앉았다 일어/,"squat"],[/의자 앞에 서/,"squat"],[/발.{0,8}공을|공을.{0,6}(굴|놓)|발가락까지 천천히 굴|발 안쪽, 바깥/,"sitfoot"],
+ /* 숨 */
+ [/또 한 번 (짧게 )?들이|두 번 (연달아 )?들이|이중 들숨|한 번 더 짧게 (들이|마)/,"dbl"],[/콧구멍/,"nose1"],[/갈비뼈/,"rib"],[/혀를 내밀며 ?['‘"]?하|사자/,"lion"],[/4초 멈|멈추고.*4초|박스 호흡|네모 호흡/,"boxb"],
+ [/“?["']?스[~―-]/,"siss"],[/“하!”|"하!"|하! 짧|짧게 내쉬/,"ha"],[/허밍|음~|음―|울림을 찾|울림을 느/,"hum"],[/한숨/,"sigh"],[/손에 숨|손에 입김/,"blowhand"],
+ [/배[에 ]*(위에 )?(한 )?손|손을? (가볍게 )?배(?!꼽)|배 손|배가 (볼록|부풀|나오)|배에 얹|배로 숨|복식/,"belly"],[/아랫배/,"lowbelly"],[/가슴과 배/,"chestb"],
+ /* 얼굴 */
+ [/부르르|입술.{0,6}(털|떨)/,"ftrill"],[/아.?에.?이.?오.?우|모음/,"fvow"],[/혀로 볼|혀로.*볼/,"fcheek"],[/혀.{0,20}(돌려|돌리)/,"fcheek"],[/혀.{0,10}(내밀|굴)/,"ftongue"],[/입술 오므|입술을 오므/,"fpurse"],[/눈.{0,12}크게.*입|입 오므|눈 꼭 감고/,"fbig"],[/기쁜 얼굴|세 가지 표정|표정을 크게/,"fface3"],[/하품/,"fyawn"],[/턱을.{0,14}(툭|떨어)|턱.{0,4}입을 벌|턱을 풀|턱에 힘|턱 힘/,"fjaw"],[/어금니|이를 떼/,"fteeth"],[/혀끝|혀 끝/,"ftongue"],[/침을/,"swallow"],[/(목|어깨).{0,16}힘을? ?(풀|빼)/,"shdrop"],[/팔과 손의 힘/,"shakehands"],[/다리.{0,8}힘/,"shakeleg"],
+ [/얼굴.{0,16}(문지|마사지|쓰다듬)|문질|원을 그리|마사지|볼.{0,14}(문지|비벼|풀)|턱 아래 부드럽|관자놀이|광대/,"massage"],[/입꼬리|입 꼬리|미소|웃는 얼굴|거울.*웃/,"fsmile"],[/하하|호호|웃어요\.|웃음 소리/,"flaugh"],[/사이렌|낮은 소리에서 높은|낮은 음에서 높은/,"fpitchup"],[/입.{0,8}(크게|벌려|벌리)|소리가 흔들/,"fopen"],[/(얼굴|이마|눈|턱|혀|볼).{0,16}힘을? ?(모두 )?(빼|풀|뺀)/,"frelax"],[/얼굴을 5초 찡그/,"frelax"],
+ /* 목, 어깨 */
+ [/고개만 오른쪽|오른쪽 귀를|고개를 오른쪽 어깨/,"necktiltR"],[/고개만 왼쪽|왼쪽 귀를/,"necktiltL"],[/턱을 가슴 쪽/,"neckdown"],[/고개를.{0,12}(좌우|양옆|기울)|목.{0,8}(풀|스트레칭|기울|늘)|고개를 기울/,"necktilt"],[/고개를.{0,10}(돌|오른쪽으로)/,"neckturn"],[/턱.{0,16}(당기|당겨)|귀와 어깨/,"chintuck"],[/턱.{0,8}(수평|바닥과 나란)|정면 한 점|벽의 한 점/,"chinlevel"],
+ [/어깨를 위아래로 번갈아|덩실/,"shalt"],[/어깨.{0,18}(돌려|돌리|돌려요|뒤로 돌)/,"shroll"],[/어깨.{0,16}(올렸|올리고|올려|으쓱).{0,18}(내|떨|툭)|어깨.{0,6}(툭|내려|내리)|어깨.{0,6}(힘|풀)|어깨 힘/,"shdrop"],[/가슴.{0,10}(열|펴|펼)|손 뒤로 잡/,"chestopen"],
+ /* 물건, 손 */
+ [/물.{0,10}(모금|컵|마시|마셔|따라|잔)|컵을 들어 ?마|한 모금/,"water"],[/컵/,"cup"],[/콕|노크|두드리는 척|문 앞/,"knock"],[/손바닥.{0,10}비벼.*눈/,"palmeye"],[/손.{0,6}비비|손바닥.{0,6}비/,"rub"],[/눈 위에/,"palmeye"],
+ [/주먹.{0,10}(번|접|활짝)|주먹을 쥐었다 펴|주먹을 쥐었다 활짝/,"fist10"],[/주먹/,"fist"],[/손목.{0,16}돌|손목만|손목을/,"wrist"],[/손가락을 몸 쪽|손가락을.{0,8}당/,"wristpull"],[/손가락 펴고|손가락만|손가락을/,"fingers"],[/온몸.{0,8}(털|흔)|전신|몸.{0,14}(흔들|털)|박자에 맞춰 크게 흔/,"shakebody"],[/다리를.{0,8}(털|흔들)|한 발씩.{0,8}털/,"shakeleg"],[/손.{0,10}(털어|털며|털고|털기)|팔.{0,8}(털|흔들어 풀)/,"shakehands"],
+ [/손뼉|박수/,"clap"],[/가슴.{0,8}(손|얹)|손.{0,8}가슴/,"heart"],[/나비|두 팔.{0,8}안|스스로.{0,6}안아/,"hug"],[/합장/,"pray"],[/종이|카드를 몸|대본/,"paper"],[/거울.*(말|읽)|거울.{0,8}보며.*말/,"mirrortalk"],[/거울/,"mirror"],
+ [/전화벨|벨이 울/,"ring"],[/전화|통화/,"phone"],
+ /* 다리, 서기 */
+ [/발바닥.{0,18}(누르|눌|꾹)|바닥을.{0,6}(꾹|눌|밀)|뒤꿈치.{0,6}(꾹|눌)|발바닥|바닥에 꾹/,"press"],[/쿵/,"stomp"],[/무릎을 번갈아|제자리.{0,10}걸/,"march"],[/한 발.{0,6}(서|들)|종아리/,"tree"],[/무릎을 구부려요|다리를 넓게 벌리고/,"warrior"],[/체중|몸무게/,"weight"],[/발.{0,8}(어깨너비|어깨 너비|골반 너비)/,"feet"],
+ [/살금|소리 없이 걸|발끝부터 (천천히 )?내려/,"walkcat"],[/걸음마다.{0,12}멈|걷다가.{0,8}멈|걸음.{0,8}멈춰|멈춰.{0,10}걸/,"walkstop"],[/(천천히|느리게).{0,20}걸|걷기 명상/,"walkslow"],[/큰 걸음/,"walkbig"],[/걸어|걷기|걸으|걷고|걸음/,"walk"],[/한 발을? 앞으로|한 발.{0,4}내디/,"stepf"],
+ [/벽을 짚|벽.{0,6}밀/,"wallpush"],[/문틀/,"lunge"],[/팔을 위로 올렸다 내리/,"wallangel"],[/벽에.{0,16}(대고|기대|붙)/,"wallstand"],
+ [/나무를 안|둥글게 들어/,"tree2"],[/깍지|기지개|위로 쭉/,"reach"],[/몸을.{0,8}기울|옆구리/,"sidebend"],[/상체를.{0,8}돌|몸통.{0,8}(돌|비틀)/,"twist"],[/앞으로 접|상체.{0,8}숙|몸을 숙/,"rolldown"],[/(팔|손).{0,14}위로/,"armup"],[/(팔|손).{0,14}(벌|넓게|펼)/,"wide"],[/무릎.{0,8}(풀|굽|구부)/,"groove"],
+ [/허리에/,"hips"],[/허리.{0,8}(펴|세우|곧)|등.{0,8}(세우|펴|곧)|정수리|키가 커|바른 자세|자세를 바/,"standtall"],[/(?<!가라)앉/,"sit"],[/뻗/,"wide"],[/일어(나|서)/,"standup"],[/카메라|렌즈/,"cam"],[/물병/,"cup"],[/먹어/,"sit"],[/옷|신발|가방/,"mirror"],[/알람|타이머|시계/,"video"],[/화장실/,"walk"],
+ /* 소리와 말하는 법 */
+ [/휘파람|콧노래/,"hum"],[/(작게|작은 소리).{0,14}(크게|큰 소리)|크기를? ?(바꿔|1에서|다르게)|1에서 5|크게.{0,10}작게/,"smallbig"],[/(빠르게|빨리).{0,16}(느리|천천히)|(천천히|느리게).{0,16}(빠르|빨리)|속도를.{0,8}(바꿔|다르게)/,"fastslow"],[/(높|낮).{0,14}(낮|높)|높낮이|말끝을 내|말끝을 올/,"highlow"],[/낮은 “?["']?아|["'“]아+~/,"flow1"],
+ [/빠르게|빠른 속도/,"fast"],[/느리게|천천히.{0,10}(말|읽|한|정확)|또박또박/,"slow"],
+ /* 숨 (두루) */
+ [/들이쉬고.*내쉬|들이마시고.*내쉬|마시고.*내쉬|4초.*[68]초|호흡(을|하|법| ?4)|심호흡|호흡 (한|두|세|\d)/,"breath"],[/내쉬|내쉴|날숨/,"exhale"],[/들이마|들이쉬|들숨|숨 채|숨을 채/,"inhale"],[/숨/,"breath"],
+ /* 눈길 */
+ [/왼쪽 사람/,"eyeL"],[/가운데 사람/,"eyeC"],[/오른쪽 사람/,"eyeR"],[/한 사람에게 (3|\d)초|(다른|다음) (사람|면접관).{0,10}(옮|시선|눈)|시선을.{0,10}(옮|나눠|돌)|눈.{0,6}(맞추|마주)|눈길|세 (사람|곳).{0,10}(봐|보|시선)|시선/,"eye3"],[/눈을.{0,10}감았다|깜(빡|박)/,"blink"],[/눈을 (천천히 )?떠/,"blink"],[/눈을? ?(가볍게 |천천히 )?감/,"eyeclosed"],[/먼 곳|창밖|창문 밖|하늘을/,"far"],[/물건.{0,8}(5|다섯)|보이는 것|주변을 둘러|둘러봐/,"look5"],
+ [/끄덕/,"nod"],[/고개 숙|고개를 숙/,"sorrybow"],[/손을? ?(번쩍 )?드|손 들/,"handup"],[/가리[켜키]/,"point"],[/한 손을 열|손바닥.{0,8}(펴|열|보이)|손을? ?열|손짓|제스처|손가락으로.{0,8}(숫자|함께)/,"openhand"],[/손.{0,14}(모아|모으|포개|배꼽|맞잡)/,"clasp"],[/팔짱/,"closedopen"],[/몸.{0,8}(방향|돌려|돌리)|발끝과 배꼽|배꼽을/,"turnbody"],[/춤|음악/,"dance"],[/밀/,"push"],
+ /* 물건으로 하는 일 */
+ [/녹음.{0,16}(들|듣)|다시 (들|듣)|듣고.{0,10}비교|들으며|들어 봐|이어폰|소리를 들|소리.{0,8}(찾|들)/,"hear"],[/녹음/,"rec"],[/녹화|찍|카메라|조명/,"cam"],[/휴대폰.{0,14}(내려|넣|꺼|뒤집|멀리|치워)|알림을? ?(꺼|끄)/,"phonedown"],[/영상|화면|메시지(를|로|에)|문자|카톡|검색|톡으로|메일/,"video"],[/써요|써 |쓰고|쓰기|적어|적고|적기|메모|기록|표시|동그라미|밑줄|목록|노트|체크|일정|달력|채워|옮겨 ?적|줄여요|나눠요|지워|줄을 그어|빗금|요약|고쳐|쪼개|넣어요|더해요|붙여요/,"write"],[/원고|자료|카드|키워드.{0,6}(보|훑)|슬라이드/,"paper"],
+ /* 쉬기, 기다리기 */
+ [/[0-9]초.{0,10}(쉬|기다|멈|세)|속으로 ?(하나|셋|3)|한 박자|박자|잠깐 멈|멈춤|쉼|쉬었다|멈춰요|멈추|기다|침묵/,"sec3"],[/쉬어요|쉬기|휴식|낮잠|스트레칭/,"rest"],[/누워|누운|잠(을|이|들|자)|(충분히|일찍|에만) 자/,"lie"],
+ /* 마음 */
+ [/느낌|느껴|알아차|긴장도|두근/,"feelb"],[/잘한 점|스스로에게|축하|해냈다/,"happy"]
+];
+/* 말하기 · 듣기 · 생각하기는 두 사람이나 혼자 생각하는 모습 */
+const UB=[[/질문|물어|묻/,["talk",1]],[/듣|들어 줘|들어요|맞장구|공감|되받/,["talk",2]],[/인사|안녕|자기소개/,["talk",0]],[/읽/,["a:readp",0]],[/벽까지|맨 뒤(?!에 둔)|멀리|끝까지 보내|방 끝|물건에.{0,12}보내|미터/,["throw",1]],[/말끝|끝 글자|마지막 글자|끝까지 (또렷|크게)/,["end",1]],[/까닭|이유|결론|왜냐|핵심.*(먼저|말)/,["why",2]],
+ [/말해|말하|말로|한마디|소리 내|연습해|연습을|외워|전해|건네|대화|답해|대답|이야기해|이야기를 나|제안|부탁|요청|시작해요|마무리해요|붙여요|이어요|이어 가|받아요|넘겨요|닫아요|설명해/,["talk",1]],
+ [/골라|고르|고른|정해|선택|하나만/,["a:choose",0]],[/떠올|생각|상상|준비|만들|바꿔|확인|살펴|비교|찾|정리|돌아봐|점검|계획|상황|분위기|마음/,["a:think",0]],[/사람|상대|가족|친구|아이|손님|연인|동료/,["talk",1]]];
+const uClip=x=>x.replace(/예\)\s*.*$/,"").replace(/[“"'‘]([^”"'’]{7,})[”"'’]/g,(m,a)=>/^(음|스|아|하|우|부|푸|브)[~―\-에르]/.test(a)?m:" 말 ");
+const uFind=x=>{const y=uClip(x);for(const r of UA)if(r[0].test(y))return "a:"+r[1];for(const r of UB)if(r[0].test(y))return r[1][0]+"|"+r[1][1];return /[“"]/.test(x)?"talk|1":""};
+const uRep=/^(손을 바꿔서|팔 높이를|한 번 더 )?\(?(처음 )?(\d+|세|두|네|다섯)[~\d]*(번|회)|같은 방법|반대쪽도|왼쪽도|왼발도|왼손도|똑같이|이어서 해|한 번 더|앞으로도|^마시며 일어|내려와|번갈아 \d번/;
+/* 말하는 단계에서도 몸이 같이 하는 일을 보여 줘요 */
+const uMicOk=new Set("press stomp walk walkslow walkbig walkcat march mirror mirrortalk fsmile clap openhand heart belly standtall squat nod phone paper fast slow smallbig fastslow highlow fvow hum flow1 fopen wide eye3 clasp cam rec mic sit pointer knock dot chinlevel handshake wallstand energy feet shakebody point chairs sigh handup siss ftrill fpitchup hug fist flaugh".split(" "));
+const uMic=(x,q)=>{const y=uClip(x);for(const r of UA)if(uMicOk.has(r[1])&&r[0].test(y))return "a:"+r[1]+"!|0";for(const r of UB)if(r[1][0]!=="a:choose"&&r[1][0]!=="a:think"&&r[0].test(y))return r[1][0]+(r[1][0][1]===":"?"!":"")+"|"+(r[1][1]===2?1:r[1][1]);return "a:speak!|0"};
+/* 한 단계에 동작이 여러 개면 차례대로 보여 줘요. pv는 바로 앞 단계의 동작이에요 */
+const uActs=(x,pv)=>{const P=x.replace(/\(#.*?\)/g,"").split(/(?<=[.!?][’”"']?)\s+/).filter(Boolean),L=[];P.forEach((c,i)=>{if(P.length>1&&(/(알려져 있어요|괜찮아요|돼요|비슷해요|때문이에요|예요|이에요|있어요|않아요|좋아요|이렇게 해요|가라앉아요|회복해요)[.!]?$/.test(c)||/^예\)/.test(c)))return;let a=uFind(c);if((!a||a[0]!=="a"||/choose|think|write/.test(a))&&uRep.test(c)){a=L.length?L[L.length-1][0]:pv||a}if(a&&a.indexOf("|")<0)a+="|0";if(a&&(!L.length||L[L.length-1][0]!==a))L.push([a,c]);else if(a)L[L.length-1][1]+=" "+c});if(!L.length)L.push([pv&&uRep.test(x)?pv:"talk|1",x]);return L.slice(0,4)};
+const uSp=a=>{const p=a.split("|");return [p[0],+p[1]||0]};
+/* 몸을 쓰는 연습은 단계마다 동작을 하나씩 눈으로 맞춰 정했어요 */
+const UX={bm_catcow:"quad catcow catcow child shroll",bm_child:"kneel child child child sit",bm_mountain:"press standtall tree tree stand",bm_warrior:"warrior warrior warrior warrior hips",bm_cobra:"prone cobra cobra cobra chestopen",bm_twist:"sit twist twist twist sit",bm_legsup:"legswall legswall legswall legswall standup",bm_savasana:"lie lietalk! lie lieair liewake",bm_lion:"sitin lion lion massage t0",bm_nadi:"nose1 nose1 nose1 nose1 sitbreath",bm_bhramari:"sitshd sithum sithum sithum siteye",bm_sunsal:"pray sunup sunfold sunfold+sunup pray",bm_beast:"quad beast beast beasthand child",bm_crab:"crabsit crab crab crabarm sitsh",bm_ape:"ape ape apeup apesway stand",bm_bearwalk:"beast bear bear crabwalk standup",bm_deadbug:"deadbug deadbug deadbug liesiss liebelly",bm_catwalk:"walkcat walkcat turnbody walkslow+walkfast stand",bm_zhan:"feet tree2 tree2 lowbelly stand",bm_baduan:"lowbelly reach reach reach chestopen",bm_cloud:"feet cloud cloud cloud stand",bm_qishake:"feet shakehands shakeleg shakebody stand",bm_bodyscan:"lieair scan scanup lieair .",bm_pmr:"sitbreath fist+shdrop frelax+legtense tense sitbreath",bm_walkmed:"press walkslow walkslow walkstop stand",bm_box:"sitout sitin sitout sitin sitout",bm_b478:"fteeth sitin sitout sitin sitout",bm_g54321:"exhale look5 feelb hear breath",bm_autogenic:"siteye siteye siteye! siteye sitfist",bm_countbreath:"siteye sitout sitbreath siteye blink",bm_rain:"sitbreath think heart! sitscan heart!",bm_sound:"siteye hear hear siteye look5",bm_neck:"sit necktiltR+necktiltL neckdown shdrop sitneck",bm_eyes:"far far blink palmeye frelax",bm_doorway:"lunge lunge lunge shroll chestopen",bm_chairsquat:"squat squat squat squat stand",bm_rolldown:"feet rolldown rolldownhold rollup standtall",bm_ribbreath:"rib rib rib siss .",bm_shake:"dance shakehands shakebody danceslow stand",bm_freedance:"eyeclosed danceslow dance danceslow .",bm_football:"sitfoot sitfoot sitfoot sitfoot stand",bm_shoulder:"shdrop shroll shroll shdrop stand",bm_wallangel:"wallstand wallangel wallangel wallangel stand",bm_nidra:"lietalk! scan scanup lieair liewake",bm_swingwalk:"shdrop walk walk! walkslow+walkfast stand",bm_laughyoga:"clap flaugh flaugh+breath mirror fsmile",bm_gratitude:"sunup sunfold sidebend sidebend heart!",bm_routine5:"shroll+necktilt inhale exhale choose .",dn_wave:"feet wave robot dance stand",dn_count8:"count8 count8 count8! speak! speak!",dn_salsa:"weight salsa salsa stand! stand",dn_waltz:"clap! waltz clap! clap! speak!",dn_tango:"chestopen stepf walkstop stand! walk",dn_portdebras:"port port portside portside! clasp",dn_groove:"clap groove groove groove! stand",dn_followdance:"dance dance dance groove! stand!",dn_authentic:"eyeclosed danceslow eyeclosed . breath",dn_embodymemory:"write dance dance! dance stand!",dn_eolssu:"feet shdrop shalt shalt joy!",dn_freezedance:"freeze freeze freeze! freeze freeze",mh_breath:"catcow inhale exhale",mh_ground:"beast press",mh_power:"squat rest wallpush rest+shdrop march",mh_dance:"sidestep+walk+clap dance+bigpose",mh_wide:"walkbig wide!",ac_cupmem:"cup cup cup cup! think",ac_knock:"knock think knock! knock greet!",ac_adlerimg:"choose eyeclosed eyeclosed speak! think",ac_hagenobj:"cup cup water cup! think",ac_publicsol:"paper readp! paper readp! think",ac_imagbody:"breath standtall proud+walk standtall! stand",ac_atmos:"choose light walkslow standtall! think",ac_fourqual:"choose push! wave! joy! light!",ac_imagcenter:"breath heart+walk belly+walk speak! stand",ac_relax:"siteye frelax shdrop+shakehands rest t0",ac_yeslets:"shakehands jump! clap+wide jump+clap+wide jump",ac_zipzap:"point clap+point clap+point clap+point dot",ac_doubling:"think speak! stepf! speak speak",ac_colombian:"palmface palmface palmface2 handL exhale",ac_pointconc:"dot dot! dot! dot! choose",ac_observe:"search video mirror think feelb",ac_freeze:"march walkstop freeze! freeze! exhale",ac_storytell:"choose dance smallbig emotion3 sec3",ac_charvoice:"choose standtall proud! speak speak!",ac_mirrortalk:"video video! highlow! openhand speak!",mv_mzrepeat:"mirror look5! mirrortalk! mirrortalk! mirrortalk!",mv_magicif:"choose eyeclosed heart speak! speak!",mv_circles:"palmface! look5! search look5 choose",mv_psychgest:"choose push push push! speak!",mv_radiate:"feet light light! light! think",mv_physact:"choose sorrybow sorrybow sorrybow! stand!",mv_mirrorgame:"mirror mirrorarm mirrorhead mirrorarm mirrortalk!",mv_spacesub:"ball ballbig ballsmall ball! ballput!",mv_imagetheatre:"think closedopen shy! closedopen chestopen!",mv_status:"shy! proud! emotion3! standtall! proud!",mv_failcheer:"fast wide! clap speak happy!",mv_namegame:"mirror joy! dance dance greet!",mv_rolerev:"chairs chairs! chairs! chairs chairs!",mv_gibberish:"choose joy! emotion3! hear joy!",mv_fiveemo:"choose emotion3! emotion3! hear speak!",mv_feldenkrais:"sitsh sitsh neckturn neckturn sitbreath",mv_alexander:"wallstand standtall shdrop stand stand!",mv_bartenieff:"lowbelly push push walk speak!",mv_lecoq7:"breath energy energy tense energy!",mv_neutral:"shdrop walk joy+walk shy+walk t0",mv_viewpoints:"walk walkslow+walkfast walk walkstop stand!",mv_suzuki:"feet stompt stompf stomp! stand!",mv_decroux:"fingers wrist shalt openhand openhand!",mv_berry:"liebelly lieair lieair liesiss2 liecnt",mv_rodenburg:"heart! wide! dot! dot! think",mv_fitzmaurice:"shakeleg shakehands fopen exhale t0",mv_resonance:"humlip humlip hum hum speak!",mv_pitchstairs:"highlow! highlow! highlow highlow! highlow!",mv_throwvoice:"dot th0! thr! th2! think",mv_walktalk:"choose readp! walk! speak! think",mv_extended:"fpitchup lion joy! choose speak!",mv_voiceroutine:"shroll choose hum speak! speak!",gl_cyclic:"sitshd dbl siteye sitbreath speak!",gl_lovingkind:"sitheart sitheart sitheart! sitheart! sitbreath",gl_reappraise:"heart heart! chestopen! shdrop speak!",stairs:"th0! thr th2",belly:"belly belly belly siss",throat:"necktiltR necktiltL fjaw hum ftrill",ends:"think inhale end"};
+const UXS={talk:"talk|1",t0:"talk|0",thr:"throw|1",th0:"throw|0",th2:"throw|2",end:"end|1"};
+/* 눕거나 앉은 연습이면 다음 단계도 그 자세 그대로 */
+const UPO={lie:{breath:"lieair",exhale:"lieair",inhale:"lieair",feelb:"scan",eyeclosed:"lieair",siss:"liesiss2",belly:"liebelly",think:"lieair"},sit:{breath:"sitbreath",exhale:"sitout",inhale:"sitin",feelb:"siteye",eyeclosed:"siteye",hum:"sithum",heart:"sitheart",shroll:"sitsh",shdrop:"sitshd"}};
+const uSeq=o=>{if(o._q)return o._q;const T=UX[o.k]&&UX[o.k].split(" "),L=o.L||[];let pv="",ps="";o._q=L.map((x,i)=>{let A,t=T&&T.length===L.length?T[i]:".";
+ if(t!=="."){A=t.split("+").map(z=>{const m=z.endsWith("!"),b=m?z.slice(0,-1):z;return [UXS[b]||"a:"+z+"|0",""]})}else A=x.mic?[[uMic(x.x),x.x]]:uActs(x.x,pv);
+ if(!T&&!x.mic)A.forEach(a=>{const n=a[0].slice(2).split("|")[0];if(ps&&UPO[ps][n])a[0]="a:"+UPO[ps][n]+"|0";else if(/^(lie|lieair|liebelly|legswall|scan)$/.test(n))ps="lie";else if(/^(sit|sitbreath|siteye|slump|write)$/.test(n))ps=n==="write"?ps:"sit";else if(/^(standup|feet|walk|stand|march|press|weight|stepf|shake|jump|squat|mirror)/.test(n)&&!/앉/.test(x.x))ps=""});
+ if(!x.mic)pv=A[A.length-1][0];return A});return o._q};
+const uG=(x,c,m)=>uSp(m?uMic(x):uActs(x)[0][0]);
+/* 시작 화면은 ‘이렇게 해요’에 적힌 그 동작 */
+const uGK=o=>{const w=o.w[2]||"",i=o.L?o.L.findIndex(x=>x.x===w):-1;return i>=0?uSp(uSeq(o)[i][0][0]):/말|읽|“|"/.test(w)?uG(w,"",1):uG(w)};
+
 const uTx=h=>String(h||"").replace(/<br\s*\/?>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
 const uQ=x=>{const m=/[“"]([^”"]{3,60})[”"]/.exec(x);return m&&/[가-힣]{2}/.test(m[1])&&!/○|~|\{|＿/.test(m[1])?m[1].trim():""};
 /* 적힌 단계를 화면 하나씩으로 */
-function uStep(x,sec){x=uTx(x);const m=/^\(?(\d+)(분|초)\)?\s*(?:·\s*)?/.exec(x);if(m){x=x.slice(m[0].length);sec=sec||+m[1]*(m[2]==="분"?60:1)}
+function uStep(x,sec){x=uTx(x);const m0=/^\(?(\d+)(분|초)/.exec(x),m=/^\(?(\d+)(분|초)(?:\)|(?!\)))(?!마다| ?동안|,| ?안에|만|씩|간| ?[전뒤](?:에|부터| |$)|[에을를은이])\s*(?:·\s*)?/.exec(x);if(m0)sec=sec||+m0[1]*(m0[2]==="분"?60:1);if(m)x=x.slice(m[0].length)
  if(/녹음(에서|을 듣|본)|다시 들|나란히 듣|비교해 듣/.test(x))return null;
- x=x.replace(/\s*(말하고|말하며|읽고|읽으며)?\s*(폰으로 |짧게 )?녹음해(요| 들어요| 봐요| 들어 봐요)/,(_,a)=>(a||"").startsWith("읽")?" 읽어요":" 말해요").replace(/녹음하며 말/,"소리 내어 말").replace(/(한 줄로|한 줄씩|짧게)?\s*적어요/g,(_,a)=>(a?" "+a:"")+" 소리 내어 말해요").replace(/적기$/,"소리 내어 말하기").replace(/\s+/g," ").trim().replace(/[.]$/,"");
+ x=x.replace(/\s*(말하고|말하며|읽고|읽으며)?\s*(폰으로 |짧게 )?녹음해(요| 들어요| 봐요| 들어 봐요)/,(_,a)=>(a||"").startsWith("읽")?" 읽어요":" 말해요").replace(/녹음하며 말/,"소리 내어 말").replace(/(한 줄로|한 줄씩|짧게)?\s*적어요/g,(_,a)=>(a?" "+a:"")+" 소리 내어 말해요").replace(/적기$/,"소리 내어 말하기").replace(/(종이|카드|달력|노트|메모지?)에 (?=.*소리 내어 말해요)/,"").replace(/\s+/g," ").trim().replace(/[.]$/,"");
  const q=uQ(x),mic=/말해|말하|읽|대답|소개|외쳐|물어봐요|질문해/.test(x)&&!/속으로|말하지|말할지/.test(x);return x?{x,q,mic,s:Math.max(8,Math.min(24,sec||10))}:null}
-const uYo=t=>uTx(t).replace(/[.]$/,"").replace(/않는다$/,"않아요").replace(/흐른다$/,"흘러요").replace(/힌다$/,"혀요").replace(/본다$/,"봐요").replace(/느낀다$/,"느껴요").replace(/([스럽롭])럽다$/,"$1러워요").replace(/스럽다$/,"스러워요").replace(/한다$/,"해요").replace(/된다$/,"돼요").replace(/진다$/,"져요").replace(/린다$/,"려요").replace(/춘다$/,"춰요").replace(/준다$/,"줘요").replace(/온다$/,"와요").replace(/간다$/,"가요").replace(/난다$/,"나요").replace(/인다$/,"여요").replace(/쉰다$/,"쉬어요").replace(/([찾맞남잡앉])는다$/,"$1아요").replace(/는다$/,"어요").replace(/든다$/,"들어요").replace(/([낸])다$/,"내요").replace(/킨다$/,"켜요").replace(/뀐다$/,"뀌어요").replace(/쓴다$/,"써요").replace(/둔다$/,"둬요").replace(/꾼다$/,"꿔요").replace(/눈다$/,"눠요").replace(/긴다$/,"겨요").replace(/친다$/,"쳐요").replace(/모은다$/,"모아요").replace(/산다$/,"살아요").replace(/안다$/,"알아요").replace(/운다$/,"워요").replace(/이룬다$/,"이뤄요").replace(/([있없같많쉽넓])다$/,"$1어요").replace("같어요","같아요").replace("많어요","많아요").replace("쉽어요","쉬워요").replace(/이다$/,"이에요").replace(/작다$/,"작아요").replace(/무섭다$/,"무서워요").replace(/편하다$/,"편해요").replace(/선명하다$/,"선명해요").replace(/다르다$/,"달라요").replace(/([가-힣])하다$/,"$1해요");
+const uYo=t=>uTx(t).replace(/[.]$/,"").replace(/닫는다$/,"닫아요").replace(/여는다$|연다$/,"열어요").replace(/신호다$/,"신호예요").replace(/머문다$/,"머물러요").replace(/이끈다$/,"이끌어요").replace(/푼다$/,"풀어요").replace(/드리겠습니다$/,"드리겠습니다").replace(/않는다$/,"않아요").replace(/흐른다$/,"흘러요").replace(/힌다$/,"혀요").replace(/본다$/,"봐요").replace(/느낀다$/,"느껴요").replace(/([스럽롭])럽다$/,"$1러워요").replace(/스럽다$/,"스러워요").replace(/한다$/,"해요").replace(/된다$/,"돼요").replace(/진다$/,"져요").replace(/린다$/,"려요").replace(/춘다$/,"춰요").replace(/준다$/,"줘요").replace(/온다$/,"와요").replace(/간다$/,"가요").replace(/난다$/,"나요").replace(/인다$/,"여요").replace(/쉰다$/,"쉬어요").replace(/([찾맞남잡앉])는다$/,"$1아요").replace(/는다$/,"어요").replace(/든다$/,"들어요").replace(/([낸])다$/,"내요").replace(/킨다$/,"켜요").replace(/뀐다$/,"뀌어요").replace(/쓴다$/,"써요").replace(/둔다$/,"둬요").replace(/꾼다$/,"꿔요").replace(/눈다$/,"눠요").replace(/긴다$/,"겨요").replace(/친다$/,"쳐요").replace(/모은다$/,"모아요").replace(/산다$/,"살아요").replace(/안다$/,"알아요").replace(/운다$/,"워요").replace(/이룬다$/,"이뤄요").replace(/([있없같많쉽넓])다$/,"$1어요").replace("같어요","같아요").replace("많어요","많아요").replace("쉽어요","쉬워요").replace(/이다$/,"이에요").replace(/작다$/,"작아요").replace(/무섭다$/,"무서워요").replace(/편하다$/,"편해요").replace(/선명하다$/,"선명해요").replace(/다르다$/,"달라요").replace(/([가-힣])하다$/,"$1해요");
 const UEF=[[/첫마디|첫 문장/,"첫 문장이 편하게 나와요"],[/바빠/,"짧아도 하루 연습이 이어져요"],[/외운|까먹/,"말하다 끊겨도 다음 말이 떠올라요"],[/잠|밤|피곤|쉬는 느낌|기가 빨/,"몸과 마음이 푹 쉬어요"],[/면접에서 떨|에서 떨어져|승진|탈락|망친|다시 서기/,"나를 덜 탓하고 다시 준비해요"],[/화났|(^|[^대])화가|거칠|소리를 지르|짜증|억울|막말|서운|외로|혼나/,"감정에 휩쓸리지 않고 내 뜻을 전해요"],[/갈등|따지|비판|반박|반대|공격|끼어들|기가 센|눌려/,"부딪치지 않고 내 뜻을 전해요"],[/거절|부탁|요청|항의|환불|권할|미안/,"관계를 지키면서 할 말을 해요"],[/사과|감사|칭찬|고마/,"마음이 어색하지 않게 전해져요"],[/알아채|못 읽|상대 마음|상대 감정|기분/,"상대 마음이 더 잘 보여요"],[/듣는 게|건성|말이 엇갈|안 듣/,"서로 이해받는 느낌이 들어요"],[/말투|밋밋|단조|재미|지루|읽는 것|질감|생생|이야기|차갑|높낮이|강약/,"말에 표정과 힘이 생겨요"],[/박자|리듬|속도|빨라|급해|꼬여/,"듣는 사람이 편하게 따라와요"],[/말끝|흐려져/,"마지막 글자까지 또렷하게 들려요"],[/작아|안 들|멀리 안|힘이 없|힘이 안|얇/,"멀리 있는 사람도 편하게 들어요"],[/발음|뭉개|혀|입술|입을 작게|억양/,"말이 또렷하게 들려요"],[/길고|길어|장황|두서|결론|정리|어렵다는|설명/,"듣는 사람이 핵심을 바로 알아요"],[/습관어|음… 어|음’/,"말이 짧고 또렷해져요"],[/하얘|갑자기|지목|질문받|바로 대답|막막|모르는 것/,"막혀도 첫마디가 바로 나와요"],[/첫마디|시작하|첫 30초|자기소개/,"첫 문장이 편하게 나와요"],[/끊기|더듬|막혀|이어 가/,"막혀도 다시 이어 갈 수 있어요"],[/목소리가 (싫|마음|어색)|내 목소리/,"내 목소리가 익숙하고 편해져요"],[/목이|쉬어요|갈라|헛기침|감기/,"목이 편하고 소리가 고와져요"],[/숨이|숨을|숨 쉴|답답/,"숨이 편해지고 말이 이어져요"],[/눈|시선/,"상대 눈을 편하게 볼 수 있어요"],[/손|팔/,"손이 편해지고 말에 힘이 실려요"],[/자세|고개|어깨|허리|몸|다리|발|걸/,"몸이 단단해지고 말도 편해져요"],[/떨리|떨려|떨림|긴장|두근|후들|얼어|굳/,"떨려도 말을 이어 갈 수 있어요"],[/의견|묻혀|삼켜|못 물어|안 믿|할 말|중요하지/,"내 생각이 분명하게 전해져요"],[/대화|모임|처음 보는|첫 만남|침묵|분위기|가라앉/,"대화가 한마디 더 이어져요"],[/발표|무대|사람 많|사람이 많|청중|마이크|카메라|평가|어른|윗사람|전문가/,"사람들 앞이 한결 익숙해져요"],[/자신|비교|탓|무시|성격|완벽|실수|자랑|쑥스|부끄/,"나를 덜 탓하고 한마디 꺼내요"],[/걱정|생각|불안|두려|무서|마음|집중/,"마음이 가라앉고 할 일이 보여요"],[/눈치|어떻게 볼지|신경 쓰/,"남의 눈보다 할 말에 집중해요"],[/표정/,"편안한 얼굴로 말하게 돼요"],[/설득|피드백|전하|이끌|지적|변명/,"내 뜻이 부드럽게 전해져요"],[/질문|묻기|못 알아들/,"편하게 묻고 이야기를 이어 가요"],[/죄송|가볍게 지나/,"꼭 필요한 말에 힘이 실려요"],[/끝을|잘했는지|맺/,"마무리까지 분명하게 말해요"],[/내성적|말 못|말은|말을|뒷말|아이디어/,"참았던 말을 차분히 꺼내요"],[/대본|읽/,"읽지 않고 말하는 것처럼 들려요"],[/당황|변화/,"당황해도 숨 한 번에 돌아와요"],[/아침|준비가|목소리/,"말하기 전에 소리가 풀려요"],[/빠르기/,"중요한 말이 또렷하게 남아요"],[/구부정/,"허리가 펴지고 소리가 잘 나와요"],[/아이|후회/,"미안한 마음을 말로 풀어내요"],[/음, 어/,"말이 짧고 또렷해져요"],[/강의|진행|사회|축사|소개|영업|전화|음성/,"순서가 있어 편하게 말해요"]];
 const uEf=(p,key)=>/(면|야|수록|에서|으로|가|이|은|는|를|을) .*(다|요)[.]?$/.test(key)&&/면 /.test(key)&&key.length<44?uYo(key):(UEF.find(x=>x[0].test(p))||[0,"말하기가 한결 편해져요"])[1];
 /* 연습실 353개 */
@@ -10969,7 +11332,7 @@ function uLib(i){const x=LIB[i],P=LIB_PF(i);if(!x)return null;const L=((P&&P[1])
 /* 놀이, 훈련 */
 const uPlay=id=>({k:"g_"+id,src:"g",g:id,n:plO(id).n,t:plO(id).w,w:NWY[id],key:plO(id).k});
 /* 시작 화면 · 누르면 바로 연습 */
-const uScene=o=>o.g?{order:["why",2],pick:["talk",1],feel:["talk",1],catch:["talk",1],walk:["walk",0],beat:["mouth",0],stop:["walk",0],pose:["pose",0],dice:["talk",1]}[o.g]:o.tr!==undefined?[["talk",0],["throw",1],["why",0],["end",1]][o.tr]:uG((o.w[2]||"")+" "+o.t,o.c);
+const uScene=o=>o.g?{order:["a:count3",0],pick:["talk",1],feel:["feel",0],catch:["a:stopgo",0],walk:["walk",0],beat:["a:beat",0],stop:["a:stopgo",0],pose:["pose",0],dice:["talk",1]}[o.g]:o.tr!==undefined?[["talk",1],["throw",1],["why",0],["end",1]][o.tr]:uGK(o);
 async function uGo(o){if(!o)return;const on=document.querySelector(".screen.on");o.back=on&&["s-home","s-practice","s-lib","s-growth"].includes(on.id)?on.id:"s-home";o.z=((nwS().un||[]).filter(x=>x.k===o.k).length);voArm();const tk=dpOpen(null),[sc,j]=uScene(o);dq(".nw-b").style.display="none";dq(".nw-st").innerHTML="";DP.fb=()=>show(o.back);
  dpUI(esc(o.n),esc(o.t),`${nwG(sc,j,"us")}${uWhy(o.w)}<button class="nw-go2">시작 · 약 ${uMin(o)}분</button>${o.li!==undefined?`<button class="nw-sk" id="u-m">자세히 읽기</button>`:""}`,"");if(sc==="throw")B3.throw(1,1.1);if(sc==="breath")B3.breath(1,2);
  const m=$("u-m");if(m)m.onclick=()=>{DP.fb=null;dpClose();LIBV.full=o.li;LIBV.open=o.li;LIBV.pg=0;show("s-lib");renderLib();scrollTo(0,0)};
@@ -10977,12 +11340,12 @@ async function uGo(o){if(!o)return;const on=document.querySelector(".screen.on")
 let NWB="";
 const uMin=o=>o.tr!==undefined?2:o.g?2:Math.max(2,Math.round((45+(o.L||[]).reduce((a,x)=>a+(x.mic?9:x.s+2)+(x.mic?7:Math.max(6,x.s*.5)+2),0)+22)/60));
 /* 따라 하는 화면 · 시간이 지나면 저절로 넘어가요 */
-async function uDo(tk,o,x,i,r){const [sc,j]=uG(x.x,o.c),s=r?Math.max(6,Math.round(x.s*.5)):x.s;dpUI(esc(o.n),r?"한 번 더 따라 해요":"따라 해요",`${nwG(sc,j,"us")}<p class="dp-q ${x.x.length>16?"sm":""} ${x.x.length>34?"xs":""}">${esc(x.x)}</p><div class="u-b"><i></i></div>`,"");const b=dq(".u-b i");if(sc==="breath")B3.breath(1,4);if(b.animate)b.animate([{width:"0%"},{width:"100%"}],{duration:s*1000,fill:"forwards",easing:"linear"});
- if(sc==="breath"){let t=0;while(t<s*1000){const up=(t/4000)%2<1;B3.breath(up?1:0,4);const d=Math.min(4000,s*1000-t);await dpWait(tk,d);t+=d}}else await dpWait(tk,s*1000);nwDing();B3.mood("hap");await dpWait(tk,500);return {ok:1}}
-const uSay=(tk,o,q,t,top,hide)=>dpRead(tk,{tag:esc(o.n),t,q,once:1,soft:1,au:1,hide,g:[...uG(q,"talk"),"q"],top:top?`<p class="nw-ask">${esc(top)}</p>`:""});
+async function uDo(tk,o,x,i,r){const A=uSeq(o)[i],[sc,j]=uSp(A[0][0]),s=Math.max(A.length*(r?4:5),r?Math.max(6,Math.round(x.s*.5)):x.s);let H=esc(x.x);if(A.length>1&&A[0][1])A.forEach((a,k)=>{H=H.replace(esc(a[1]),m=>`<span class="u-a${k?"":" on"}" data-a="${k}">${m}</span>`)});dpUI(esc(o.n),r?"한 번 더 따라 해요":"따라 해요",`${nwG(sc,j,"us")}<p class="dp-q ${x.x.length>16?"sm":""} ${x.x.length>34?"xs":""}">${H}</p><div class="u-b"><i></i></div>`,"");const b=dq(".u-b i");if(sc==="throw")B3.throw(1,1.1);if(b.animate)b.animate([{width:"0%"},{width:"100%"}],{duration:s*1000,fill:"forwards",easing:"linear"});
+ for(let k=0;k<A.length;k++){if(k){const g=dq(".g3"),[a,b_]=uSp(A[k][0]);if(g){g.dataset.sc=a;g.dataset.j=b_;nwG3()}document.querySelectorAll("#dp .u-a").forEach(e=>e.classList.toggle("on",+e.dataset.a===k))}await dpWait(tk,s*1000/A.length)}nwDing();B3.mood("hap");await dpWait(tk,500);return {ok:1}}
+const uSay=(tk,o,q,t,top,hide,x)=>dpRead(tk,{tag:esc(o.n),t,q,once:1,soft:1,au:1,hide,g:[...(x||["talk",1]),"q"],top:top?`<p class="nw-ask">${esc(top)}</p>`:""});
 function uPlan(o){const L=[];if(o.g){for(let r=0;r<2;r++)L.push({s:3,b:"g",no:r+1,of:2,run:async t=>{if(r)await uAgain(t);return PLR[o.g](t)}});return L}
  for(let r=0;r<2;r++){let f=1;const add=run=>{const first=f;f=0;L.push({s:3,b:first?"g":"",no:r+1,of:2,run:async t=>{if(r&&first)await uAgain(t);return run(t)}})};
-  o.L.forEach((x,i)=>add(t=>x.q&&x.mic?uSay(t,o,x.q,r?"한 번 더 말해요":"소리 내어 말해요",x.x.length<52&&x.x!==x.q?x.x.replace(/[“"][^”"]*[”"]\s*(처럼|하고|을|를|이라고|라고)?/,"").trim():"",0):x.mic?nwFree(t,{once:1,tag:esc(o.n),t:r?"한 번 더 말해요":"소리 내어 말해요",q:x.x,top:"",g:[...uG(x.x,o.c),"q"]}):uDo(t,o,x,i,r)));
+  o.L.forEach((x,i)=>add(t=>x.q&&x.mic?uSay(t,o,x.q,r?"한 번 더 말해요":"소리 내어 말해요",x.x.length<52&&x.x!==x.q?x.x.replace(/[“"][^”"]*[”"]\s*(처럼|하고|을|를|이라고|라고)?/,"").trim():"",0,uSp(uSeq(o)[i][0][0])):x.mic?nwFree(t,{once:1,tag:esc(o.n),t:r?"한 번 더 말해요":"소리 내어 말해요",q:x.x,top:"",g:[...uSp(uSeq(o)[i][0][0]),"q"]}):uDo(t,o,x,i,r)));
   add(t=>uSay(t,o,o.say,r?"이번엔 내 것처럼 말해요":"배운 대로 말해요","",0))}
  return L}
 async function uAgain(tk){dq(".dp-m").innerHTML=`<div class="nw-in">${nwG("cheer",0,"in")}<b>두 번째</b><span>이번엔 몸에 붙여요</span></div>`;nwG3("hap");await dpWait(tk,1500);dpLive(tk)}
