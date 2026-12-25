@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://givercany.github.io/baeuda-speech/home/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>
+    <loc>https://givercany.github.io/baeuda-speech/home/</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>
     <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/profile.jpg</image:loc><image:title>배우다스피치 대표 서원</image:title></image:image>
     <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/hero-mc.jpg</image:loc><image:title>제주 스피치 학원 배우다스피치 수업에서 마이크를 들고 코칭하는 서원 대표</image:title></image:image>
     <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/class-pair.jpg</image:loc><image:title>제주 스피치 수업에서 짝을 지어 대화를 연습하는 수강생들</image:title></image:image>
@@ -14,6 +14,6 @@
     <image:image><image:loc>https://givercany.github.io/baeuda-speech/home/img/suseong-lecture.jpg</image:loc><image:title>수성구 &#x27;최고의 강연&#x27; 초청 강사</image:title></image:image>
   </url>
   <url>
-    <loc>https://givercany.github.io/baeuda-speech/home/lecture/</loc><lastmod>2026-12-24</lastmod><changefreq>weekly</changefreq><priority>0.9</priority>
+    <loc>https://givercany.github.io/baeuda-speech/home/lecture/</loc><lastmod>2026-12-25</lastmod><changefreq>weekly</changefreq><priority>0.9</priority>
   </url>
 </urlset>
