@@ -6,7 +6,7 @@ ROOT = seo.ROOT
 FORM = 'https://naver.me/Gxr9Xw2q'
 TITLE = '제주 기업·공공기관 강의 | 스피치·소통·면접 강사 서원 (배우다스피치)'
 DESC = ('제주도 기업, 공공기관, 학교로 찾아가는 스피치 강의·소통 강의·면접 강의. '
-        '제주청 소통 워크숍, 제주 소통협력주간, 기업 CS본부 워크숍을 진행한 서원 강사가 직접 강의합니다.')
+        '제주청 소통 워크숍, 제주 소통협력주간, 미래엔 CS본부 워크숍을 진행한 서원 강사가 직접 강의합니다.')
 KW = '제주 스피치 강의, 제주도 스피치 강의, 제주 소통 강의, 제주 면접 강의, 제주 기업 강의, 제주 공공기관 강의, 제주 스피치 강사, 제주 소통 강사, 제주 기업 출강, 제주 직원 교육'
 CSS = '''
 .lhero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:56px;padding-bottom:72px}
