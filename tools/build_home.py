@@ -1,6 +1,7 @@
 # 2분 말하기 체험(practice.js)을 캔버스 원본 안에 넣는다. 고칠 때는 practice.js 만 고친다.
 SRC='source/home-canvas/Main.dc.html'
 s=open(SRC,encoding='utf-8').read(); PR=open('source/home-canvas/practice.js',encoding='utf-8').read().strip()
+TP=open('source/home-canvas/topics.js',encoding='utf-8').read().strip(); PF=PR.replace('/*TOPICS*/',''); PR=PR.replace('/*TOPICS*/',TP); assert '/*TOPICS*/' not in PR
 assert '</script' not in PR
 _a=s.index('/*PRACTICE*/')+len('/*PRACTICE*/'); _b=s.index('/*PRACTICE-END*/'); s=s[:_a]+'\n'+PR+'\n'+s[_b:]; open(SRC,'w',encoding='utf-8').write(s)
 L=s.split('\n')
@@ -19,6 +20,7 @@ per=seg('<sc-for list="{{personas}}"','</sc-for>')
 goals=seg('<sc-for list="{{cur.goals}}"','</sc-for>')
 body=body.replace(per,'<div id="personas" style="display:contents"></div>')
 body=body.replace(goals,'<div id="goals"></div>')
+body=body.replace('{{cur.when}}','<span id="when"></span>').replace('https://givercany.github.io/baeuda-speech/home/talk/" target="_blank" rel="noopener"','talk/"')
 body=body.replace('{{cur.askWho}}','<span id="askwho"></span>').replace('{{cur.ask}}','<span id="ask"></span>').replace('{{cur.part}}','<span id="part"></span>')
 body=body.replace('{{cur.who}}','<span id="pwho"></span>').replace('{{cur.said}}','<span id="psaid"></span>').replace('{{cur.src}}','<span id="psrc"></span>')
 body=body.replace('onClick="{{openTry}}"','data-try="-1"').replace('onClick="{{openCur}}"','data-try="cur"').replace(' open="{{yes}}"',' open')
@@ -34,7 +36,15 @@ assert '{{' not in body and 'sc-' not in body
 old=open('home/index.html').read()
 head=old[:old.index('<link rel="preconnect"')].replace('<!-- 네이버 폼 주소: 본문의 https://naver.me/ 두 곳을 실제 폼 주소로 바꾸세요 -->\n','')
 logic=s[s.index('const P = ['):s.index('    const s = this.state.sel')]
-script='<script>\n'+logic+open('source/home-canvas/home.js',encoding='utf-8').read().strip()+'\nfunction openPractice(START){\n'+PR+'\n}\n</script>'
+# 체험은 따로 둔 practice.js 를 홈페이지와 상황별 글이 함께 쓴다. 3D 인물(cast.js)은 체험을 열 때만 받는다
+open('home/practice.js','w',encoding='utf-8').write(TP+'''
+var BAEUDA_BASE=(document.currentScript&&document.currentScript.src||'').replace(/practice\\.js.*$/,'');
+function talkOf(p){var L=TALK.T.filter(function(t){return t[0][0]===TALK.G[p][0]}),n=new Date();return L[Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)%L.length][0]}
+function openPractice(START){
+'''+PF+'\n}\n')
+import shutil; shutil.copy('source/home-canvas/cast.js','home/cast.js')
+import hashlib; PV_=hashlib.md5(open('home/practice.js','rb').read()+open('home/cast.js','rb').read()).hexdigest()[:8]
+script='<script src="practice.js?v='+PV_+'"></script>\n<script>\n'+logic+open('source/home-canvas/home.js',encoding='utf-8').read().strip()+'\n</script>'
 # 움직이는 짧은 영상은 화면에 보일 때만 불러와서 튼다 (처음 여는 속도)
 body=body.replace(' autoplay muted loop playsinline preload="metadata"',' data-auto muted loop playsinline preload="none"')
 out=head+helm.strip()+'\n<style>html{scroll-behavior:smooth}[data-picture-slot]{overflow:hidden}</style>\n</head>\n<body>\n'+body.strip()+'\n'+script+'\n</body>\n</html>\n'
@@ -43,3 +53,4 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath('tools/build_ho
 import seo
 _h=seo.apply(open('home/index.html').read()); open('home/index.html','w').write(_h); seo.write_sitemap(); seo.write_robots_llms()
 import build_lecture; build_lecture.build()
+import build_talk; build_talk.build(PV_)

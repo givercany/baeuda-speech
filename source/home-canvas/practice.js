@@ -1,29 +1,19 @@
 /* 2분 말하기 체험 · 홈페이지와 캔버스가 같이 씁니다 (build_home.py 가 두 곳에 넣어 줍니다)
    순서: 고민 고르기 → 지금 그대로 말하기 → 몸(숨) → 마음 → 말(순서 맞추기) → 다시 말하기 → 비교 → 오늘 쓸 곳
    목소리는 이 기기 안에서만 쓰고, 창을 닫으면 지웁니다. 어디로도 보내지 않습니다. */
-var D = [
-  { tag: '직장인', name: '발표·보고가 떨려요', who: '팀장님이 갑자기 묻습니다', ask: '점심시간을 30분 늘리면 어떨까요?',
-    feel: [['떨려요', '떨림은 잘하고 싶다는 신호입니다. 떨리는 채로 첫 문장만 말하면 됩니다.'], ['틀릴까 봐 걱정돼요', '회의에서 필요한 건 완벽한 답이 아니라 내 생각 하나입니다.'], ['괜찮아요', '좋습니다. 그 편한 느낌 그대로 말해 봅니다.']],
-    part: ['결론', '이유', '예시'], hint: ['내 생각부터 골라 보세요. "저는"으로 시작합니다.', '왜 그렇게 생각하는지 골라 보세요.', '실제로 있었던 일을 골라 보세요.'],
-    say: ['저는 찬성입니다.', '잘 쉬고 나면 오후에 더 집중할 수 있습니다.', '저도 잠깐 걷고 온 날은 일이 더 잘됐습니다.'],
-    use: '오늘 회의에서 첫 문장을 "저는"으로 시작해 보세요. 이유는 그다음에 말해도 늦지 않습니다.' },
-  { tag: '성인', name: '대화가 어색해요', who: '친구가 말합니다', ask: '나 요즘 너무 힘들어.',
-    feel: [['무슨 말을 할지 모르겠어요', '해결해 주지 않아도 됩니다. 마음을 먼저 알아주면 대화가 이어집니다.'], ['어색해질까 봐 걱정돼요', '걱정되는 건 그 사람을 아끼기 때문입니다. 첫마디는 짧아도 됩니다.'], ['괜찮아요', '좋습니다. 친구 얼굴을 떠올리며 말해 봅니다.']],
-    part: ['마음 알아주기', '내 마음 전하기', '물어보기'], hint: ['친구 마음을 먼저 알아주는 말을 골라 보세요.', '내가 어떻게 하고 싶은지 전하는 말을 골라 보세요.', '친구가 이어서 말할 수 있는 질문을 골라 보세요.'],
-    say: ['많이 힘들었겠다.', '네 이야기를 더 듣고 싶어.', '요즘 어떤 게 제일 힘들어?'],
-    use: '오늘 누가 힘들다고 하면, 해결책보다 "많이 힘들었겠다"를 먼저 말해 보세요.' },
-  { tag: '청소년·학부모', name: '아이가 발표 앞에서 작아져요', who: '선생님이 묻습니다 (아이와 함께 해 보세요)', ask: '좋아하는 것을 하나 말해 볼까요?',
-    feel: [['부끄러워요', '부끄러운 건 잘하고 싶은 마음이에요. 천천히 말해도 돼요.'], ['틀릴까 봐 무서워요', '좋아하는 것에는 틀린 답이 없어요. 막히면 다시 말하면 돼요.'], ['할 수 있어요', '좋아요. 그 마음 그대로 말해 봐요.']],
-    part: ['좋아하는 것', '까닭', '있었던 일'], hint: ['무엇을 좋아하는지부터 골라 보세요.', '왜 좋아하는지 골라 보세요.', '실제로 있었던 일을 골라 보세요.'],
-    say: ['저는 강아지를 좋아합니다.', '같이 있으면 웃게 되기 때문입니다.', '어제도 강아지와 공원에서 뛰었습니다.'],
-    use: '오늘 저녁 밥 먹을 때 "오늘 좋았던 것 하나"를 물어봐 주세요. 아이가 까닭까지 말하면 끝까지 들어 주세요.' },
-  { tag: '면접 준비생', name: '면접에서 말이 안 나와요', who: '면접관이 묻습니다', ask: '본인의 장점을 말해 보세요.',
-    feel: [['떨려요', '면접에서 떨리는 건 자연스러운 일입니다. 숨을 한 번 내쉬고 첫 문장부터 말하면 됩니다.'], ['틀린 답일까 봐 걱정돼요', '장점을 묻는 질문에 정답은 없습니다. 내가 해 본 일을 말하면 됩니다.'], ['괜찮아요', '좋습니다. 면접관의 눈을 떠올리며 말해 봅니다.']],
-    part: ['장점', '까닭', '있었던 일'], hint: ['장점 한 문장부터 골라 보세요.', '왜 그것이 장점인지 골라 보세요.', '실제로 해낸 일을 골라 보세요.'],
-    say: ['제 장점은 맡은 일을 끝까지 해내는 것입니다.', '약속을 지켜야 함께 일할 수 있다고 생각합니다.', '가게에서 일한 여섯 달 동안 한 번도 늦지 않았습니다.'],
-    use: '오늘 내가 끝까지 해 본 일 하나를 적어 보세요. 그 일이 면접에서 말할 "있었던 일"이 됩니다.' }
+/*TOPICS*/
+var FEEL = [
+  [['떨려요', '떨림은 잘하고 싶다는 신호입니다. 떨리는 채로 첫 문장만 말하면 됩니다.'], ['틀릴까 봐 걱정돼요', '필요한 건 완벽한 답이 아니라 내 생각 하나입니다.'], ['괜찮아요', '좋습니다. 그 편한 느낌 그대로 말해 봅니다.']],
+  [['무슨 말을 할지 모르겠어요', '순서만 알면 됩니다. 첫마디부터 하나씩 만들어 봅니다.'], ['어색해질까 봐 걱정돼요', '그 사람과 잘 지내고 싶어서 걱정되는 것입니다. 첫마디는 짧아도 됩니다.'], ['괜찮아요', '좋습니다. 그 사람 얼굴을 떠올리며 말해 봅니다.']],
+  [['부끄러워요', '부끄러운 건 잘하고 싶은 마음이에요. 천천히 말해도 돼요.'], ['틀릴까 봐 무서워요', '틀려도 괜찮아요. 막히면 다시 말하면 돼요.'], ['할 수 있어요', '좋아요. 그 마음 그대로 말해 봐요.']],
+  [['떨려요', '면접에서 떨리는 건 자연스러운 일입니다. 숨을 한 번 내쉬고 첫 문장부터 말하면 됩니다.'], ['틀린 답일까 봐 걱정돼요', '정해진 답을 찾지 않아도 됩니다. 내가 해 본 일을 말하면 됩니다.'], ['괜찮아요', '좋습니다. 면접관의 눈을 떠올리며 말해 봅니다.']]
 ];
-var ORDER = [[2, 0, 1], [1, 2, 0], [2, 0, 1], [1, 2, 0]];
+var D = TALK.G.map(function (g) { return { tag: g[1], name: g[2], list: TALK.T.filter(function (t) { return t[0][0] === g[0]; }) }; });
+/* 지금 하는 상황 하나 */
+function X() { var g = D[ST.p], t = g.list.filter(function (q) { return q[0] === ST.t; })[0] || g.list[0], pt = TALK.P[t[1]]; return { id: t[0], tag: g.tag, name: t[2], who: t[3], ask: t[4], bad: t[5], part: pt, say: [t[7], t[8], t[9]], tip: t[10], use: t[11], feel: FEEL[ST.p], hint: pt.map(function (q) { return '지금은 "' + q + '" 자리입니다. 알맞은 말을 골라 보세요.'; }) }; }
+/* 날마다 다른 상황 */
+function dayOf(p) { var n = new Date(); return D[p].list[Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5) % D[p].list.length][0]; }
+var DONE = {}; try { DONE = JSON.parse(localStorage.getItem('baeuda-try') || '{}') || {}; } catch (e) {}
 var d = document;
 if (d.getElementById('try')) return;
 var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241E1A;display:flex;flex-direction:column;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;font-weight:500;line-height:1.7;letter-spacing:.005em;word-break:keep-all;overflow-wrap:break-word}'
@@ -44,12 +34,13 @@ var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241
 + '#try .t-note{background:#FBF0E8;border-radius:16px;padding:18px 20px;margin:16px 0 0;font-weight:700}'
 + '#try .t-lv{display:flex;gap:6px;align-items:center;justify-content:center;height:56px;margin:4px 0}#try .t-lv i{width:8px;height:8px;border-radius:4px;background:#A94B27;transition:height .08s linear}'
 + '#try .t-br{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:330px}#try .t-ball{width:320px;max-width:100%;height:300px;position:relative}#try .t-ball canvas{position:absolute;inset:0;width:100%;height:100%}#try .t-ball span{position:absolute;left:0;right:0;top:47%;transform:translateY(-50%);text-align:center;font-size:22px;font-weight:800;line-height:1.3;color:#FFF;text-shadow:0 1px 6px rgba(80,25,5,.55)}#try .t-ball span small{display:block;font-size:34px}#try .t-far{width:100%;height:160px;margin:0;position:relative}#try .t-far canvas{width:100%;height:100%;display:block}#try .t-sl{perspective:900px}#try .t-fly{position:fixed;z-index:5;margin:0;pointer-events:none;border:2px solid #A94B27;border-radius:14px;background:#FFF;display:flex;align-items:center;padding:8px 18px;font-size:17px;font-weight:800;line-height:1.5}'
++ '#try .t-ppl{flex:1 1 0;min-height:0;max-height:250px;margin:0 -20px;position:relative;overflow:hidden}#try .t-ppl.on{min-height:120px}#try .t-ppl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}'
 + '#try .t-dot{display:flex;gap:12px}#try .t-dot i{width:16px;height:16px;border-radius:50%;border:2px solid #A94B27}#try .t-dot i.on{background:#A94B27}'
 + '#try .t-slot{border:2px dashed #CDBBA6;border-radius:14px;padding:6px 18px;margin-top:8px}#try .t-slot b:empty{display:none}#try .t-slot.ok{padding:10px 18px}#try .t-slot+.t-ar{display:none}#try .t-slot.ok+.t-ar{display:block}#try .t-ar+.t-slot.ok{margin-top:0}#try .t-pc{gap:10px}#try .t-pc .t-pick{font-size:17px;padding:11px 18px;min-height:52px}#try .t-slot.now{border-color:#A94B27;background:#FFF}#try .t-slot.ok{border:2px solid #A94B27;background:#FBF0E8}#try .t-slot span{display:block;font-size:15px;font-weight:700;color:#A94B27}#try .t-slot b{font-size:18px;font-weight:800;line-height:1.5}#try .t-ar{text-align:center;color:#A94B27;font-weight:800;line-height:1.5}'
 + '#try .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}#try .t-num{border-top:1px solid #D9CBB9;border-bottom:1px solid #D9CBB9;padding:14px 0;margin:0 0 20px}#try .t-num b{font-size:21px;font-weight:800}#try .t-num span{display:block;font-size:15px;color:#5F534A}'
 + '@media(min-width:700px){#try .t-in{padding-top:36px}}@media(max-height:660px){#try .t-ball{height:205px}#try .t-br{min-height:230px;gap:4px}#try .t-far{height:112px}}@media(prefers-reduced-motion:reduce){#try .t-seg i,#try .t-lv i{transition:none}}';
 
-var ST = { p: START, feel: '', rec: [null, null], on: [null, null], mode: null, better: '' };
+var ST = { p: 0, t: '', feel: '', rec: [null, null], on: [null, null], mode: null, better: '' };
 var stream = null, ctx = null, an = null, timers = [], raf = 0, step = 0, dead = false, prevFocus = d.activeElement, pushed = false, player = null;
 var root = d.createElement('div'); root.id = 'try'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '2분 말하기 체험');
 root.innerHTML = '<style>' + CSS + '</style><div class="t-top"><div class="t-seg" role="img" aria-label="진행 정도">' + '<i></i>'.repeat(6) + '</div><button type="button" class="t-x">닫기</button></div><div class="t-body"><div class="t-in"></div></div>';
@@ -155,24 +146,40 @@ function on(q, f) { var e = $(q); if (e) e.addEventListener('click', f); }
 /* 0 고민 고르기 */
 function pick() {
   show(0, '<h2>어떤 순간이 가장 어려우세요?</h2><p class="t-sub">하나를 누르면 바로 시작합니다. 2분이면 됩니다.</p><div class="t-list">' + D.map(function (x, i) { return '<button type="button" class="t-pick" data-i="' + i + '"><small>' + x.tag + '</small>' + x.name + '</button>'; }).join('') + '</div>');
-  box.querySelector('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { ST.p = +b.dataset.i; first(); } });
+  box.querySelector('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { ST.p = +b.dataset.i; ST.t = dayOf(ST.p); first(); } });
 }
-var ask = function () { var x = D[ST.p]; return '<div class="t-ask"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div>'; };
+/* 같은 고민의 다른 상황 */
+function more() {
+  var g = D[ST.p];
+  show(0, '<p class="t-k">' + g.tag + '</p><h2>어떤 상황을<br>해 볼까요?</h2><div class="t-list">' + g.list.map(function (t) { return '<button type="button" class="t-pick" data-t="' + t[0] + '">' + t[2] + (DONE[t[0]] ? '<small>해 봤어요</small>' : '') + '</button>'; }).join('') + '</div><div class="t-act"><button type="button" class="b2 a">다른 고민 고르기</button></div>');
+  $('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { ST.t = b.dataset.t; first(); } }); on('.a', pick);
+}
+var ask = function () { var x = X(); return '<div class="t-ask"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div>'; };
 
 /* 1 지금 그대로 말하기 */
 function first(msg) {
   log('start');
   var can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-  show(1, '<p class="t-k">시작</p><h2>지금 그대로<br>한 번 대답해 보세요</h2><p class="t-sub">말이 안 나와도 괜찮습니다.<br>나중 목소리와 비교하려고 남겨 둡니다.</p>' + ask()
+  show(1, '<p class="t-k">' + X().name + '</p><h2>지금 그대로<br>한 번 대답해 보세요</h2><p class="t-sub">말이 안 나와도 괜찮습니다.' + (ST.p === 2 ? '<br>아이와 함께 해 보세요.' : '') + '</p>' + ask() + (msg ? '' : '<div class="t-ppl"></div>')
     + (msg ? '<div class="t-note" role="status">' + msg + '</div>' : '')
     + '<div class="t-act">' + (can ? '<button type="button" class="b1 a">마이크 켜고 말하기</button><button type="button" class="b2 b">녹음 없이 해 보기</button><p class="t-sm" style="margin:4px 0 0">목소리는 이 기기 안에만 있고, 창을 닫으면 지워집니다.</p>' : '<button type="button" class="b1 b">소리 내어 말하기</button><p class="t-sm" style="margin:4px 0 0">지금 화면에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열면 내 목소리를 비교해 들을 수 있습니다.</p>') + '</div>');
+  if (!msg) people(null);
   on('.a', function () { ST.mode = 'rec'; talk(0); });
   on('.b', function () { ST.mode = 'say'; talk(0); });
 }
 
+/* 3D 인물: 내가 말하면 듣는 사람이 고개를 끄덕인다. 그림 파일을 못 받으면 없이 진행한다 */
+function people(lev) {
+  var base = window.BAEUDA_BASE, h = $('.t-ppl'), x = X(); if (!h || innerHeight < 660) return;
+  function go() { if (dead || !h.isConnected || !window.S3) return; try { S3.init(); if (!S3.ok) return; S3.rel(x.id[0]); S3.bg([.984, .973, .953]); h.classList.add('on'); S3.show(h, TS.live(TS.kind([x.id]), lev)); } catch (e) { h.classList.remove('on'); } }
+  if (window.S3) { go(); return; } if (!base) return;
+  if (!window.BAEUDA_CAST) window.BAEUDA_CAST = new Promise(function (ok, no) { var c = d.createElement('script'); c.src = base + 'cast.js'; c.onload = ok; c.onerror = no; d.head.appendChild(c); });
+  window.BAEUDA_CAST.then(go, function () {});
+}
+
 /* 말하기 (녹음 또는 소리만) */
 function talk(k) {
-  var x = D[ST.p], sentence = '<div class="t-say live" style="margin:4px 0 8px;padding:14px 20px"><em>소리 내어 말할 문장</em>' + x.say.map(function (s) { return '<b>' + s + '</b>'; }).join('') + '</div>';
+  var x = X(), sentence = '<div class="t-say live" style="margin:4px 0 8px;padding:14px 20px"><em>소리 내어 말할 문장</em>' + x.say.map(function (s) { return '<b>' + s + '</b>'; }).join('') + '</div>';
   if (ST.mode === 'rec' && !(stream && stream.active)) {
     show(k ? 5 : 1, '<p class="t-k">마이크</p><h2>"허용"을 눌러 주세요</h2><p class="t-sub">마이크를 써도 되는지 묻는 창이 나옵니다. 이미 허용했다면 바로 넘어갑니다.</p>');
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
@@ -188,9 +195,9 @@ function talk(k) {
     return;
   }
   show(k ? 5 : 1, '<p class="t-k">' + (k ? '말' : '시작') + '</p><h2>' + (k ? '맨 뒤까지 들리게<br>말해 보세요' : '지금 말하세요') + '</h2>'
-    + (k ? sentence : '<div class="t-ask live"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div><p class="t-sub">떠오르는 대로 한두 문장이면 됩니다.</p>')
+    + (k ? sentence : '<div class="t-ask live"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div><p class="t-sub">떠오르는 대로 한두 문장이면 됩니다.</p><div class="t-ppl"></div>')
     + (k ? '<div class="t-far"></div>' : ST.mode === 'rec' ? '<div class="t-lv" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div>' : '') + '<div class="t-act"><button type="button" class="b1 a">다 말했어요</button></div>');
-  var lv = 0; if (k) farScene($('.t-far'), ST.mode === 'rec' && an ? function () { return lv; } : null);
+  var lv = 0; if (!k) people(function () { return ST.mode === 'rec' && an ? lv : .5; }); if (k) farScene($('.t-far'), ST.mode === 'rec' && an ? function () { return lv; } : null);
   if (ST.mode !== 'rec') { on('.a', function () { if (k) compare(); else breath(); }); return; }
   var parts = [], frames = [], t0 = performance.now(), buf = an ? new Float32Array(an.fftSize) : null, bars = [].slice.call(box.querySelectorAll('.t-lv i')), ended = false, mr;
   stream.getTracks().forEach(function (t) { t.enabled = true; });
@@ -248,7 +255,7 @@ function breath() {
 
 /* 3 마음 */
 function mind() {
-  var x = D[ST.p];
+  var x = X();
   show(3, '<p class="t-k">마음</p><h2>지금 마음과 가장<br>가까운 것을 눌러 보세요</h2><div class="t-list">' + x.feel.map(function (f, i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + f[0] + '</button>'; }).join('') + '</div><div class="t-r" role="status"></div><div class="t-act"></div>');
   $('.t-list').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var f = x.feel[+b.dataset.i]; ST.feel = f[0];
@@ -261,16 +268,16 @@ function mind() {
 
 /* 4 말 · 순서 맞추기 */
 function build() {
-  var x = D[ST.p], at = 0, landed = 0;
-  show(4, '<p class="t-k">말</p><h2>순서대로 눌러 보세요</h2><div class="t-ask" style="padding:10px 18px;margin:0 0 14px"><span style="margin:0">' + x.who.replace(' (아이와 함께 해 보세요)', '') + '</span><b style="font-size:18px">"' + x.ask + '"</b></div><div class="t-sl">'
+  var x = X(), at = 0, landed = 0;
+  show(4, '<p class="t-k">말</p><h2>순서대로 눌러 보세요</h2><div class="t-ask" style="padding:10px 18px;margin:0 0 14px"><span style="margin:0">' + x.who + '</span><b style="font-size:18px">"' + x.ask + '"</b></div><div class="t-sl">'
     + x.part.map(function (p, i) { return (i ? '<div class="t-ar" aria-hidden="true">↓</div>' : '') + '<div class="t-slot"><span>' + p + '</span><b></b></div>'; }).join('') + '</div><p class="t-h" role="status" style="font-weight:700;margin:14px 0 0"></p><div class="t-list t-pc">'
-    + ORDER[ST.p].map(function (i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + x.say[i] + '</button>'; }).join('') + '</div><div class="t-act"></div>');
+    + (x.id.charCodeAt(x.id.length - 1) % 2 ? [2, 0, 1] : [1, 2, 0]).map(function (i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + x.say[i] + '</button>'; }).join('') + '</div><div class="t-act"></div>');
   var sl = box.querySelectorAll('.t-slot'), h = $('.t-h'), pc = $('.t-pc');
   function now() { [].forEach.call(sl, function (s, i) { s.classList.toggle('now', i === at); }); h.textContent = x.hint[at] || ''; }
   now();
   pc.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (+b.dataset.i !== at) { h.textContent = '조금 뒤에 나오는 말입니다. ' + x.hint[at]; return; }
+    if (+b.dataset.i !== at) { h.textContent = '조금 뒤에 나오는 말입니다. ' + x.hint[at].split('. ')[0] + '.'; return; }
     var slot = sl[at], word = x.say[at]; b.disabled = true; b.style.visibility = 'hidden'; at++; if (at < 3) now();
     fly(b, slot, word, function () {
     slot.className = 't-slot ok'; slot.querySelector('b').textContent = word; landed++;
@@ -304,14 +311,16 @@ function cmp(e) {
 
 /* 결과 · 오늘 쓸 곳 · 상담 */
 function result() {
-  var x = D[ST.p], t = { '방금': '방금은 몸과 마음을 먼저 풀고, 순서를 정한 뒤 말했습니다.<br>수업에서는 이 순서를 내 실제 상황으로 연습합니다.', '비슷': '한 번으로 달라지지 않는 것은 자연스러운 일입니다.<br>몸·마음·말 중 어디에서 막히는지 찾는 것이 첫 상담에서 하는 일입니다.', '처음': '정해진 문장보다 내 말이 편한 분입니다.<br>수업에서는 내 말을 그대로 살리고 순서만 더합니다.' }[ST.better];
-  show(6, '<h2>오늘 이렇게<br>써 보세요</h2><div class="t-say" style="border-color:#A94B27"><p style="margin:0;font-size:19px;font-weight:700">' + x.use + '</p></div><p>' + t + '</p><div class="t-act"><a href="#apply" class="b1 go a">상담 신청하기</a><button type="button" class="b2 c">내 결과 복사하기</button><button type="button" class="b2 b">다른 고민 해 보기</button><p class="t-sm" style="margin:4px 0 0">결과를 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>');
-  on('.a', function (e) { e.preventDefault(); log('apply'); close(false); if (pushed) { try { history.replaceState(null, '', '#apply'); } catch (z) {} } var s = d.getElementById('apply'); if (s) s.scrollIntoView(); });
-  on('.b', function () { ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); ST = { p: 0, feel: '', rec: [null, null], on: [null, null], mode: null, better: '' }; pick(); });
+  DONE[ST.t] = 1; try { localStorage.setItem('baeuda-try', JSON.stringify(DONE)); } catch (e) {}
+  var x = X(), t = { '방금': '방금은 몸과 마음을 먼저 풀고, 순서를 정한 뒤 말했습니다.<br>수업에서는 이 순서를 내 실제 상황으로 연습합니다.', '비슷': '한 번으로 달라지지 않는 것은 자연스러운 일입니다.<br>몸·마음·말 중 어디에서 막히는지 찾는 것이 첫 상담에서 하는 일입니다.', '처음': '정해진 문장보다 내 말이 편한 분입니다.<br>수업에서는 내 말을 그대로 살리고 순서만 더합니다.' }[ST.better];
+  show(6, '<h2>오늘 이렇게<br>써 보세요</h2><div class="t-say" style="border-color:#A94B27"><p style="margin:0;font-size:19px;font-weight:700">' + x.use + '</p></div><p>' + t + '</p><div class="t-act"><a href="#apply" class="b1 go a">상담 신청하기</a><button type="button" class="b2 c">내 결과 복사하기</button><button type="button" class="b2 b">다른 상황 해 보기</button><p class="t-sm" style="margin:4px 0 0">결과를 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>');
+  on('.a', function (e) { e.preventDefault(); log('apply'); close(false); if (pushed) { try { history.replaceState(null, '', '#apply'); } catch (z) {} } var s = d.getElementById('apply'); if (s) s.scrollIntoView(); else location.href = (window.BAEUDA_BASE || '') + 'index.html#apply'; });
+  on('.b', function () { ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); var g = ST.p; ST = { p: g, t: '', feel: '', rec: [null, null], on: [null, null], mode: null, better: '' }; more(); });
   on('.c', function (e) {
-    var txt = '[2분 말하기 체험]\n고민 · ' + x.name + '\n지금 마음 · ' + (ST.feel || '고르지 않음') + '\n더 편했던 쪽 · ' + ST.better, b = e.target, ok = function () { b.textContent = '복사했습니다'; };
+    var txt = '[2분 말하기 체험]\n고민 · ' + D[ST.p].name + '\n상황 · ' + x.name + '\n지금 마음 · ' + (ST.feel || '고르지 않음') + '\n더 편했던 쪽 · ' + ST.better, b = e.target, ok = function () { b.textContent = '복사했습니다'; };
     var old = function () { var a = d.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0'; root.appendChild(a); a.select(); try { if (d.execCommand('copy')) ok(); } catch (z) {} a.remove(); };
     try { navigator.clipboard.writeText(txt).then(ok, old); } catch (z) { old(); }
   });
 }
-if (START >= 0) first(); else pick();
+if (typeof START === 'string') { ST.p = Math.max(0, TALK.G.map(function (g) { return g[0]; }).indexOf(START[0])); ST.t = START; first(); }
+else if (START >= 0) { ST.p = START; ST.t = dayOf(START); first(); } else pick();
