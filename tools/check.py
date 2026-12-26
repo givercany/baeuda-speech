@@ -250,6 +250,26 @@ with sync_playwright() as p:
               return bad}"""): err(f"나의 성장 {W}", x)
             for x in er[:3]: err(f"나의 성장 {W}", "자바스크립트 오류 " + x)
             print(f"  나의 성장 {W}폭 점검 끝"); pg.close()
+    # 도서관과 연습실 첫 화면(v53.0): 한 화면에 들어오고, 묶어도 빠진 것이 없으며, 뒤로 가기가 한 단계씩 가요
+    if "const PGR=" in HTML and (not only or SH[0] == 0):
+        for W, H, LIM in ((390, 780, 1.12), (360, 740, 1.15), (320, 640, 1.3)):
+            pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""async LIM=>{const bad=[],z=t=>new Promise(r=>setTimeout(r,t||0)),d=document,A=q=>[...d.querySelectorAll(q)].filter(e=>e.offsetParent),tab=t=>d.querySelector(`#tabs [data-tab="${t}"]`).click();S.track="A";S.asrNo=today();S.onboarded=true;S.nw={w:"nw",n:9,d:"",al:"no",sy:0,h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};
+              const fit=(n,l)=>{const h=d.documentElement.scrollHeight/innerHeight;if(h>l)bad.push(n+" · 화면 "+h.toFixed(2)+"개 길이예요");if(d.documentElement.scrollWidth>innerWidth+1||A(".screen.on *").some(e=>!e.closest(".g3")&&e.getBoundingClientRect().right>innerWidth+1))bad.push(n+" · 가로 넘침");if(/undefined|NaN|null|서원/.test(d.querySelector(".screen.on").innerText))bad.push(n+" · 보이면 안 되는 글");for(const e of A(".screen.on .tb-g button,.screen.on .tb-p button,.screen.on .tb-b")){const r=e.getBoundingClientRect();if(r.width<36||r.height<39.5)bad.push(n+" · 누르기 작은 단추 "+e.textContent+" "+r.width.toFixed(1)+"×"+r.height.toFixed(1))}};
+              const all=(q)=>{let m,c=0;while((m=A(".screen.on .tb-m")[0])&&c++<60)m.click();return A(q).map(e=>e.dataset.u)},miss=(n,want,got)=>{const g=new Set(got.map(String)),L=want.filter(k=>!g.has(String(k)));if(L.length)bad.push(n+" · 찾을 수 없는 것 "+L.length+"개: "+L.slice(0,5).join(", "))};
+              tab("s-practice");await z(80);fit("연습실",LIM);if(A(".tb-g button").length!==6)bad.push("연습실 칸이 6개가 아니에요");let got=[];const op=g=>{tab("s-practice");A(`.tb-g [data-g="${g}"]`)[0].click()};
+              op("my");fit("고민 찾기",LIM+.25);for(const c of A(".tb-p button").map(e=>e.dataset.c)){A(`.tb-p [data-c="${c}"]`)[0].click();const L=all("[data-u]");if(!L.length)bad.push("고민 찾기 "+c+" · 비어 있어요");if(c!=="new")got.push(...L)}miss("고민 찾기",PRAC.map(p=>p.k),got);
+              for(const [g,n,c] of [["day","매일 훈련",NWT.length],["play","놀이 훈련",PL.filter(p=>plOk(p.id)).length+(B3.ok?1:0)],["emo","감정 연기",EMO.length+1],["gd","지키는 힘",GDG.length]]){op(g);fit(n,LIM+.12);if(A(".tb-t button").length!==c)bad.push(n+" · "+c+"개가 아니에요")}
+              op("say");fit("할 말 준비",LIM);if(["u-s1","u-iv","nw-chg"].some(i=>!$(i))||!A('[data-my=""]').length)bad.push("할 말 준비 · 빠진 단추가 있어요");
+              got=[];for(const g of GDG){op("gd");A(`[data-gg="${g[0]}"]`)[0].click();got.push(...all("[data-u]"));if(!/112/.test($("u-pr").innerText))bad.push("지키는 힘 · 112 안내가 없어요");if(!appBack()||UPC||UPG!=="gd")bad.push("지키는 힘 · 뒤로 가기가 두 단계를 건너뛰어요")}miss("지키는 힘",GRD.map(o=>o.k),got);if(!appBack()||UPG)bad.push("연습실 · 뒤로 가기가 안 돼요");op("emo");$("u-mono").click();miss("1분 독백",PRAC.filter(p=>/^mono/.test(p.k)).map(p=>p.k),all("[data-u]"));
+              tab("s-lib");await z(80);fit("도서관",LIM);got=[];const sh=LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i));if(A(".tb-g button").length!==4)bad.push("도서관 칸이 4개가 아니에요");
+              for(const g of LGR){tab("s-lib");A(`.tb-g [data-g="${g[0]}"]`)[0].click();fit("도서관 "+g[1],LIM+.05);for(const c of A(".tb-p button").map(e=>e.dataset.c)){A(`.tb-p [data-c="${c}"]`)[0].click();got.push(...all("[data-u]"))}if(!appBack()||LIBV.cat||A(".tb-g button").length!==4)bad.push("도서관 "+g[1]+" · 뒤로 가기가 첫 화면으로 안 가요")}miss("도서관",sh,got);
+              S.libMem={[sh[2]]:{n:0,d:addDays(today(),-3)}};tab("s-lib");if(lDue().length&&!/떠올리기/.test($("u-lib").innerText))bad.push("도서관 · 다시 떠올릴 것이 안 보여요");fit("도서관 떠올리기",LIM+.05);const q=$("lib-q");q.value="긴장";q.dispatchEvent(new Event("input"));await z(400);if(!A("#lib-body button").length)bad.push("도서관 · 찾기가 안 돼요");
+              return [...new Set(bad)]}""", LIM): err(f"탭 {W}", x)
+            for x in er[:3]: err(f"탭 {W}", "자바스크립트 오류 " + x)
+            print(f"  도서관 · 연습실 첫 화면 {W}폭 점검 끝"); pg.close()
     # 움직임이 끊기지 않는지(v51.0): 모든 동작을 18초씩 돌려 손 · 팔꿈치 · 발 · 머리가 갑자기 튀면 멈춰요
     if LEARN and "SDV(" in HTML and (not only or SH[1] > 1):
         g = p.chromium.launch(**kw, args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); pg = g.new_page(viewport={"width": 390, "height": 780})
