@@ -5,9 +5,9 @@ import seo
 from build_lecture import FORM
 from build_talk import page, topics
 ROOT = seo.ROOT
-TITLE = '제주 면접 스피치 | 취업·입시 면접 준비 1:1 수업 (배우다스피치)'
+TITLE = '제주 면접 스피치 | 취업·공무원·입시·승진 면접 준비 (배우다스피치)'
 DESC = ('면접에서 준비한 말이 안 나오나요? 자기소개, 압박 질문, 모르는 질문까지 자주 나오는 상황 10가지에 직접 대답해 보세요. '
-        '남은 날짜별 준비 순서도 있습니다. 제주시 1:1 면접 수업, 배우다스피치.')
+        '남은 날짜별 준비 순서도 있습니다. 취업·공무원·입시·승진·이직 면접 1:1 수업, 제주시 배우다스피치.')
 CSS = '''
 .ihero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:72px}
 .ihero video{width:100%;max-width:400px;margin:0 auto;aspect-ratio:4/5;border-radius:20px;object-fit:cover;display:block;background:#33241D}
@@ -39,7 +39,7 @@ QA = [
     ('답변을 다 외워야 하나요?', '통째로 외우지 않는 것을 권합니다. 한 낱말이 막히면 뒤의 말까지 함께 막히기 쉽습니다.<br>첫 문장과 말하는 순서만 기억하고, 나머지는 내 말로 합니다.'),
     ('떨면 안 좋게 보이지 않을까요?', '떨림은 남에게 보이는 것보다 나에게 더 크게 느껴지는 경우가 많습니다.<br>떨림을 숨기는 연습보다, 떨려도 첫 문장을 끝까지 말하는 연습을 합니다.'),
     ('수업을 들으면 합격하나요?', '합격은 누구도 약속할 수 없습니다.<br>대신 준비한 것을 떨려도 말하고 나올 수 있게 함께 연습합니다.'),
-    ('어떤 면접을 도와주나요?', '기업 면접과 입시 면접을 준비하는 분들과 수업했습니다.<br>다른 면접을 준비하신다면 상담 때 말씀해 주세요. 도울 수 있는지 솔직하게 말씀드립니다.'),
+    ('어떤 면접을 도와주나요?', '취업, 공무원, 입시, 승진·이직 면접을 도와드립니다.<br>다른 면접을 준비하신다면 상담 때 말씀해 주세요. 도울 수 있는지 솔직하게 말씀드립니다.'),
     ('수업이 마음에 들지 않으면요?', '첫 수업을 받아 보고 불만족스러우시면 이유를 묻지 않고 전부 환불해 드립니다.'),
 ]
 
@@ -61,7 +61,7 @@ def build(ver):
                 + ''.join(f'<li><span>{a}</span><b>{c}</b></li>' for a, c in steps) + f'</ol><p class="ires">{les}</p>{btn(i, b)}</div></details>')
     body = f'''<section style="background:radial-gradient(ellipse at 70% 20%,#FBF7F1 0%,#F3EADF 70%)"><div class="sec ihero">
 <div>
-<h1 class="ih1"><span class="kicker">제주 면접 스피치 · 취업 · 입시</span>준비한 말,<br><span style="color:#A94B27">면접장에서도 나오게</span></h1>
+<h1 class="ih1"><span class="kicker">제주 면접 스피치<br>취업 · 공무원 · 입시 · 승진 · 이직</span>준비한 말,<br><span style="color:#A94B27">면접장에서도 나오게</span></h1>
 <p class="hook">"분명히 외웠는데,<br>첫 질문에서 다 날아갔어요."</p>
 <p class="lead" style="margin-bottom:28px">외운 양이 모자란 것이 아닙니다.<br>긴장하면 몸이 먼저 굳고, 말이 막힙니다.</p>
 {btn('i2', '면접 질문에 대답해 보기')}
@@ -141,7 +141,7 @@ def build(ver):
 <section id="apply" style="background:#2B2420;color:#F6F0E7"><div class="sec isec" style="max-width:720px">
 <p class="kicker" style="color:#F0B48F">면접 상담 신청</p>
 <h2 class="h2" style="color:#F6F0E7">세 가지만 적어 주세요</h2>
-<ul class="dots" style="margin:0 0 28px"><li>면접 날짜</li><li>어떤 면접인지 (취업 · 입시 등)</li><li>가장 막히는 질문 하나</li></ul>
+<ul class="dots" style="margin:0 0 28px"><li>면접 날짜</li><li>어떤 면접인지 (취업 · 공무원 · 입시 · 승진 · 이직)</li><li>가장 막히는 질문 하나</li></ul>
 <p style="margin:0 0 28px;color:#E6D9C8">신청은 1분이면 됩니다. 1~2일 안에 연락드립니다.</p>
 <a href="{FORM}" target="_blank" rel="noopener" class="btn btn-main">상담 신청하기</a>
 </div></section>
@@ -151,7 +151,7 @@ def build(ver):
     offer = lambda n, p: {'@type': 'Offer', 'name': '1:1 레슨 ' + n, 'price': p, 'priceCurrency': 'KRW', 'description': '부가세 10% 별도', 'url': url + '#price'}
     graph = [{'@type': 'WebPage', '@id': url + '#webpage', 'url': url, 'name': TITLE, 'description': DESC, 'inLanguage': 'ko-KR', 'isPartOf': {'@id': site + '#website'}, 'about': {'@id': site + '#org'}},
              {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': 1, 'name': '배우다스피치', 'item': site}, {'@type': 'ListItem', 'position': 2, 'name': '면접 준비', 'item': url}]}, org,
-             {'@type': 'Service', 'name': '제주 면접 스피치 1:1 수업', 'serviceType': '면접 스피치', 'description': DESC, 'provider': {'@id': site + '#org'}, 'areaServed': {'@type': 'AdministrativeArea', 'name': '제주특별자치도'}, 'audience': {'@type': 'Audience', 'audienceType': '취업 면접, 입시 면접 준비생'}, 'offers': [offer('1시간', 100000), offer('4시간', 380000), offer('10시간', 900000)]},
+             {'@type': 'Service', 'name': '제주 면접 스피치 1:1 수업', 'serviceType': '면접 스피치', 'description': DESC, 'provider': {'@id': site + '#org'}, 'areaServed': {'@type': 'AdministrativeArea', 'name': '제주특별자치도'}, 'audience': {'@type': 'Audience', 'audienceType': '취업, 공무원, 입시, 승진, 이직 면접 준비생'}, 'offers': [offer('1시간', 100000), offer('4시간', 380000), offer('10시간', 900000)]},
              {'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': seo.faq_from_body(body)}]
     from build_talk import CSS as TCSS
     h = page(TITLE, DESC, url, '../', body, graph, 'img/og.jpg', ver, css=TCSS + CSS, kind='website', apply='#apply')
@@ -162,5 +162,5 @@ def build(ver):
     open(p, 'w', encoding='utf-8').write(s)
     p = os.path.join(ROOT, 'home', 'llms.txt'); s = open(p, encoding='utf-8').read()
     a = '\n\n## 상황별 말하기 40가지'; assert a in s
-    s = s.replace(a, f'\n\n## 면접 준비\n- [제주 면접 스피치 안내]({url}): 취업·입시 면접 준비. 막히는 순간별 첫마디, 남은 날짜별 준비 순서, 자주 만나는 상황 10가지, 1:1 수업과 수강료, 자주 묻는 질문' + a)
+    s = s.replace(a, f'\n\n## 면접 준비\n- [제주 면접 스피치 안내]({url}): 취업·공무원·입시·승진·이직 면접 준비. 막히는 순간별 첫마디, 남은 날짜별 준비 순서, 자주 만나는 상황 10가지, 1:1 수업과 수강료, 자주 묻는 질문' + a)
     open(p, 'w', encoding='utf-8').write(s)
