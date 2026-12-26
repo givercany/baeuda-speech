@@ -177,13 +177,24 @@ with sync_playwright() as p:
     # 글과 3D 움직임(v49.0): 단계마다 동작이 있고, 꼭 맞아야 하는 말은 정해진 동작이 나와야 해요
     if "const UX={" in HTML:
         pg = ctx.new_page(); pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(800)
-        r = pg.evaluate("""()=>{const o=[...PRAC.map(p=>uPrac(p.k)),...LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i)).map(uLib)],bad=[],K=["talk","throw","why","end","feel","pose","walk"],src=[...document.scripts].map(s=>s.textContent).join("");let n=0;
-          const has=k=>src.includes("\\n "+k+":(t,o)=>")||src.includes("},"+k+":(t,o)=>")||/^eye[LCR3]$/.test(k);
+        r = pg.evaluate("""()=>{const o=[...PRAC.map(p=>uPrac(p.k)),...(typeof EMO!=="undefined"?[...EMO,...GRD]:[]),...LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i)).map(uLib)],bad=[],K=["talk","throw","why","end","feel","pose","walk"],D3=B3.acts?B3.acts():[],src=[...document.scripts].map(s=>s.textContent).join("");let n=0;
+          const has=k=>src.includes("\\n "+k+":(t,o)=>")||src.includes("},"+k+":(t,o)=>")||/^eye[LCR3]$/.test(k)||D3.includes(k);
           for(const x of o){if(UX[x.k]&&UX[x.k].split(" ").length!==x.L.length)bad.push(x.n+" · 단계 수와 동작 수가 달라요");uSeq(x).forEach((A,i)=>{if(!A.length)bad.push(x.n+" "+(i+1)+"단계 · 동작이 없어요");A.forEach(a=>{n++;const s=uSp(a[0])[0];if(s.startsWith("a:")?!has(s.slice(2).replace("!","")):!K.includes(s))bad.push(x.n+" "+(i+1)+"단계 · 없는 동작 "+s)})})}
           const G={"어깨를 귀까지 올렸다 툭 내려요":"shdrop","두 발로 바닥을 꾹 눌러요":"press","입을 크게 벌려요":"fopen","물 한 모금 마셔요":"water","4초 들이쉬고 6초 내쉬기를 5번 해요":"breath","주먹을 5초 꽉 쥐었다 풀어요":"fist","고개를 한 번 끄덕여요":"nod","손뼉을 쳐요":"clap","입술을 “부르르” 털어요":"ftrill","누워서 배에 손을 올려요":"liebelly","네 발로 엎드려요":"quad","의자에 앉았다 일어나요":"squat","입꼬리를 살짝 올려요":"fsmile","종이에 한 줄 써요":"write","녹음해서 다시 들어요":"hear","왼쪽 사람에게 눈 5초":"eyeL","제자리에서 10번 걸어요":"march","손을 털어요":"shakehands","걱정 하나를 떠올려요":"think","배에 손을 얹고 숨 쉬어요":"belly"};
           for(const k in G){const a=uActs(k)[0][0];if(a!=="a:"+G[k]+"|0")bad.push("‘"+k+"’ 말에 "+G[k]+" 대신 "+a)}
           return [n,bad]}""")
         for x in r[1][:20]: err("움직임", x)
+        # 말하기인지 안내인지(v50.0): 소리 내는 화면에는 읽을 말이나 빈칸이 있고, 연습 시간에 녹음·영상·비교를 시키지 않아요
+        if "function tPlan" in HTML:
+            r2 = pg.evaluate("""()=>{const bad=[];let n=0;const o=[...PRAC.map(p=>uPrac(p.k)),...(typeof EMO!=="undefined"?[...EMO,...GRD]:[]),...LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i)).map(uLib)];
+              for(const x of o){if(x.g&&typeof PLR!=="undefined"&&typeof PLR[x.g]!=="function")bad.push((x.n||x.k)+" · 훈련이 열리지 않아요: "+x.g);uSeq(x);const T=x.li!==undefined?"도서관 "+x.li:x.n;for(const z of x.L){n++;const ty=z.ty||(z.mic?"say":"body"),at=T+" · "+z.x.slice(0,24);if(!["say","own","body","snd","think"].includes(ty))bad.push(at+" · 모르는 종류 "+ty);
+                if(ty==="say"&&!/[가-힣]/.test(z.q||""))bad.push(at+" · 읽을 말이 없어요");if(ty==="say"&&/[~＿○+]|적고|“/.test(z.q))bad.push(at+" · 읽을 말에 기호나 안내가 섞였어요: "+z.q.slice(0,30));if(x.li===undefined&&/서원|\\(예\\)|\\(#/.test(z.x+(z.q||"")+(z.fr||"")))bad.push(at+" · 고객 화면에 맞지 않는 글이에요");if(ty==="say"&&x.li===undefined){const m=/[‘']([^’']{3,40})[’'](을|를)? ?(하고 |이라고 |라고 )?말/.exec(z.x),N=t=>t.replace(/[^가-힣]/g,"");if(m&&N(m[1]).length>=4&&!/[(]/.test(m[1])&&!N(z.q).includes(N(m[1])))bad.push(at+" · 시키는 말과 읽을 말이 달라요: "+z.q.slice(0,24))}if(ty==="own"&&/[~○+]/.test(z.fr||""))bad.push(at+" · 빈칸이 기호로 보여요: "+z.fr);
+                if(x.li!==undefined){if(/녹음|녹화|(두|찍은) 영상|다시 찍|나란히/.test(z.x))bad.push(at+" · 연습 중에 할 수 없는 일이에요");if((ty==="say"||ty==="own")&&/(?<!인)(정해|준비해|골라|찾아|적어|써)요$/.test(z.x))bad.push(at+" · 말하기인지 안내인지 헷갈려요");if(/^(고|를|을|이라고|,) |,,|\\( ?\\)|를말|을말/.test(z.x))bad.push(at+" · 글이 끊겼어요")}}}
+              const h=document.getElementById("s-home");if(h&&[...h.querySelectorAll("button")].some(b=>/곧 말할 일/.test(b.textContent)&&getComputedStyle(b).display!=="none"))bad.push("첫 화면에 ‘곧 말할 일’이 보여요");return [n,bad]}""")
+            for x in r2[1][:30]: err("말하기·안내", x)
+            print(f"  말하기·안내 {r2[0]}단계 점검 끝")
+            for f in ("asr/worker2.js", "asr/enc.bin"):
+                if "worker2.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
         print(f"  글과 움직임 {r[0]}곳 점검 끝"); pg.close()
     for name, js in FLOWS.items():
         if only and name not in only: continue
