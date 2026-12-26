@@ -28,7 +28,7 @@ def topics():
     return json.loads(subprocess.run(['node', '-e', js + ';process.stdout.write(JSON.stringify(TALK))'], capture_output=True, text=True, check=True).stdout)
 
 
-def page(title, desc, url, up, body, graph, img, ver):
+def page(title, desc, url, up, body, graph, img, ver, css=None, kind='article', apply=None):
     site = seo.CFG['site_url']; e = seo.esc
     home = open(os.path.join(ROOT, 'home', 'index.html'), encoding='utf-8').read()
     fonts = home[home.index('<link rel="preconnect"'):home.index('<style')]; style = home[home.index('<style>') + 7:home.index('</style>')]
@@ -45,18 +45,18 @@ def page(title, desc, url, up, body, graph, img, ver):
 <link rel="canonical" href="{url}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="배우다스피치">
-<meta property="og:type" content="article">
+<meta property="og:type" content="{kind}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{site}{img}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))}</script>
-{ana}{fonts}<style>{style}{CSS}</style>
+{ana}{fonts}<style>{style}{css or CSS}</style>
 </head>
 <body>
 <div class="pg" style="font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased">
-<header class="tophd" style="position:sticky;top:0;z-index:20;background:#FAF6F0;border-bottom:1px solid #E2D3C0"><div style="max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between"><a href="{up}" style="font-weight:900;font-size:24px;color:#241E1A;text-decoration:none">배우다스피치</a><a href="{up}#apply" class="btn btn-main" style="font-size:16px;min-height:46px;padding:0 20px">상담 신청하기</a></div></header>
+<header class="tophd" style="position:sticky;top:0;z-index:20;background:#FAF6F0;border-bottom:1px solid #E2D3C0"><div style="max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between"><a href="{up}" style="font-weight:900;font-size:24px;color:#241E1A;text-decoration:none">배우다스피치</a><a href="{apply or up + '#apply'}" class="btn btn-main" style="font-size:16px;min-height:46px;padding:0 20px">상담 신청하기</a></div></header>
 <main id="main" style="background:#FBF8F3">
 {body}</main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>
@@ -98,7 +98,7 @@ def build(ver):
 <div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="{i}">직접 대답해 보기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
 <h2>비슷한 상황</h2>
 <div class="rel">{''.join(link(r, '../') for r in rel)}</div>
-<p style="margin:20px 0 0"><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
+<p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px">{'<a href="../../interview/" class="tofind">면접 준비 안내 보기</a>' if g == 'i' else ''}<a href="../" class="tofind">상황 40가지 모두 보기</a></p>
 </div>
 '''
         graph = [{'@type': 'Article', '@id': url + '#article', 'headline': title, 'description': desc, 'url': url, 'inLanguage': 'ko-KR', 'image': site + good, 'about': t[2],

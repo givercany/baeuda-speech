@@ -7,6 +7,7 @@ function drawPersonas() {
   const c = P[sel], v = PV[sel], t = TALK.T.find((x) => x[0] === talkOf(sel));
   byId('personas').innerHTML = P.map((p, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (i === sel) + '" style="text-align:left;cursor:pointer;min-height:120px;padding:24px;border-radius:18px;font-family:inherit;background:#FFFFFF;border:2px solid ' + (i === sel ? '#A94B27' : '#E0D2C0') + '"><div style="font-size:15px;font-weight:700;color:#A94B27;margin-bottom:10px">' + esc(p.tag) + '</div><div style="font-size:17px;font-weight:700;line-height:1.55;color:#241E1A">' + esc(p.title) + '</div></button>').join('');
   [['when', t[2]], ['askwho', t[3]], ['ask', t[4]], ['part', TALK.P[t[1]].join(' → ')], ['pwho', v.who], ['psaid', v.said], ['psrc', v.src]].forEach((x) => { byId(x[0]).textContent = x[1]; });
+  byId('ivlink').style.display = v.iv;
   byId('goals').innerHTML = c.goals.map((g) => '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px">' + check + '<span>' + esc(g) + '</span></div>').join('');
 }
 byId('personas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; drawPersonas(); byId('personas').children[sel].focus({ preventScroll: true }); });

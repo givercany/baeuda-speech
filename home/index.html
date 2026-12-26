@@ -75,7 +75,7 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}
+.tr-do .btn{width:100%;box-sizing:border-box}#ivlink{margin-top:12px}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -155,6 +155,7 @@ html.rvjs .hd.in .rw{opacity:1;transform:none}
 .mbr{display:none}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.stgs,.rvw{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hnav{white-space:nowrap}@media(max-width:960px){.tophd nav{gap:12px!important}.hnav{font-size:15px}}@media(max-width:767px){.hnav{display:none!important}}
 @media(max-width:600px){
 .sec{padding:60px 22px}
 .lead{font-size:17px}
@@ -197,11 +198,12 @@ section[id],#review{scroll-margin-top:50px!important}
 <a class="hnav" href="#class" style="text-decoration:none;color:#241E1A">수업 방식</a>
 <a class="hnav" href="#review" style="text-decoration:none;color:#241E1A">후기</a>
 <a class="hnav" href="#price" style="text-decoration:none;color:#241E1A">수강료</a>
+<a class="hnav" href="#interview" style="text-decoration:none;color:#241E1A">면접 준비</a>
 <a class="hnav" href="#lecture" style="text-decoration:none;color:#241E1A">기업 출강</a>
 <a class="hnav" href="#qa" style="text-decoration:none;color:#241E1A">Q&amp;A</a>
 <a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main" style="min-height:46px;padding:0 22px;font-size:17px;white-space:nowrap">상담 신청하기</a>
 </nav></div>
-<nav class="mnav" aria-label="바로 가기"><a href="#find">직접 해 보기</a><a href="#program">프로그램</a><a href="#class">수업 방식</a><a href="#review">후기</a><a href="#price">수강료</a><a href="#lecture">기업 출강</a><a href="#qa">Q&amp;A</a><a href="#apply">신청</a></nav>
+<nav class="mnav" aria-label="바로 가기"><a href="#find">직접 해 보기</a><a href="#program">프로그램</a><a href="#class">수업 방식</a><a href="#review">후기</a><a href="#price">수강료</a><a href="#interview">면접 준비</a><a href="#lecture">기업 출강</a><a href="#qa">Q&amp;A</a><a href="#apply">신청</a></nav>
 </header>
 <main id="main">
 
@@ -259,6 +261,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <button type="button" data-try="cur" class="btn btn-try">이 상황으로 해 보기</button>
 <p class="cta-note" style="text-align:center">신청 없이 바로 · 녹음은 이 기기에만</p>
 <a href="talk/" class="tofind">상황 40가지 모두 보기</a>
+<a href="interview/" id="ivlink" class="tofind" style="display:none">면접 준비 안내 보기</a>
 </div>
 </div>
 </div></section>
@@ -323,7 +326,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <p class="kicker">모든 분과 레슨을 하지 않는 이유</p>
 <h2 class="h2">수업을 파는 사람이 아니라,<br>변화를 만드는 사람으로 일합니다</h2>
 <p class="lead" style="margin-bottom:36px">서로에게 도움이 되는 분과 함께할 때, 끝까지 최선을 다할 수 있습니다.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:32px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:32px">
 <div style="background:#FFFFFF;border:2px solid #A94B27;border-radius:20px;padding:28px"><p style="font-size:20px;font-weight:800;color:#A94B27;margin:0 0 18px">이런 분께 추천합니다</p><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px"><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#A94B27;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✓</span>진짜로 변화를 원하는 분</li><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#A94B27;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✓</span>말하기 때문에 하고 싶은 일을 못 하는 분</li><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#A94B27;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✓</span>몸·마음·말을 함께 연습해 볼 분</li></ul><p style="font-size:17px;color:#241E1A;margin:20px 0 0;font-weight:500">이런 분이라면 끝까지 최선을 다해 돕습니다.</p></div>
 <div style="background:#EFE5D7;border:1px solid #E2D3C0;border-radius:20px;padding:28px"><p style="font-size:20px;font-weight:800;color:#5F534A;margin:0 0 18px">이런 분께는 추천하지 않습니다</p><ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:14px"><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#8C7B6E;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✕</span>바뀌고 싶은 마음이 없는 분</li><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#8C7B6E;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✕</span>남 탓만 하고 쉬운 방법만 찾는 분</li><li style="display:flex;gap:12px;align-items:flex-start;font-size:17px;color:#241E1A"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#8C7B6E;color:#FFF;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px">✕</span>예의와 존중이 없는 분</li></ul><p style="font-size:17px;color:#241E1A;margin:20px 0 0">죄송하지만 아무하고나 레슨을 하지 않습니다.<br>왜냐하면 서로에게 도움이 되지 않기 때문입니다.</p><p style="font-size:17px;color:#A94B27;font-weight:700;margin:14px 0 0">떨리고 자신 없는 건 괜찮습니다.<br>변하려는 마음만 있으면 됩니다.<br>제가 도와드릴게요.</p></div>
 </div>
@@ -341,12 +344,12 @@ section[id],#review{scroll-margin-top:50px!important}
 <p class="sub" style="margin-bottom:14px">나에게 맞는 수업 찾기</p>
 <div class="pk">
 <details name="pk" open><summary>처음이라 나에게 맞는지 모르겠어요</summary><div class="pk-a"><b>1:1 레슨 1시간</b><p style="font-weight:700">10만 원</p><p>한 번 받아 보고 정하세요. 첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p></div></details>
-<details name="pk"><summary>면접이나 발표 날짜가 정해졌어요</summary><div class="pk-a"><b>1:1 레슨 4시간부터</b><p style="font-weight:700">38만 원</p><p>상담 때 남은 날짜를 알려 주세요. 그 날짜에 맞춰 순서를 정합니다.</p></div></details>
+<details name="pk"><summary>면접이나 발표 날짜가 정해졌어요</summary><div class="pk-a"><b>1:1 레슨 4시간부터</b><p style="font-weight:700">38만 원</p><p>상담 때 남은 날짜를 알려 주세요. 그 날짜에 맞춰 순서를 정합니다.</p><p style="margin-top:14px"><a href="interview/" class="tofind">면접 준비 안내 보기</a></p></div></details>
 <details name="pk"><summary>오래된 떨림을 제대로 바꾸고 싶어요</summary><div class="pk-a"><b>1:1 레슨 10시간</b><p style="font-weight:700">90만 원</p><p>몸, 마음, 말, 실전까지 차례로 연습합니다. 가장 많이 선택하시는 과정입니다.</p></div></details>
 <details name="pk"><summary>사람들 앞에서 말하는 연습이 필요해요</summary><div class="pk-a"><b>단체 클래스 5주</b><p style="font-weight:700">50만 원</p><p>여럿이 서로 듣고 응원하며 실제 무대까지 서 봅니다. 시작 2주 전까지 신청하면 47.5만 원입니다.</p></div></details>
 <p style="font-size:15px;color:#5F534A;margin:14px 0 0">모든 수강료에는 부가세 10%가 따로 붙습니다</p>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px">
 <div class="card" style="border:2px solid #A94B27">
 <span class="tag">처음이라면 추천</span>
 <p class="ttl">1:1 맞춤 개인 레슨</p>
@@ -391,7 +394,18 @@ section[id],#review{scroll-margin-top:50px!important}
 </div>
 </div></section>
 
-<section id="lecture" style="background:#F3ECE1"><div class="sec">
+<section id="interview" style="background:#F3ECE1"><div class="sec"><div class="tr" style="align-items:center;gap:48px">
+<video class="tr-v ivv" src="img/interview-guide.mp4" poster="img/interview-guide-poster.jpg" data-auto muted loop playsinline preload="none" aria-label="면접 질문에 말이 막혔다가, 숨을 내쉬고 순서대로 대답하는 모습을 보여 주는 소리 없는 3D 영상"></video>
+<div>
+<p class="kicker">제주 면접 스피치 · 취업 · 입시</p>
+<h2 class="h2">준비한 말,<br>면접장에서도 나오게</h2>
+<p class="lead" style="margin-bottom:24px">면접을 앞둔 분이 바로 쓸 수 있게 모았습니다.</p>
+<ul class="tr-st"><li><b>막힘</b><span>어디서 막히는지 고르면 첫마디가 나옵니다</span></li><li><b>날짜</b><span>남은 날에 맞는 준비 순서를 봅니다</span></li><li><b>질문</b><span>자주 만나는 상황 10가지에 직접 답해 봅니다</span></li></ul>
+<a href="interview/" class="btn btn-try">면접 준비 시작하기</a>
+</div>
+</div></div></section>
+
+<section id="lecture" style="background:#FBF8F3"><div class="sec">
 <p class="kicker">제주 기업 · 공공기관 · 학교 출강</p>
 <h2 class="h2">스피치 강의, 소통 강의,<br>면접 강의로 찾아갑니다</h2>
 <p class="lead" style="margin-bottom:28px">듣고 끝나는 강의가 아닙니다.<br>그 자리에서 바로 해 보고, 달라진 것을 느끼고 돌아가십니다.</p>
@@ -405,7 +419,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <div style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin-top:36px"><a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main">출장 강의 문의</a><a href="lecture/" target="_blank" rel="noopener" class="tofind">출강 안내 자세히 보기 →</a></div>
 </div></section>
 
-<section id="qa" style="background:#FBF8F3">
+<section id="qa" style="background:#F3ECE1">
 <div class="sec" style="max-width:820px">
 <p class="kicker">제주 스피치 학원 Q&amp;A</p>
 <h2 class="h2">자주 묻는 질문</h2>
@@ -447,10 +461,10 @@ const P = [
       { tag: '면접 준비생', title: '면접에서 준비한 말이 안 나와요', feel: '외운 답변이 첫 질문에서 다 날아가요.', askWho: '면접관이 묻습니다', ask: '본인의 장점을 말해 보세요.', when: '면접에서 장점을 물을 때', part: '장점 → 까닭 → 있었던 일', goals: ['떨리는 몸을 1분 안에 가라앉힌다', '외우지 않고 핵심어로 답한다', '예상 밖 질문에도 구조 있게 답한다'] }
     ];
     const PV = [
-      { who: '20년 차 직장인', said: '제가 변화된 3가지는 더 명확한 발음, 힘찬 자신감 목소리, 내면의 힘입니다.', src: '숨고 리뷰' },
-      { who: '대화가 어려웠던 수강생', said: '사람들과 대화하는 게 어려워서 문의했는데, 수업을 마치고 제게 가장 큰 변화는 제가 행복해졌다는 거예요.', src: '김** 님 · 2026.03' },
-      { who: '학부모', said: '몸을 사용하여 발성하는 커리큘럼으로 진행해 주셨고, 아이가 몸으로 그걸 느끼고 배우더라고요.', src: '숨고 리뷰' },
-      { who: '기업 면접 · 최종 합격', said: '면접에 두려움이 가득했던 지난 과거에서 지금은 면접이 두근대고 설레게 만들어 주셔서 너무 감사드립니다.', src: '숨고 리뷰' }
+      { who: '20년 차 직장인', said: '제가 변화된 3가지는 더 명확한 발음, 힘찬 자신감 목소리, 내면의 힘입니다.', src: '숨고 리뷰', iv: 'display:none' },
+      { who: '대화가 어려웠던 수강생', said: '사람들과 대화하는 게 어려워서 문의했는데, 수업을 마치고 제게 가장 큰 변화는 제가 행복해졌다는 거예요.', src: '김** 님 · 2026.03', iv: 'display:none' },
+      { who: '학부모', said: '몸을 사용하여 발성하는 커리큘럼으로 진행해 주셨고, 아이가 몸으로 그걸 느끼고 배우더라고요.', src: '숨고 리뷰', iv: 'display:none' },
+      { who: '기업 면접 · 최종 합격', said: '면접에 두려움이 가득했던 지난 과거에서 지금은 면접이 두근대고 설레게 만들어 주셔서 너무 감사드립니다.', src: '숨고 리뷰', iv: '' }
     ];
 /* 홈페이지 고민 카드 · 체험 열기 · 짧은 영상 (고민 글은 Main.dc.html 의 P, PV 에서 가져옵니다) */
 let sel = 0;
@@ -461,6 +475,7 @@ function drawPersonas() {
   const c = P[sel], v = PV[sel], t = TALK.T.find((x) => x[0] === talkOf(sel));
   byId('personas').innerHTML = P.map((p, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (i === sel) + '" style="text-align:left;cursor:pointer;min-height:120px;padding:24px;border-radius:18px;font-family:inherit;background:#FFFFFF;border:2px solid ' + (i === sel ? '#A94B27' : '#E0D2C0') + '"><div style="font-size:15px;font-weight:700;color:#A94B27;margin-bottom:10px">' + esc(p.tag) + '</div><div style="font-size:17px;font-weight:700;line-height:1.55;color:#241E1A">' + esc(p.title) + '</div></button>').join('');
   [['when', t[2]], ['askwho', t[3]], ['ask', t[4]], ['part', TALK.P[t[1]].join(' → ')], ['pwho', v.who], ['psaid', v.said], ['psrc', v.src]].forEach((x) => { byId(x[0]).textContent = x[1]; });
+  byId('ivlink').style.display = v.iv;
   byId('goals').innerHTML = c.goals.map((g) => '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px">' + check + '<span>' + esc(g) + '</span></div>').join('');
 }
 byId('personas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; drawPersonas(); byId('personas').children[sel].focus({ preventScroll: true }); });
@@ -487,7 +502,7 @@ var hs=[].slice.call(d.querySelectorAll('h1,h2'));hs.forEach(split);
 var els=[].slice.call(d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*')).filter(function(e){return !e.matches('h1,h2')});els.forEach(function(e){e.classList.add('rv');var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});r.classList.add('rvjs');
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
 els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();
-(function(){try{var d=document,b=d.createElement('div');b.id='pbar';d.body.appendChild(b);var ls=[].slice.call(d.querySelectorAll('.hnav,.mnav a')),secs=['find','program','class','review','price','lecture','qa','apply'].map(function(i){return d.getElementById(i)}).filter(Boolean),cur=null,tk=0;
+(function(){try{var d=document,b=d.createElement('div');b.id='pbar';d.body.appendChild(b);var ls=[].slice.call(d.querySelectorAll('.hnav,.mnav a')),secs=['find','program','class','review','price','interview','lecture','qa','apply'].map(function(i){return d.getElementById(i)}).filter(Boolean),cur=null,tk=0;
 function up(){tk=0;var m=d.documentElement.scrollHeight-innerHeight;b.style.transform='scaleX('+(m>0?Math.min(1,scrollY/m):0)+')';var y=innerHeight*.4,c='';secs.forEach(function(s){if(s.getBoundingClientRect().top<=y)c=s.id});if(c!==cur){cur=c;ls.forEach(function(a){var on=a.getAttribute('href')==='#'+c;a.classList.toggle('on',on);var p=a.parentNode;if(on&&p.classList.contains('mnav'))p.scrollLeft=a.offsetLeft-(p.clientWidth-a.offsetWidth)/2})}}
 addEventListener('scroll',function(){if(!tk){tk=1;requestAnimationFrame(up)}},{passive:true});addEventListener('resize',up);up()}catch(e){}})();
 (function(){try{var d=document,ns=[].slice.call(d.querySelectorAll('[data-count]'));if(!ns.length||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);var el=x.target,v=el.getAttribute('data-count'),to=parseFloat(v),dec=(v.split('.')[1]||'').length,t0=0;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1300),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec);if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)})},{threshold:.4});ns.forEach(function(n){io.observe(n)})}catch(e){}})();</script>
