@@ -232,6 +232,24 @@ with sync_playwright() as p:
               return [n,bad]}''', SH)
             for x in r[1][:30]: err(f"도서관 {W}", x)
             print(f"  도서관 {W}폭 {r[0]}개 점검 끝 · 고칠 것 {len(r[1])}"); pg.close()
+    # 나의 성장(v52.0): 힘마다 연습이 있고, 해낸 만큼만 자라고 줄지 않으며, 두 가지 폰 크기에서 모든 화면이 넘치지 않아요
+    if "function gwV(" in HTML and (not only or SH[0] == 0):
+        for W, H in ((390, 780), (320, 640)):
+            pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""async()=>{const bad=[],z=t=>new Promise(r=>setTimeout(r,t||0));S.track="A";S.asrNo=today();S.onboarded=true;S.nw={w:"nw",n:9,d:"",al:"no",sy:0,h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};S.lvP={};S.gp={};
+              let p=-1;for(const [w,r] of [[0,0],[10,0],[29,0],[30,0],[60,0],[90,1],[150,1],[240,2],[260,3],[400,5],[430,7],[900,9]]){S.nw.sy=w;S.nw.rl=Array.from({length:r},()=>({d:"2026-01-01",k:0,r:0}));const v=gwV();if(!(v>=p&&v<=4))bad.push("자라는 값이 거꾸로 가요 "+w+"/"+r+" "+v);p=v;const t=gwBar();if(/undefined|NaN|-\d/.test(t.replace(/<[^>]+>/g,"")))bad.push("남은 수가 이상해요 "+t.replace(/<[^>]+>/g," "))}
+              if(gwV()!==4)bad.push("끝까지 자라지 않아요");S.nw.sy=0;S.nw.rl=[];
+              for(const q of POW){const o=gwPick(q.c);if(!o||PW[o.k]!==q.c)bad.push(q.n+"을 키울 연습이 없어요")}for(const x of PRAC)if(PW[x.k]&&PWK[PW[x.k]]===undefined)bad.push(x.k+" 힘 이름이 틀려요");for(const id in GPG)if(PWK[GPG[id]]===undefined)bad.push("놀이 힘 "+id);
+              const fit=n=>{const m=document.querySelector("#dp .dp-m");if(!m)return bad.push(n+" 화면이 없어요");if(m.scrollHeight-m.clientHeight>8)bad.push(n+" · 세로 넘침 "+(m.scrollHeight-m.clientHeight));if([...m.querySelectorAll("*")].some(x=>!x.closest(".g3")&&x.getBoundingClientRect().right>innerWidth+1))bad.push(n+" · 가로 넘침");if(/undefined|NaN|null|서원/.test(m.innerText))bad.push(n+" · 보이면 안 되는 글")};
+              const st=document.createElement("style");st.textContent="*,*::before,*::after{animation:none!important;transition:none!important}";document.head.append(st);
+              for(let s=1;s<5;s++){S.nw.sy=GWQ[s][0];S.nw.rl=Array.from({length:GWQ[s][1]},()=>({d:"2026-01-01",k:0,r:0}));S.gw={v:s-1,s:s-1};gwUp();await z(60);fit("자란 날 "+s);const k=document.querySelector("#dp .nw-go2");k.click();await z(30);if(document.querySelector("#dp"))bad.push("자란 날 화면이 안 닫혀요")}
+              S.nw.sy=40;S.nw.rl=[];S.gw={v:1,s:1};S.un=0;S.nw.un=[{d:"2026-01-01",k:"decline",n:"거절",src:"p",v:"h"}];const w0=gwW();gwUse("s-growth");await z(80);const T=q=>document.querySelectorAll("#dp .nw-gd button")[q];fit("누구에게");T(0).click();await z(320);fit("어떤 말");T(0).click();await z(320);fit("어땠어요");T(2).click();await z(400);fit("써 본 뒤");if(gwW()-w0!==10)bad.push("실제로 쓴 말이 10만큼 자라지 않아요 "+(gwW()-w0));if(!gwDid())bad.push("오늘 써 본 말이 안 남아요");DP.fb=null;dpClose();
+              S.gvl=[];show("s-growth");nwGrow();await z(500);const g=document.getElementById("s-growth");for(const c of [".gw-u",".gp-c",".gv-c"])if(!g.querySelector(c))bad.push("나의 성장에 "+c+" 칸이 없어요");if(document.documentElement.scrollWidth>innerWidth+1)bad.push("나의 성장 · 가로 넘침");const M=[...g.querySelectorAll(".gp-m button")].map(x=>x.getBoundingClientRect());if(M.length!==7)bad.push("힘이 7개가 아니에요");M.forEach((a,i)=>M.slice(i+1).forEach(b=>{if(Math.hypot(a.x-b.x,a.y-b.y)<a.width-6)bad.push("힘 동그라미가 겹쳐요")}));if(/undefined|NaN/.test(g.innerText))bad.push("나의 성장 · 코드 글자");if(g.querySelectorAll(".nw-go").length>1)bad.push("나의 성장 · 손가락 안내가 여러 개예요");
+              return bad}"""): err(f"나의 성장 {W}", x)
+            for x in er[:3]: err(f"나의 성장 {W}", "자바스크립트 오류 " + x)
+            print(f"  나의 성장 {W}폭 점검 끝"); pg.close()
     # 움직임이 끊기지 않는지(v51.0): 모든 동작을 18초씩 돌려 손 · 팔꿈치 · 발 · 머리가 갑자기 튀면 멈춰요
     if LEARN and "SDV(" in HTML and (not only or SH[1] > 1):
         g = p.chromium.launch(**kw, args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); pg = g.new_page(viewport={"width": 390, "height": 780})
