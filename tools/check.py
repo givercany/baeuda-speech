@@ -206,8 +206,8 @@ with sync_playwright() as p:
               const h=document.getElementById("s-home");if(h&&[...h.querySelectorAll("button")].some(b=>/곧 말할 일/.test(b.textContent)&&getComputedStyle(b).display!=="none"))bad.push("첫 화면에 ‘곧 말할 일’이 보여요");return [n,bad]}""")
             for x in r2[1][:30]: err("말하기·안내", x)
             print(f"  말하기·안내 {r2[0]}단계 점검 끝")
-            for f in ("asr/worker3.js", "asr/enc.bin"):
-                if "worker3.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
+            for f in ("asr/worker4.js", "asr/enc.bin"):
+                if "worker4.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
         # 소리 판정(v51.1): 누구나 그렇게 말하는 소리와 숫자는 맞게, 다른 말과 빠진 말은 틀리게
         if "const asNum" in HTML:
             for x in pg.evaluate("""()=>{const T=(t,h,w)=>{const k=[...h].filter(c=>c!==" ").map((c,i)=>[c,.93,300+i*180]),A=asJudge(t,k,null);return A.pass===w?0:"“"+t+"” 을 “"+h+"” 로 말하면 "+(A.pass?"통과돼요":"안 통과돼요")};
@@ -278,6 +278,28 @@ with sync_playwright() as p:
               return [...new Set(bad)]}""", LIM): err(f"탭 {W}", x)
             for x in er[:3]: err(f"탭 {W}", "자바스크립트 오류 " + x)
             print(f"  네 탭 첫 화면 {W}폭 점검 끝"); pg.close()
+        # 빠진 낱말 짚기(v56.0): 낱말이 빠지면 통과하지 않고 그 말을 짚어요 · 다 들리면 통과해요
+        if "A.wd" in HTML:
+            pg = b.new_page(); pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""()=>{const bad=[],q="오늘은 약속이 있어서 어려워요.",f=(L,w)=>{const k=L.map((x,i)=>[x,.95,i*300]);k.fit={o:[...q.replace(/[^가-힣]/g,"")].map((c,i)=>[.95,0,i*150]),s:-3,g:-3,w};return k};
+              S.asFix=0;const J=(L,w)=>{const k=f(L,w);return asJudge(q,k,k.fit)};let A=J(["▁오늘은","▁약속이","▁있어서","▁어려워요."],[[-9,0],[-9,0],[-9,0],[-9,0]]);if(!A.pass||A.wd)bad.push("다 말했는데 통과하지 않아요");
+              for(const i of [0,1,2]){const W=q.replace(".","").split(" "),w=W.map((_,j)=>j===i?[20,21]:[-9,0]);A=J(W.filter((_,j)=>j!==i).map(x=>"▁"+x),w);if(A.pass)bad.push("낱말이 빠졌는데 통과해요 "+W[i]);if(!A.wd||A.wd.w!==W[i]||!A.wd.no)bad.push("빠진 말을 못 짚어요 "+W[i]);const m=dpJudge({q},{A,TK:[["가",.9,0]],hf:-18,db:-20,g:0,lim:1500,pt:1,dur:3000});if(m[0]||!m[1].includes(W[i]))bad.push("빠진 말 안내가 달라요 "+m[1])}
+              A=J(["▁오늘은","▁생일이","▁있어서","▁어려워요."],[[-9,0],[2,18],[-9,0],[-9,0]]);if(A.pass||!A.wd||A.wd.w!=="약속이"||A.wd.no)bad.push("다르게 말한 낱말을 못 짚어요");return bad}"""): err("빠진 낱말", x)
+            pg.close(); print("  빠진 낱말 짚기 점검 끝")
+        # 디렉터 모드와 바로 답 보기(v56.0): 새 모양 · 뒤로 가기 · 넘침 · 이모지 · 저장 이름, 자주 묻는 질문 30개가 누르면 바로 답
+        for W, H in ((390, 780), (320, 640)) if "function lQA(" in HTML else ():
+            pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""async()=>{const bad=new Set(),z=t=>new Promise(r=>setTimeout(r,t||0)),d=document,X=/\p{Extended_Pictographic}|[①-⑳]/u,on=()=>d.querySelector(".screen.on").id;S.name="하늘";S.track="A";S.asrNo=today();S.onboarded=true;S.nw={w:"nw",n:9,d:"",al:"no",h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};
+              const look=n=>{const R=d.querySelector("#dp")||d.querySelector(".screen.on");if(d.documentElement.scrollWidth>innerWidth+1)bad.add(n+" · 가로 넘침");if(/undefined|NaN|null|님 님/.test(R.innerText))bad.add(n+" · 이상한 글");for(const b of R.querySelectorAll("button,h3,.cc-b,.cc-sec"))if(b.offsetParent&&X.test(b.textContent.replace(/✓/g,"")))bad.add(n+" · 이모지 "+b.textContent.slice(0,20));for(const m of R.querySelectorAll("img"))if(m.complete&&!m.naturalWidth&&m.offsetParent)bad.add(n+" · 그림 없음 "+m.getAttribute("src"))};
+              openCoach();await z(150);if(on()!=="s-dir")bad.add("디렉터 화면이 안 열려요 "+on());if(d.querySelectorAll("#cc-home [data-g]").length!==4)bad.add("디렉터 첫 화면 칸이 넷이 아니에요");look("디렉터 홈");
+              for(const g of ["list","core","card","cur"]){d.querySelector(`#cc-home [data-g="${g}"]`).click();await z(250);look("디렉터 "+g);if(d.querySelector("#cc-home").offsetParent)bad.add("디렉터 "+g+" · 첫 화면이 안 비켜요");if(g==="cur"){$("cc-nm").value="하늘님";$("cc-nx").click();for(const i of [0,4])d.querySelectorAll("#cc [data-m=prob] .cc-chip")[i].click();look("디렉터 고민");$("cc-nx").click();look("디렉터 메모");$("cc-nx").click();await z(200);look("디렉터 결과");if(!/맞춤 커리큘럼/.test($("s-dir").innerText))bad.add("디렉터 · 커리큘럼이 안 나와요");const c=$("s-dir").querySelector("[data-pr],[data-prac]");d.querySelectorAll("#cc-st button")[4].click();look("디렉터 기록")}appBack();await z(60);if(!d.querySelector("#cc-home").offsetParent)bad.add("디렉터 "+g+" · 뒤로 가기가 안 돼요")}
+              appBack();await z(60);if(on()!=="s-growth")bad.add("디렉터 → 설정으로 못 돌아가요 "+on());
+              for(const f of FAQ)for(const i of f[1]){d.querySelector('#tabs [data-tab="s-lib"]').click();{const q=d.querySelector('#s-lib [data-g="#faq0"]');if(q)q.click()}d.querySelector(`#s-lib [data-c="#faq${FAQ.indexOf(f)}"]`).click();const b=d.querySelector(`#lib-body [data-u="${i}"]`);if(!b){bad.add("질문이 없어요 "+i);continue}b.click();await z(90);const e=d.querySelector("#dp .lb-e");if(!e||!e.offsetParent){bad.add("답이 바로 안 나와요 "+i);continue}const t=e.innerText;if(!/답/.test(t)||!/까닭/.test(t)||!/방법/.test(t))bad.add("답 "+i+" · 빠진 칸");look("답 "+i);const m=d.querySelector("#dp .dp-m"),o=m.scrollHeight-m.clientHeight;if(o>8)bad.add("답 "+i+" · 세로 넘침 "+o);if(i===f[1][0]){const h=e.querySelector("h2").textContent;$("lb-n").click();await z(60);if(d.querySelector("#dp .lb-e h2").textContent===h)bad.add("다음 질문이 안 넘어가요");$("lb-m").click();await z(60);if(d.querySelectorAll("#dp .lb-k").length<4)bad.add("자세히 읽기가 안 열려요 "+i)}DP.fb=null;dpClose()}
+              return [...bad]}"""): err(f"디렉터·바로 답 {W}", x)
+            for x in er[:3]: err(f"디렉터·바로 답 {W}", "자바스크립트 오류 " + x)
+            print(f"  디렉터 모드와 바로 답 {W}폭 점검 끝"); pg.close()
         # 옛 모양이 남지 않았는지(v55.0): 모든 단추를 눌러 옛 화면 · 이모지 단추 · 옛 말투가 나오면 멈춰요
         pg = b.new_page(viewport={"width": 390, "height": 780}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
         pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){};window.open=()=>({});")
