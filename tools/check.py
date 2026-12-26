@@ -135,24 +135,35 @@ def over(pg, name):
         for x in r or []:
             if x not in found: found.add(x); err("새 흐름", f"{name} · {n}번째 화면 · {x}")
         return r is not None
+    lib = LEARN and name.startswith("도서관")
     for n in range(90):
         pg.clock.run_for(450)
         if not look(): break
+        if lib:  # 도서관(v51.0): 말하지 않고 눌러서 익히고, 한눈에 카드에서 딱 맞는 연습으로 이어져요
+            if pg.evaluate("!!document.querySelector('#dp .nw-mic,#dp .nw-lv,#dp .nw-rec')"): err("도서관", f"{name} · 말하는 화면이 나와요")
+            if pg.evaluate("!!document.querySelector('#dp .lb-e')"):
+                pg.evaluate("document.querySelector('#dp .lb-go').click()"); pg.clock.run_for(400)
+                if not pg.evaluate("!!document.querySelector('#dp .nw-go2')&&document.getElementById('s-practice').classList.contains('on')"): err("도서관", f"{name} · 연습실로 이어지지 않아요")
+                return
         if finish(pg, name): continue
-        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};if(/왜 할까요/.test(e.innerText)){const w=[...e.querySelectorAll('.u-w b')].map(b=>b.textContent.trim());if(w.length!==3||w.some(x=>x.length<3))window.__why=(window.__why||0)+100;else window.__why=(window.__why||0)+1}if(/두 번째|2번째/.test(e.innerText))window.__two=1;
+        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};if(window.__lv&&/레벨 \d 도전/.test(e.innerText))window.__lv=2;if(e.querySelector('.u-w')){const w=[...e.querySelectorAll('.u-w b')].map(b=>b.textContent.trim());if(w.length!==(e.querySelector('.u-w1')?2:3)||w.some(x=>x.length<3))window.__why=(window.__why||0)+100;else window.__why=(window.__why||0)+1}if(/두 번째|2번째/.test(e.innerText))window.__two=1;if(window.__lv&&v('#u-lv')){v('#u-lv').click();return 'lv'}
           if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/무엇을 준비할까요/.test(h)?window.__iv||0:0;(g[i]||g[0]).click();return h}
           const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
         left = left + 1 if not t else 0
         if left > 25: err("새 흐름", f"{name} · {n}번째 화면에서 멈춰요"); break
     else: err("새 흐름", f"{name} · 끝까지 가지 못했어요")
+    if "function ptTick" in HTML and pg.evaluate("PT.s") <= 0: err("연습 시간", f"{name} · 연습한 시간이 안 올라가요")
     if HASFIN and pg.evaluate("window.__fin||0") != 1: err("끝 화면", f"{name} · 같은 끝 화면이 {pg.evaluate('window.__fin||0')}번 나와요")
     if UNI and not name.startswith("내 말"):
         w = pg.evaluate("window.__why||0")
         if not w or w >= 100: err("새 흐름", f"{name} · 왜 · 효과 · 행동이 다 보이지 않아요")
-        if not name.startswith(("매일", "훈련")) and not pg.evaluate("window.__two||0"): err("새 흐름", f"{name} · 두 번 되풀이하지 않아요")
-    if n < 5: err("새 흐름", f"{name} · 화면이 {n}개뿐이에요")
+        if name.startswith("레벨업"):
+            if pg.evaluate("window.__lv") != 2: err("레벨업", f"{name} · 레벨 도전 화면이 안 나와요")
+        elif not name.startswith(("매일", "훈련")) and not pg.evaluate("window.__two||0"): err("새 흐름", f"{name} · 두 번 되풀이하지 않아요")
+    if n < 5 and not name.startswith("레벨업"): err("새 흐름", f"{name} · 화면이 {n}개뿐이에요")
 # 한 가지 방식(v48.0): 연습실 353개 · 놀이 · 훈련 · 도서관 · 코스 · 면접이 모두 시작 화면 → 두 번 되풀이 → 같은 끝 화면
 UNI = "function uGo(" in HTML
+LEARN = "function uLearn(" in HTML
 if UNI:
     _k = re.findall(r'"k":"([a-zA-Z0-9_]+)"', "")
     _new = {k: v for k, v in FLOWS.items() if k.startswith(("매일 연습", "내 말 만들기"))}
@@ -163,6 +174,8 @@ if UNI:
     for i in range(4): _new[f"훈련 {i + 1}"] = _pre + f"uGo(uTr({i}))"
     for i in range(0, 38, 5): _new[f"코스 {i + 1}"] = _pre + f"runCourse(COURSES[{i}].k)"
     for i in range(1, 5): _new[f"면접 준비 {i}"] = _pre + f"window.__iv={i};ivOpen()"
+    if LEARN:
+        for i in range(0, 353, 27): _new[f"레벨업 {i + 1}"] = _pre + f"{{const o=[...PRAC.slice({i}),...PRAC].map(p=>uPrac(p.k)).find(uHasLv);window.__lv=1;S.pTry={{[o.k]:today()}};S.lvP={{[o.k]:{i // 27 % 5 + 1}}};uGo(o)}}"
     FLOWS.clear(); FLOWS.update(_new)
 only = [a for a in sys.argv[1:] if not a.startswith("--")]
 for a in sys.argv[1:]:
@@ -189,13 +202,48 @@ with sync_playwright() as p:
             r2 = pg.evaluate("""()=>{const bad=[];let n=0;const o=[...PRAC.map(p=>uPrac(p.k)),...(typeof EMO!=="undefined"?[...EMO,...GRD]:[]),...LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i)).map(uLib)];
               for(const x of o){if(x.g&&typeof PLR!=="undefined"&&typeof PLR[x.g]!=="function")bad.push((x.n||x.k)+" · 훈련이 열리지 않아요: "+x.g);uSeq(x);const T=x.li!==undefined?"도서관 "+x.li:x.n;for(const z of x.L){n++;const ty=z.ty||(z.mic?"say":"body"),at=T+" · "+z.x.slice(0,24);if(!["say","own","body","snd","think"].includes(ty))bad.push(at+" · 모르는 종류 "+ty);
                 if(ty==="say"&&!/[가-힣]/.test(z.q||""))bad.push(at+" · 읽을 말이 없어요");if(ty==="say"&&/[~＿○+]|적고|“/.test(z.q))bad.push(at+" · 읽을 말에 기호나 안내가 섞였어요: "+z.q.slice(0,30));if(x.li===undefined&&/서원|\\(예\\)|\\(#/.test(z.x+(z.q||"")+(z.fr||"")))bad.push(at+" · 고객 화면에 맞지 않는 글이에요");if(ty==="say"&&x.li===undefined){const m=/[‘']([^’']{3,40})[’'](을|를)? ?(하고 |이라고 |라고 )?말/.exec(z.x),N=t=>t.replace(/[^가-힣]/g,"");if(m&&N(m[1]).length>=4&&!/[(]/.test(m[1])&&!N(z.q).includes(N(m[1])))bad.push(at+" · 시키는 말과 읽을 말이 달라요: "+z.q.slice(0,24))}if(ty==="own"&&/[~○+]/.test(z.fr||""))bad.push(at+" · 빈칸이 기호로 보여요: "+z.fr);
-                if(x.li!==undefined){if(/녹음|녹화|(두|찍은) 영상|다시 찍|나란히/.test(z.x))bad.push(at+" · 연습 중에 할 수 없는 일이에요");if((ty==="say"||ty==="own")&&/(?<!인)(정해|준비해|골라|찾아|적어|써)요$/.test(z.x))bad.push(at+" · 말하기인지 안내인지 헷갈려요");if(/^(고|를|을|이라고|,) |,,|\\( ?\\)|를말|을말/.test(z.x))bad.push(at+" · 글이 끊겼어요")}}}
+                if(x.li!==undefined){if(/녹음|녹화|(두|찍은) 영상|다시 찍|나란히/.test(z.x))bad.push(at+" · 연습 중에 할 수 없는 일이에요");if((ty==="say"||ty==="own")&&/(?<!인)(정해|준비해|골라|찾아|적어|써)요$/.test(z.x))bad.push(at+" · 말하기인지 안내인지 헷갈려요");if(/(공포|말하기)를 줄여 말해|^(고|를|을|이라고|,) |,,|\\( ?\\)|를말|을말/.test(z.x))bad.push(at+" · 글이 끊겼어요")}}}
               const h=document.getElementById("s-home");if(h&&[...h.querySelectorAll("button")].some(b=>/곧 말할 일/.test(b.textContent)&&getComputedStyle(b).display!=="none"))bad.push("첫 화면에 ‘곧 말할 일’이 보여요");return [n,bad]}""")
             for x in r2[1][:30]: err("말하기·안내", x)
             print(f"  말하기·안내 {r2[0]}단계 점검 끝")
-            for f in ("asr/worker2.js", "asr/enc.bin"):
-                if "worker2.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
+            for f in ("asr/worker3.js", "asr/enc.bin"):
+                if "worker3.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
+        # 소리 판정(v51.1): 누구나 그렇게 말하는 소리와 숫자는 맞게, 다른 말과 빠진 말은 틀리게
+        if "const asNum" in HTML:
+            for x in pg.evaluate("""()=>{const T=(t,h,w)=>{const k=[...h].filter(c=>c!==" ").map((c,i)=>[c,.93,300+i*180]),A=asJudge(t,k,null);return A.pass===w?0:"“"+t+"” 을 “"+h+"” 로 말하면 "+(A.pass?"통과돼요":"안 통과돼요")};
+              return [T("네가 늦어서 걱정했어.","니가 늦어서 걱정했어",true),T("회의는 세 시에 시작합니다.","회의는 3시에 시작합니다",true),T("나의 마음을 말할게요.","나에 마음을 말할게요",true),T("안녕하세요. 만나서 반갑습니다.","안녕하세요 만나서 반갑습니다",true),T("안녕하세요. 만나서 반갑습니다.","안녕하세요 헤어져서 반갑습니다",false),T("저는 끝까지 할 수 있습니다!","저는 할 수",false),T("오늘 날씨가 정말 좋네요.","내일 만나요 우리",false),T("물 한 잔 부탁드려요.","빵 두 개 부탁드려요",false)].filter(Boolean)}"""): err("소리 판정", x)
         print(f"  글과 움직임 {r[0]}곳 점검 끝"); pg.close()
+    # 도서관과 연습실(v51.0): 688개 질문을 두 가지 폰 크기로 모두 열어 봐요 · 까닭 세 칸, 방법 셋, 실수 하나, 딱 맞는 연습, 넘침 없음
+    SH = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
+    if LEARN and (not only or len(sys.argv) > 1 and any(a.startswith("--shard=") for a in sys.argv)):
+        for W, H in ((390, 780), (320, 640)):
+            pg = b.new_page(viewport={"width": W, "height": H})
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            r = pg.evaluate(r'''async([sh,of])=>{const bad=[],T=t=>String(t).replace(/<[^>]+>/g,"");S.track="A";S.asrNo=today();S.nw={w:"",n:3,d:"",al:"no",h:[[],[],[],[]],pl:{c:{},b:{},star:9}};let n=0;
+              const shown=LIB.map((_,i)=>i).filter(i=>LIB_HIDE[i]===undefined&&LIB_PF(i));for(const i of shown)if(!LCH[i])bad.push("도서관 "+i+" · 까닭과 방법이 없어요");
+              const fit=(i,w)=>{const m=document.querySelector("#dp .dp-m");if(m.scrollHeight-m.clientHeight>6)bad.push("도서관 "+i+" "+w+" · 세로 넘침 "+(m.scrollHeight-m.clientHeight));if([...m.querySelectorAll("*")].some(x=>!x.closest(".g3")&&x.getBoundingClientRect().right>innerWidth+1))bad.push("도서관 "+i+" "+w+" · 가로 넘침");const g=m.querySelector(".g3");if(g&&g.offsetHeight<52)bad.push("도서관 "+i+" "+w+" · 그림이 너무 작아요 "+g.offsetHeight);if(/undefined|NaN|null|서원|장면|\(#/.test(m.innerText))bad.push("도서관 "+i+" "+w+" · 보이면 안 되는 글")};
+              {const st=document.createElement("style");st.textContent="*,*::before,*::after{animation:none!important;transition:none!important}";document.head.append(st)}dpOpen(null);const P=q=>[...document.querySelectorAll("#dp .pl-c button")].find(b=>b.dataset.i===String(q)),z=()=>new Promise(r=>setTimeout(r));
+              for(const K of Object.keys(LCH)){const i=+K;if(i%of!==sh)continue;n++;const [c,s,m,k]=LCH[i],p=uPrac(k);if(new Set(c).size!==3||c.some(x=>!/요$|요[!?.]$/.test(x)))bad.push("도서관 "+i+" · 까닭 세 칸이 이상해요");if(new Set([...s,m]).size!==4||!m)bad.push("도서관 "+i+" · 방법과 실수가 겹쳐요");if(!p){bad.push("도서관 "+i+" · 없는 연습 "+k);continue}
+                for(let j=0;j<3;j++){const a=lAct(s[j],i,j);if(a&&!B3.acts().includes(a.slice(2).split("|")[0]))bad.push("도서관 "+i+" · 없는 동작 "+a)}
+                const go=f=>{f(++DP.k,i).catch(()=>{})};lHead(0);go(lA);P(0).click();await z();fit(i,"답");lHead(1);go(lW);fit(i,"까닭");for(const q of [0,1,2])P(q).click();await z();fit(i,"까닭 끝");if(!document.querySelector("#dp .lb-c"))bad.push("도서관 "+i+" · 까닭을 순서대로 눌러도 안 끝나요");lHead(2);go(lH);fit(i,"방법");for(const q of [3,0,1,2])P(q).click();await z();fit(i,"방법 끝");lHead(3);go(lR);fit(i,"기억");if(new Set([0,1,2].map(q=>P(q).textContent)).size!==3)bad.push("도서관 "+i+" · 기억 문제에 같은 답이 있어요");P(0).click();await z();fit(i,"기억 끝");
+                lEnd(i,"s-lib");const e=document.querySelector("#dp .lb-e");if(!e.querySelector(".lb-go").textContent.includes(p.n))bad.push("도서관 "+i+" · 연습 이름이 달라요");const M=document.querySelector("#dp .dp-m");if(M.scrollHeight-M.clientHeight>90)bad.push("도서관 "+i+" 카드 · 너무 길어요 "+(M.scrollHeight-M.clientHeight));if(/undefined|서원|장면/.test(e.innerText))bad.push("도서관 "+i+" 카드 · 보이면 안 되는 글");dpClose();dpOpen(null)}
+              for(const x of PRAC.map(q=>uPrac(q.k)))if(uHasLv(x)){const H=v=>{const d=document.createElement("div");d.innerHTML=uCue(x.say,v);return d.textContent},h=t=>(t.match(/[가-힣]/g)||[]).length,a=h(x.say);if(!(h(H(2))<a&&h(H(3))<=h(H(2))&&h(H(3))>0&&h(H(4))===0&&h(H(5))===0))bad.push("레벨 "+x.n+" · 가리기가 레벨에 안 맞아요")}
+              return [n,bad]}''', SH)
+            for x in r[1][:30]: err(f"도서관 {W}", x)
+            print(f"  도서관 {W}폭 {r[0]}개 점검 끝 · 고칠 것 {len(r[1])}"); pg.close()
+    # 움직임이 끊기지 않는지(v51.0): 모든 동작을 18초씩 돌려 손 · 팔꿈치 · 발 · 머리가 갑자기 튀면 멈춰요
+    if LEARN and "SDV(" in HTML and (not only or SH[1] > 1):
+        g = p.chromium.launch(**kw, args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]); pg = g.new_page(viewport={"width": 390, "height": 780})
+        pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(3000)
+        r = pg.evaluate(r'''async([sh,of])=>{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{};B3.fix=1;const bad=[];let n=0;const h=document.createElement("div");h.style.cssText="width:350px;height:300px;position:fixed;top:0;left:0;z-index:99999";document.body.append(h);window.requestAnimationFrame=()=>1;const D=/^s(iv|pt|ph|so|mt|cl|gd|line|out|help|wk|fol|arm|qua|cf|ct|ho|el|dn|cs)$/;
+          const A=[...B3.acts().map(a=>"a:"+a+(D.test(a)?"!":"")),"talk","why","end","cheer","hello"];for(let q=0;q<A.length;q++){if(q%of!==sh)continue;const k=A[q];B3.mount(h,{sc:k,j:0,w:3,cast:[3,7,11,8,5],n:5});let t=performance.now(),Q=[],mx=0,who="";
+            for(let i=0;i<1080;i++){t+=1000/60;B3.redraw(t);const G=B3.dbg();if(!G||!G.length){if(!i)who="빈 화면";continue}G.slice(0,2).forEach((p,m)=>{const L=p.L,P=[[6,7,8],[18,19,20],[3,4,5],[15,16,17],[30,31,32],[42,43,44]].map(x=>x.map(y=>L[y]));P.push(p.hea?[p.hea[12],p.hea[13],p.hea[14]]:[0,0,0]);const z=Q[m]||(Q[m]={});if(P.flat().some(v=>!isFinite(v)))who="숫자 오류";if(z.p&&i>10){const V=P.map((a,j)=>a.map((x,c)=>(x-z.p[j][c])*60));if(z.v)V.forEach((a,j)=>{const d=Math.hypot(...a.map((x,c)=>x-z.v[j][c]))*60;if(d>mx){mx=d}});z.v=V}z.p=P})}
+            n++;if(mx>230)bad.push(k+" 움직임이 튀어요 "+mx.toFixed(0));if(who)bad.push(k+" "+who);if(mx<.002)bad.push(k+" 움직이지 않아요")}
+          return [n,bad]}''', SH) if pg.evaluate("typeof B3!=='undefined'&&!!B3.acts&&!!B3.redraw&&!!B3.dbg") else [0, ["3D가 켜지지 않았어요"]]
+        for x in r[1][:20]: err("움직임", x)
+        print(f"  움직임 {r[0]}가지 부드러움 점검 끝"); g.close()
+    if os.environ.get('LIBONLY'): FLOWS.clear()
     for name, js in FLOWS.items():
         if only and name not in only: continue
         pg = ctx.new_page(); pg.clock.install(); perr = []
