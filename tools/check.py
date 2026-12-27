@@ -172,6 +172,7 @@ if UNI:
     for i in range(0, 940, 19): _new[f"도서관 {i}번"] = _pre + f"uGo(uLib(LIB.map((_,j)=>j).find(j=>j>={i}&&LIB_HIDE[j]===undefined&&LIB_PF(j))))"
     for g in "order pick feel catch walk beat stop pose dice".split(): _new[f"놀이 {g}"] = _pre + f"uGo(uPlay('{g}'))"
     for i in range(4): _new[f"훈련 {i + 1}"] = _pre + f"uGo(uTr({i}))"
+    for g in "bdgjsoun" if "\nSND=[" in HTML else (): _new[f"헷갈리는 소리 {g}"] = _pre + f"S.snd={{sn_{g}:{{n:{ord(g) % 4}}}}};uGo(SNX.sn_{g})"
     for i in range(0, 38, 5): _new[f"코스 {i + 1}"] = _pre + f"runCourse(COURSES[{i}].k)"
     for i in range(1, 5): _new[f"면접 준비 {i}"] = _pre + f"window.__iv={i};ivOpen()"
     if LEARN:
@@ -206,8 +207,8 @@ with sync_playwright() as p:
               const h=document.getElementById("s-home");if(h&&[...h.querySelectorAll("button")].some(b=>/곧 말할 일/.test(b.textContent)&&getComputedStyle(b).display!=="none"))bad.push("첫 화면에 ‘곧 말할 일’이 보여요");return [n,bad]}""")
             for x in r2[1][:30]: err("말하기·안내", x)
             print(f"  말하기·안내 {r2[0]}단계 점검 끝")
-            for f in ("asr/worker4.js", "asr/enc.bin"):
-                if "worker4.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
+            for f in ("asr/worker5.js", "asr/enc.bin"):
+                if "worker5.js" in HTML and not os.path.exists(os.path.join(ROOT, f)): err("음성 인식", f + " 파일이 없어요")
         # 소리 판정(v51.1): 누구나 그렇게 말하는 소리와 숫자는 맞게, 다른 말과 빠진 말은 틀리게
         if "const asNum" in HTML:
             for x in pg.evaluate("""()=>{const T=(t,h,w)=>{const k=[...h].filter(c=>c!==" ").map((c,i)=>[c,.93,300+i*180]),A=asJudge(t,k,null);return A.pass===w?0:"“"+t+"” 을 “"+h+"” 로 말하면 "+(A.pass?"통과돼요":"안 통과돼요")};
@@ -265,7 +266,7 @@ with sync_playwright() as p:
               tab("s-practice");await z(80);fit("연습실");two("연습실");let got=[];const op=g=>{tab("s-practice");tap(`.tb-g [data-g="${g}"]`)};
               op("my");fit("고민 찾기");two("고민 찾기",4);tap(".tb-n");fit("곧 말해야 해요");if(["u-s1","u-iv","nw-chg"].some(i=>!$(i))||!A('[data-my=""]').length)bad.push("곧 말해야 해요 · 빠진 단추가 있어요");step("곧 말해야 해요",2);
               for(const g of LGR){op("my");tap(`[data-g="${g[0]}"]`);fit("고민 "+g[1]);for(const c of chips()){tap(`.tb-p [data-c="${c}"]`);const L=all("[data-u]");if(!L.length)bad.push("고민 "+c+" · 비어 있어요");got.push(...L)}step("고민 "+g[1],2)}miss("고민 찾기",[...PRAC.map(p=>p.k),...UWK.map((x,i)=>"w"+i)],got);
-              for(const [g,n,c] of [["day","매일",NWT.length],["play","놀이",PL.filter(p=>plOk(p.id)).length+(B3.ok?1:0)],["emo","감정",EMO.length+1],["gd","지키기",GDG.length]]){op("tr");chips();tap(`.tb-p [data-c="${g}"]`);fit(n,LIM+.1);const m=A(".screen.on .tb-m")[0];if(m)m.click();if(A(".tb-t button").length!==c)bad.push(n+" · "+c+"개가 아니에요 "+A(".tb-t button").length)}
+              for(const [g,n,c] of [["day","매일",NWT.length],["play","놀이",(typeof snOpen==="function"?1:0)+PL.filter(p=>plOk(p.id)).length+(B3.ok?1:0)],["emo","감정",EMO.length+1],["gd","지키기",GDG.length]]){op("tr");chips();tap(`.tb-p [data-c="${g}"]`);fit(n,LIM+.1);const m=A(".screen.on .tb-m")[0];if(m)m.click();if(A(".tb-t button").length!==c)bad.push(n+" · "+c+"개가 아니에요 "+A(".tb-t button").length)}
               got=[];for(const g of GDG){op("tr");tap('[data-c="gd"]');tap(`[data-gg="${g[0]}"]`);got.push(...all("[data-u]"));if(!/112/.test($("u-pr").innerText))bad.push("지키는 힘 · 112 안내가 없어요");step("지키는 힘",2)}miss("지키는 힘",GRD.map(o=>o.k),got);op("tr");tap('[data-c="emo"]');tap(".tb-m");$("u-mono").click();miss("1분 독백",PRAC.filter(p=>/^mono/.test(p.k)).map(p=>p.k),all("[data-u]"));
               S.sessions=[1,2,3].map(i=>({date:addDays(today(),-i)}));S.pt={d:{[today()]:200},t:400};S.gvl=[];save();tab("s-growth");await z(80);fit("나의 성장",LIM+.05);two("나의 성장");if(!A("#ug-s").length)bad.push("나의 성장 · 설정 단추가 없어요");if(!A(".tb-co").length)bad.push("나의 성장 · 상담 단추가 없어요");
               for(const [q,n,w,c] of [['[data-g="pow"]',"7가지 힘",".gp-m button"],['[data-g="pow"]',"내 목소리",".gv-r","voice"],['[data-g="pow"]',"연습 시간",".pt-c","log"],[".tb-co","무료 상담",'[data-co="1"]'],["#ug-s","설정","#set-reset"]]){tab("s-growth");tap(q);if(c)tap(`[data-c="${c}"]`);fit(n,LIM+.05);if(!A(w).length)bad.push(n+" · 내용이 안 보여요");if(A(".screen.on .tb-b").length!==1)bad.push(n+" · 돌아가기가 하나가 아니에요");tap(".tb-b");if(UGG||!A(".tb-g button").length)bad.push(n+" · 돌아가기가 안 돼요");tap(q);step(n,1)}tap('[data-g="use"]');if(!/누구에게/.test((d.querySelector("#dp h2")||{}).textContent||""))bad.push("써 본 말이 안 열려요");DP.fb=null;dpClose();
@@ -286,6 +287,25 @@ with sync_playwright() as p:
               for(const i of [0,1,2]){const W=q.replace(".","").split(" "),w=W.map((_,j)=>j===i?[20,21]:[-9,0]);A=J(W.filter((_,j)=>j!==i).map(x=>"▁"+x),w);if(A.pass)bad.push("낱말이 빠졌는데 통과해요 "+W[i]);if(!A.wd||A.wd.w!==W[i]||!A.wd.no)bad.push("빠진 말을 못 짚어요 "+W[i]);const m=dpJudge({q},{A,TK:[["가",.9,0]],hf:-18,db:-20,g:0,lim:1500,pt:1,dur:3000});if(m[0]||!m[1].includes(W[i]))bad.push("빠진 말 안내가 달라요 "+m[1])}
               A=J(["▁오늘은","▁생일이","▁있어서","▁어려워요."],[[-9,0],[2,18],[-9,0],[-9,0]]);if(A.pass||!A.wd||A.wd.w!=="약속이"||A.wd.no)bad.push("다르게 말한 낱말을 못 짚어요");return bad}"""): err("빠진 낱말", x)
             pg.close(); print("  빠진 낱말 짚기 점검 끝")
+        # 헷갈리는 소리(v58.0): 그림 34장, 두 말의 차이, 문장, 날마다 늘어나는 양, 판정 세 가지, 두 가지 폰 크기에서 넘침 없음
+        for W, H in ((390, 780), (320, 640)) if "\nSND=[" in HTML else ():
+            pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""async()=>{const bad=new Set(),z=t=>new Promise(r=>setTimeout(r,t||0)),d=document;S.name="하늘";S.track="A";S.asrNo=today();S.onboarded=true;S.nw={w:"nw",n:9,d:"",al:"no",h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};S.snd={};
+              const used=new Set();for(const o of SND){if(!B3.acts().includes(o.sc[0].slice(2)))bad.add(o.k+" · 없는 동작");for(const p of o.P){for(const w of [p[0],p[1]]){used.add(w);if(!SNW.includes(w)||!SNT[SNK[w]])bad.add(w+" · 그림이나 도움말이 없어요")}if(p[0]===p[1]||SNK[p[0]]===SNK[p[1]]||![0,1].includes(p[3]))bad.add(o.k+" · 두 말의 차이가 없어요 "+p)}if(!/요\.$/.test(o.q))bad.add(o.k+" · 문장 끝");}
+              if(used.size!==SNW.length)bad.add("안 쓰는 그림이 있어요");if(snQ("풀")!=="저는 풀을 봐요."||snQ("차")!=="저는 차를 봐요.")bad.add("을, 를이 틀려요");
+              for(const u of [...SNW.map(snI),...SND.map(o=>"p3/"+o.k+".webp")]){const m=new Image();m.src=u;await m.decode().catch(()=>bad.add("그림 파일이 없어요 "+u))}
+              const say=o=>uPlan(o).length,o=SNX.sn_b,c=[0,1,2,3].map(n=>{S.snd={sn_b:{n}};return say(o)});if(!(c[0]<c[1]&&c[1]<=c[2]&&c[2]<c[3]))bad.add("날마다 늘지 않아요 "+c);
+              const F=(m,s)=>({TK:{fit:{s:0,alt:[-m]}},A:{s:s||Array(7).fill(1)}});if(snCmp(F(5),"풀").k!==1||snCmp(F(-5),"풀").k!==-1||snCmp(F(0),"풀").k!==0||snCmp(F(5,[1,1,1,0,0,0,0]),"풀").k!=="cut"||snCmp({TK:{},A:null},"풀")!==null)bad.add("소리 판정이 틀려요");
+              const fit=n=>{const m=d.querySelector("#dp .dp-m"),o=m.scrollHeight-m.clientHeight;if(o>8)bad.add(n+" · 세로 넘침 "+o);if([...m.querySelectorAll("*")].some(x=>!x.closest(".g3")&&x.getBoundingClientRect().right>innerWidth+1))bad.add(n+" · 가로 넘침");if(/undefined|NaN|null/.test(m.innerText))bad.add(n+" · 이상한 글");if(m.querySelectorAll(".u-ty").length>1)bad.add(n+" · 표시가 두 개예요")};
+              show("s-practice");snOpen(1);await z(60);if(d.querySelectorAll("#u-pr [data-sn]").length!==8)bad.add("여덟 칸이 아니에요");if(d.documentElement.scrollWidth>innerWidth+1)bad.add("목록 · 가로 넘침");appBack();await z(60);if(UPS!=="pron"||!$("u-snl"))bad.add("뒤로 가면 발음으로 안 가요");$("u-snl").click();await z(60);d.querySelector("[data-sn=sn_n]").click();await z(120);fit("시작");DP.fb=null;dpClose();
+              const st=d.createElement("style");st.textContent="*{animation:none!important;transition:none!important}";d.head.append(st);dpMicOn=async()=>true;AS.st=2;let v=1;dpWait=()=>new Promise((r,x)=>setTimeout(()=>r(),0));let stop=0;
+              for(const o of SND){o.T={hit:0,fix:0,all:0};dpOpen(null);d.querySelector("#dp .nw-b").style.display="";for(const p of o.P){for(const m of [9,-9,0]){dpHear=async()=>({db:-20,nf:-70,hf:-18,A:{s:Array(8).fill(1),ok:8,n:8,pass:true},TK:{fit:{s:0,alt:[-m]}}});let k=0;const w0=dpWait;dpWait=()=>{dpFit();fit(o.k+" "+p[0]+" "+m);return new Promise(r=>setTimeout(r,0))};const pn=performance.now.bind(performance);let q=0;performance.now=()=>pn()+(q+=300);const r=await snSay(++DP.k,o,p,m>0?0:1);performance.now=pn;dpWait=w0;if((m>0)!==!!r.ok)bad.add(o.k+" "+p[0]+" · 결과가 틀려요 "+m)}
+                {const w0=dpWait;dpWait=()=>{dpFit();fit(o.k+" 누르기");return new Promise(r=>setTimeout(r,0))};const tk=++DP.k,iv=setInterval(()=>{const b=[...d.querySelectorAll("#dp .sn-g button:not(:disabled)")];if(b.length)b[0].click()},20);await snTap(tk,o,p);clearInterval(iv);dpWait=w0}}dpClose()}
+              return [...bad]}"""): err(f"헷갈리는 소리 {W}", x)
+            for x in er[:3]: err(f"헷갈리는 소리 {W}", "자바스크립트 오류 " + x)
+            print(f"  헷갈리는 소리 {W}폭 점검 끝"); pg.close()
         # 디렉터 모드와 바로 답 보기(v56.0): 새 모양 · 뒤로 가기 · 넘침 · 이모지 · 저장 이름, 자주 묻는 질문 30개가 누르면 바로 답
         for W, H in ((390, 780), (320, 640)) if "function lQA(" in HTML else ():
             pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
