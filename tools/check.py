@@ -3,6 +3,7 @@
 사용: python3 tools/check.py          (정적 + 화면 점검)
       python3 tools/check.py --static (정적 점검만, 빠름)
 """
+import time
 import re, sys, os, json, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _rd = lambda n: open(os.path.join(ROOT, n), encoding="utf8").read()
@@ -134,7 +135,7 @@ def finish(pg, name):
     if pg.evaluate("!!document.querySelector('#dp .fn-f')"): err("끝 화면", f"{name} · 한 번 눌러도 안 끝나요")
     return True
 def over(pg, name):
-    found = set(); n = 0; left = 0
+    found = set(); n = 0; left = 0; seen = []  # 실패하면 어느 화면이었는지 남겨요
     def look():
         r = pg.evaluate(OVER)
         for x in r or []:
@@ -144,6 +145,9 @@ def over(pg, name):
     for n in range(90):
         pg.clock.run_for(450)
         if not look(): break
+        seen.append(pg.evaluate("()=>{const e=document.getElementById('dp');return e?((e.querySelector('h2')||e.querySelector('.nw-in')||{}).textContent||'').trim().slice(0,20):''}"))
+        # 시계는 빨리 돌리지만 마이크는 진짜 시간에 열려요 · 같은 화면이 이어지면 진짜로 기다려요 (걸음 수 기준은 그대로 90)
+        if len(seen) > 5 and len(set(seen[-6:])) == 1: time.sleep(.25)
         if lib:  # 도서관(v51.0): 말하지 않고 눌러서 익히고, 한눈에 카드에서 딱 맞는 연습으로 이어져요
             if pg.evaluate("!!document.querySelector('#dp .nw-mic,#dp .nw-lv,#dp .nw-rec')"): err("도서관", f"{name} · 말하는 화면이 나와요")
             if pg.evaluate("!!document.querySelector('#dp .lb-e')"):
@@ -156,7 +160,7 @@ def over(pg, name):
           const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
         left = left + 1 if not t else 0
         if left > 25: err("새 흐름", f"{name} · {n}번째 화면에서 멈춰요"); break
-    else: err("새 흐름", f"{name} · 끝까지 가지 못했어요")
+    else: err("새 흐름", f"{name} · 끝까지 가지 못했어요 · 마지막 화면 {seen[-8:]}")
     if "function ptTick" in HTML and pg.evaluate("PT.s") <= 0: err("연습 시간", f"{name} · 연습한 시간이 안 올라가요")
     if HASFIN and pg.evaluate("window.__fin||0") != 1: err("끝 화면", f"{name} · 같은 끝 화면이 {pg.evaluate('window.__fin||0')}번 나와요")
     if UNI and not name.startswith("내 말"):
