@@ -416,6 +416,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 4px;b
 @media(max-height:700px) and (min-height:601px){#dp .dp-in .dp-q.say.fill{font-size:20px!important;line-height:1.35!important;padding-top:10px!important;padding-bottom:12px!important}#dp .dp-in:has(.dp-q.fill) .nw-ask{padding:6px 12px;font-size:15px;line-height:1.35}#dp .dp-in:has(.dp-q.fill) .nw-ask small{font-size:13.5px;line-height:1.35}#dp .dp-in:has(.dp-q.fill) .u-ty{padding-top:4px;padding-bottom:4px;font-size:14px}#dp .dp-in:has(.dp-q.fill) .dp-tag{display:none}}
 .cd-d{text-align:center;font-size:20px;font-weight:800;color:#8A3A1C;margin:14px 0 18px;line-height:1.4;word-break:keep-all}.cd-i{width:100%;box-sizing:border-box;height:54px;border:2px solid #B4532F;border-radius:16px;background:#FFFDFA;color:#3A2A22;font:inherit;font-size:18px;font-weight:700;text-align:center;margin-top:14px;padding:0 12px}.cd-i::placeholder{font-size:15px;font-weight:500;color:#8B7565}.cd-e{min-height:22px;margin:8px 0;text-align:center;color:#A33A1C;font-weight:700;font-size:15px}
 #s-welcome input:focus,.cd-i:focus,.rl-i:focus{outline:2px solid #B4532F;outline-offset:1px}
+.nw-am>:last-child:nth-child(odd){grid-column:1/-1}#ov-body>h2,#ov-body>p.sub,#ov-body>p.big{text-align:center!important;word-break:keep-all}#ov-body>p.big{font-size:18px;font-weight:700;margin:6px 0 16px}.rp-p{width:100%;aspect-ratio:auto;min-height:120px;display:flex;justify-content:center}.rp-p img{max-width:100%;max-height:calc(100dvh - 380px);border-radius:14px;box-shadow:0 2px 10px rgba(90,50,30,.14)}#dp a.nw-go2{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}#dp .rp-s{margin-top:8px;width:100%}.rp-t{text-align:center;margin:8px 0 0}
+#dp .rp-t{color:#FFE9DC!important}
+#dp .rp-n{margin:0 0 10px;height:48px;font-size:16px}.rp-p.n img{max-height:calc(100dvh - 440px)}
 </style>
 
 <nav class="tabs" id="tabs"><div>
@@ -7246,7 +7249,7 @@ for(const k in BMP){const sp=SPECS.find(x=>x.k===k);if(sp)sp.steps.forEach((st,i
  const fix={ac_zipzap:"자, 이번엔 당신 차례예요!",mv_bartenieff:"제 몸의 중심에서 말하겠습니다."};
  SPECS.forEach(sp=>{if(fix[sp.k])(sp.steps||[]).forEach(st=>{if(st.k==="rec")st.say=fix[sp.k]})})})();
 /* 홈 화면 아이콘으로 열어도 늘 최신 버전 · 열 때·다시 볼 때 새 버전이 있으면 저절로 바꿔요 */
-const APP_V="62.0";
+const APP_V="63.0";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch("./index.html?nc="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{const m=/const APP_V="([\d.]+)"/.exec(t);
    if(m&&m[1]!==APP_V&&!/new\.html/.test(location.pathname)&&!document.querySelector("#s-run.on")&&!document.getElementById("dp")){try{sessionStorage.setItem("baeuda_upd",m[1])}catch(e){}location.replace("./?v="+m[1].replace(".","")+"&t="+Date.now())}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -11341,7 +11344,7 @@ function nwPlayB(B,el){return new Promise(r=>{if(!B)return r();const c=VO.ctx,d=
 const nwDay=d=>{const x=new Date(d+"T00:00");return `${x.getMonth()+1}월 ${x.getDate()}일`};
 const nwAB=(a,b,s)=>`<div class="nw-ab"><button data-k="0"><small>첫날 · ${nwDay(s.v0)}</small><span>${a}</span><b>▶ 듣기</b></button><button data-k="1"><small>오늘</small><span>${b}</span><b>▶ 듣기</b></button></div>`;
 /* 달라진 것 · 첫날과 다르고, 정말 잰 것만 */
-function nwRows(){const s=nwS(),F=["😣","🙂","😄"],R=[],f=s.fe||[],cm=(s.cmp||[]).slice(-1)[0];{const L=(s.rl||[]).filter(x=>x.r<2),e=L.filter(x=>x.r===0).length;if(L.length)R.push(["실제로 말해 본 날","",L.length+"번"]);if(e)R.push(["그때 편했던 날","",e+"번"])}if(s.n>1)R.push(["연습한 날","1일",s.n+"일"]);if(s.sy1&&s.sy>s.sy1)R.push(["소리 내어 말한 문장",s.sy1+"개",s.sy+"개"]);if(cm&&cm.v===2)R.push(["내 귀로 들어 보니","","오늘이 더 편해요"]);if(s.w0&&s.w1&&s.w1<s.w0-.15)R.push(["말을 꺼내기까지",s.w0.toFixed(1)+"초",s.w1.toFixed(1)+"초"]);if(f.length>1&&f[f.length-1].v>f[0].v)R.push([(nwW()||{n:"말하기"}).n+" 느낌",F[f[0].v],F[f[f.length-1].v]]);
+function nwRows(){const s=nwS(),F=["힘들어요","조금 편해요","많이 편해요"],R=[],f=s.fe||[],cm=(s.cmp||[]).slice(-1)[0];{const L=(s.rl||[]).filter(x=>x.r<2),e=L.filter(x=>x.r===0).length;if(L.length)R.push(["실제로 말해 본 날","",L.length+"번"]);if(e)R.push(["그때 편했던 날","",e+"번"])}if(s.n>1)R.push(["연습한 날","1일",s.n+"일"]);if(s.sy1&&s.sy>s.sy1)R.push(["소리 내어 말한 문장",s.sy1+"개",s.sy+"개"]);if(cm&&cm.v===2)R.push(["내 귀로 들어 보니","","오늘이 더 편해요"]);if(s.w0&&s.w1&&s.w1<s.w0-.15)R.push(["말을 꺼내기까지",s.w0.toFixed(1)+"초",s.w1.toFixed(1)+"초"]);if(f.length>1&&f[f.length-1].v>f[0].v)R.push([(nwW()||{n:"말하기"}).n+" 느낌",F[f[0].v],F[f[f.length-1].v]]);
   let best=null;NWT.forEach((T,k)=>{const h=(s.h||[])[k]||[],a=h[0],b=h[h.length-1];if(a&&b&&a!==b&&b.v>a.v){const g=(b.v-a.v)/Math.max(1,a.v);if(!best||g>best.g)best={g,r:[k===1?"멀리 던진 소리":"또렷하게 말한 글자",a.v+(k===1?"배":"%"),b.v+(k===1?"배":"%")]}}});if(best)R.push(best.r);return R}
 const nwRowH=R=>R.map((x,i)=>`<div class="nw-r" style="--i:${i}"><small>${x[0]}</small><p>${x[1]?`<span>${x[1]}</span><u>→</u>`:""}<b>${x[2]}</b></p></div>`).join("");
 async function nwSeven(tk,m){const s=nwS(),v=s.v0&&s.v0!==today()&&DP.idv&&DP.idv.blob;let A=null,B=null;try{if(v){A=await nwBuf(0);B=await nwBuf(1)}}catch(_){ }
@@ -12734,6 +12737,31 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("s-home
 {const b=document.createElement("button");b.className="btn soft";b.id="set-code";b.type="button";b.onclick=cdSheet;$("set-vids").before(b);const f=()=>{const P=cdOn();b.innerHTML=P?`수강 기간 · ${cdDate(P.e)}까지`:"수강 코드 넣기"};f();const _g=nwGrow;nwGrow=function(){f();return _g.apply(this,arguments)}}
 /* 그림을 줄여도 화면보다 길면 글도 조금 줄여요 · 모든 연습 */
 {const _f=dpFit;dpFit=function(){const m=dq(".dp-m"),i=dq(".dp-in");if(!m||!i||m.classList.contains("end"))return _f();if(i.style.zoom)i.style.zoom="";_f();for(const z of [.95,.9,.85,.8]){if(m.scrollHeight-m.clientHeight<=1)break;i.style.zoom=z}}}
+
+/* ═════ 옛 화면 닫기 ═════ 모든 연습과 선물이 한 가지 화면에서만 열려요 (63.0) */
+/* 14일 선물 · 잰 것, 첫날과 지금 목소리, 수료증 */
+async function rpPage(t,f){const b=document.querySelector("#dp .dp-m");dq(".nw-b").style.display="none";dq(".nw-st").innerHTML="";await f(t);b.scrollTop=0;for(const m of [60,900])setTimeout(()=>{if(t===DP.k&&DP.el)dpFit()},m)}
+function rpCard(R,q){const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),F=(w,s)=>`${w} ${s}px Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif`,fit=(s,w,z,m)=>{while((x.font=F(w,z),x.measureText(s).width>m)&&z>26)z-=2};
+ x.fillStyle="#F5EEE4";x.fillRect(0,0,W,H);x.fillStyle="#B85C38";x.fillRect(0,0,W,16);x.textAlign="center";x.fillStyle="#7B665A";x.font=F(600,36);x.fillText("배우다스피치",W/2,130);x.fillStyle="#3B2A21";fit(`${S.name||"나"}님의 14일`,800,76,W-160);x.fillText(`${S.name||"나"}님의 14일`,W/2,235);
+ const L=R.slice(0,q?3:4),h=200,g=26,y0=310+((q?3:4)-L.length)*56;L.forEach((r,i)=>{const y=y0+i*(h+g);x.fillStyle="#FFFAF3";x.strokeStyle="#E6D8C8";x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(80,y,W-160,h,36):x.rect(80,y,W-160,h);x.fill();x.stroke();x.fillStyle="#7B665A";x.font=F(600,34);x.fillText(r[0],W/2,y+68);const v=(r[1]?r[1]+"  →  ":"")+r[2];x.fillStyle="#B85C38";fit(v,800,64,W-240);x.fillText(v,W/2,y+150)});
+ if(q){x.fillStyle="#3B2A21";let a=q,b="";x.font=F(700,46);if(x.measureText(q).width>W-180){let k=Math.ceil(q.length/2);const i=q.lastIndexOf(" ",k+3);k=i>3?i:k;a=q.slice(0,k).trim();b=q.slice(k).trim()}(b?[a,b]:[a]).forEach((t,i,Z)=>{const v=(i?"":"“")+t+(i===Z.length-1?"”":"");fit(v,700,46,W-160);x.fillText(v,W/2,(b?1070:1100)+i*66)})}
+ x.fillStyle="#9A4A2C";x.font=F(600,32);x.fillText("몸 → 마음 → 말",W/2,H-64);return c.toDataURL("image/png")}
+showReport=async function(){const on=document.querySelector(".screen.on"),bk=on&&/^s-(home|practice|lib|growth)$/.test(on.id)?on.id:"s-home",s=nwS(),n=innerHeight<600?2:innerHeight<840?3:4;
+ let R=nwRows();if(!R.some(r=>r[0]==="연습한 날"))R.unshift(["연습한 날","",Math.max(s.n||0,fullDays().size)+"일"]);const w=gwW();if(w&&!R.some(r=>r[0]==="해낸 말"))R.push(["해낸 말","",w+"개"]);
+ closeSheet();voArm();dpOpen(null);DP.fb=()=>show(bk);const close=()=>{DP.fb=null;dpClose();show(bk);if(bk==="s-home")renderHome()};let A=null,B=null;try{if(s.v0){A=await IDB.get("nwv:0");B=await IDB.get("nwv:1")}}catch(_){ }if(!DP.el)return;
+ const main=()=>rpPage(++DP.k,async()=>{dpUI("14일 선물",`${esc(S.name||"나")}님, 14일을 해냈어요!`,`${nwG("cheer",0,"us")}<div class="nw-rs">${nwRowH(R.slice(0,n))}</div>${A&&B?`<div class="nw-v2"><button data-k="0">첫날 목소리</button><button data-k="1">지금 목소리</button></div>`:""}<button class="nw-go2" id="rp-c">수료증 받기</button><button class="btn soft rp-s" id="rp-i">기록을 그림으로 저장</button>`,"");B3.mood("hap");DP.el.querySelectorAll(".nw-v2 button").forEach(b=>b.onclick=()=>nwHearV(b.dataset.k,b));$("rp-c").onclick=()=>pic("수료증","수료증을 받았어요!",()=>certImage({}),"baeuda-certificate.png");$("rp-i").onclick=()=>pic("내 기록","14일 기록이에요",async()=>rpCard(R,(S.notes||{})[T()]||""),"baeuda-14days.png",1)});
+ const pic=(tg,h,f,nm,nt)=>rpPage(++DP.k,async t=>{svStop();dpUI(tg,h,`${nt?`<input class="cd-i rp-n" type="text" maxlength="40" autocomplete="off" aria-label="나에게 한 문장" placeholder="나에게 한 문장 · 안 적어도 돼요" value="${esc((S.notes||{})[T()]||"")}">`:""}<div class="rp-p ${nt?"n":""}"></div><a class="nw-go2 rp-d" download="${nm}">폰에 저장하기</a><p class="small rp-t">저장이 안 되면 그림을 길게 눌러요</p><button class="btn soft rp-s" id="rp-b">이전으로</button>`,"");$("rp-b").onclick=main;const u=await f();if(t!==DP.k||!DP.el)return;dq(".rp-p").innerHTML=`<img src="${u}" alt="${tg}">`;dq(".rp-d").href=u;nwPop();const ni=dq(".rp-n");let tm;if(ni)ni.oninput=()=>{(S.notes=S.notes||{})[T()]=ni.value.trim();save();clearTimeout(tm);tm=setTimeout(async()=>{const v=await f();if(t===DP.k&&DP.el){dq(".rp-p img").src=v;dq(".rp-d").href=v}},250)}});
+ await main();nwPop();return close};
+/* 옛 실행 함수는 모두 새 화면으로 */
+{const w=()=>{UPG="my";UPC=UPS="";show("s-practice")},P=k=>{const o=uPrac(k);return o?uGo(o):w()};
+ PRAC.forEach(p=>{p.go=()=>P(p.k)});
+ runSpec=s=>P(s&&s.k);t3Run=o=>P(o&&o.k);prRead=()=>P("pr_read");pracFrame=x=>P(x&&x.k);
+ runRoutine=()=>dpStart();d3Pick=d3Open=startMy=showRx=runRx=realDone=openPack=openPacks=runPack=w;runWarm=(k,f)=>nwSos();
+ openSims=runSim=()=>dlOpen();openEPreview=openStrong=()=>{closeSheet();UPG="tr";UPC=UPS="";show("s-practice")};baseDone=()=>show("s-home");
+ /* 그래도 옛 화면이 불리면 첫 화면으로 · 검사가 이 수를 봐요 */
+ window.OLDN=0;(window.SHK=window.SHK||[]).push({pre(id){if(!/^s-(run|hello|quiz|baseline|result)$/.test(id))return id;OLDN++;const on=document.querySelector(".screen.on");return on&&/^s-(home|practice|lib|growth|dir|welcome)$/.test(on.id)?on.id:"s-home"}})}
+/* 디렉터 · 아직 만든 커리큘럼이 없으면 다음에 할 것을 알려 줘요 */
+{const _d=dirStep;dirStep=function(n){const r=_d.apply(this,arguments),o=$("cc-out");if(n===3&&o&&!o.innerHTML.trim()){o.innerHTML=`<div class="cc-card" style="text-align:center"><p style="margin:0 0 12px;font-weight:700">고민을 먼저 골라 주세요</p><button class="cc-btn" id="cc-go1">고민 고르기</button></div>`;$("cc-go1").onclick=()=>{o.innerHTML="";dirStep(1)}}return r}}
 
 /* ═════ 디렉터 모드 · 네 탭과 같은 모양 (서원 12/27) ═════ 하는 일은 그대로, 모양만 새로 */
 let DPG="home",DST=0;const DTL={home:"무엇을 할까요?",list:"고객 목록",cur:"커리큘럼 짜기",core:"핵심 커리큘럼",card:"공식 카드 15장"},DPT=["정보","고민","메모","결과","기록"];
