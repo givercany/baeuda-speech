@@ -414,6 +414,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 4px;b
 @media(max-height:600px){#dp .dp-in:has(.dp-q.say) .dp-s.o b{font-size:15px}#dp .dp-in .dp-q.say{font-size:19px!important;line-height:1.33!important;padding-top:7px!important;padding-bottom:9px!important}#dp .dp-in .dp-q.say.fill,#dp .dp-in:has(.dl-r) .dp-q.say{font-size:17px!important}#dp .dp-in:has(.dp-q.say) .nw-ask{font-size:14.5px!important;padding:4px 10px!important}}
 #dp .nw-ask small.ex{display:block!important;margin:2px 0 0}
 @media(max-height:700px) and (min-height:601px){#dp .dp-in .dp-q.say.fill{font-size:20px!important;line-height:1.35!important;padding-top:10px!important;padding-bottom:12px!important}#dp .dp-in:has(.dp-q.fill) .nw-ask{padding:6px 12px;font-size:15px;line-height:1.35}#dp .dp-in:has(.dp-q.fill) .nw-ask small{font-size:13.5px;line-height:1.35}#dp .dp-in:has(.dp-q.fill) .u-ty{padding-top:4px;padding-bottom:4px;font-size:14px}#dp .dp-in:has(.dp-q.fill) .dp-tag{display:none}}
+.cd-d{text-align:center;font-size:20px;font-weight:800;color:#8A3A1C;margin:14px 0 18px;line-height:1.4;word-break:keep-all}.cd-i{width:100%;box-sizing:border-box;height:54px;border:2px solid #B4532F;border-radius:16px;background:#FFFDFA;color:#3A2A22;font:inherit;font-size:18px;font-weight:700;text-align:center;margin-top:14px;padding:0 12px}.cd-i::placeholder{font-size:15px;font-weight:500;color:#8B7565}.cd-e{min-height:22px;margin:8px 0;text-align:center;color:#A33A1C;font-weight:700;font-size:15px}
+#s-welcome input:focus,.cd-i:focus,.rl-i:focus{outline:2px solid #B4532F;outline-offset:1px}
 </style>
 
 <nav class="tabs" id="tabs"><div>
@@ -10918,7 +10920,7 @@ function nwGrow(){const sec=$("s-growth");if(!sec)return;let e=$("nw-grow");if(!
   e.innerHTML=ptCard()+`${s.v0&&s.n<2?`<div class="card nw-pc"><h3>내 목소리 듣기</h3><div class="nw-v2 in"><button data-k="0">▶ 첫날</button><button data-k="1">▶ 최근</button></div></div>`:""}${R?`<div class="card nw-pc"><h3>훈련마다 가장 최근 기록</h3>${R}</div>`:""}${s.n>=3?`<div class="card nw-pc">${nwCoach(1)}</div>`:""}`;
   nwGrowAB(e);e.querySelectorAll(".nw-v2 button").forEach(b=>b.onclick=()=>{voArm();if(b.dataset.k==="1")IDB.get("nwv:1").then(f=>nwHearV(f?"1":"0",b));else nwHearV("0",b)});
   if(s.n)nwHide(sec,/^(성공한 날|오늘 앱을 쓴 시간)/)}
-{(window.SHK=window.SHK||[]).push({post(id){const f=id==="s-practice"?nwPrac:id==="s-growth"?nwGrow:0;if(f)[0,350,900].forEach(t=>setTimeout(()=>{try{f()}catch(e){console.error(e)}},t))}})}
+{(window.SHK=window.SHK||[]).push({post(id){const f=id==="s-practice"?nwPrac:id==="s-growth"?nwGrow:0;if(f)[0].forEach(t=>setTimeout(()=>{try{f()}catch(e){console.error(e)}},t))}})}
 /* 오늘의 훈련 */
 /* ───── 연습량은 날마다 조금씩 늘어요 ·  g 놀이 수, T [훈련, 몇 번], L 이어 말하기, b 가운데 숨 쉬기, n 소리 내는 문장, m 걸리는 분 ───── */
 const NWG=[
@@ -12708,6 +12710,26 @@ function ppSheet(){const P=ppOn();if(!P)return;sheet(`<h2 style="text-align:cent
  sheet(`<h2 style="text-align:center">${esc(wkP(k))}</h2><p class="sub" style="text-align:center;margin-top:8px">${P?"지금 푸는 고민을 이것으로 바꿔요":"하루 하나씩, 일곱 번이면 돼요"}</p><button class="btn" id="pp-s" style="margin-top:16px">끝까지 풀기</button><button class="btn soft" id="pp-o" style="margin-top:8px">지금 한 번만 하기</button>`,()=>{$("pp-o").onclick=()=>{closeSheet();_g(q,k)};$("pp-s").onclick=()=>{closeSheet();ppStart(c);S.pp.w=wkP(k);save();nwPrac();uGo(ppObj())}})}}
 /* 나의 성장 · 풀어낸 고민 */
 {const _g=nwGrow;nwGrow=function(){const r=_g.apply(this,arguments);try{const D=S.ppD||[],q=document.querySelector("#s-growth .tb-hx");if(D.length&&q&&["voice","time","rec","log","pow"].includes(UGG)&&!$("pp-g"))q.insertAdjacentHTML("beforeend",`<p class="pp-g" id="pp-g"><small>풀어낸 고민 ${D.length}개</small>${D.slice(-2).map(x=>`<b>${esc((CRI[x.k]||{}).p||"")}</b>`).join("")}</p>`)}catch(e){console.error(e)}return r}}
+
+/* ═════ 기간 수강 코드 ═════ 코드를 넣으면 쓸 수 있는 기간이 저절로 정해져요. 코드 글자는 여기에 적지 않고, 바꾼 숫자만 둬요 (62.0) */
+const CDP={"3157312142128563":1,"7596696987047523":3,"4613389684552643":12},cdH=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return String(4294967296*(2097151&b)+(a>>>0))},
+ cdN=t=>String(t||"").normalize("NFC").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^가-힣0-9a-zA-Z]/g,""),
+ cdFind=t=>CDP[cdH("baeuda·"+cdN(t))]||0,
+ /* 한 달 뒤 같은 날 · 그 날이 없는 달은 마지막 날 */
+ cdAdd=(d,m)=>{const [y,M,D]=d.split("-").map(Number),n=M-1+m,Y=y+Math.floor(n/12),K=(n%12+12)%12,z=new Date(Date.UTC(Y,K+1,0)).getUTCDate();return `${Y}-${String(K+1).padStart(2,"0")}-${String(Math.min(D,z)).padStart(2,"0")}`},
+ cdDate=e=>{const [y,m,d]=e.split("-").map(Number);return `${y}년 ${m}월 ${d}일`},cdNm=m=>m===12?"1년":m===1?"한 달":`${m}개월`,
+ cdOn=()=>S.cp&&S.cp.e>=today()?S.cp:null;
+/* 쓰는 중에 새 코드를 넣으면 끝나는 날 뒤로 이어 붙여요 · 같은 날 같은 코드를 두 번 눌러도 한 번만 */
+function cdUse(t){const m=cdFind(t);if(!m)return null;const P=cdOn(),k=cdH("baeuda·"+cdN(t));if(P&&P.at===today()&&P.k===k)return {m,e:P.e,again:1};const e=cdAdd(P?P.e:today(),m);S.cp={m,k,s:P?P.s:today(),at:today(),e};S.code=cdNm(m)+" 코드";save();return {m,e,more:P?1:0}}
+function cdOk(r){sheet(`<h2 style="text-align:center">${r.again?"이미 넣은 코드예요":r.more?"기간을 늘렸어요":`${cdNm(r.m)} 동안 함께해요`}</h2><p class="cd-d">${cdDate(r.e)}까지</p><button class="btn" id="cd-ok">좋아요</button>`,()=>{$("cd-ok").onclick=closeSheet})}
+function cdSheet(){const P=cdOn();sheet(`<h2 style="text-align:center">수강 코드</h2><p class="sub" style="text-align:center;margin-top:8px">${P?`${cdDate(P.e)}까지 쓸 수 있어요`:"받은 코드를 적어 주세요"}</p><input class="cd-i" id="cd-in" type="text" autocomplete="off" autocapitalize="off" maxlength="20" aria-label="수강 코드" placeholder="${P?"새 코드를 넣으면 기간이 늘어나요":"수강 코드"}"><p class="cd-e" id="cd-er" aria-live="polite"></p><button class="btn" id="cd-go">넣기</button><button class="btn soft" id="cd-no" style="margin-top:8px">닫기</button>`,()=>{const i=$("cd-in"),e=$("cd-er"),go=()=>{const v=i.value.trim();if(!v){e.textContent="코드를 적어 주세요";return}const r=cdUse(v);if(!r){e.textContent="코드를 다시 확인해 주세요";return}i.blur();cdOk(r);nwGrow();renderHome()};$("cd-go").onclick=go;$("cd-no").onclick=closeSheet;i.oninput=()=>{e.textContent=""};i.onkeydown=x=>{if(x.key==="Enter"&&!x.isComposing)go()}})}
+/* 처음 화면의 수강 코드 칸 */
+{const i=$("in-code");i.removeAttribute("inputmode");i.maxLength=20;const _l=$("b-login").onclick;$("b-login").onclick=function(){const n=$("in-name").value.trim(),c=$("in-code").value;if(!n||!cdFind(c))return _l.apply(this,arguments);S.name=n;const r=cdUse(c);$("code-err").style.display="none";S.track=S.track||"A";S.onboarded=true;save();show("s-home");renderHome();tbTop();cdOk(r)}}
+/* 기간이 끝나면 한 번 알려 줘요 · 기록은 그대로 */
+function cdCheck(){const P=S.cp;if(!P||P.e>=today()||DP.el||$("ov").classList.contains("on"))return;S.cp=null;S.code="";save();renderHome();sheet(`<h2 style="text-align:center">수강 기간이 끝났어요</h2><p class="cd-d">연습한 기록은 그대로 있어요</p><button class="btn" id="cd-a">새 코드 넣기</button><button class="btn soft" id="cd-b" style="margin-top:8px">닫기</button>`,()=>{$("cd-a").onclick=cdSheet;$("cd-b").onclick=closeSheet})}
+(window.SHK=window.SHK||[]).push({post(id){if(id==="s-home")setTimeout(cdCheck,350)}});setTimeout(()=>{if($("s-home").classList.contains("on"))cdCheck()},1300);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("s-home").classList.contains("on"))cdCheck()});
+{const b=document.createElement("button");b.className="btn soft";b.id="set-code";b.type="button";b.onclick=cdSheet;$("set-vids").before(b);const f=()=>{const P=cdOn();b.innerHTML=P?`수강 기간 · ${cdDate(P.e)}까지`:"수강 코드 넣기"};f();const _g=nwGrow;nwGrow=function(){f();return _g.apply(this,arguments)}}
 
 /* ═════ 디렉터 모드 · 네 탭과 같은 모양 (서원 12/27) ═════ 하는 일은 그대로, 모양만 새로 */
 let DPG="home",DST=0;const DTL={home:"무엇을 할까요?",list:"고객 목록",cur:"커리큘럼 짜기",core:"핵심 커리큘럼",card:"공식 카드 15장"},DPT=["정보","고민","메모","결과","기록"];

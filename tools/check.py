@@ -460,7 +460,7 @@ with sync_playwright() as p:
 if PAGE == "new.html" and not [a for a in sys.argv[1:] if not a.startswith("--")] and "--static" not in sys.argv:
     import subprocess
     SI, SN = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
-    J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])]] + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/core_check.py"], ["tools/fit_check.py"]] if SI == 0 else [])
+    J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])]] + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/core_check.py"], ["tools/fit_check.py"], ["tools/code_check.py"]] if SI == 0 else [])
     for c in J:
         r = subprocess.run([sys.executable, *c], cwd=ROOT, capture_output=True, text=True); print(r.stdout[-6000:])
         if r.returncode:
