@@ -51,6 +51,11 @@ if "wxBind(s)" not in HTML or 'data-wx="${n}"' not in HTML:
 # 1-7 기준표 원칙 2 (부담 줄이기): 연습 시작 화면은 목표·시간·얻는 것만 (순서 목록 금지)
 if HTML.count('<span class="tag">👣 순서</span>'):
     err("원칙2", "연습 시작 화면에 '순서' 목록이 다시 들어갔어요")
+# 1-8 핵심 훈련 26 (v59.0): 번호 26개 · 겹침 · 빈칸 · 출처 표시 · 쓰면 안 되는 말 · 화면 자료와 파일이 같은지
+if "\nconst CR=[" in HTML:
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from core_check import check as _core
+    for x in _core(os.path.join(ROOT, "core", "core26.json"), HTML): err("핵심 훈련", x)
 print(f"정적 점검 완료 · 오류 {len(ERR)}건")
 if "--static" in sys.argv:
     for e in ERR: print(e)
@@ -146,7 +151,7 @@ def over(pg, name):
                 if not pg.evaluate("!!document.querySelector('#dp .nw-go2')&&document.getElementById('s-practice').classList.contains('on')"): err("도서관", f"{name} · 연습실로 이어지지 않아요")
                 return
         if finish(pg, name): continue
-        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};if(window.__lv&&/레벨 \d 도전/.test(e.innerText))window.__lv=2;if(e.querySelector('.u-w')){const w=[...e.querySelectorAll('.u-w b')].map(b=>b.textContent.trim());if(w.length!==(e.querySelector('.u-w1')?2:3)||w.some(x=>x.length<3))window.__why=(window.__why||0)+100;else window.__why=(window.__why||0)+1}if(/두 번째|2번째/.test(e.innerText))window.__two=1;if(window.__lv&&v('#u-lv')){v('#u-lv').click();return 'lv'}
+        t = pg.evaluate(r"""()=>{const e=document.getElementById('dp');if(!e)return 'x';const g=[...e.querySelectorAll('.nw-gd button:not([disabled])')];const v=q=>{const b=e.querySelector(q);return b&&b.offsetParent?b:null};if(window.__lv&&/레벨 \d 도전/.test(e.innerText))window.__lv=2;if(e.querySelector('.u-w')){const w=[...e.querySelectorAll('.u-w b')].map(b=>b.textContent.trim());if(w.length!==(e.querySelector('.u-w1')?2:3)||w.some(x=>x.length<3))window.__why=(window.__why||0)+100;else window.__why=(window.__why||0)+1}if(/두 번째|2번째/.test(e.innerText))window.__two=1;{const c=[...e.querySelectorAll('.cr-l button:not(:disabled)')];if(c.length&&!e.querySelector('.cr-l .sel,.cr-l .ok')){c[0].click();return 'cr'}}if(window.__lv&&v('#u-lv')){v('#u-lv').click();return 'lv'}
           if(g.length){const h=e.querySelector('h2').textContent,i=/무슨 말을/.test(h)?window.__k||0:/무엇을 준비할까요/.test(h)?window.__iv||0:0;(g[i]||g[0]).click();return h}
           const b=v('.nw-go2')||v('.nw-n')||v('.dp-n');if(b){b.click();return b.textContent}return ''}""")
         left = left + 1 if not t else 0
@@ -173,6 +178,7 @@ if UNI:
     for g in "order pick feel catch walk beat stop pose dice".split(): _new[f"놀이 {g}"] = _pre + f"uGo(uPlay('{g}'))"
     for i in range(4): _new[f"훈련 {i + 1}"] = _pre + f"uGo(uTr({i}))"
     for g in "bdgjsoun" if "\nSND=[" in HTML else (): _new[f"헷갈리는 소리 {g}"] = _pre + f"S.snd={{sn_{g}:{{n:{ord(g) % 4}}}}};uGo(SNX.sn_{g})"
+    for i in range(1, 27) if "\nconst CR=[" in HTML else (): _new[f"핵심 훈련 {i}"] = _pre + f"uGo(crObj('tr_{i:02d}',{i % 3}))"
     for i in range(0, 38, 5): _new[f"코스 {i + 1}"] = _pre + f"runCourse(COURSES[{i}].k)"
     for i in range(1, 5): _new[f"면접 준비 {i}"] = _pre + f"window.__iv={i};ivOpen()"
     if LEARN:
@@ -287,6 +293,27 @@ with sync_playwright() as p:
               for(const i of [0,1,2]){const W=q.replace(".","").split(" "),w=W.map((_,j)=>j===i?[20,21]:[-9,0]);A=J(W.filter((_,j)=>j!==i).map(x=>"▁"+x),w);if(A.pass)bad.push("낱말이 빠졌는데 통과해요 "+W[i]);if(!A.wd||A.wd.w!==W[i]||!A.wd.no)bad.push("빠진 말을 못 짚어요 "+W[i]);const m=dpJudge({q},{A,TK:[["가",.9,0]],hf:-18,db:-20,g:0,lim:1500,pt:1,dur:3000});if(m[0]||!m[1].includes(W[i]))bad.push("빠진 말 안내가 달라요 "+m[1])}
               A=J(["▁오늘은","▁생일이","▁있어서","▁어려워요."],[[-9,0],[2,18],[-9,0],[-9,0]]);if(A.pass||!A.wd||A.wd.w!=="약속이"||A.wd.no)bad.push("다르게 말한 낱말을 못 짚어요");return bad}"""): err("빠진 낱말", x)
             pg.close(); print("  빠진 낱말 짚기 점검 끝")
+        # 핵심 훈련 26(v59.0): 목록 · 컨디션 세 가지 · 견주기 · 지난번에 정한 일 · 수업 자료 화면 · 녹취록에서 이름 지우기
+        for W, H in ((390, 780), (320, 640)) if "\nconst CR=[" in HTML else ():
+            pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
+            pg.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+            pg.goto("file://" + os.path.join(ROOT, PAGE)); pg.wait_for_timeout(600)
+            for x in pg.evaluate(r"""async()=>{const bad=new Set(),z=t=>new Promise(r=>setTimeout(r,t||0)),d=document;S.name="하늘";S.track="A";S.asrNo=today();S.onboarded=true;S.nw={w:"iv",n:9,d:"",al:"no",h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};S.cr={};
+              if(CR.length!==26||crCk().length)bad.add("자료 · "+crCk().join(", "));const P=new Set(PRAC.map(p=>p.prob)),A=B3.acts?B3.acts():0;for(const c of CR){if(P.has(c.p))bad.add(c.id+" · 옛 연습과 고민이 같아요");for(const m of c.map)if(!PRAC.some(p=>p.k===m))bad.add(c.id+" · 없는 연습 "+m);for(const x of [c.sc[0],...c.do.filter(x=>x[0]==="b").map(x=>"a:"+x[2])])if(A&&/^a:/.test(x)&&!A.includes(x.slice(2)))bad.add(c.id+" · 없는 동작 "+x)}
+              for(const k in CFX){const o=uPrac(k);if(!o)bad.add("고친 설명 · 없는 연습 "+k);else for(const x of o.L||[])if(x.a&&A&&!A.includes(x.a.slice(2).split("|")[0].replace("!","")))bad.add(k+" · 없는 동작 "+x.a)}
+              const L=new Set(Object.values(CRC).flat());if(L.size!==26)bad.add("고민 목록에 없는 핵심 훈련이 있어요 "+L.size);const G=CRG.flatMap(g=>g[2]);if(G.length!==26||new Set(G).size!==26)bad.add("네 갈래에 빠지거나 겹친 것이 있어요");
+              const wide=n=>{if(d.documentElement.scrollWidth>innerWidth+1)bad.add(n+" · 가로 넘침");if(/undefined|NaN|null|\[object/.test((d.querySelector("#dp")||d.querySelector(".screen.on")).innerText))bad.add(n+" · 이상한 글")};
+              show("s-practice");UPG="my";UPC=UPS="";nwPrac();wide("고민");if(!$("cr-go"))bad.add("핵심 훈련 단추가 없어요");else $("cr-go").click();await z(50);let n=0;for(const g of CRG){d.querySelector(`#u-pr [data-c="${g[0]}"]`).click();const m=d.querySelector("#u-pr .tb-m");if(m)m.click();n+=d.querySelectorAll("#u-pr [data-u]").length;wide("목록 "+g[1])}if(n!==26)bad.add("목록에 26개가 다 안 보여요 "+n);
+              S.crT={k:"tr_07",d:"2026-01-01"};nwPrac();if(!d.querySelector(".cr-t"))bad.add("지난번에 정한 일을 안 물어요");appBack();if(UPG!=="my")bad.add("뒤로 가기가 틀려요");
+              for(const [c] of Object.entries(CRC)){const g=LGR.find(g=>g[3].includes(c));UPG="my";UPC=g[0];UPS=c;UPN=99;nwPrac();const K=[...d.querySelectorAll("#u-pr [data-u]")].map(b=>b.dataset.u);for(const i of CRC[c])if(!K.includes(CR[i-1].k))bad.add("고민 "+c+" · 핵심 훈련 "+i+" 없음");const N=PRAC.filter(p=>uCt(p)===c).length;if(K.filter(k=>PRAC.some(p=>p.k===k)).length!==N)bad.add("고민 "+c+" · 옛 연습이 사라졌어요");wide("고민 "+c)}UPG=UPC=UPS="";UPN=5;nwPrac();
+              d.querySelector("#u-pr .u-go").click();await z(80);if(d.querySelectorAll("#dp .cr-m button").length!==3)bad.add("시작할 때 컨디션을 안 물어요");wide("컨디션");d.querySelectorAll("#dp .cr-m button")[0].click();await z(500);if(!d.querySelector("#dp .nw-go2")||!d.querySelector("#dp .cr-st"))bad.add("시작 화면에 멈출 때가 없어요");DP.fb=null;dpClose();
+              const len=m=>uPlan(crObj("tr_08",m)).length;if(!(len(2)<len(1)))bad.add("컨디션이 달라도 순서가 같아요");
+              const V=crUp;if(V({t:"w",v:3},{t:"w",v:1})!==1||V({t:"w",v:1},{t:"w",v:3})!==-1||V({t:"a",v:9},{t:"a",v:9})!==0||V({t:"e",v:1},{t:"e",v:3})!==1||V({t:"g",v:0},{t:"g",v:.6})!==1||V({t:"m"},{t:"m"})!==0)bad.add("처음과 지금 견주기가 틀려요");
+              const m=crMask("김하늘님은 010-1234-5678, a@b.com, 1990년 1월 2일, 제주대학교에 다녀요. 선생님");if(/하늘|010|@|1990|제주대/.test(m)||!/선생님/.test(m))bad.add("이름 지우기가 틀려요 "+m);const I=crIn("00:29 강사: 결론부터 말하고 이유를 붙여 볼게요.\n00:40 수강생: 거절을 못 하겠어요. 부탁이 어려워요.\n00:50 강사: 우울해서 병원에 다니고 거절을 못 해요.");if(I.L.length!==1||I.L[0].id!=="TRAINING-011"||I.L[0].at!=="00:29"||I.skip!==1)bad.add("녹취록 읽기가 틀려요 "+JSON.stringify(I));
+              openCoach();await z(200);if(!$("cr-dgo"))bad.add("수업 자료 단추가 없어요");else{$("cr-dgo").click();await z(60);wide("수업 자료");for(const c of CR){CDT=c.k;crDir("one");wide("수업 자료 "+c.n);if(d.querySelectorAll("#cr-dir .cd-r").length<11)bad.add("수업 자료 "+c.n+" · 빠진 칸")}appBack();await z(40);appBack();await z(40);if(!d.querySelector("#cc-home").offsetParent)bad.add("수업 자료에서 뒤로 가기가 안 돼요")}
+              return [...bad]}"""): err(f"핵심 훈련 {W}", x)
+            for x in er[:3]: err(f"핵심 훈련 {W}", "자바스크립트 오류 " + x)
+            print(f"  핵심 훈련 {W}폭 점검 끝"); pg.close()
         # 헷갈리는 소리(v58.0): 그림 34장, 두 말의 차이, 문장, 날마다 늘어나는 양, 판정 세 가지, 두 가지 폰 크기에서 넘침 없음
         for W, H in ((390, 780), (320, 640)) if "\nSND=[" in HTML else ():
             pg = b.new_page(viewport={"width": W, "height": H}); er = []; pg.on("pageerror", lambda x: er.append(str(x)[:120]))
