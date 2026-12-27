@@ -66,7 +66,7 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}#ivlink{margin-top:12px}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -146,6 +146,7 @@ html.rvjs .hd.in .rw{opacity:1;transform:none}
 .mbr{display:none}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.stgs,.rvw{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.tophd .btn{padding:0 12px!important;font-size:15px!important}.tophd a:not(.hnav):not(.btn){font-size:19px!important}.tophd>div{gap:8px!important;padding-left:16px!important;padding-right:16px!important}.stats b,.stats strong{font-size:30px}}
 .hnav{white-space:nowrap}@media(max-width:960px){.tophd nav{gap:12px!important}.hnav{font-size:15px}}@media(max-width:767px){.hnav{display:none!important}}
 @media(max-width:600px){
 .sec{padding:60px 22px}
@@ -186,19 +187,24 @@ h3.ttl{margin:0 0 4px}
 .lflow{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.lflow li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}.lflow b{color:var(--point);font-weight:800}
 .lteach{display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;align-items:center}.lteach img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:20px;display:block}
 @media(max-width:900px){.stgs.two{grid-template-columns:1fr}}
-@media(max-width:700px){.lhero,.lteach{grid-template-columns:1fr;gap:32px}.lhero{padding-top:36px}.lph{grid-template-columns:1fr}.tophd{top:0!important}}
+@media(max-width:700px){.lhero,.lteach{grid-template-columns:1fr;gap:32px}.lhero{padding-top:36px}.lph{grid-template-columns:1fr}.tophd{top:0!important}}#ask{scroll-margin-top:72px!important}
+
+.inq{background:#FFFFFF;color:var(--ink);border-radius:20px;padding:26px 24px;margin:0 0 20px}.inq .qf{margin:0 0 22px;border:0;padding:0;min-width:0}.inq legend,.inq label.ql{display:block;font-weight:800;font-size:18px;margin:0 0 10px;padding:0}
+.inq .qc{display:flex;flex-wrap:wrap;gap:8px}.inq .qc label{position:relative;cursor:pointer}.inq .qc input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.inq .qc span{display:flex;align-items:center;min-height:48px;padding:0 16px;border:2px solid #E0D2C0;border-radius:12px;background:#FFFFFF;font-weight:700;line-height:1.4}.inq .qc input:checked+span{border-color:var(--point);background:#FBF0E8;color:#8E3F22}.inq .qc input:focus-visible+span{outline:3px solid var(--point);outline-offset:2px}
+.inq input.qt{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border:2px solid #CDBBA6;border-radius:12px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:17px}.inq input.qt:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 4px rgba(169,75,39,.16)}
+.inq .qo{background:#F3ECE1;border-radius:14px;padding:16px 18px;white-space:pre-line;font-weight:500;line-height:1.7}.inq .qo b{display:block;font-size:15px;color:var(--sub)}.inqn{margin:14px 0 0;font-weight:700}.inq[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="pg" style="font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;-webkit-font-smoothing:antialiased">
-<header class="tophd" style="position:sticky;top:0;z-index:20;background:#FAF6F0;border-bottom:1px solid #E2D3C0"><div style="max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between"><a href="../" style="font-weight:900;font-size:24px;color:#241E1A;text-decoration:none">배우다스피치</a><a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main" style="min-height:46px;padding:0 20px;white-space:nowrap">출장 강의 문의</a></div></header>
+<header class="tophd" style="position:sticky;top:0;z-index:20;background:#FAF6F0;border-bottom:1px solid #E2D3C0"><div style="max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between"><a href="../" style="font-weight:900;font-size:24px;color:#241E1A;text-decoration:none">배우다스피치</a><a href="#ask" class="btn btn-main" style="min-height:46px;padding:0 20px;white-space:nowrap">출장 강의 문의</a></div></header>
 <main id="main">
 <section style="background:radial-gradient(ellipse at 70% 20%,#FBF7F1 0%,#F3EADF 70%)"><div class="sec lhero">
 <div>
 <h1 class="lh1"><span class="kicker">제주 기업 · 공공기관 · 학교 출강</span>제주 스피치 강의,<br>소통 강의</h1>
 <p class="hook">듣고 끝나는 강의가 아니라,<br>그 자리에서 바로 해 보는 강의입니다.</p>
 <p class="lead" style="margin-bottom:28px">프로 배우 출신이자 현직 MC인 서원이<br>직접 찾아가 강의합니다. 강의 경력 12년.</p>
-<a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main">출장 강의 문의</a>
+<a href="#ask" class="btn btn-main">출장 강의 문의</a>
 </div>
 <img src="../img/kindness-lecture.jpg" alt="강의실에서 강의하는 스피치·소통 강사 서원" width="960" height="720">
 </div></section>
@@ -252,12 +258,19 @@ h3.ttl{margin:0 0 4px}
 <section id="ask" style="background:#2B2420;color:#F6F0E7"><div class="sec" style="max-width:720px">
 <p class="kicker" style="color:#F0B48F">출장 강의 문의</p>
 <h2 class="h2" style="color:#F6F0E7">네 가지만 알려 주세요</h2>
-<ul class="dots" style="margin:0 0 28px"><li>기관·회사 이름</li><li>원하는 날짜와 장소</li><li>참여 인원과 대상</li><li>필요한 강의 (스피치 · 소통 · 면접 · 청소년)</li></ul>
+<ul data-inq-list class="dots" style="margin:0 0 28px"><li>기관·회사 이름</li><li>원하는 날짜와 장소</li><li>참여 인원과 대상</li><li>필요한 강의 (스피치 · 소통 · 면접 · 청소년)</li></ul>
 <p style="margin:0 0 28px;color:#E6D9C8">1~2일 안에 연락드립니다.</p>
-<a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main">출장 강의 문의</a>
+<div class="inq" id="inq" hidden><fieldset class="qf" data-n="필요한 강의"><legend>1. 필요한 강의</legend><div class="qc"><label><input type="checkbox" name="qi0" value="스피치 강의"><span>스피치 강의</span></label><label><input type="checkbox" name="qi0" value="소통 강의"><span>소통 강의</span></label><label><input type="checkbox" name="qi0" value="면접 강의"><span>면접 강의</span></label><label><input type="checkbox" name="qi0" value="청소년 강의"><span>청소년 강의</span></label><label><input type="checkbox" name="qi0" value="아직 몰라요"><span>아직 몰라요</span></label></div></fieldset><fieldset class="qf" data-n="참여 인원"><legend>2. 참여 인원</legend><div class="qc"><label><input type="radio" name="qi1" value="20명까지"><span>20명까지</span></label><label><input type="radio" name="qi1" value="21~50명"><span>21~50명</span></label><label><input type="radio" name="qi1" value="51~100명"><span>51~100명</span></label><label><input type="radio" name="qi1" value="100명 넘게"><span>100명 넘게</span></label></div></fieldset><div class="qf"><label class="ql" for="qi2">3. 기관·회사 이름</label><input id="qi2" class="qt" type="text" maxlength="80" data-n="기관·회사 이름" placeholder="예: 제주○○센터" autocomplete="off"></div><div class="qf"><label class="ql" for="qi3">4. 원하는 날짜와 장소</label><input id="qi3" class="qt" type="text" maxlength="80" data-n="원하는 날짜와 장소" placeholder="예: 3월 둘째 주, 제주시" autocomplete="off"></div><div class="qo" id="qo" role="status"><b>이렇게 써집니다</b><span></span></div></div>
+<a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main" id="qgo">출장 강의 문의</a>
+<p class="inqn" id="qn" role="status"></p>
+<script>(function(){var q=document.getElementById('inq'),o=document.querySelector('#qo span'),go=document.getElementById('qgo'),n=document.getElementById('qn'),H='[출장 강의 문의]';q.hidden=false;[].forEach.call(document.querySelectorAll('[data-inq-list]'),function(x){x.hidden=true});
+function text(){var L=[];[].forEach.call(q.querySelectorAll('[data-n]'),function(f){var v=f.tagName==='INPUT'?f.value.trim():[].map.call(f.querySelectorAll('input:checked'),function(c){return c.value}).join(', ');if(v)L.push(f.dataset.n+' · '+v)});return L}
+function draw(){var L=text();o.textContent=L.length?H+'\n'+L.join('\n'):'위에서 고르면 여기에 문의 글이 만들어집니다.';n.textContent=L.length?'버튼을 누르면 이 글이 복사되고 신청서가 열립니다. 신청서에 붙여 넣어 주세요.':''}
+q.addEventListener('input',draw);q.addEventListener('change',draw);draw();
+go.addEventListener('click',function(){var L=text();if(!L.length)return;var t=H+'\n'+L.join('\n'),old=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).catch(old)}catch(e){old()}n.textContent='문의 글을 복사했습니다. 신청서에 붙여 넣어 주세요.'})})();</script>
 </div></section>
 </main>
-<footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층<br><a href="../">개인 수업·단체 클래스 보러 가기</a></footer>
+<footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층<br><a href="../" class="tofind" style="margin-top:14px">개인 수업과 단체 클래스 보기</a></footer>
 </div>
 </body>
 </html>

@@ -65,7 +65,7 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}#ivlink{margin-top:12px}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -145,6 +145,7 @@ html.rvjs .hd.in .rw{opacity:1;transform:none}
 .mbr{display:none}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.stgs,.rvw{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.tophd .btn{padding:0 12px!important;font-size:15px!important}.tophd a:not(.hnav):not(.btn){font-size:19px!important}.tophd>div{gap:8px!important;padding-left:16px!important;padding-right:16px!important}.stats b,.stats strong{font-size:30px}}
 .hnav{white-space:nowrap}@media(max-width:960px){.tophd nav{gap:12px!important}.hnav{font-size:15px}}@media(max-width:767px){.hnav{display:none!important}}
 @media(max-width:600px){
 .sec{padding:60px 22px}
@@ -184,8 +185,9 @@ section[id],#review{scroll-margin-top:50px!important}
 .tkl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.tkl li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.tkl b{color:var(--point);font-weight:800}
 .tkday{background:var(--ink);color:#FFFFFF;border-radius:18px;padding:24px;font-size:19px;font-weight:700;line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.rel a{display:flex;flex-direction:column;justify-content:center;min-height:84px;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.5}.rel a:hover{border-color:var(--point);color:var(--ink)}.rel a small{display:block;font-size:15px;color:#5F534A;font-weight:500}
+.rel a[hidden],.grp[hidden]{display:none}.fnd{margin-top:28px}.fnd label{display:block;font-weight:800;font-size:19px;margin-bottom:8px}.fnd input{width:100%;box-sizing:border-box;min-height:60px;padding:0 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:18px}.fnd input:focus{outline:3px solid var(--point);outline-offset:2px}.fnd #fn{margin:10px 0 0;font-weight:700;color:var(--point);min-height:1.7em}.fmy{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#F3ECE1;border-radius:18px;padding:22px 24px;margin-top:8px}.fmy p{margin:0}.fmy .btn{flex:none}@media(max-width:700px){.fmy .btn{width:100%;box-sizing:border-box}}
 .tkend{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}.tkend .btn{margin:6px 10px 0 0}
-@media(max-width:700px){.tophd{top:0!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
+@media(max-width:700px){.tophd{top:0!important}section[id]{scroll-margin-top:72px!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
 </style>
 </head>
 <body>
@@ -215,7 +217,7 @@ section[id],#review{scroll-margin-top:50px!important}
 </main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>
 </div>
-<script src="../../practice.js?v=db1dd7dd"></script>
+<script src="../../practice.js?v=9bdb7d49"></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-try]');if(b)openPractice(b.dataset.try)});</script>
 </body>
 </html>

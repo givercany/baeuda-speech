@@ -65,7 +65,7 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}#ivlink{margin-top:12px}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -145,6 +145,7 @@ html.rvjs .hd.in .rw{opacity:1;transform:none}
 .mbr{display:none}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.stgs,.rvw{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.tophd .btn{padding:0 12px!important;font-size:15px!important}.tophd a:not(.hnav):not(.btn){font-size:19px!important}.tophd>div{gap:8px!important;padding-left:16px!important;padding-right:16px!important}.stats b,.stats strong{font-size:30px}}
 .hnav{white-space:nowrap}@media(max-width:960px){.tophd nav{gap:12px!important}.hnav{font-size:15px}}@media(max-width:767px){.hnav{display:none!important}}
 @media(max-width:600px){
 .sec{padding:60px 22px}
@@ -184,8 +185,9 @@ section[id],#review{scroll-margin-top:50px!important}
 .tkl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.tkl li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.tkl b{color:var(--point);font-weight:800}
 .tkday{background:var(--ink);color:#FFFFFF;border-radius:18px;padding:24px;font-size:19px;font-weight:700;line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.rel a{display:flex;flex-direction:column;justify-content:center;min-height:84px;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.5}.rel a:hover{border-color:var(--point);color:var(--ink)}.rel a small{display:block;font-size:15px;color:#5F534A;font-weight:500}
+.rel a[hidden],.grp[hidden]{display:none}.fnd{margin-top:28px}.fnd label{display:block;font-weight:800;font-size:19px;margin-bottom:8px}.fnd input{width:100%;box-sizing:border-box;min-height:60px;padding:0 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:18px}.fnd input:focus{outline:3px solid var(--point);outline-offset:2px}.fnd #fn{margin:10px 0 0;font-weight:700;color:var(--point);min-height:1.7em}.fmy{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#F3ECE1;border-radius:18px;padding:22px 24px;margin-top:8px}.fmy p{margin:0}.fmy .btn{flex:none}@media(max-width:700px){.fmy .btn{width:100%;box-sizing:border-box}}
 .tkend{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}.tkend .btn{margin:6px 10px 0 0}
-@media(max-width:700px){.tophd{top:0!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
+@media(max-width:700px){.tophd{top:0!important}section[id]{scroll-margin-top:72px!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
 
 .ihero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding-top:56px;padding-bottom:72px}
 .ihero video{width:100%;max-width:400px;margin:0 auto;aspect-ratio:4/5;border-radius:20px;object-fit:cover;display:block;background:#33241D}
@@ -197,6 +199,11 @@ section[id],#review{scroll-margin-top:50px!important}
 .ipr{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.ipr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:20px 0;border-bottom:1px solid #D9CBB9}.ipr b{font-size:19px;font-weight:800}.ipr span{display:block;color:var(--sub)}.ipr strong{font-size:26px;font-weight:800;white-space:nowrap}
 .iteach{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;align-items:center}.iteach img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:20px;display:block}
 @media(max-width:700px){.ihero,.iteach{grid-template-columns:1fr;gap:32px}.ihero{padding-top:36px;padding-bottom:56px}.ihero video{max-width:none}.irev{grid-template-columns:1fr}.ipk .pk-a{padding-left:0}.ihero .btn,.ipk .btn,.isec .btn,.isec .tofind{width:100%;box-sizing:border-box}.iteach img{max-width:220px}}
+
+.inq{background:#FFFFFF;color:var(--ink);border-radius:20px;padding:26px 24px;margin:0 0 20px}.inq .qf{margin:0 0 22px;border:0;padding:0;min-width:0}.inq legend,.inq label.ql{display:block;font-weight:800;font-size:18px;margin:0 0 10px;padding:0}
+.inq .qc{display:flex;flex-wrap:wrap;gap:8px}.inq .qc label{position:relative;cursor:pointer}.inq .qc input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.inq .qc span{display:flex;align-items:center;min-height:48px;padding:0 16px;border:2px solid #E0D2C0;border-radius:12px;background:#FFFFFF;font-weight:700;line-height:1.4}.inq .qc input:checked+span{border-color:var(--point);background:#FBF0E8;color:#8E3F22}.inq .qc input:focus-visible+span{outline:3px solid var(--point);outline-offset:2px}
+.inq input.qt{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border:2px solid #CDBBA6;border-radius:12px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:17px}.inq input.qt:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 4px rgba(169,75,39,.16)}
+.inq .qo{background:#F3ECE1;border-radius:14px;padding:16px 18px;white-space:pre-line;font-weight:500;line-height:1.7}.inq .qo b{display:block;font-size:15px;color:var(--sub)}.inqn{margin:14px 0 0;font-weight:700}.inq[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -284,16 +291,23 @@ section[id],#review{scroll-margin-top:50px!important}
 
 <section id="apply" style="background:#2B2420;color:#F6F0E7"><div class="sec isec" style="max-width:720px">
 <p class="kicker" style="color:#F0B48F">면접 상담 신청</p>
-<h2 class="h2" style="color:#F6F0E7">세 가지만 적어 주세요</h2>
-<ul class="dots" style="margin:0 0 28px"><li>면접 날짜</li><li>어떤 면접인지 (취업 · 공무원 · 입시 · 승진 · 이직)</li><li>가장 막히는 질문 하나</li></ul>
+<h2 class="h2" style="color:#F6F0E7">세 가지만 알려 주세요</h2>
+<ul class="dots" style="margin:0 0 28px" data-inq-list><li>면접 날짜</li><li>어떤 면접인지 (취업 · 공무원 · 입시 · 승진 · 이직)</li><li>가장 막히는 질문 하나</li></ul>
 <p style="margin:0 0 28px;color:#E6D9C8">신청은 1분이면 됩니다. 1~2일 안에 연락드립니다.</p>
-<a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main">상담 신청하기</a>
+<div class="inq" id="inq" hidden><fieldset class="qf" data-n="면접 날짜"><legend>1. 면접 날짜</legend><div class="qc"><label><input type="radio" name="qi0" value="이번 주"><span>이번 주</span></label><label><input type="radio" name="qi0" value="1~2주 안"><span>1~2주 안</span></label><label><input type="radio" name="qi0" value="한 달 안"><span>한 달 안</span></label><label><input type="radio" name="qi0" value="아직 몰라요"><span>아직 몰라요</span></label></div></fieldset><fieldset class="qf" data-n="면접 종류"><legend>2. 면접 종류</legend><div class="qc"><label><input type="radio" name="qi1" value="취업"><span>취업</span></label><label><input type="radio" name="qi1" value="공무원"><span>공무원</span></label><label><input type="radio" name="qi1" value="입시"><span>입시</span></label><label><input type="radio" name="qi1" value="승진·이직"><span>승진·이직</span></label><label><input type="radio" name="qi1" value="다른 면접"><span>다른 면접</span></label></div></fieldset><fieldset class="qf" data-n="가장 막히는 것"><legend>3. 가장 막히는 것</legend><div class="qc"><label><input type="checkbox" name="qi2" value="자기소개"><span>자기소개</span></label><label><input type="checkbox" name="qi2" value="모르는 질문"><span>모르는 질문</span></label><label><input type="checkbox" name="qi2" value="압박 질문"><span>압박 질문</span></label><label><input type="checkbox" name="qi2" value="떨림"><span>떨림</span></label><label><input type="checkbox" name="qi2" value="말이 막힘"><span>말이 막힘</span></label></div></fieldset><div class="qo" id="qo" role="status"><b>이렇게 써집니다</b><span></span></div></div>
+<a href="https://naver.me/Gxr9Xw2q" target="_blank" rel="noopener" class="btn btn-main" id="qgo">상담 신청하기</a>
+<p class="inqn" id="qn" role="status"></p>
+<script>(function(){var q=document.getElementById('inq'),o=document.querySelector('#qo span'),go=document.getElementById('qgo'),n=document.getElementById('qn'),H='[면접 상담 신청]';q.hidden=false;[].forEach.call(document.querySelectorAll('[data-inq-list]'),function(x){x.hidden=true});
+function text(){var L=[];[].forEach.call(q.querySelectorAll('[data-n]'),function(f){var v=f.tagName==='INPUT'?f.value.trim():[].map.call(f.querySelectorAll('input:checked'),function(c){return c.value}).join(', ');if(v)L.push(f.dataset.n+' · '+v)});return L}
+function draw(){var L=text();o.textContent=L.length?H+'\n'+L.join('\n'):'위에서 고르면 여기에 문의 글이 만들어집니다.';n.textContent=L.length?'버튼을 누르면 이 글이 복사되고 신청서가 열립니다. 신청서에 붙여 넣어 주세요.':''}
+q.addEventListener('input',draw);q.addEventListener('change',draw);draw();
+go.addEventListener('click',function(){var L=text();if(!L.length)return;var t=H+'\n'+L.join('\n'),old=function(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).catch(old)}catch(e){old()}n.textContent='문의 글을 복사했습니다. 신청서에 붙여 넣어 주세요.'})})();</script>
 </div></section>
 <script>/* 짧은 영상은 화면에 보일 때만 틉니다 */(function(){var v=document.querySelector('video[data-auto]');if(!v||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){var p=v.play();if(p)p.catch(function(){})}else v.pause()}).observe(v)})();</script>
 </main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>
 </div>
-<script src="../practice.js?v=db1dd7dd"></script>
+<script src="../practice.js?v=9bdb7d49"></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-try]');if(b)openPractice(b.dataset.try)});</script>
 </body>
 </html>

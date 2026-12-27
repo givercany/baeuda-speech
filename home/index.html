@@ -75,7 +75,7 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}#ivlink{margin-top:12px}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -155,6 +155,7 @@ html.rvjs .hd.in .rw{opacity:1;transform:none}
 .mbr{display:none}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:900px){.stgs,.rvw{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.tophd .btn{padding:0 12px!important;font-size:15px!important}.tophd a:not(.hnav):not(.btn){font-size:19px!important}.tophd>div{gap:8px!important;padding-left:16px!important;padding-right:16px!important}.stats b,.stats strong{font-size:30px}}
 .hnav{white-space:nowrap}@media(max-width:960px){.tophd nav{gap:12px!important}.hnav{font-size:15px}}@media(max-width:767px){.hnav{display:none!important}}
 @media(max-width:600px){
 .sec{padding:60px 22px}
@@ -260,7 +261,8 @@ section[id],#review{scroll-margin-top:50px!important}
 <div style="margin-bottom:22px"><div id="goals"></div></div>
 <button type="button" data-try="cur" class="btn btn-try">이 상황으로 해 보기</button>
 <p class="cta-note" style="text-align:center">신청 없이 바로 · 녹음은 이 기기에만</p>
-<a href="talk/" class="tofind">상황 40가지 모두 보기</a>
+<button type="button" id="mybook" data-try="book" class="tofind" style="display:none">내가 쓴 대답 다시 보기</button>
+<div class="tr-more"><button type="button" data-try="my" class="tofind">내 상황 직접 쓰기</button><a href="talk/" class="tofind">상황 40가지 보기</a></div>
 <a href="interview/" id="ivlink" class="tofind" style="display:none">면접 준비 안내 보기</a>
 </div>
 </div>
@@ -452,7 +454,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <a href="#apply" class="btn btn-main" style="min-height:48px;padding:0 22px;font-size:17px">상담 신청하기</a>
 </div>
 </div>
-<script src="practice.js?v=db1dd7dd"></script>
+<script src="practice.js?v=9bdb7d49"></script>
 <script>
 const P = [
       { tag: '직장인', title: '발표·보고만 하면 목소리가 떨려요', feel: '준비는 다 했는데, 앞에 서면 머리가 하얘져요.', askWho: '팀장님이 갑자기 묻습니다', ask: '점심시간을 30분 늘리면 어떨까요?', when: '회의에서 갑자기 의견을 물을 때', part: '결론 → 이유 → 예시', goals: ['떨려도 첫 문장을 끝까지 말한다', '결론 → 이유 → 예시 순서로 보고한다', '갑작스러운 질문에 당황하지 않고 답한다'] },
@@ -478,10 +480,13 @@ function drawPersonas() {
   byId('ivlink').style.display = v.iv;
   byId('goals').innerHTML = c.goals.map((g) => '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px">' + check + '<span>' + esc(g) + '</span></div>').join('');
 }
+/* 전에 써 둔 대답이 있는 고객에게만 보인다 */
+function drawBook() { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem('baeuda-mine') || '{}')).filter((m) => m.join('')).length; } catch (e) {} byId('mybook').style.display = n ? '' : 'none'; }
+drawBook(); window.addEventListener('focus', drawBook); document.addEventListener('click', () => setTimeout(drawBook, 50));
 byId('personas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; drawPersonas(); byId('personas').children[sel].focus({ preventScroll: true }); });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) openPractice(b.dataset.try === 'cur' ? talkOf(sel) : -1); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) openPractice(b.dataset.try === 'cur' ? talkOf(sel) : /^(my|book)$/.test(b.dataset.try) ? b.dataset.try : -1); });
 /* 영상이나 글에서 온 고객: 주소 끝의 ?t=w3 을 보고 같은 질문으로 바로 시작 */
-(function () { let q = null; try { q = new URLSearchParams(location.search).get('t'); } catch (e) {} if (!q || !TALK.T.some((x) => x[0] === q)) return; sel = TALK.G.findIndex((g) => g[0] === q[0]); openPractice(q); })();
+(function () { let q = null; try { q = new URLSearchParams(location.search).get('t'); } catch (e) {} if (q === 'my' || q === 'book') { openPractice(q); return; } if (!q || !TALK.T.some((x) => x[0] === q)) return; sel = TALK.G.findIndex((g) => g[0] === q[0]); openPractice(q); })();
 drawPersonas();
 /* 첫 화면에서는 아래 신청 줄을 숨기고, 내려가면 보여 준다 */
 (function () {
@@ -498,7 +503,7 @@ drawPersonas();
 </script>
 <script>/*RVJS*/(function(){try{var d=document,r=d.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 function split(el){var w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[],n,k=0;while(n=w.nextNode())ns.push(n);ns.forEach(function(t){if(!t.nodeValue.trim()||t.parentNode.closest('.kicker'))return;var f=d.createDocumentFragment();t.nodeValue.split(/(\s+)/).forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(d.createTextNode(p));return}var s=d.createElement('span');s.className='rw';s.textContent=p;s.style.transitionDelay=Math.min(k++*70,700)+'ms';f.appendChild(s)});t.parentNode.replaceChild(f,t)});el.classList.add('hd')}
-var hs=[].slice.call(d.querySelectorAll('h1,h2'));hs.forEach(split);
+var hs=[].slice.call(d.querySelectorAll('h1,h2')).filter(function(h){return !h.closest('#try')});hs.forEach(split);
 var els=[].slice.call(d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*')).filter(function(e){return !e.matches('h1,h2')});els.forEach(function(e){e.classList.add('rv');var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});r.classList.add('rvjs');
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
 els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();

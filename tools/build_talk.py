@@ -18,8 +18,9 @@ CSS = '''
 .tkl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.tkl li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.tkl b{color:var(--point);font-weight:800}
 .tkday{background:var(--ink);color:#FFFFFF;border-radius:18px;padding:24px;font-size:19px;font-weight:700;line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.rel a{display:flex;flex-direction:column;justify-content:center;min-height:84px;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.5}.rel a:hover{border-color:var(--point);color:var(--ink)}.rel a small{display:block;font-size:15px;color:#5F534A;font-weight:500}
+.rel a[hidden],.grp[hidden]{display:none}.fnd{margin-top:28px}.fnd label{display:block;font-weight:800;font-size:19px;margin-bottom:8px}.fnd input{width:100%;box-sizing:border-box;min-height:60px;padding:0 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:18px}.fnd input:focus{outline:3px solid var(--point);outline-offset:2px}.fnd #fn{margin:10px 0 0;font-weight:700;color:var(--point);min-height:1.7em}.fmy{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#F3ECE1;border-radius:18px;padding:22px 24px;margin-top:8px}.fmy p{margin:0}.fmy .btn{flex:none}@media(max-width:700px){.fmy .btn{width:100%;box-sizing:border-box}}
 .tkend{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}.tkend .btn{margin:6px 10px 0 0}
-@media(max-width:700px){.tophd{top:0!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
+@media(max-width:700px){.tophd{top:0!important}section[id]{scroll-margin-top:72px!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
 '''
 
 
@@ -113,9 +114,12 @@ def build(ver):
 <p class="crumb"><a href="../">배우다스피치</a></p>
 <h1 class="tk1">이럴 때 뭐라고 말할까요?<br>상황 40가지</h1>
 <p class="lead" style="margin-bottom:0">상황을 누르면 대답 예시와 순서가 나옵니다.<br>그 자리에서 2분 동안 직접 말해 볼 수 있습니다.</p>
-''' + ''.join(f'<h2 id="{g[0]}">{e(g[1])}</h2><div class="rel">{"".join(link(t, "") for t in by[g[0]])}</div>' for g in T['G']) + '''
-<div class="tkend"><p style="margin:0 0 8px"><b>내 상황이 여기에 없나요?</b><br>상담 때 말씀해 주시면 그 상황으로 함께 연습합니다.</p><a href="../#apply" class="btn btn-main">상담 신청하기</a></div>
+<div class="fnd"><label for="fq">내 상황 찾기</label><input id="fq" type="search" placeholder="예: 거절, 회의, 단점" autocomplete="off" enterkeyhint="search"><p id="fn" role="status"></p>
+<div class="fmy"><p><b>내 상황이 여기에 없나요?</b><br>듣는 말을 직접 적으면 그 말로 연습할 수 있습니다.</p><button type="button" class="btn btn-try" data-try="my">내 상황 직접 쓰기</button></div></div>
+''' + ''.join(f'<section class="grp"><h2 id="{g[0]}">{e(g[1])}</h2><div class="rel">{"".join(link(t, "").replace("<a ", f'<a data-k="{e(" ".join([g[1], g[2], t[3], t[5]] + t[7:10]))}" ', 1) for t in by[g[0]])}</div></section>' for g in T['G']) + '''
+<div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>상담 때 내 상황을 말씀해 주시면 그 상황으로 연습합니다.</p><a href="../#apply" class="btn btn-main">상담 신청하기</a></div>
 </div>
+<script>/* 상황 찾기: 적은 낱말이 들어 있는 상황만 보여 준다 */(function(){var q=document.getElementById('fq'),n=document.getElementById('fn'),g=[].slice.call(document.querySelectorAll('.grp')),N=function(s){return s.toLowerCase().replace(/\\s+/g,'')};q.addEventListener('input',function(){var w=q.value.trim().split(/\\s+/).map(N).filter(Boolean),c=0;g.forEach(function(x){var m=0;[].forEach.call(x.querySelectorAll('a'),function(a){var t=N(a.textContent+a.dataset.k),ok=w.every(function(z){return t.indexOf(z)>=0});a.hidden=!ok;if(ok)m++});x.hidden=!m;c+=m});n.textContent=!w.length?'':c?c+'가지를 찾았습니다.':'찾는 상황이 없습니다. 아래 버튼으로 직접 써 보세요.'});q.addEventListener('keydown',function(e){if(e.key==='Enter')q.blur()})})();</script>
 '''
     graph = [{'@type': 'CollectionPage', '@id': url + '#page', 'url': url, 'name': title, 'description': desc, 'inLanguage': 'ko-KR', 'isPartOf': {'@id': site + '#website'}},
              {'@type': 'ItemList', 'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'name': t[2], 'url': f'{site}talk/{t[0]}/'} for n, t in enumerate(T['T'])]},

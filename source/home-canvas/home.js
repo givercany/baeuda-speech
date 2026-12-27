@@ -10,10 +10,13 @@ function drawPersonas() {
   byId('ivlink').style.display = v.iv;
   byId('goals').innerHTML = c.goals.map((g) => '<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:8px">' + check + '<span>' + esc(g) + '</span></div>').join('');
 }
+/* 전에 써 둔 대답이 있는 고객에게만 보인다 */
+function drawBook() { let n = 0; try { n = Object.values(JSON.parse(localStorage.getItem('baeuda-mine') || '{}')).filter((m) => m.join('')).length; } catch (e) {} byId('mybook').style.display = n ? '' : 'none'; }
+drawBook(); window.addEventListener('focus', drawBook); document.addEventListener('click', () => setTimeout(drawBook, 50));
 byId('personas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sel = +b.dataset.i; drawPersonas(); byId('personas').children[sel].focus({ preventScroll: true }); });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) openPractice(b.dataset.try === 'cur' ? talkOf(sel) : -1); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) openPractice(b.dataset.try === 'cur' ? talkOf(sel) : /^(my|book)$/.test(b.dataset.try) ? b.dataset.try : -1); });
 /* 영상이나 글에서 온 고객: 주소 끝의 ?t=w3 을 보고 같은 질문으로 바로 시작 */
-(function () { let q = null; try { q = new URLSearchParams(location.search).get('t'); } catch (e) {} if (!q || !TALK.T.some((x) => x[0] === q)) return; sel = TALK.G.findIndex((g) => g[0] === q[0]); openPractice(q); })();
+(function () { let q = null; try { q = new URLSearchParams(location.search).get('t'); } catch (e) {} if (q === 'my' || q === 'book') { openPractice(q); return; } if (!q || !TALK.T.some((x) => x[0] === q)) return; sel = TALK.G.findIndex((g) => g[0] === q[0]); openPractice(q); })();
 drawPersonas();
 /* 첫 화면에서는 아래 신청 줄을 숨기고, 내려가면 보여 준다 */
 (function () {

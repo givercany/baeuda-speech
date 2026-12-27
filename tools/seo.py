@@ -162,7 +162,7 @@ def apply(h):
 
 RVJS = '''<script>/*RVJS*/(function(){try{var d=document,r=d.documentElement;if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 function split(el){var w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[],n,k=0;while(n=w.nextNode())ns.push(n);ns.forEach(function(t){if(!t.nodeValue.trim()||t.parentNode.closest('.kicker'))return;var f=d.createDocumentFragment();t.nodeValue.split(/(\\s+)/).forEach(function(p){if(!p)return;if(/^\\s+$/.test(p)){f.appendChild(d.createTextNode(p));return}var s=d.createElement('span');s.className='rw';s.textContent=p;s.style.transitionDelay=Math.min(k++*70,700)+'ms';f.appendChild(s)});t.parentNode.replaceChild(f,t)});el.classList.add('hd')}
-var hs=[].slice.call(d.querySelectorAll('h1,h2'));hs.forEach(split);
+var hs=[].slice.call(d.querySelectorAll('h1,h2')).filter(function(h){return !h.closest('#try')});hs.forEach(split);
 var els=[].slice.call(d.querySelectorAll('.sec>*,.card,.qa,.quiz,main>section>div>div>*')).filter(function(e){return !e.matches('h1,h2')});els.forEach(function(e){e.classList.add('rv');var i=Array.prototype.indexOf.call(e.parentNode.children,e);e.style.transitionDelay=Math.min(i,4)*70+'ms'});r.classList.add('rvjs');
 var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.05});
 els.concat(hs).forEach(function(e){io.observe(e)});setTimeout(function(){els.concat(hs).forEach(function(e){e.classList.add('in')})},6000)}catch(e){}})();
@@ -217,7 +217,7 @@ def write_robots_llms():
 - 첫 수업 후 불만족 시 100% 환불합니다.
 - 출강: 제주도 기업·공공기관·학교 대상 스피치 강의, 소통 강의, 면접 강의, 청소년 말하기 강의
 - 출강 이력: 2026 제주청 성과관리 소통 워크숍, 2026 제주 소통협력주간(제주소통협력센터), 미래엔 CS본부 워크숍, 부산 수영구 '최고의 강연' 강사
-- 2분 말하기 체험: 홈페이지에서 신청 없이 무료로 할 수 있습니다. 발표·대화·아이 발표·면접 가운데 고민을 고르고, 숨 고르기와 말하는 순서를 연습한 뒤 처음 목소리와 나중 목소리를 비교해 듣습니다. 녹음은 이용자 기기 안에만 있습니다.
+- 2분 말하기 체험: 홈페이지에서 신청 없이 무료로 할 수 있습니다. 상황 40가지에서 고르거나 내 상황을 직접 적고, 내 이야기로 대답을 만듭니다. 숨 고르기와 말하는 순서를 연습한 뒤 처음 목소리와 나중 목소리를 비교해 듣습니다. 녹음은 이용자 기기 안에만 있습니다.
 - 상담 신청: 홈페이지의 '상담 신청하기' 버튼(네이버 폼)
 
 ## 주요 페이지

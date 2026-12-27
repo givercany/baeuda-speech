@@ -1,5 +1,6 @@
 /* 2분 말하기 체험 · 홈페이지와 캔버스가 같이 씁니다 (build_home.py 가 두 곳에 넣어 줍니다)
-   순서: 고민 고르기 → 지금 그대로 말하기 → 몸(숨) → 마음 → 말(순서 맞추기) → 다시 말하기 → 비교 → 오늘 쓸 곳
+   순서: 고민 고르기(또는 내 상황 쓰기) → 지금 그대로 말하기 → 몸(숨) → 마음 → 말(순서 맞추기, 내 이야기로 바꾸기) → 다시 말하기 → 비교 → 오늘 쓸 곳 → 보지 않고 한 번 더
+   고객이 쓴 글은 이 기기의 저장 공간에만 둡니다.
    목소리는 이 기기 안에서만 쓰고, 창을 닫으면 지웁니다. 어디로도 보내지 않습니다. */
 /*TOPICS*/
 var FEEL = [
@@ -9,11 +10,19 @@ var FEEL = [
   [['떨려요', '면접에서 떨리는 건 자연스러운 일입니다. 숨을 한 번 내쉬고 첫 문장부터 말하면 됩니다.'], ['틀린 답일까 봐 걱정돼요', '정해진 답을 찾지 않아도 됩니다. 내가 해 본 일을 말하면 됩니다.'], ['괜찮아요', '좋습니다. 면접관의 눈을 떠올리며 말해 봅니다.']]
 ];
 var D = TALK.G.map(function (g) { return { tag: g[1], name: g[2], list: TALK.T.filter(function (t) { return t[0][0] === g[0]; }) }; });
+/* 내 상황으로 연습할 때 고르는 말의 종류: 이름, 순서와 예시를 가져올 상황, 고민 묶음 */
+var KIND = [['내 생각을 물을 때', 'w1', 0], ['부탁할 때', 'w7', 0], ['거절할 때', 't4', 1], ['사과할 때', 't5', 1], ['위로할 때', 't1', 1], ['서운함을 말할 때', 't3', 1], ['나를 소개할 때', 'i2', 3], ['내 경험을 물을 때', 'i7', 3]];
 /* 지금 하는 상황 하나 */
-function X() { var g = D[ST.p], t = g.list.filter(function (q) { return q[0] === ST.t; })[0] || g.list[0], pt = TALK.P[t[1]]; return { id: t[0], tag: g.tag, name: t[2], who: t[3], ask: t[4], bad: t[5], part: pt, say: [t[7], t[8], t[9]], tip: t[10], use: t[11], feel: FEEL[ST.p], hint: pt.map(function (q) { return '지금은 "' + q + '" 자리입니다. 알맞은 말을 골라 보세요.'; }) }; }
+function X() {
+  var q = ST.q, id = q ? KIND[q.kind][1] : ST.t, all = TALK.T, t = all.filter(function (z) { return z[0] === id; })[0] || D[ST.p].list[0], pt = TALK.P[t[1]], m = MINE[q ? 'my' : t[0]] || [], sample = [t[7], t[8], t[9]], say, part = pt;
+  if (q) { part = pt.filter(function (z, k) { return m[k]; }); say = m.filter(function (z) { return z; }); } else say = sample.map(function (z, k) { return ST.own && m[k] || z; });
+  return { id: t[0], tag: D[ST.p].tag, name: q ? '내 상황 · ' + KIND[q.kind][0] : t[2], who: q ? '상대가 말합니다' : t[3], ask: q ? q.ask : t[4], part: part, say: say, sample: sample, order: pt, mine: m, use: q ? '오늘 거울 앞에서 이 대답을 한 번 더 말해 보세요. 진짜 그 순간에는 첫 문장만 떠올리면 됩니다.' : t[11], feel: FEEL[ST.p], hint: pt.map(function (z) { return '지금은 "' + z + '" 자리입니다. 알맞은 말을 골라 보세요.'; }) };
+}
 /* 날마다 다른 상황 */
 function dayOf(p) { var n = new Date(); return D[p].list[Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5) % D[p].list.length][0]; }
-var DONE = {}; try { DONE = JSON.parse(localStorage.getItem('baeuda-try') || '{}') || {}; } catch (e) {}
+function load(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var DONE = load('baeuda-try'), MINE = load('baeuda-mine'), MYQ = load('baeuda-my');
 var d = document;
 if (d.getElementById('try')) return;
 var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241E1A;display:flex;flex-direction:column;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:17px;font-weight:500;line-height:1.7;letter-spacing:.005em;word-break:keep-all;overflow-wrap:break-word}'
@@ -22,7 +31,7 @@ var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241
 + '#try .t-x{flex:none;min-height:44px;padding:0 16px;border:1.5px solid #CDBBA6;border-radius:12px;background:#FFF;color:#241E1A;font-size:16px;font-weight:700;cursor:pointer}'
 + '#try .t-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}#try .t-in{max-width:640px;min-height:100%;margin:0 auto;padding:20px 20px 32px;display:flex;flex-direction:column}'
 + '#try .t-k{font-size:16px;font-weight:700;color:#A94B27;margin:0 0 6px}#try h2{font-size:clamp(26px,6.6vw,34px);font-weight:800;line-height:1.42;letter-spacing:0;margin:0 0 12px;outline:none;text-wrap:balance}#try p{margin:0 0 12px}'
-+ '#try .t-sub{color:#5F534A}#try .t-sm{font-size:15px;color:#5F534A}'
++ '#try .t-sub{color:#5F534A}#try label{display:block;font-size:17px;font-weight:800;margin:18px 0 0}#try label small{display:block;font-size:15px;font-weight:500;color:#5F534A}#try textarea{display:block;width:100%;margin-top:6px;padding:12px 16px;border:2px solid #CDBBA6;border-radius:14px;background:#FFF;color:#241E1A;font:inherit;font-size:18px;line-height:1.5;resize:none}#try textarea:focus{outline:none;border-color:#A94B27;box-shadow:0 0 0 4px rgba(169,75,39,.16)}#try .t-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#try .t-grid .t-pick{min-height:56px;padding:10px 14px;font-size:16px}#try .t-pv{flex:none;min-height:44px;padding:0 16px;border:1.5px solid #CDBBA6;border-radius:12px;background:#FFF;color:#241E1A;font-size:16px;font-weight:700;cursor:pointer}#try .t-pv[hidden]{display:none}#try .t-say.t-hid b{display:none}#try .t-say.t-hid.see b{display:block}#try .t-say.t-hid em{font-size:20px;font-weight:800;color:#241E1A;margin:0;padding:7px 0}#try .t-say.t-hid.see em{font-size:15px;color:#5F534A;padding:7px 0 0}#try .t-half{display:grid;grid-template-columns:1fr 1fr;gap:10px}#try .t-half .b2{font-size:16px;padding:8px 10px}#try .t-sm{font-size:15px;color:#5F534A}'
 + '#try .t-ask{background:#F3ECE1;border-radius:18px;padding:22px;margin:12px 0 18px}#try .t-ask span{display:block;font-size:15px;font-weight:700;color:#5F534A;margin-bottom:4px}#try .t-ask b{display:block;font-size:23px;font-weight:800;line-height:1.5}'
 + '#try .t-say{background:#FFF;border:2px solid #D9CBB9;border-radius:18px;padding:20px 22px;margin:12px 0 18px;transition:border-color .2s ease,box-shadow .2s ease}#try .t-say em{display:block;font-style:normal;font-size:15px;font-weight:700;color:#5F534A;margin-bottom:6px}#try .t-say b{display:block;font-size:21px;font-weight:800;line-height:1.55;padding:5px 0}'
 + '#try .live{border-color:#A94B27;box-shadow:0 0 0 5px rgba(169,75,39,.16)}'
@@ -38,12 +47,13 @@ var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241
 + '#try .t-dot{display:flex;gap:12px}#try .t-dot i{width:16px;height:16px;border-radius:50%;border:2px solid #A94B27}#try .t-dot i.on{background:#A94B27}'
 + '#try .t-slot{border:2px dashed #CDBBA6;border-radius:14px;padding:6px 18px;margin-top:8px}#try .t-slot b:empty{display:none}#try .t-slot.ok{padding:10px 18px}#try .t-slot+.t-ar{display:none}#try .t-slot.ok+.t-ar{display:block}#try .t-ar+.t-slot.ok{margin-top:0}#try .t-pc{gap:10px}#try .t-pc .t-pick{font-size:17px;padding:11px 18px;min-height:52px}#try .t-slot.now{border-color:#A94B27;background:#FFF}#try .t-slot.ok{border:2px solid #A94B27;background:#FBF0E8}#try .t-slot span{display:block;font-size:15px;font-weight:700;color:#A94B27}#try .t-slot b{font-size:18px;font-weight:800;line-height:1.5}#try .t-ar{text-align:center;color:#A94B27;font-weight:800;line-height:1.5}'
 + '#try .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}#try .t-num{border-top:1px solid #D9CBB9;border-bottom:1px solid #D9CBB9;padding:14px 0;margin:0 0 20px}#try .t-num b{font-size:21px;font-weight:800}#try .t-num span{display:block;font-size:15px;color:#5F534A}'
-+ '@media(min-width:700px){#try .t-in{padding-top:36px}}@media(max-height:660px){#try .t-ball{height:205px}#try .t-br{min-height:230px;gap:4px}#try .t-far{height:112px}}@media(prefers-reduced-motion:reduce){#try .t-seg i,#try .t-lv i{transition:none}}';
++ '@media(max-width:340px){#try .t-top{gap:8px;padding:12px 14px}#try .t-seg{gap:4px}#try .t-pv,#try .t-x{padding:0 10px}#try .t-in{padding-left:16px;padding-right:16px}#try .t-grid{grid-template-columns:1fr}}@media(min-width:700px){#try .t-in{padding-top:36px}}@media(max-height:660px){#try .t-ball{height:205px}#try .t-br{min-height:230px;gap:4px}#try .t-far{height:112px}}@media(prefers-reduced-motion:reduce){#try .t-seg i,#try .t-lv i{transition:none}}';
 
-var ST = { p: 0, t: '', feel: '', rec: [null, null], on: [null, null], mode: null, better: '' };
+function fresh(p) { return { p: p, t: '', q: null, own: false, feel: '', rec: [null, null, null], on: [null, null, null], mode: null, better: '', last: false }; }
+var ST = fresh(0), prev = null, seq = 0, live = null;
 var stream = null, ctx = null, an = null, timers = [], raf = 0, step = 0, dead = false, prevFocus = d.activeElement, pushed = false, player = null;
 var root = d.createElement('div'); root.id = 'try'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '2분 말하기 체험');
-root.innerHTML = '<style>' + CSS + '</style><div class="t-top"><div class="t-seg" role="img" aria-label="진행 정도">' + '<i></i>'.repeat(6) + '</div><button type="button" class="t-x">닫기</button></div><div class="t-body"><div class="t-in"></div></div>';
+root.innerHTML = '<style>' + CSS + '</style><div class="t-top"><button type="button" class="t-pv" hidden>이전</button><div class="t-seg" role="img" aria-label="진행 정도">' + '<i></i>'.repeat(6) + '</div><button type="button" class="t-x">닫기</button></div><div class="t-body"><div class="t-in"></div></div>';
 d.body.appendChild(root);
 var box = root.querySelector('.t-in'), scr = root.querySelector('.t-body'), oldOv = d.documentElement.style.overflow; d.documentElement.style.overflow = 'hidden';
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -124,20 +134,24 @@ function close(back) {
   if (pushed && back !== false) { try { history.back(); } catch (e) {} }
   if (prevFocus && prevFocus.focus) try { prevFocus.focus({ preventScroll: true }); } catch (e) {}
 }
-function pop() { pushed = false; close(false); }
+/* 휴대폰의 뒤로 가기: 바로 앞 화면으로 간다. 앞 화면이 없으면 닫는다 */
+function pop() { if (!prev) { pushed = false; close(false); return; } try { history.pushState({ t: 1 }, ''); } catch (e) { pushed = false; } prev(); }
 function key(e) {
   if (e.key === 'Escape') { e.preventDefault(); close(); return; }
   if (e.key !== 'Tab') return;
-  var f = [].slice.call(root.querySelectorAll('button:not([disabled]),a[href]')).filter(function (x) { return x.offsetParent; }); if (!f.length) return;
+  var f = [].slice.call(root.querySelectorAll('button:not([disabled]),a[href],textarea')).filter(function (x) { return x.offsetParent; }); if (!f.length) return;
   if (e.shiftKey && d.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
   else if (!e.shiftKey && d.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 }
 d.addEventListener('keydown', key);
 root.querySelector('.t-x').addEventListener('click', function () { close(); });
+root.querySelector('.t-pv').addEventListener('click', function () { if (prev) prev(); });
 try { history.pushState({ t: 1 }, ''); pushed = true; window.addEventListener('popstate', pop); } catch (e) {}
 
-function show(n, html) {
-  clear(); step = n; box.innerHTML = html; scr.scrollTop = 0;
+function show(n, html, back) {
+  clear(); seq++; prev = back || null; root.querySelector('.t-pv').hidden = !prev; box.removeEventListener('click', cmp); if (player) { player.pause(); player = null; }
+  if (live) { live.onstop = null; try { live.stop(); } catch (e) {} live = null; if (stream) stream.getTracks().forEach(function (t) { t.enabled = false; }); }
+  [].forEach.call(root.querySelectorAll('.t-fly'), function (x) { x.remove(); }); step = n; box.innerHTML = html; scr.scrollTop = 0;
   [].forEach.call(root.querySelectorAll('.t-seg i'), function (x, i) { x.classList.toggle('on', i < n); });
   var h = $('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
@@ -145,16 +159,35 @@ function on(q, f) { var e = $(q); if (e) e.addEventListener('click', f); }
 
 /* 0 고민 고르기 */
 function pick() {
-  show(0, '<h2>어떤 순간이 가장 어려우세요?</h2><p class="t-sub">하나를 누르면 바로 시작합니다. 2분이면 됩니다.</p><div class="t-list">' + D.map(function (x, i) { return '<button type="button" class="t-pick" data-i="' + i + '"><small>' + x.tag + '</small>' + x.name + '</button>'; }).join('') + '</div>');
-  box.querySelector('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { ST.p = +b.dataset.i; ST.t = dayOf(ST.p); first(); } });
+  show(0, '<h2>어떤 순간이 가장 어려우세요?</h2><p class="t-sub">하나를 누르면 바로 시작합니다. 2분이면 됩니다.</p><div class="t-list">' + (saved().length ? '<button type="button" class="t-pick" data-bk="1"><small>면접이나 발표 직전에</small>내가 쓴 대답 다시 보기</button>' : '') + D.map(function (x, i) { return '<button type="button" class="t-pick" data-i="' + i + '"><small>' + x.tag + '</small>' + x.name + '</button>'; }).join('') + '<button type="button" class="t-pick" data-my="1"><small>여기에 없나요?</small>내 상황 직접 쓰기</button>' + '</div>');
+  box.querySelector('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.my) own(); else if (b && b.dataset.bk) book(); else if (b) { ST.p = +b.dataset.i; ST.t = dayOf(ST.p); first(); } });
 }
 /* 같은 고민의 다른 상황 */
 function more() {
-  var g = D[ST.p];
-  show(0, '<p class="t-k">' + g.tag + '</p><h2>어떤 상황을<br>해 볼까요?</h2><div class="t-list">' + g.list.map(function (t) { return '<button type="button" class="t-pick" data-t="' + t[0] + '">' + t[2] + (DONE[t[0]] ? '<small>해 봤어요</small>' : '') + '</button>'; }).join('') + '</div><div class="t-act"><button type="button" class="b2 a">다른 고민 고르기</button></div>');
-  $('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { ST.t = b.dataset.t; first(); } }); on('.a', pick);
+  var g = D[ST.p], n = g.list.filter(function (t) { return DONE[t[0]]; }).length;
+  show(0, '<p class="t-k">' + g.tag + '</p><h2>어떤 상황을<br>해 볼까요?</h2>' + (n ? '<p class="t-sub">' + g.list.length + '가지 중 ' + n + '가지를 해 봤습니다.</p>' : '') + '<div class="t-list">' + g.list.map(function (t) { return '<button type="button" class="t-pick" data-t="' + t[0] + '">' + t[2] + (DONE[t[0]] ? '<small>해 봤어요</small>' : '') + '</button>'; }).join('') + '<button type="button" class="t-pick" data-my="1"><small>여기에 없나요?</small>내 상황 직접 쓰기</button>' + '</div>', pick);
+  $('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.dataset.my) own(); else if (b) { ST.t = b.dataset.t; first(); } });
 }
-var ask = function () { var x = X(); return '<div class="t-ask"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div>'; };
+/* 내가 쓴 대답 모음: 진짜 그 순간 직전에 다시 보고, 보지 않고 한 번 더 말한다 */
+function saved() { return Object.keys(MINE).filter(function (k) { return (MINE[k] || []).join('') && (k === 'my' ? MYQ.ask && KIND[MYQ.kind] : TALK.T.some(function (t) { return t[0] === k; })); }); }
+function set(k) { if (k === 'my') { ST = fresh(KIND[MYQ.kind][2]); ST.q = MYQ; } else { ST = fresh(Math.max(0, TALK.G.map(function (g) { return g[0]; }).indexOf(k[0]))); ST.t = k; ST.own = true; } }
+function book() {
+  var L = saved(); if (!L.length) { pick(); return; }
+  show(0, '<h2>내가 쓴 대답</h2><p class="t-sub">이 기기에만 저장돼 있습니다.</p>' + L.map(function (k) { set(k); var x = X(); return '<div class="t-say" style="margin:0 0 14px;padding:16px 20px"><em>"' + esc(x.ask) + '"</em>' + x.say.map(function (z) { return '<b style="font-size:18px;padding:3px 0">' + esc(z) + '</b>'; }).join('') + '<div class="t-half" style="margin-top:12px"><button type="button" class="b1" data-go="' + k + '" style="min-height:50px;font-size:16px;padding:8px 10px">보지 않고 말하기</button><button type="button" class="b2" data-ed="' + k + '" style="min-height:50px">고치기</button></div></div>'; }).join('') + '<div class="t-act" style="padding-top:6px"><button type="button" class="b2 a">다른 상황 하기</button><button type="button" class="b2 z">모두 지우기</button></div>', pick);
+  var z = 0; on('.a', pick); on('.z', function () { if (!z++) { $('.z').textContent = '한 번 더 누르면 모두 지워집니다'; return; } MINE = {}; MYQ = {}; save('baeuda-mine', MINE); save('baeuda-my', MYQ); pick(); });
+  [].forEach.call(box.querySelectorAll('[data-go],[data-ed]'), function (b) { b.addEventListener('click', function () { set(b.dataset.go || b.dataset.ed); ST.book = true; if (b.dataset.ed) write(); else { ST.mode = navigator.mediaDevices && window.MediaRecorder ? 'rec' : 'say'; talk(2); } }); });
+}
+/* 내 상황 직접 쓰기: 듣게 될 말과 말의 종류만 고르면 같은 순서로 연습한다 */
+function own() {
+  var g = ST.p, kind = typeof MYQ.kind === 'number' ? MYQ.kind : -1;
+  show(0, '<h2>내 상황으로<br>연습하기</h2><label>1. 상대가 하는 말이나 질문<textarea class="q" rows="2" maxlength="80" placeholder="예: 이 일은 왜 늦어졌나요?">' + esc(MYQ.ask || '') + '</textarea></label><p style="font-weight:800;margin:20px 0 0">2. 내가 해야 하는 말</p><div class="t-grid">' + KIND.map(function (k, i) { return '<button type="button" class="t-pick' + (i === kind ? ' on' : '') + '" aria-pressed="' + (i === kind) + '" data-i="' + i + '">' + k[0] + '</button>'; }).join('') + '</div><p class="t-w" role="status" style="font-weight:700;color:#A94B27;margin:14px 0 0"></p><div class="t-act"><button type="button" class="b1 a">시작하기</button></div>', pick);
+  $('.t-grid').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; kind = +b.dataset.i; [].forEach.call(box.querySelectorAll('.t-pick'), function (q) { q.classList.toggle('on', q === b); q.setAttribute('aria-pressed', q === b); }); $('.t-w').textContent = ''; });
+  on('.a', function () {
+    var a = $('.q').value.trim().replace(/^["“]+|["”]+$/g, ''); if (!a) { $('.t-w').textContent = '1번에 상대가 하는 말을 적어 주세요.'; $('.q').focus(); return; } if (kind < 0) { $('.t-w').textContent = '2번에서 하나를 골라 주세요.'; return; }
+    if (MYQ.ask !== a || MYQ.kind !== kind) { delete MINE.my; save('baeuda-mine', MINE); } MYQ = { ask: a, kind: kind }; save('baeuda-my', MYQ); ST = fresh(KIND[kind][2]); ST.q = MYQ; first();
+  });
+}
+var ask = function () { var x = X(); return '<div class="t-ask"><span>' + x.who + '</span><b>"' + esc(x.ask) + '"</b></div>'; };
 
 /* 1 지금 그대로 말하기 */
 function first(msg) {
@@ -162,7 +195,7 @@ function first(msg) {
   var can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   show(1, '<p class="t-k">' + X().name + '</p><h2>지금 그대로<br>한 번 대답해 보세요</h2><p class="t-sub">말이 안 나와도 괜찮습니다.' + (ST.p === 2 ? '<br>아이와 함께 해 보세요.' : '') + '</p>' + ask() + (msg ? '' : '<div class="t-ppl"></div>')
     + (msg ? '<div class="t-note" role="status">' + msg + '</div>' : '')
-    + '<div class="t-act">' + (can ? '<button type="button" class="b1 a">마이크 켜고 말하기</button><button type="button" class="b2 b">녹음 없이 해 보기</button><p class="t-sm" style="margin:4px 0 0">목소리는 이 기기 안에만 있고, 창을 닫으면 지워집니다.</p>' : '<button type="button" class="b1 b">소리 내어 말하기</button><p class="t-sm" style="margin:4px 0 0">지금 화면에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열면 내 목소리를 비교해 들을 수 있습니다.</p>') + '</div>');
+    + '<div class="t-act">' + (can ? '<button type="button" class="b1 a">마이크 켜고 말하기</button><button type="button" class="b2 b">녹음 없이 해 보기</button><p class="t-sm" style="margin:4px 0 0">목소리는 이 기기 안에만 있고, 창을 닫으면 지워집니다.</p>' : '<button type="button" class="b1 b">소리 내어 말하기</button><p class="t-sm" style="margin:4px 0 0">지금 화면에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열면 내 목소리를 비교해 들을 수 있습니다.</p>') + '</div>', ST.q ? own : more);
   if (!msg) people(null);
   on('.a', function () { ST.mode = 'rec'; talk(0); });
   on('.b', function () { ST.mode = 'say'; talk(0); });
@@ -179,11 +212,14 @@ function people(lev) {
 
 /* 말하기 (녹음 또는 소리만) */
 function talk(k) {
-  var x = X(), sentence = '<div class="t-say live" style="margin:4px 0 8px;padding:14px 20px"><em>소리 내어 말할 문장</em>' + x.say.map(function (s) { return '<b>' + s + '</b>'; }).join('') + '</div>';
+  var x = X(), n = [1, 5, 6][k], back = k === 2 ? (ST.book ? book : result) : k ? made : first, go = k === 2 ? result2 : k ? compare : breath;
+  var sentence = k === 2 ? '<div class="t-say live t-hid" style="margin:4px 0 8px;padding:12px 20px">' + x.say.map(function (s, i) { return '<em>' + (i + 1) + '. ' + x.part[i] + '</em><b>' + esc(s) + '</b>'; }).join('') + '</div><button type="button" class="b2 h" style="min-height:48px">막히면 문장 보기</button>'
+    : '<div class="t-say live" style="margin:4px 0 8px;padding:14px 20px"><em>소리 내어 말할 문장</em>' + x.say.map(function (s) { return '<b>' + esc(s) + '</b>'; }).join('') + '</div>';
   if (ST.mode === 'rec' && !(stream && stream.active)) {
-    show(k ? 5 : 1, '<p class="t-k">마이크</p><h2>"허용"을 눌러 주세요</h2><p class="t-sub">마이크를 써도 되는지 묻는 창이 나옵니다. 이미 허용했다면 바로 넘어갑니다.</p>');
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-      if (dead) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    show(n, '<p class="t-k">마이크</p><h2>"허용"을 눌러 주세요</h2><p class="t-sub">마이크를 써도 되는지 묻는 창이 나옵니다. 이미 허용했다면 바로 넘어갑니다.</p><div class="t-act"><button type="button" class="b2 b">녹음 없이 해 보기</button></div>', back);
+    on('.b', function () { ST.mode = 'say'; talk(k); });
+    var my = seq; navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      if (dead || my !== seq) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s;
       try {
         var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC(); if (ctx.resume) ctx.resume();
@@ -191,26 +227,30 @@ function talk(k) {
         an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(s).connect(bp); bp.connect(an);
       } catch (e) { an = null; }
       talk(k);
-    }).catch(function () { if (dead) return; ST.mode = 'say'; if (k) talk(k); else first('마이크를 쓸 수 없습니다. 녹음 없이 해도 끝까지 할 수 있습니다.'); });
+    }).catch(function () { if (dead || my !== seq) return; ST.mode = 'say'; if (k) talk(k); else first('마이크를 쓸 수 없습니다. 녹음 없이 해도 끝까지 할 수 있습니다.'); });
     return;
   }
-  show(k ? 5 : 1, '<p class="t-k">' + (k ? '말' : '시작') + '</p><h2>' + (k ? '맨 뒤까지 들리게<br>말해 보세요' : '지금 말하세요') + '</h2>'
-    + (k ? sentence : '<div class="t-ask live"><span>' + x.who + '</span><b>"' + x.ask + '"</b></div><p class="t-sub">떠오르는 대로 한두 문장이면 됩니다.</p><div class="t-ppl"></div>')
-    + (k ? '<div class="t-far"></div>' : ST.mode === 'rec' ? '<div class="t-lv" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div>' : '') + '<div class="t-act"><button type="button" class="b1 a">다 말했어요</button></div>');
+  show(n, '<p class="t-k">' + (k ? '말' : '시작') + '</p><h2>' + (k === 2 ? '순서만 보고<br>말해 보세요' : k ? '맨 뒤까지 들리게<br>말해 보세요' : '지금 말하세요') + '</h2>'
+    + (k ? sentence : '<div class="t-ask live"><span>' + x.who + '</span><b>"' + esc(x.ask) + '"</b></div><p class="t-sub">떠오르는 대로 한두 문장이면 됩니다.</p><div class="t-ppl"></div>')
+    + (k ? '<div class="t-far"></div>' : ST.mode === 'rec' ? '<div class="t-lv" aria-hidden="true">' + '<i></i>'.repeat(9) + '</div>' : '') + '<div class="t-act"><button type="button" class="b1 a">다 말했어요</button></div>', back);
+  on('.h', function () { ST.peek = true; $('.t-hid').classList.add('see'); $('.h').remove(); });
+  if (k === 2) ST.peek = false;
   var lv = 0; if (!k) people(function () { return ST.mode === 'rec' && an ? lv : .5; }); if (k) farScene($('.t-far'), ST.mode === 'rec' && an ? function () { return lv; } : null);
-  if (ST.mode !== 'rec') { on('.a', function () { if (k) compare(); else breath(); }); return; }
+  /* 앞 화면의 버튼과 같은 자리라서, 급하게 두 번 누른 것은 세지 않는다 */
+  var born = performance.now(), early = function () { return performance.now() - born < 450; };
+  if (ST.mode !== 'rec') { on('.a', function () { if (!early()) go(); }); return; }
   var parts = [], frames = [], t0 = performance.now(), buf = an ? new Float32Array(an.fftSize) : null, bars = [].slice.call(box.querySelectorAll('.t-lv i')), ended = false, mr;
   stream.getTracks().forEach(function (t) { t.enabled = true; });
-  try { mr = new MediaRecorder(stream); } catch (e) { ST.mode = 'say'; talk(k); return; }
+  try { live = mr = new MediaRecorder(stream); } catch (e) { ST.mode = 'say'; talk(k); return; }
   mr.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
   mr.onstop = function () {
-    if (dead) return;
+    live = null; if (dead) return;
     if (ST.rec[k]) URL.revokeObjectURL(ST.rec[k]);
     ST.rec[k] = parts.length ? URL.createObjectURL(new Blob(parts, { type: mr.mimeType || 'audio/mp4' })) : null;
     var r = onset(frames); ST.on[k] = r.at;
     stream.getTracks().forEach(function (t) { t.enabled = false; });
     if (r.silent) { quiet(k); return; }
-    if (k) compare(); else breath();
+    go();
   };
   mr.start(); t0 = performance.now();
   function tick() {
@@ -221,8 +261,8 @@ function talk(k) {
     timers.push(setTimeout(tick, 40));
   }
   tick();
-  function stop() { if (ended) return; ended = true; clear(); try { mr.stop(); } catch (e) { if (k) compare(); else breath(); } }
-  on('.a', stop); later(stop, 30000);
+  function stop() { if (ended) return; ended = true; clear(); try { mr.stop(); } catch (e) { live = null; go(); } }
+  on('.a', function () { if (!early()) stop(); }); later(stop, 60000);
 }
 /* 첫마디가 나온 때 찾기: 주변 소리보다 뚜렷이 큰 소리가 0.2초 넘게 이어진 곳 */
 function onset(f) {
@@ -235,13 +275,13 @@ function onset(f) {
   return { at: null, silent: false };
 }
 function quiet(k) {
-  show(k ? 5 : 1, '<h2>소리가 들리지 않았습니다</h2><p class="t-sub">휴대폰을 입 가까이 두고 한 번 더 말해 보세요. 그냥 넘어가도 됩니다.</p><div class="t-act"><button type="button" class="b1 a">다시 말하기</button><button type="button" class="b2 b">다음으로</button></div>');
-  on('.a', function () { talk(k); }); on('.b', function () { ST.rec[k] = null; if (k) compare(); else breath(); });
+  show([1, 5, 6][k], '<h2>소리가 들리지 않았습니다</h2><p class="t-sub">휴대폰을 입 가까이 두고 한 번 더 말해 보세요. 그냥 넘어가도 됩니다.</p><div class="t-act"><button type="button" class="b1 a">다시 말하기</button><button type="button" class="b2 b">다음으로</button></div>', k === 2 ? (ST.book ? book : result) : k ? made : first);
+  on('.a', function () { talk(k); }); on('.b', function () { ST.rec[k] = null; if (k === 2) result2(); else if (k) compare(); else breath(); });
 }
 
 /* 2 몸 · 숨 3번 (4초 들이쉬고 6초 내쉬기) */
 function breath() {
-  show(2, '<p class="t-k">몸</p><h2>어깨를 내리고<br>길게 내쉬세요</h2><p class="t-sub">공이 커지면 들이쉬고, 작아지면 내쉽니다.<br>세 번이면 됩니다.</p><div class="t-br"><div class="t-ball"><span role="status">준비</span></div><div class="t-dot" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="t-act"><button type="button" class="b2 a">다음으로</button></div>');
+  show(2, '<p class="t-k">몸</p><h2>어깨를 내리고<br>길게 내쉬세요</h2><p class="t-sub">공이 커지면 들이쉬고, 작아지면 내쉽니다.<br>세 번이면 됩니다.</p><div class="t-br"><div class="t-ball"><span role="status">준비</span></div><div class="t-dot" aria-hidden="true"><i></i><i></i><i></i></div></div><div class="t-act"><button type="button" class="b2 a">다음으로</button></div>', first);
   var bst = { dir: 0, at: 0, ms: 1 }, lab = $('.t-ball span'), dots = box.querySelectorAll('.t-dot i'), n = 0;
   breathScene($('.t-ball'), bst);
   function count(word, sec, next) { var s = sec; (function c() { lab.innerHTML = word + '<small>' + s + '</small>'; if (s-- > 1) later(c, 1000); else later(next, 1000); })(); }
@@ -256,23 +296,24 @@ function breath() {
 /* 3 마음 */
 function mind() {
   var x = X();
-  show(3, '<p class="t-k">마음</p><h2>지금 마음과 가장<br>가까운 것을 눌러 보세요</h2><div class="t-list">' + x.feel.map(function (f, i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + f[0] + '</button>'; }).join('') + '</div><div class="t-r" role="status"></div><div class="t-act"></div>');
+  show(3, '<p class="t-k">마음</p><h2>지금 마음과 가장<br>가까운 것을 눌러 보세요</h2><div class="t-list">' + x.feel.map(function (f, i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + f[0] + '</button>'; }).join('') + '</div><div class="t-r" role="status"></div><div class="t-act"></div>', breath);
   $('.t-list').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var f = x.feel[+b.dataset.i]; ST.feel = f[0];
     [].forEach.call(box.querySelectorAll('.t-pick'), function (q) { q.classList.toggle('on', q === b); });
     $('.t-r').innerHTML = '<div class="t-note">' + f[1] + '</div>';
-    if (!$('.t-act .b1')) { $('.t-act').innerHTML = '<button type="button" class="b1 a">다음으로</button>'; on('.a', build); }
+    if (!$('.t-act .b1')) { $('.t-act').innerHTML = '<button type="button" class="b1 a">다음으로</button>'; on('.a', ST.q ? write : build); }
     $('.t-act').scrollIntoView({ block: 'end' });
   });
 }
 
 /* 4 말 · 순서 맞추기 */
+function made() { if (ST.q || ST.own) write(); else build(); }
 function build() {
-  var x = X(), at = 0, landed = 0;
+  ST.own = false; var x = X(), at = 0, landed = 0;
   show(4, '<p class="t-k">말</p><h2>순서대로 눌러 보세요</h2><div class="t-ask" style="padding:10px 18px;margin:0 0 14px"><span style="margin:0">' + x.who + '</span><b style="font-size:18px">"' + x.ask + '"</b></div><div class="t-sl">'
     + x.part.map(function (p, i) { return (i ? '<div class="t-ar" aria-hidden="true">↓</div>' : '') + '<div class="t-slot"><span>' + p + '</span><b></b></div>'; }).join('') + '</div><p class="t-h" role="status" style="font-weight:700;margin:14px 0 0"></p><div class="t-list t-pc">'
-    + (x.id.charCodeAt(x.id.length - 1) % 2 ? [2, 0, 1] : [1, 2, 0]).map(function (i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + x.say[i] + '</button>'; }).join('') + '</div><div class="t-act"></div>');
-  var sl = box.querySelectorAll('.t-slot'), h = $('.t-h'), pc = $('.t-pc');
+    + (x.id.charCodeAt(x.id.length - 1) % 2 ? [2, 0, 1] : [1, 2, 0]).map(function (i) { return '<button type="button" class="t-pick" data-i="' + i + '">' + x.say[i] + '</button>'; }).join('') + '</div><div class="t-act"></div>', mind);
+  var my = seq, sl = box.querySelectorAll('.t-slot'), h = $('.t-h'), pc = $('.t-pc');
   function now() { [].forEach.call(sl, function (s, i) { s.classList.toggle('now', i === at); }); h.textContent = x.hint[at] || ''; }
   now();
   pc.addEventListener('click', function (e) {
@@ -280,11 +321,24 @@ function build() {
     if (+b.dataset.i !== at) { h.textContent = '조금 뒤에 나오는 말입니다. ' + x.hint[at].split('. ')[0] + '.'; return; }
     var slot = sl[at], word = x.say[at]; b.disabled = true; b.style.visibility = 'hidden'; at++; if (at < 3) now();
     fly(b, slot, word, function () {
+    if (my !== seq) return;
     slot.className = 't-slot ok'; slot.querySelector('b').textContent = word; landed++;
     if (landed < 3) return;
-    pc.remove(); [].forEach.call(sl, function (q) { q.classList.remove('now'); }); h.textContent = '대답이 완성됐습니다.'; $('.t-act').innerHTML = '<button type="button" class="b1 a">이 대답으로 말하기</button>'; on('.a', function () { talk(1); }); $('.a').focus({ preventScroll: true });
+    pc.remove(); [].forEach.call(sl, function (q) { q.classList.remove('now'); }); h.textContent = '대답이 완성됐습니다.'; $('.t-act').innerHTML = '<button type="button" class="b1 a">이 대답으로 말하기</button><button type="button" class="b2 b">내 이야기로 바꾸기</button>'; on('.a', function () { talk(1); }); on('.b', write); $('.a').focus({ preventScroll: true });
     });
   });
+}
+
+/* 4-2 내 이야기로 바꾸기: 순서는 그대로 두고 내용만 내 것으로 쓴다 */
+function write() {
+  var x = X(), q = !!ST.q, key = q ? 'my' : x.id;
+  show(4, '<p class="t-k">말</p><h2>' + (q ? '순서대로<br>한 문장씩 써 보세요' : '내 이야기로<br>바꿔 보세요') + '</h2><div class="t-ask" style="padding:10px 18px;margin:0"><span style="margin:0">' + x.who + '</span><b style="font-size:18px">"' + esc(x.ask) + '"</b></div>'
+    + x.order.map(function (p, i) { return '<label>' + (i + 1) + '. ' + p + '<small>예 · ' + x.sample[i] + '</small><textarea rows="2" maxlength="90" data-i="' + i + '">' + esc(x.mine[i] || '') + '</textarea></label>'; }).join('')
+    + '<p class="t-w" role="status" style="font-weight:700;color:#A94B27;margin:14px 0 0"></p><p class="t-sm" style="margin:0">' + (q ? '첫 문장만 써도 됩니다.' : '비워 둔 칸에는 예시 문장을 넣어 드립니다.') + ' 쓴 글은 이 기기에만 저장됩니다.</p><div class="t-act"><button type="button" class="b1 a">이 대답으로 말하기</button></div>', ST.book ? book : q ? mind : build);
+  var f = [].slice.call(box.querySelectorAll('textarea'));
+  function keep() { MINE[key] = f.map(function (t) { return t.value.trim().replace(/\s+/g, ' '); }); save('baeuda-mine', MINE); }
+  f.forEach(function (t) { t.addEventListener('input', keep); });
+  on('.a', function () { keep(); if (!MINE[key].join('')) { $('.t-w').textContent = '한 칸만이라도 내 말로 적어 주세요.'; f[0].focus(); return; } ST.own = true; if (!ST.mode) ST.mode = navigator.mediaDevices && window.MediaRecorder ? 'rec' : 'say'; talk(1); });
 }
 
 /* 6 비교하고 고르기 */
@@ -294,7 +348,7 @@ function compare() {
   if (both && a !== null && b !== null) num = '<div class="t-num"><span>말을 꺼내기까지 걸린 시간</span><b>처음 ' + a.toFixed(1) + '초 → 방금 ' + b.toFixed(1) + '초</b></div>';
   show(6, '<h2>끝까지 해내셨습니다</h2><p class="t-sub">' + (both ? '두 목소리를 차례로 들어 보세요.' : '처음 말할 때와 방금 말할 때를 떠올려 보세요.') + '</p>'
     + (both ? '<div class="t-two"><button type="button" class="b2" data-r="0">처음 듣기</button><button type="button" class="b2" data-r="1">방금 듣기</button></div>' + num : '')
-    + '<p style="font-size:20px;font-weight:800;margin:8px 0 0">어느 쪽이 더 편했나요?</p><div class="t-list"><button type="button" class="t-pick" data-c="방금">방금이 더 편했어요</button><button type="button" class="t-pick" data-c="비슷">비슷했어요</button><button type="button" class="t-pick" data-c="처음">처음이 더 편했어요</button></div>');
+    + '<p style="font-size:20px;font-weight:800;margin:8px 0 0">어느 쪽이 더 편했나요?</p><div class="t-list"><button type="button" class="t-pick" data-c="방금">방금이 더 편했어요</button><button type="button" class="t-pick" data-c="비슷">비슷했어요</button><button type="button" class="t-pick" data-c="처음">처음이 더 편했어요</button></div>', made);
   box.addEventListener('click', cmp);
   log('done');
 }
@@ -309,18 +363,24 @@ function cmp(e) {
   if (b.dataset.c) { ST.better = b.dataset.c; if (player) player.pause(); box.removeEventListener('click', cmp); result(); }
 }
 
-/* 결과 · 오늘 쓸 곳 · 상담 */
+/* 결과 · 오늘 쓸 곳 · 보지 않고 한 번 더 · 상담 */
+function result2() { try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; if (ctx) ctx.close(); ctx = null; an = null; } catch (e) {} ST.last = true; log('nolook'); result(); }
 function result() {
-  DONE[ST.t] = 1; try { localStorage.setItem('baeuda-try', JSON.stringify(DONE)); } catch (e) {}
-  var x = X(), t = { '방금': '방금은 몸과 마음을 먼저 풀고, 순서를 정한 뒤 말했습니다.<br>수업에서는 이 순서를 내 실제 상황으로 연습합니다.', '비슷': '한 번으로 달라지지 않는 것은 자연스러운 일입니다.<br>몸·마음·말 중 어디에서 막히는지 찾는 것이 첫 상담에서 하는 일입니다.', '처음': '정해진 문장보다 내 말이 편한 분입니다.<br>수업에서는 내 말을 그대로 살리고 순서만 더합니다.' }[ST.better];
-  show(6, '<h2>오늘 이렇게<br>써 보세요</h2><div class="t-say" style="border-color:#A94B27"><p style="margin:0;font-size:19px;font-weight:700">' + x.use + '</p></div><p>' + t + '</p><div class="t-act"><a href="#apply" class="b1 go a">상담 신청하기</a><button type="button" class="b2 c">내 결과 복사하기</button><button type="button" class="b2 b">다른 상황 해 보기</button><p class="t-sm" style="margin:4px 0 0">결과를 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>');
+  if (ST.t) { DONE[ST.t] = 1; save('baeuda-try', DONE); }
+  var x = X(), last = ST.last, t = { '방금': '방금은 몸과 마음을 먼저 풀고, 순서를 정한 뒤 말했습니다.<br>수업에서는 이 순서를 내 실제 상황으로 연습합니다.', '비슷': '한 번으로 달라지지 않는 것은 자연스러운 일입니다.<br>몸·마음·말 중 어디에서 막히는지 찾는 것이 첫 상담에서 하는 일입니다.', '처음': '정해진 문장보다 내 말이 편한 분입니다.<br>수업에서는 내 말을 그대로 살리고 순서만 더합니다.' }[ST.better];
+  show(6, '<h2>' + (last ? (ST.peek ? '한 번 더<br>해내셨습니다' : '문장을 보지 않고도<br>말해 보셨습니다') : '오늘 이렇게<br>써 보세요') + '</h2><div class="t-note" style="margin:4px 0 16px;font-size:18px">' + x.use + '</div><div class="t-say" style="margin:0 0 16px;padding:14px 20px"><em>내 대답</em>' + x.say.map(function (z) { return '<b style="font-size:18px;padding:3px 0">' + esc(z) + '</b>'; }).join('') + '</div>' + (last ? '' : '<p>' + t + '</p>') + '<div class="t-act">'
+    + (last ? (ST.rec[2] ? '<button type="button" class="b2 l">방금 목소리 듣기</button>' : '') : '<button type="button" class="b1 n">보지 않고 한 번 더</button>') + '<a href="#apply" class="b1 go a">상담 신청하기</a><div class="t-half"><button type="button" class="b2 c">내 대답 복사하기</button><button type="button" class="b2 b">다른 상황 하기</button></div><p class="t-sm" style="margin:4px 0 0">복사한 글을 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>', last ? null : compare);
+  on('.n', function () { talk(2); });
+  on('.l', function () { var b = $('.l'); if (player) { player.pause(); player = null; b.textContent = '방금 목소리 듣기'; return; } player = new Audio(ST.rec[2]); b.textContent = '듣는 중 · 멈추기'; var end = function () { player = null; b.textContent = '방금 목소리 듣기'; }; player.onended = end; player.onerror = end; player.play().catch(end); });
   on('.a', function (e) { e.preventDefault(); log('apply'); close(false); if (pushed) { try { history.replaceState(null, '', '#apply'); } catch (z) {} } var s = d.getElementById('apply'); if (s) s.scrollIntoView(); else location.href = (window.BAEUDA_BASE || '') + 'index.html#apply'; });
-  on('.b', function () { ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); var g = ST.p; ST = { p: g, t: '', feel: '', rec: [null, null], on: [null, null], mode: null, better: '' }; more(); });
+  on('.b', function () { ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); ST = fresh(ST.p); more(); });
   on('.c', function (e) {
-    var txt = '[2분 말하기 체험]\n고민 · ' + D[ST.p].name + '\n상황 · ' + x.name + '\n지금 마음 · ' + (ST.feel || '고르지 않음') + '\n더 편했던 쪽 · ' + ST.better, b = e.target, ok = function () { b.textContent = '복사했습니다'; };
+    var txt = '[2분 말하기 체험]' + (ST.q ? '' : '\n고민 · ' + D[ST.p].name) + '\n상황 · ' + x.name + '\n들은 말 · ' + x.ask + '\n내 대답 · ' + x.say.join(' ') + (ST.feel ? '\n지금 마음 · ' + ST.feel : '') + (ST.better ? '\n더 편했던 쪽 · ' + ST.better : ''), b = e.target, ok = function () { b.textContent = '복사했습니다'; };
     var old = function () { var a = d.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0'; root.appendChild(a); a.select(); try { if (d.execCommand('copy')) ok(); } catch (z) {} a.remove(); };
     try { navigator.clipboard.writeText(txt).then(ok, old); } catch (z) { old(); }
   });
 }
-if (typeof START === 'string') { ST.p = Math.max(0, TALK.G.map(function (g) { return g[0]; }).indexOf(START[0])); ST.t = START; first(); }
+if (START === 'my') own();
+else if (START === 'book') book();
+else if (typeof START === 'string') { ST.p = Math.max(0, TALK.G.map(function (g) { return g[0]; }).indexOf(START[0])); ST.t = START; first(); }
 else if (START >= 0) { ST.p = START; ST.t = dayOf(START); first(); } else pick();

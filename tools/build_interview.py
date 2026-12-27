@@ -2,6 +2,7 @@
 질문과 대답 문장은 source/home-canvas/topics.js(i1~i10)에서, 나머지 글은 이 파일에서 고칩니다."""
 import os
 import seo
+import inquiry
 from build_lecture import FORM
 from build_talk import page, topics
 ROOT = seo.ROOT
@@ -140,10 +141,10 @@ def build(ver):
 
 <section id="apply" style="background:#2B2420;color:#F6F0E7"><div class="sec isec" style="max-width:720px">
 <p class="kicker" style="color:#F0B48F">면접 상담 신청</p>
-<h2 class="h2" style="color:#F6F0E7">세 가지만 적어 주세요</h2>
-<ul class="dots" style="margin:0 0 28px"><li>면접 날짜</li><li>어떤 면접인지 (취업 · 공무원 · 입시 · 승진 · 이직)</li><li>가장 막히는 질문 하나</li></ul>
+<h2 class="h2" style="color:#F6F0E7">세 가지만 알려 주세요</h2>
+<ul class="dots" style="margin:0 0 28px" data-inq-list><li>면접 날짜</li><li>어떤 면접인지 (취업 · 공무원 · 입시 · 승진 · 이직)</li><li>가장 막히는 질문 하나</li></ul>
 <p style="margin:0 0 28px;color:#E6D9C8">신청은 1분이면 됩니다. 1~2일 안에 연락드립니다.</p>
-<a href="{FORM}" target="_blank" rel="noopener" class="btn btn-main">상담 신청하기</a>
+{inquiry.build("[면접 상담 신청]", [("면접 날짜", "one", ["이번 주", "1~2주 안", "한 달 안", "아직 몰라요"]), ("면접 종류", "one", ["취업", "공무원", "입시", "승진·이직", "다른 면접"]), ("가장 막히는 것", "many", ["자기소개", "모르는 질문", "압박 질문", "떨림", "말이 막힘"])], FORM, "상담 신청하기")}
 </div></section>
 <script>/* 짧은 영상은 화면에 보일 때만 틉니다 */(function(){{var v=document.querySelector('video[data-auto]');if(!v||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;new IntersectionObserver(function(e){{if(e[e.length-1].isIntersecting){{var p=v.play();if(p)p.catch(function(){{}})}}else v.pause()}}).observe(v)}})();</script>
 '''
@@ -154,7 +155,7 @@ def build(ver):
              {'@type': 'Service', 'name': '제주 면접 스피치 1:1 수업', 'serviceType': '면접 스피치', 'description': DESC, 'provider': {'@id': site + '#org'}, 'areaServed': {'@type': 'AdministrativeArea', 'name': '제주특별자치도'}, 'audience': {'@type': 'Audience', 'audienceType': '취업, 공무원, 입시, 승진, 이직 면접 준비생'}, 'offers': [offer('1시간', 100000), offer('4시간', 380000), offer('10시간', 900000)]},
              {'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': seo.faq_from_body(body)}]
     from build_talk import CSS as TCSS
-    h = page(TITLE, DESC, url, '../', body, graph, 'img/og.jpg', ver, css=TCSS + CSS, kind='website', apply='#apply')
+    h = page(TITLE, DESC, url, '../', body, graph, 'img/og.jpg', ver, css=TCSS + CSS + inquiry.CSS, kind='website', apply='#apply')
     os.makedirs(os.path.join(ROOT, 'home', 'interview'), exist_ok=True)
     open(os.path.join(ROOT, 'home', 'interview', 'index.html'), 'w', encoding='utf-8').write(h)
     p = os.path.join(ROOT, 'home', 'sitemap.xml'); s = open(p, encoding='utf-8').read(); day_ = s[s.index('<lastmod>') + 9:s.index('</lastmod>')]
