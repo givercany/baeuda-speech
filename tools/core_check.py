@@ -1,7 +1,7 @@
 # 핵심 훈련 26 자료 점검 · python3 tools/core_check.py
 import json, os, re, sys
 FIELDS = "p g w line tr obs ok do nx life ez stop src from".split()
-KINDS = {"real", "db", "sum", "new"}
+KINDS = {"real", "db", "sum", "new", "ok"}
 # 근거 없이 약속하는 말, 누구인지 알 수 있는 말, 내부 자료 이름
 BAN = [r"도파민", r"30일이면", r"불안이 (모두 |완전히 )?사라", r"반드시 (변|좋아|합격)", r"무조건", r"합격(해요|합니다|보장)", r"배에서 (나|소리)", r"치료(돼|됩|해 드)", r"발바닥[^.]{0,20}(실력|잘하게)", r"목[이은] 쉬[^.]{0,20}호흡 때문"]
 PRIV = [r"SRC-", r"CASE-", r"01\d[- ]?\d{3,4}[- ]?\d{4}", r"@", r"[가-힣]{2,4}(씨|님)\b", r"수강생 발췌", r"발화자"]

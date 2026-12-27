@@ -18,11 +18,11 @@ def main(a):
         print(("  빼요 · " + why if why else "  더해요") + f" · {x['id']} · {x.get('sp', '')} · {x['x']}")
         if not why: ok.append(x); seen.add((x["id"], re.sub(r"\s", "", x["x"])))
     now = datetime.date.today().isoformat()
-    if "--save" in a: old["lines"] += [dict(x, kind="real", saved=now) for x in ok]
+    if "--save" in a: old["lines"] += [dict({"kind": "real"}, **x, saved=now) for x in ok]
     if "--use" in a:
         i = "TRAINING-%03d" % int(a[a.index("--use") + 1]); c = [x for x in ok + old["lines"] if x["id"] == i and x.get("sp") == "강사"]
         if not c: print("강사가 확인한 문장이 없어요 ·", i); return 1
-        old["history"].append({"id": i, "d": now, "before": by[i]["line"], "after": [c[-1]["x"], "real"]}); by[i]["line"] = [c[-1]["x"], "real"]; by[i]["from"]["line"] = "real"
+        old["history"].append({"id": i, "d": now, "before": by[i]["line"], "after": [c[-1]["x"], c[-1].get("kind", "real")]}); by[i]["line"] = [c[-1]["x"], c[-1].get("kind", "real")]; by[i]["from"]["line"] = c[-1].get("kind", "real")
         json.dump(D, open(CORE, "w", encoding="utf8"), ensure_ascii=False, indent=1); print("화면 멘트를 바꿨어요. 앱을 다시 만들어야 보여요 ·", i)
     if "--save" in a or "--use" in a: json.dump(old, open(box, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     e = check(CORE); print("\n".join(e) or "✓ 26개 모두 있고, 겹친 것과 빈칸이 없어요"); return 1 if e else 0
