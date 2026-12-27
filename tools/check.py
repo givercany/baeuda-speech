@@ -456,6 +456,16 @@ with sync_playwright() as p:
         pg.close()
     b.close()
 
+# 고객이 쓰는 길(61.0), 고민 풀기와 실전 대화(62.0) · 따로 만든 검사도 함께 돌려요
+if PAGE == "new.html" and not [a for a in sys.argv[1:] if not a.startswith("--")] and "--static" not in sys.argv:
+    import subprocess
+    SI, SN = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
+    J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])]] + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/core_check.py"], ["tools/fit_check.py"]] if SI == 0 else [])
+    for c in J:
+        r = subprocess.run([sys.executable, *c], cwd=ROOT, capture_output=True, text=True); print(r.stdout[-6000:])
+        if r.returncode:
+            L = [x for x in r.stdout.split("\n") if x.startswith("✗")] or [r.stderr[-400:]]
+            for x in L[:6]: err(c[0].split("/")[-1], x[:300])
 print("\n===== 검수 결과 =====")
 if ERR:
     for e in ERR: print("✗", e)

@@ -8,7 +8,7 @@ def ok(c,t,x=""):
     print(("✓ " if c else "✗ ")+t+("" if c else f"  {x}"));c or BAD.append(t)
 H=open(os.path.join(R,PAGE),encoding="utf8").read()
 for w in ("80%가 첫","받어요","말해야 어요","먼저 묻어요","송장 자세","민지"):ok(w not in re.sub(r"const TXR=.*","",H),f"‘{w}’ 없음")
-ST="()=>{S.name='';S.track='A';S.onboarded=true;S.asrNo=today();S.nw={w:'iv',n:4,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};save();show('s-home');renderHome()}"
+ST="()=>{S.name='';S.ppA=today();S.track='A';S.onboarded=true;S.asrNo=today();S.nw={w:'iv',n:4,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};save();show('s-home');renderHome()}"
 NX="()=>{const n=document.querySelector('#dp .nw-n');n&&n.click()}"
 TX="()=>{const e=document.getElementById('dp')||document.querySelector('.screen.on');return e.innerText}"
 with sync_playwright() as p:
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     g.evaluate("()=>{show('s-practice');UPG='my';UPC='';nwPrac()}");g.clock.run_for(400)
     for q in ("인기 많아지고 싶어요","ㅋㅋㅋ","치매"):
         g.fill("#wk-q",q);g.clock.run_for(300);ok(g.locator("#wk-r button").count()>=4,f"‘{q}’도 막다른 길이 아님")
-    g.fill("#wk-q","거절을 못해요");g.clock.run_for(200);g.click("[data-no]");g.clock.run_for(300);ok(g.locator("[data-x]").count()==4,"찾던 게 아니면 네 갈래");g.locator("[data-x]").nth(3).click();g.clock.run_for(300);ok(g.locator("#wk-r [data-w]").count()==4,"갈래마다 연습 네 가지");g.locator("#wk-r [data-w]").nth(1).click();g.clock.run_for(1200);ok(g.evaluate("!!document.getElementById('dp')"),"누르면 연습이 열림");ok(g.evaluate("(S.wkd||[])[0]")=="tr_19","고른 고민을 다음 매일 연습에 씀");ok("인기" not in g.evaluate("JSON.stringify(localStorage)"),"적은 말은 저장하지 않음");g.context.close()
+    g.fill("#wk-q","거절을 못해요");g.clock.run_for(200);g.click("[data-no]");g.clock.run_for(300);ok(g.locator("[data-x]").count()==4,"찾던 게 아니면 네 갈래");g.locator("[data-x]").nth(3).click();g.clock.run_for(300);ok(g.locator("#wk-r [data-w]").count()==4,"갈래마다 연습 네 가지");g.locator("#wk-r [data-w]").nth(1).click();g.clock.run_for(400);ok(g.locator("#pp-s").count()==1,"고민을 누르면 끝까지 풀기를 물음");g.click("#pp-o");g.clock.run_for(1200);ok(g.evaluate("!!document.getElementById('dp')"),"누르면 연습이 열림");ok(g.evaluate("(S.wkd||[])[0]")=="tr_19","고른 고민을 다음 매일 연습에 씀");ok("인기" not in g.evaluate("JSON.stringify(localStorage)"),"적은 말은 저장하지 않음");g.context.close()
     # 2. 조용히 하기 · 누르지 않아도 끝까지
     g=new();g.click("#h-start");g.clock.run_for(3000);ok(g.locator("#dp button",has_text="조용히 하기").count()==1,"첫 단계에 ‘조용히 하기’");g.locator("#dp button",has_text="조용히 하기").click();g.clock.run_for(400);seen=set();end=False
     for i in range(700):
