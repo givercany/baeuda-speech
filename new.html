@@ -12589,6 +12589,8 @@ function dlObj(k,lv){const d=DLI[k];if(!d)return null;return {k,src:"d",d,lv:lv=
 /* 화면 하나 · 상대 마음, 3D, 상대 말 */
 function dlUI(o,h,t,body,who){const d=o.d;dpUI(esc(d.n),esc(t),`${dlM(d,h)}${nwG("a:"+d.sc,0,"us dl-g")}${body||""}`,"");const i=dq(".dp-in");if(i)i.classList.add("dl-in","tyd");B3.heart(h,who||0)}
 const dlQ=(w,t)=>`<p class="nw-ask cr-q"><small>${esc(w)}</small>“${esc(t)}”</p>`;
+/* 길게 말하면 앞과 뒤만 보여 줘요 */
+const dlS=x=>{x=String(x||"").trim();return x.length>34?x.slice(0,18).trim()+" … "+x.slice(-13).trim():x};
 /* 고르기 · 같은 것이 늘 첫째에 오지 않게 돌려요 */
 async function dlPick(tk,o,i,t,skip,top){const T=o.d.T[i],n=(dlR(o.k).n||0)+i*2+1,R=[0,1,2].map(x=>(x+n)%3).filter(x=>!(skip||[]).includes(x)),j=R[await crPick(tk,esc(o.d.n),t,R.map(x=>["",T.c[x][0]]),"dl-c",top)];return j}
 /* 내 말로 대답하기 · 폰이 들은 말에서 뜻을 찾아요. 모르면 물어봐요 */
@@ -12599,10 +12601,10 @@ async function dlHear(tk,o,i,h,p,again){const T=o.d.T[i];for(let n=0;n<2;n++){dl
 async function dlTurn(tk,o,i){const d=o.d,T=d.T[i],lv=o.lv,p=T.p[lv>1?1:0],h=dlH(o,i);o.R.length=Math.min(o.R.length,i);let res=null,skip=[];
  dlUI(o,h,`${d.who} 말을 들어요`,dlQ(d.who,p),1);await crSay(tk,p);
  for(let z=0;z<2;z++){let say="",ix=null,own=0,top=`${dlQ(d.who,p)}`;
-  if(lv>0&&!QM){const r=await dlHear(tk,o,i,h,p,z);if(r&&r.x){if(r.i!==null){say=r.x;ix=r.i;own=1}else{const j=await dlPick(tk,o,i,"어떤 말에 가까워요?",[],`<p class="nw-ask"><small>폰이 들은 말</small>“${esc(r.x)}”</p>`);say=T.c[j][0];ix=T.c[j][1]}}}
+  if(lv>0&&!QM){const r=await dlHear(tk,o,i,h,p,z);if(r&&r.x){if(r.i!==null){say=r.x;ix=r.i;own=1}else{const j=await dlPick(tk,o,i,"어떤 말에 가까워요?",[],`<p class="nw-ask"><small>폰이 들은 말</small>“${esc(dlS(r.x))}”</p>`);say=T.c[j][0];ix=T.c[j][1]}}}
   if(ix===null){const j=await dlPick(tk,o,i,z?"다른 말을 골라요":T.g,skip,top);skip.push(j);say=T.c[j][0];ix=T.c[j][1];await dpRead(tk,{tag:esc(d.n),t:"소리 내어 말해요",q:say,once:1,soft:1,g:["a:"+d.sc,0,"q dl-r"]})}
   for(let y=0;y<2;y++){const s=ix<0?-1:T.I[ix][1],a=ix<0?DLB[o.k]:T.I[ix][2],line=d.k==="d_line";res={s,g:T.g,say,v:s-z*.5};o.R[i]=res;const h2=dlH(o,i+1);
-   dlUI(o,h2,s>0?(d.m?"내 자리가 넓어졌어요":"마음이 열렸어요"):s<0?(d.m?"내 자리가 좁아졌어요":"마음이 닫혔어요"):"마음이 그대로예요",`<p class="nw-ask dl-me"><small>${own?"폰이 들은 내 말":"내가 한 말"}</small>“${esc(say)}”</p>${dlQ(d.who,a)}${own&&s<1?`<button class="nw-sk dl-no">다르게 말했어요</button>`:""}`,s>0?2:s<0?3:1);
+   dlUI(o,h2,s>0?(d.m?"내 자리가 넓어졌어요":"마음이 열렸어요"):s<0?(d.m?"내 자리가 좁아졌어요":"마음이 닫혔어요"):"마음이 그대로예요",`<p class="nw-ask dl-me"><small>${own?"폰이 들은 내 말":"내가 한 말"}</small>“${esc(dlS(say))}”</p>${dlQ(d.who,a)}${own&&s<1?`<button class="nw-sk dl-no">다르게 말했어요</button>`:""}`,s>0?2:s<0?3:1);
    plPip(s>0?4:0,s<0?1:0);d3Vib(s>0?[10,40,10]:8);let no=0;const b=dq(".dl-no");const w=crSay(tk,a);if(b)b.onclick=()=>{no=1;try{speechSynthesis.cancel()}catch(_){ }dq(".dp-n").click()};await w;await (no?0:dpWait(tk,900,"다음"));
    if(!no)break;own=0;const j=await dlPick(tk,o,i,"어떤 말에 가까워요?",[]);say=T.c[j][0];ix=T.c[j][1]}
   if(res.s>0||z)break;if(lv<1&&skip.length>1)break}
@@ -12730,6 +12732,8 @@ function cdCheck(){const P=S.cp;if(!P||P.e>=today()||DP.el||$("ov").classList.co
 (window.SHK=window.SHK||[]).push({post(id){if(id==="s-home")setTimeout(cdCheck,350)}});setTimeout(()=>{if($("s-home").classList.contains("on"))cdCheck()},1300);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("s-home").classList.contains("on"))cdCheck()});
 {const b=document.createElement("button");b.className="btn soft";b.id="set-code";b.type="button";b.onclick=cdSheet;$("set-vids").before(b);const f=()=>{const P=cdOn();b.innerHTML=P?`수강 기간 · ${cdDate(P.e)}까지`:"수강 코드 넣기"};f();const _g=nwGrow;nwGrow=function(){f();return _g.apply(this,arguments)}}
+/* 그림을 줄여도 화면보다 길면 글도 조금 줄여요 · 모든 연습 */
+{const _f=dpFit;dpFit=function(){const m=dq(".dp-m"),i=dq(".dp-in");if(!m||!i||m.classList.contains("end"))return _f();if(i.style.zoom)i.style.zoom="";_f();for(const z of [.95,.9,.85,.8]){if(m.scrollHeight-m.clientHeight<=1)break;i.style.zoom=z}}}
 
 /* ═════ 디렉터 모드 · 네 탭과 같은 모양 (서원 12/27) ═════ 하는 일은 그대로, 모양만 새로 */
 let DPG="home",DST=0;const DTL={home:"무엇을 할까요?",list:"고객 목록",cur:"커리큘럼 짜기",core:"핵심 커리큘럼",card:"공식 카드 15장"},DPT=["정보","고민","메모","결과","기록"];
