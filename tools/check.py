@@ -457,7 +457,7 @@ with sync_playwright() as p:
     b.close()
 
 # 고객이 쓰는 길(61.0), 고민 풀기와 실전 대화(62.0) · 따로 만든 검사도 함께 돌려요
-if PAGE == "new.html" and not [a for a in sys.argv[1:] if not a.startswith("--")] and "--static" not in sys.argv:
+if (PAGE == "new.html" or os.path.exists(os.path.join(ROOT, "new.html")) and _rd("new.html") == _rd("index.html")) and not [a for a in sys.argv[1:] if not a.startswith("--")] and "--static" not in sys.argv:
     import subprocess
     SI, SN = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
     J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])]] + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/core_check.py"], ["tools/fit_check.py"], ["tools/code_check.py"], ["tools/old_check.py"]] if SI == 0 else [])
