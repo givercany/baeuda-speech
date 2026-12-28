@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 대사 연기 검수 (67.0) · python3 tools/act_check.py [조각/전체]
 # 대사 12개를 카메라 없이, 카메라로 잘했을 때, 표정이 없을 때, 카메라를 막았을 때 끝까지 해 봐요
-import os,sys
+import time,os,sys
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PAGE=os.environ.get("PAGE","new.html");BAD=[]
 SI,SN=map(int,(sys.argv[1] if len(sys.argv)>1 else "0/1").split("/"))
@@ -21,6 +21,9 @@ def run(g,k,limit=420):
     H=[];X=set();g.evaluate("k=>uGo(uPrac(k)||EMO.find(o=>o.k===k))",k);g.clock.run_for(500);r=g.evaluate(SEE);X|={k+" 시작 · "+x for x in r[3]};H.append(r[1]);g.click(".nw-go2")
     for i in range(limit):
         g.clock.run_for(600);r=g.evaluate(SEE)
+        for _ in range(4):  # 화면을 맞추는 일은 진짜 시간에 돌아요 · 느린 컴퓨터에서는 잠깐 기다렸다 다시 봐요
+            if r is None or not any("세로" in x for x in r[3]):break
+            time.sleep(.25);g.clock.run_for(40);r=g.evaluate(SEE)
         if r is None:return H,X,False
         if not H or H[-1]!=r[1]:H.append(r[1])
         X|={k+" · "+r[0]+" · "+x for x in r[3]}
