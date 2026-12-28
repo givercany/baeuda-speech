@@ -46,3 +46,31 @@ as $$
 $$;
 revoke all on function public.rec_stats() from public;
 grant execute on function public.rec_stats() to anon;
+
+-- ─────────────────────────────────────────────────────────────
+-- 4) 고객이 동의하고 보낸 의견 (67.0) · 서원만 볼 수 있어요
+--    보는 곳: 왼쪽 'Table Editor' → opinions. 오른쪽 위 Export → CSV 로 받아 앱 의견함에 넣어요.
+create table if not exists public.opinions (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  helped      smallint not null check (helped between 0 and 2),
+  why         smallint not null check (why between 0 and 5),
+  txt         text check (char_length(txt) <= 300),
+  prac        text check (char_length(prac) <= 40),
+  worry       text check (char_length(worry) <= 40),
+  days        integer check (days between 0 and 9999),
+  age         smallint check (age between 1 and 5),   -- 14살보다 어린 사람의 정보는 받지 않아요
+  job         smallint check (job between 0 and 6),
+  reply       text check (char_length(reply) <= 60),
+  app_v       text check (char_length(app_v) <= 10)
+);
+-- 앱은 넣기만 할 수 있고, 읽기는 서원 계정으로만 돼요.
+alter table public.opinions enable row level security;
+drop policy if exists "opinion_insert_only" on public.opinions;
+create policy "opinion_insert_only" on public.opinions for insert to anon with check (true);
+revoke all on table public.opinions from anon, authenticated;
+grant insert on table public.opinions to anon;
+
+-- 5) 약속한 대로 지우기 · 한 달에 한 번 이 두 줄만 골라 Run
+-- delete from public.opinions where created_at < now() - interval '1 year';
+-- update public.opinions set reply = null where created_at < now() - interval '30 days';

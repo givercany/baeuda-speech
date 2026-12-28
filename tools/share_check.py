@@ -15,7 +15,7 @@ OLD="S.name='하늘';S.track='A';S.onboarded=true;S.asrNo=today();S.nw={w:'iv',n
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"]);E=[]
     def new(q="",old=0,ua=None,W=390,HH=780):
-        c=b.new_context(viewport={"width":W,"height":HH},**({"user_agent":ua} if ua else {}));c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install()
+        c=b.new_context(locale="ko-KR",viewport={"width":W,"height":HH},**({"user_agent":ua} if ua else {}));c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install()
         if old:g.goto(U);g.clock.run_for(1500);g.evaluate("()=>{"+OLD+"}")
         g.goto(U+q);g.clock.run_for(2200);return g
     def walk(g,cap=330):
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         g.evaluate(MK);g.click("#b-free");H,T,x,m,e=walk(g);s=g.evaluate("[S.nw.n,S.pp&&S.pp.k,S.pp&&S.pp.i,document.querySelector('.screen.on').id]")
         ok(e and T<100 and s==[1,c["k"],1,"s-home"] and m and "처음과 방금" in x and "undefined" not in x and "입을 크게" not in x,f"받은 고민 {n} · 끝까지 {T:.0f}초, 첫 칸",(s,H[-5:],T,m));ok(g.locator("#sh-h").is_visible() and g.locator("#h-start").is_visible(),"마친 뒤 ‘친구에게 보내기’");g.context.close()
     g=new("?ask=2");q=g.evaluate("SHQ[2]");ok(g.inner_text("#s-welcome h1")==q,"받은 질문 · 첫 화면");g.evaluate(MK);g.click("#b-free");H,T,x,m,e=walk(g);ok(e and T<70 and m and "어느 쪽이 더 잘 들려요?" in x,f"받은 질문 · 끝까지 {T:.0f}초",(H,T,m));g.clock.run_for(500);ok(g.evaluate("[S.nw.n||0,document.querySelector('.screen.on').id]")==[0,"s-welcome"] and "진짜로" in g.inner_text("#s-welcome h1"),"질문을 마치면 내 고민을 고르는 첫 화면",g.inner_text("#s-welcome h1"));g.context.close()
-    g=new("?go=99&ask=77");ok(g.inner_text("#b-free")=="시작","없는 번호는 보통 첫 화면");g.context.close()
+    g=new("?go=99&ask=77");ok(g.inner_text("#b-free").startswith("첫 연습 시작"),"없는 번호는 보통 첫 화면");g.context.close()
     g=new("?go=8",1);ok(g.locator("#sh-1").is_visible() and g.locator("#boot").count()==0,"쓰던 사람은 홈에서 받음");g.evaluate("closeSheet()");ok(g.evaluate("S.nw.n")==5,"기록 그대로")
     # 보내는 글과 주소
     g.evaluate("()=>{S.nw.d=today();ppStart('tr_19');save();show('s-home');renderHome();window.SENT=[];Object.defineProperty(navigator,'share',{value:async d=>{SENT.push(d)},configurable:true});window.matchMedia=()=>({matches:true,addEventListener(){}})}");g.clock.run_for(600);g.click("#sh-h");g.clock.run_for(400);g.click("#sh-g");g.click("#sh-q");g.clock.run_for(200);L=g.evaluate("SENT")
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     for w,h in ((360,640),(320,568)):
         g=new("?go=22",0,None,w,h);ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight*(innerHeight<600?1.08:1.05)"),f"받은 첫 화면 {w}×{h}",g.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"));g.evaluate("()=>{"+OLD+";S.nw.d=today();show('s-home');renderHome();shOpen()}");g.clock.run_for(500);ok(g.evaluate("[...document.querySelectorAll('#sh-h,#h-start,.sh-b')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth)"),f"보내기 단추 {w}×{h}");g.context.close()
     # 열리기 전에 누른 것 · 끊긴 채 열기 (진짜 시간)
-    c=b.new_context(viewport={"width":390,"height":780});g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.add_init_script("new MutationObserver((_,o)=>{const b=document.getElementById('bt-b');if(b){o.disconnect();window.BT0=b.textContent;b.click()}}).observe(document,{childList:true,subtree:true})");g.goto(U)
+    c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.add_init_script("new MutationObserver((_,o)=>{const b=document.getElementById('bt-b');if(b){o.disconnect();window.BT0=b.textContent;b.click()}}).observe(document,{childList:true,subtree:true})");g.goto(U)
     try:g.wait_for_selector("#dp h2",timeout=20000);z=g.inner_text("#dp h2")
     except Exception:z=""
     ok("어려워요" in z,"열리기 전에 눌러도 이어짐",z)
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     src=open(os.path.join(R,PAGE),encoding="utf8").read();i=src.index("var IAB=");js=src[i:src.index("</script>",i)]
     def iab(ua,rec=None,href="https://x.io/a/?go=3"):
         return b_eval.evaluate("([js,ua,rec,href])=>{let to=null;const loc={get href(){return href},set href(v){to=v},replace(v){to=v}},mk=o=>({getItem:k=>o[k]||null,setItem(k,v){o[k]=v}});new Function('navigator','location','sessionStorage','localStorage',js)({userAgent:ua},loc,mk({}),mk(rec?{baeuda_daily_v1:JSON.stringify(rec)}:{}));return to}",[js,ua,rec,href])
-    b_eval=b.new_page();K="Mozilla/5.0 (iPhone) KAKAOTALK 10.0"
+    b_eval=b.new_page(locale="ko-KR");K="Mozilla/5.0 (iPhone) KAKAOTALK 10.0"
     ok(iab(K)=="kakaotalk://web/openExternal?url=https%3A%2F%2Fx.io%2Fa%2F%3Fgo%3D3","카톡 안에서는 밖에서 열기",iab(K));ok(iab(K,{"nw":{"n":3}}) is None,"카톡 안에 기록이 있으면 그대로");ok(iab("Mozilla/5.0 (Linux; Android 14) Chrome/120") is None,"보통 인터넷 앱은 그대로");ok("openExternalBrowser=1" in (iab("Mozilla/5.0 (iPhone) Line/13.0") or ""),"라인 안에서는 밖에서 열기")
     ok(all(k in src for k in ('property="og:title"','property="og:image"')) and os.path.getsize(os.path.join(R,"icons/og.jpg"))>9000,"링크 미리보기 글과 그림")
     ok(not E,"스크립트 오류 0",list(dict.fromkeys(E))[:4]);b.close()

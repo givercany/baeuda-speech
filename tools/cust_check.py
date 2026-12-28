@@ -15,7 +15,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"])
     E=[]
     def new(first=False,W=390,HH=780):
-        c=b.new_context(viewport={"width":W,"height":HH});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:160]));g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.clock.run_for(1500)
+        c=b.new_context(locale="ko-KR",viewport={"width":W,"height":HH});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:160]));g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.clock.run_for(1500)
         if not first:g.evaluate(ST);g.clock.run_for(300)
         return g
     # 1. 고민 찾기

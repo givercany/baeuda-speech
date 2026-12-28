@@ -13,7 +13,7 @@ C="S.ld.c={d:%s,w:'집에 들어갈 때',q:'다녀왔어. 오늘 어땠어?',f:%
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"]);E=[]
     def new(st,W=390,H=780):
-        c=b.new_context(viewport={"width":W,"height":H});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.on("console",lambda m:E.append(m.text[:200]) if m.type=="error" and "ERR_" not in m.text and "CORS" not in m.text and "Failed to load" not in m.text else None)
+        c=b.new_context(locale="ko-KR",viewport={"width":W,"height":H});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.on("console",lambda m:E.append(m.text[:200]) if m.type=="error" and "ERR_" not in m.text and "CORS" not in m.text and "Failed to load" not in m.text else None)
         g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.evaluate(SL);g.clock.run_for(1500);g.evaluate("()=>{"+ST+st+";save();show('s-home');renderHome()}");g.evaluate(MK);g.clock.run_for(400);return g
     def walk(g,start,picks,cap=260,stop=None):
         g.evaluate("()=>{void "+start+"}");T=[];picks=list(picks);OV=0

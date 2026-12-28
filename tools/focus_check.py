@@ -12,7 +12,7 @@ ST="S.name='하늘';S.track='A';S.onboarded=true;S.asrNo=today();const D=n=>{S.s
 STEP="""P=>{const e=document.getElementById('dp');if(!e)return null;const B=[...e.querySelectorAll('.dp-m button:not(:disabled)')].filter(x=>x.offsetParent&&!x.matches('.dp-okb,.nw-sk,.nw-lv,.fn-m,.fn-g,.nw-rep,.sel,.ok')&&!/듣기|다시 듣|목소리$|상담/.test(x.textContent)),h=(e.querySelector('h2')||e.querySelector('.nw-in b')||{}).textContent||'',t=e.innerText,fn=!!e.querySelector('.fn-f');if(B.length&&!e.querySelector('.cr-l .sel')){const i=P&&P.length?P.shift():null;window._p=P;(i!==null&&B[i]||B[Math.floor(Math.random()*B.length)]).click()}return [h.trim(),t,fn,e.scrollWidth-e.clientWidth>1?[...e.querySelectorAll('*')].filter(x=>!x.matches('.nw-c')&&x.getBoundingClientRect().right>innerWidth+1).map(x=>x.tagName+'.'+x.className+' '+Math.round(x.getBoundingClientRect().right)).slice(0,4).join(' / '):'',i0()]}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"]);E=[]
-    c=b.new_context(viewport={"width":390,"height":780});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
+    c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}")
     SL="()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),150);window.cancelAnimationFrame=i=>clearTimeout(i)}"  # 그림은 드문드문 · 점검만 빠르게
     def new(st=""):
         g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.on("console",lambda m:E.append(m.text[:200]) if m.type=="error" and "ERR_" not in m.text and "CORS" not in m.text and "Failed to load" not in m.text else None);g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.evaluate("localStorage.clear()");g.reload();g.evaluate(SL);g.clock.run_for(1500);g.evaluate("()=>{window.i0=()=>S.pp?S.pp.i:-1;"+st+"}");g.evaluate(MK);g.clock.run_for(400);return g
@@ -35,7 +35,7 @@ with sync_playwright() as p:
         ok(not any(z in x for z in ("undefined","NaN","null")),"이상한 글 없음");g.close()
     if at(6):g=new();g.evaluate("()=>document.getElementById('b-free').click()");H,T,x,end=walk(g,[6,4,4,4,4]);ok(end and g.evaluate("!S.pp||!S.pp.k||S.pp.i>=0"),"‘잘 모르겠어요’도 끝까지 감",H[-5:]);g.close()
     # 2. 고민마다 하루 · 처음부터 끝까지
-    g=new("("+"()=>{"+ST+"D(3)})()");KS=g.evaluate("CR.map(c=>c.k)");ok(len(KS)==26,"고민 26개")
+    g=new("("+"()=>{"+ST+"D(3)})()");KS=g.evaluate("CR.map(c=>c.k)");ok(len(KS)==34,"고민 34개")
     r=g.evaluate("""()=>{const bad=[],D0=addDays(today(),-1);let c=0;for(const k of CR.map(c=>c.k))for(let i=0;i<7;i++)for(const n of [1,4,9,20,45]){S.nw.n=n;S.nw.d=D0;ppStart(k);S.pp.i=i;S.pp.c="s";try{const L=nwPlan(),id=nwId(),q=DP.ppq,a=crAmt(nwStg());c++;if(!L.length||L.some(x=>typeof x.run!=="function"))bad.push(k+i+"빈 계획");if(!/^나는 .+ 사람이다\\.$/.test(id))bad.push(k+" "+id);if(!q||q.length!==2)bad.push(k+" 써 볼 말");if(!(a[0]>=2&&a[0]<=15))bad.push(k+" "+a)}catch(e){bad.push(k+i+" "+e.message)}}return [c,bad.slice(0,8)]}""");ok(not r[1],f"계획 {r[0]}가지 모두 만들어짐",r[1])
     ok(g.evaluate("Object.values(FCM).every(f=>PLR[f[0]]&&PLR[f[1]]&&f[3].every(k=>[...EMO,...GRD].some(x=>x.k===k)))"),"고민마다 놀이와 마음 연습이 있음");g.close()
     for z,k in enumerate(KS):

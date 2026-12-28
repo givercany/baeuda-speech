@@ -9,7 +9,7 @@ def ok(c,t,x=""):
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"]);E=[]
     def new(d,W=360,H=640,st=""):
-        cx=b.new_context(viewport={"width":W,"height":H},timezone_id="Asia/Seoul");cx.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=cx.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install(time=datetime.datetime.fromisoformat(d+"T10:00:00+09:00"));g.goto("file://"+os.path.join(R,"new.html"));g.clock.run_for(1500)
+        cx=b.new_context(locale="ko-KR",viewport={"width":W,"height":H},timezone_id="Asia/Seoul");cx.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=cx.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install(time=datetime.datetime.fromisoformat(d+"T10:00:00+09:00"));g.goto("file://"+os.path.join(R,"new.html"));g.clock.run_for(1500)
         if not REAL:g.evaluate("L=>L.forEach(([c,m])=>CDP[cdH('baeuda·'+c)]=+m)",C)
         if st:g.evaluate(st);g.clock.run_for(400)
         return g

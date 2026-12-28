@@ -14,7 +14,7 @@ LOOK="""()=>{const e=document.getElementById('dp');if(!e)return null;dpFit();con
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"])
     def new():
-        cx=b.new_context(viewport={"width":W,"height":H});cx.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=cx.new_page();E=[];g.on("pageerror",lambda e:E.append(str(e)[:200]));g.on("console",lambda c:E.append(c.text[:200]) if c.type=="error" and "ERR_" not in c.text and "Failed" not in c.text and "404" not in c.text else None)
+        cx=b.new_context(locale="ko-KR",viewport={"width":W,"height":H});cx.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=cx.new_page();E=[];g.on("pageerror",lambda e:E.append(str(e)[:200]));g.on("console",lambda c:E.append(c.text[:200]) if c.type=="error" and "ERR_" not in c.text and "Failed" not in c.text and "404" not in c.text else None)
         g.clock.install();g.goto(U);g.clock.run_for(1500);g.evaluate("()=>{S.name='';S.track='A';S.onboarded=true;S.asrNo=today();S.nw={w:'iv',n:3,d:today(),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:9}};save();show('s-practice')}");g.evaluate(MOCK);return cx,g,E
     def run(g,X,name,N=420,day=0):
         T=[];same=0
