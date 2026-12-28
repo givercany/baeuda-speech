@@ -20,7 +20,9 @@ with sync_playwright() as p:
         return g
     # 1. 고민 찾기
     g=new();Q=json.load(open(os.path.join(R,"tools","worry.json"),encoding="utf8"));a=t=0;miss=[]
+    DM=g.evaluate("typeof DUPM==='undefined'?{}:DUPM")
     for q,e in Q:
+        e={DM.get(x,x) for x in e}
         r=g.evaluate("q=>wkPrac(q).slice(0,3).map(x=>x.k)",q);a+=bool(r) and r[0] in e
         if any(x in e for x in r):t+=1
         else:miss.append((q,r))

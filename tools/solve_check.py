@@ -10,8 +10,7 @@ srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(Q,director
 def ok(c,t,x=""):
     print(("✓ " if c else "✗ ")+t+("" if c else f"  {x}"),flush=True);c or BAD.append(t)
 MOCK="""()=>{dpMicOn=async()=>!QM;dpHear=async(tk,o)=>{const q=o.q||'';await dpWait(tk,700);const n=(q.match(/[가-힣]/g)||[]).length,s=Array(n).fill(1),A=TKL.flatMap(d=>d.T).flatMap(t=>[t.ex,...t.c.map(x=>x[0])]).concat(['삼겹살','음','']),x=A[Math.floor(Math.random()*A.length)];if(!q&&x==='')return {silent:1,sg:[]};return {db:-22,nf:-70,hf:-18,sg:[[0,1500]],a:0,b:1500,dur:1500,g:0,lim:1500,pt:1,off:0,from:0,loud:.05,TK:[[q||x,1,0]],A:q?{s,ok:n,n,last:n,bad:[],end:true,pass:true,at:s.map((_,i)=>i*100)}:null}}}"""
-LOOK="""()=>{const e=document.getElementById('dp');if(!e)return null;dpFit();const q=s=>(e.querySelector(s)||{}).innerText||'',b=e.querySelector('.dp-m');const B=[...e.querySelectorAll('.nw-gd button:not(:disabled),.cr-l button:not(:disabled),.sn-g button:not(:disabled),.nw-go2')].filter(x=>x.offsetParent);const r={h:q('h2')||q('.nw-in b'),o:b.scrollHeight-b.clientHeight,w:e.scrollWidth-e.clientWidth,t:e.innerText,f:!!e.querySelector('.fn-f'),s:DP.sec,n:B.length};if(B.length&&!r.f&&!e.querySelector('.cr-l button.sel'))B[/풀렸어요\\?/.test(r.h)&&Math.random()<.8?0:Math.floor(Math.random()*B.length)].click();return r}"""
-PARTY=("해냈어요!","세레모니","두 팔 번쩍 들고 외쳐요")
+LOOK="""()=>{const e=document.getElementById('dp');if(!e)return null;dpFit();const q=s=>(e.querySelector(s)||{}).innerText||'',b=e.querySelector('.dp-m');const B=[...e.querySelectorAll('.nw-gd button:not(:disabled),.cr-l button:not(:disabled),.sn-g button:not(:disabled),.nw-go2')].filter(x=>x.offsetParent);const r={h:q('h2')||q('.nw-in b'),o:b.scrollHeight-b.clientHeight,w:e.scrollWidth-e.clientWidth>1?Math.max(0,...[...e.querySelectorAll('*')].filter(x=>!x.closest('.nw-c')&&x.getBoundingClientRect().width).map(x=>Math.round(x.getBoundingClientRect().right-innerWidth))):0,t:e.innerText,f:!!e.querySelector('.fn-f'),s:DP.sec,n:B.length};if(B.length&&!r.f&&!e.querySelector('.cr-l button.sel'))B[/풀렸어요\\?/.test(r.h)&&Math.random()<.8?0:Math.floor(Math.random()*B.length)].click();return r}"""
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"])
     def new():
@@ -26,7 +25,7 @@ with sync_playwright() as p:
             if not T or T[-1]!=r["h"]:T.append(r["h"])
             if day and same>24:g.evaluate("()=>{const n=document.querySelector('#dp .nw-n');n&&n.offsetParent&&n.click()}");same=0  # 놀이는 다른 검사가 봐요
             if r["s"]==3 and r["o"]>3 and not day:X.add(f"{name} 넘침 {r['h']} {r['o']}")
-            if not day and r["w"]>1 and r["h"] not in PARTY and not re.search("통했|지켰|편해졌|달라졌|풀렸|끝까지",r["h"]):X.add(f"{name} 옆 {r['h']} {r['w']}")
+            if not day and r["w"]>1:X.add(f"{name} 옆 {r['h']} {r['w']}")
             for q in ("undefined","NaN","[object","null"):
                 if q in r["t"]:X.add(f"{name} 빈 값 {r['h']}")
             if r["f"]:return T
