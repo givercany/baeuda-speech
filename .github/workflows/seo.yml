@@ -1,0 +1,20 @@
+name: 홈페이지 검색 점검과 알림
+on:
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+  schedule:
+    - cron: "52 21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: seo
+  cancel-in-progress: false
+jobs:
+  ping:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/seo_ping.py

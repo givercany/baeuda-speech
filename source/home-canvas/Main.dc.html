@@ -58,7 +58,8 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}.fmap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:20px;padding-top:12px;border-top:1px solid #E2D3C0}.fmap b{color:#241E1A;width:100%}.fmap a{color:#241E1A;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.fmap a:hover{color:#A94B27}
+#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -260,7 +261,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <p class="cta-note" style="text-align:center">신청 없이 바로 · 녹음은 이 기기에만</p>
 <button type="button" id="mybook" onClick="{{openBook}}" class="tofind" style="display:none">내가 쓴 대답 다시 보기</button>
 <div class="tr-more"><button type="button" onClick="{{openMy}}" class="tofind">내 상황 직접 쓰기</button><a href="https://givercany.github.io/baeuda-speech/home/talk/" target="_blank" rel="noopener" class="tofind">상황 40가지 보기</a></div>
-<a href="https://givercany.github.io/baeuda-speech/home/interview/" target="_blank" rel="noopener" id="ivlink" class="tofind" style="{{cur.iv}}">면접 준비 안내 보기</a>
+<a href="{{cur.iv}}" target="_blank" rel="noopener" id="ivlink" class="tofind">{{cur.ivt}}</a>
 </div>
 </div>
 </div></section>
@@ -450,7 +451,7 @@ section[id],#review{scroll-margin-top:50px!important}
 </div>
 </section>
 
-<footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">제주 스피치 학원 배우다스피치</b><br>면접 스피치 · 발표 불안 · 소통 강의 · 기업 출강<br>대표 서원<br>제주시 연삼로 379 지하 1층 (주차: 근처 갓길 · 공영주차장)<br><a href="https://m.place.naver.com/place/2004998477/review/visitor" target="_blank" rel="noopener" class="tofind" style="margin-top:14px;font-size:16px;min-height:48px;width:auto">네이버 플레이스에서 보기</a></footer>
+<footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">제주 스피치 학원 배우다스피치</b><br>면접 스피치 · 발표 불안 · 소통 강의 · 기업 출강<br>대표 서원<br>제주시 연삼로 379 지하 1층 (주차: 근처 갓길 · 공영주차장)<br><a href="https://m.place.naver.com/place/2004998477/review/visitor" target="_blank" rel="noopener" class="tofind" style="margin-top:14px;font-size:16px;min-height:48px;width:auto">네이버 플레이스에서 보기</a><div class="fmap"><b>고민별 안내</b><a href="https://givercany.github.io/baeuda-speech/home/presentation/" target="_blank" rel="noopener">발표 불안</a><a href="https://givercany.github.io/baeuda-speech/home/conversation/" target="_blank" rel="noopener">대화와 관계</a><a href="https://givercany.github.io/baeuda-speech/home/kids/" target="_blank" rel="noopener">아이 발표</a><a href="https://givercany.github.io/baeuda-speech/home/interview/" target="_blank" rel="noopener">면접 준비</a><a href="https://givercany.github.io/baeuda-speech/home/lecture/" target="_blank" rel="noopener">기업 출강</a><a href="https://givercany.github.io/baeuda-speech/home/talk/" target="_blank" rel="noopener">상황별 말하기 40가지</a></div></footer>
 <div class="mbar" style="position:sticky;bottom:0;z-index:5;padding:12px 16px;background:#FBF8F3;border-top:1px solid #E6D9C8;gap:10px;align-items:center">
 <span style="flex:1;font-size:15px;color:#241E1A"><b>체험 상담 무료</b> <span style="color:#A94B27;font-weight:700">(원래 6만 원)</span><br>신청은 1분이면 충분합니다</span>
 <a href="#apply" class="btn btn-main" style="min-height:48px;padding:0 22px;font-size:17px">상담 신청하기</a>
@@ -916,10 +917,10 @@ else if (START >= 0) { ST.p = START; ST.t = dayOf(START); first(); } else pick()
       { tag: '면접 준비생', title: '면접에서 준비한 말이 안 나와요', feel: '외운 답변이 첫 질문에서 다 날아가요.', askWho: '면접관이 묻습니다', ask: '본인의 장점을 말해 보세요.', when: '면접에서 장점을 물을 때', part: '장점 → 까닭 → 있었던 일', goals: ['떨리는 몸을 1분 안에 가라앉힌다', '외우지 않고 핵심어로 답한다', '예상 밖 질문에도 구조 있게 답한다'] }
     ];
     const PV = [
-      { who: '20년 차 직장인', said: '제가 변화된 3가지는 더 명확한 발음, 힘찬 자신감 목소리, 내면의 힘입니다.', src: '숨고 리뷰', iv: 'display:none' },
-      { who: '대화가 어려웠던 수강생', said: '사람들과 대화하는 게 어려워서 문의했는데, 수업을 마치고 제게 가장 큰 변화는 제가 행복해졌다는 거예요.', src: '김** 님 · 2026.03', iv: 'display:none' },
-      { who: '학부모', said: '몸을 사용하여 발성하는 커리큘럼으로 진행해 주셨고, 아이가 몸으로 그걸 느끼고 배우더라고요.', src: '숨고 리뷰', iv: 'display:none' },
-      { who: '기업 면접 · 최종 합격', said: '면접에 두려움이 가득했던 지난 과거에서 지금은 면접이 두근대고 설레게 만들어 주셔서 너무 감사드립니다.', src: '숨고 리뷰', iv: '' }
+      { who: '20년 차 직장인', said: '제가 변화된 3가지는 더 명확한 발음, 힘찬 자신감 목소리, 내면의 힘입니다.', src: '숨고 리뷰', iv: 'https://givercany.github.io/baeuda-speech/home/presentation/', ivt: '발표 불안 안내 보기' },
+      { who: '대화가 어려웠던 수강생', said: '사람들과 대화하는 게 어려워서 문의했는데, 수업을 마치고 제게 가장 큰 변화는 제가 행복해졌다는 거예요.', src: '김** 님 · 2026.03', iv: 'https://givercany.github.io/baeuda-speech/home/conversation/', ivt: '대화와 관계 안내 보기' },
+      { who: '학부모', said: '몸을 사용하여 발성하는 커리큘럼으로 진행해 주셨고, 아이가 몸으로 그걸 느끼고 배우더라고요.', src: '숨고 리뷰', iv: 'https://givercany.github.io/baeuda-speech/home/kids/', ivt: '아이 발표 안내 보기' },
+      { who: '기업 면접 · 최종 합격', said: '면접에 두려움이 가득했던 지난 과거에서 지금은 면접이 두근대고 설레게 만들어 주셔서 너무 감사드립니다.', src: '숨고 리뷰', iv: 'https://givercany.github.io/baeuda-speech/home/interview/', ivt: '면접 준비 안내 보기' }
     ];
     const s = this.state.sel;
     const base = 'text-align:left;cursor:pointer;min-height:120px;padding:24px;border-radius:18px;font-family:inherit;background:#FFFFFF;';

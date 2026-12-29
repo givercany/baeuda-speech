@@ -66,7 +66,8 @@ input,textarea,button{font-family:inherit}
 .tr-do{background:#FFFFFF;border:2px solid var(--ink);border-radius:18px;padding:32px;display:flex;flex-direction:column}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
-.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
+.tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}.fmap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:20px;padding-top:12px;border-top:1px solid #E2D3C0}.fmap b{color:#241E1A;width:100%}.fmap a{color:#241E1A;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.fmap a:hover{color:#A94B27}
+#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -187,6 +188,7 @@ section[id],#review{scroll-margin-top:50px!important}
 .tkday{background:var(--ink);color:#FFFFFF;border-radius:18px;padding:24px;font-size:19px;font-weight:700;line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.rel a{display:flex;flex-direction:column;justify-content:center;min-height:84px;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.5}.rel a:hover{border-color:var(--point);color:var(--ink)}.rel a small{display:block;font-size:15px;color:#5F534A;font-weight:500}
 .rel a[hidden],.grp[hidden]{display:none}.fnd{margin-top:28px}.fnd label{display:block;font-weight:800;font-size:19px;margin-bottom:8px}.fnd input{width:100%;box-sizing:border-box;min-height:60px;padding:0 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:18px}.fnd input:focus{outline:3px solid var(--point);outline-offset:2px}.fnd #fn{margin:10px 0 0;font-weight:700;color:var(--point);min-height:1.7em}.fmy{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#F3ECE1;border-radius:18px;padding:22px 24px;margin-top:8px}.fmy p{margin:0}.fmy .btn{flex:none}@media(max-width:700px){.fmy .btn{width:100%;box-sizing:border-box}}
+.dway{list-style:none;margin:0;padding:0;display:grid;gap:12px}.dway li{background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 20px}.dway span{display:block;font-size:15px;font-weight:700;color:var(--point);margin-bottom:4px}.dway b{font-size:19px;font-weight:700;line-height:1.6}.dno{background:#EFE5D8;border-radius:16px;padding:18px 20px}.dno b{font-size:19px;font-weight:800}.dno p{margin:8px 0 0}.dday{font-size:15px;color:#5F534A;margin:20px 0 0}
 .tkend{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}.tkend .btn{margin:6px 10px 0 0}
 @media(max-width:700px){.tophd{top:0!important}section[id]{scroll-margin-top:72px!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
 </style>
@@ -213,7 +215,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="w7">직접 대답해 보기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
 <h2>비슷한 상황</h2>
 <div class="rel"><a href="../w8/">실수를 보고해야 할 때<small>"이 숫자, 왜 다르죠?"</small></a><a href="../w9/">모르는 질문을 받았을 때<small>"이 제품, 물에 젖어도 되나요?"</small></a><a href="../w10/">모임에서 자기소개를 할 때<small>"돌아가면서 소개 부탁드려요."</small></a><a href="../w1/">회의에서 갑자기 의견을 물을 때<small>"점심시간을 30분 늘리면 어떨까요?"</small></a></div>
-<p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
+<p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="../../presentation/" class="tofind">발표 불안 안내 보기</a><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
 </div>
 </main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>

@@ -19,9 +19,25 @@ CSS = '''
 .tkday{background:var(--ink);color:#FFFFFF;border-radius:18px;padding:24px;font-size:19px;font-weight:700;line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.rel a{display:flex;flex-direction:column;justify-content:center;min-height:84px;box-sizing:border-box;background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.5}.rel a:hover{border-color:var(--point);color:var(--ink)}.rel a small{display:block;font-size:15px;color:#5F534A;font-weight:500}
 .rel a[hidden],.grp[hidden]{display:none}.fnd{margin-top:28px}.fnd label{display:block;font-weight:800;font-size:19px;margin-bottom:8px}.fnd input{width:100%;box-sizing:border-box;min-height:60px;padding:0 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font:inherit;font-size:18px}.fnd input:focus{outline:3px solid var(--point);outline-offset:2px}.fnd #fn{margin:10px 0 0;font-weight:700;color:var(--point);min-height:1.7em}.fmy{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between;background:#F3ECE1;border-radius:18px;padding:22px 24px;margin-top:8px}.fmy p{margin:0}.fmy .btn{flex:none}@media(max-width:700px){.fmy .btn{width:100%;box-sizing:border-box}}
+.dway{list-style:none;margin:0;padding:0;display:grid;gap:12px}.dway li{background:#FFFFFF;border:1.5px solid #E0D2C0;border-radius:16px;padding:16px 20px}.dway span{display:block;font-size:15px;font-weight:700;color:var(--point);margin-bottom:4px}.dway b{font-size:19px;font-weight:700;line-height:1.6}.dno{background:#EFE5D8;border-radius:16px;padding:18px 20px}.dno b{font-size:19px;font-weight:800}.dno p{margin:8px 0 0}.dday{font-size:15px;color:#5F534A;margin:20px 0 0}
 .tkend{margin-top:56px;border-top:1px solid var(--line);padding-top:28px}.tkend .btn{margin:6px 10px 0 0}
 @media(max-width:700px){.tophd{top:0!important}section[id]{scroll-margin-top:72px!important}.two2{grid-template-columns:1fr}.tkend .btn{width:100%;box-sizing:border-box;margin:8px 0 0}}
 '''
+
+
+GUIDE = {'w': ('presentation', '발표 불안 안내 보기'), 't': ('conversation', '대화와 관계 안내 보기'), 'k': ('kids', '아이 발표 안내 보기'), 'i': ('interview', '면접 준비 안내 보기')}
+
+
+def deep(i):
+    """상황마다 따로 깊게 쓴 내용(source/home-canvas/deep.json). 매일 하나씩 늘리고 고친다"""
+    d = json.load(open(os.path.join(ROOT, 'source', 'home-canvas', 'deep.json'), encoding='utf-8')).get(i)
+    if not d: return '', None
+    e = seo.esc
+    h = '<h2>상대에 따라 이렇게 바꿉니다</h2>\n<ul class="dway">' + ''.join(f'<li><span>{e(a)}</span><b>"{e(b)}"</b></li>' for a, b in d['ways']) + '</ul>\n'
+    h += f'<h2>이 말은 피하세요</h2>\n<div class="dno"><b>"{e(d["no"][0])}"</b><p>{e(d["no"][1])}</p></div>\n'
+    h += '<h2>자주 묻는 질문</h2>\n<div class="qas">' + ''.join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in d['qa']) + '</div>\n'
+    y, m, dd = d['d'].split('-'); h += f'<p class="dday">배우다스피치 · {int(y)}년 {int(m)}월 {int(dd)}일에 고침</p>\n'
+    return h, d
 
 
 def topics():
@@ -80,7 +96,7 @@ def build(ver):
         k = 'crowd' if i in CROWD else IMG[g]; bad, good = f'img/talk/{g}-{k}-bad.jpg', f'img/talk/{g}-{k}-good.jpg'
         title = f'{t[2]} 뭐라고 말할까? 대답 예시와 말하는 순서'
         desc = f'"{t[4]}" 이 질문에 바로 쓸 수 있는 대답 예시입니다. {" → ".join(P)} 순서로 말하면 됩니다. 2분 동안 직접 말해 볼 수 있습니다. 제주 배우다스피치.'
-        L = by[g]; n = L.index(t); rel = [L[(n + d) % len(L)] for d in (1, 2, 3, 4)]
+        dh, dd = deep(i); L = by[g]; n = L.index(t); rel = [L[(n + d) % len(L)] for d in (1, 2, 3, 4)]
         body = f'''<div class="sec tk">
 <p class="crumb"><a href="../">상황별 말하기</a> · {who}</p>
 <h1 class="tk1">{e(t[2])},<br>뭐라고 말할까요?</h1>
@@ -94,16 +110,16 @@ def build(ver):
 <ol class="ord">{''.join(f'<li><span>{e(P[m])}</span><b>{e(t[7 + m])}</b></li>' for m in range(3))}</ol>
 <h2>2분 연습 방법</h2>
 <ul class="tkl"><li><b>몸</b><span>{e(t[10])} 그리고 4초 들이쉬고 6초 내쉬기를 세 번 합니다.</span></li><li><b>마음</b><span>{e(MIND[g])}</span></li><li><b>말</b><span>세 문장을 소리 내어 세 번 말합니다. 마지막 한 번은 보지 않고 말합니다.</span></li></ul>
-<h2>오늘 해 볼 것</h2>
+{dh}<h2>오늘 해 볼 것</h2>
 <div class="tkday">{e(t[11])}</div>
 <div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="{i}">직접 대답해 보기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
 <h2>비슷한 상황</h2>
 <div class="rel">{''.join(link(r, '../') for r in rel)}</div>
-<p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px">{'<a href="../../interview/" class="tofind">면접 준비 안내 보기</a>' if g == 'i' else ''}<a href="../" class="tofind">상황 40가지 모두 보기</a></p>
+<p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="../../{GUIDE[g][0]}/" class="tofind">{GUIDE[g][1]}</a><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
 </div>
 '''
         graph = [{'@type': 'Article', '@id': url + '#article', 'headline': title, 'description': desc, 'url': url, 'inLanguage': 'ko-KR', 'image': site + good, 'about': t[2],
-                  'author': {'@type': 'Person', 'name': '서원', 'jobTitle': '스피치 디렉터'}, 'publisher': {'@id': site + '#org'}, 'isPartOf': {'@id': site + '#website'}, 'isAccessibleForFree': True},
+                  'author': {'@type': 'Person', 'name': '서원', 'jobTitle': '스피치 디렉터'}, 'publisher': {'@id': site + '#org'}, 'isPartOf': {'@id': site + '#website'}, 'isAccessibleForFree': True, **({'dateModified': dd['d']} if dd else {})}, *([{'@type': 'FAQPage', '@id': url + '#faq', 'mainEntity': seo.faq_from_body(dh)}] if dd else []),
                  {'@type': ['LocalBusiness', 'EducationalOrganization'], '@id': site + '#org', 'name': '배우다스피치', 'url': site, 'image': site + 'img/og.jpg', 'address': {'@type': 'PostalAddress', 'streetAddress': '연삼로 379 지하 1층', 'addressLocality': '제주시', 'addressRegion': '제주특별자치도', 'addressCountry': 'KR'}},
                  crumb(('배우다스피치', site), ('상황별 말하기', site + 'talk/'), (t[2], url))]
         os.makedirs(os.path.join(out, i), exist_ok=True)
