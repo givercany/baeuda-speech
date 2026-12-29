@@ -18,7 +18,7 @@ with sync_playwright() as p:
         g=new(n=n);T={}
         for t in("s-home","s-practice","s-lib","s-growth"):
             g.evaluate("t=>document.querySelector(`#tabs [data-tab=\"${t}\"]`).click()",t);g.clock.run_for(500);T[t]=g.evaluate("()=>{const e=document.querySelector('.screen.on .nw-go');return e?e.textContent.trim():''}")
-        ok(all(re.search(r"약 \d+분",x) for x in T.values()),f"네 탭의 큰 버튼에 할 일과 시간 (연습 {n}일)",T);g.context.close()
+        ok(all(re.search(r"약 \d+분",x) for t,x in T.items() if n or t!="s-home"),f"네 탭의 큰 버튼에 할 일과 시간 (연습 {n}일)",T);g.context.close()
     # 이어 하기 · 느낌마다 다음 하나
     g=new();r=g.evaluate("""()=>{const bad=[],K=[...PRAC.map(p=>p.k),...CR.map(c=>c.k),...ACX.map(x=>x.k),...TKL.map(d=>d.k),...EMO.map(o=>o.k)];for(const k of K)for(const v of ['e','m','h']){const x=ctPick(k,v);if(!x||x[0]===k||!uPrac(x[0])||!x[1])bad.push(k+v)}S.sbSt={d:today(),hard:{tr_04:[30,25]}};if(ctPick('tr_19','h')[0]==='tr_04')bad.push('모두 어려워한 연습을 또 권함');S.sbSt=null;return bad}""");ok(not r,"모든 연습에 이어 할 것이 있음",r[:8])
     for W,H in((320,568),(390,780)):

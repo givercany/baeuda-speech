@@ -49,7 +49,7 @@ with sync_playwright() as p:
             nm=g.evaluate("([k,l])=>{const o=dlObj(TKL[k].k,Math.min(l,2));if(l===3)QM=1;else if(l)AS.st=2;uGo(o);return TKL[k].n}",[k,l])+f" {l+1}";g.clock.run_for(600);run(g,X,nm)
         elif ty=="y":  # 매일 연습 안에서 · 하루를 끝까지, 도중에 닫혔다 열어도 한 칸만
             nm=f"매일 연습 속 고민 풀기 {k}"+(" · 닫혔다 열기" if l else "");g.evaluate("k=>{S.nw.n=5;S.nw.d=addDays(today(),-1);ppStart(['tr_19','tr_08','tr_12','tr_23','tr_11','tr_04','tr_24'][k]);S.pp.i=k;if(typeof jlN==='function'&&k===6)jlN().i=7;S.pp.c='m';S.pp.f=0;S.pp.b={t:'s',sec:2};save();show('s-home');renderHome()}",k);g.clock.run_for(400)
-            if "오늘은" not in g.evaluate("(document.getElementById('pp-h')||{}).textContent||''"):X.add("첫 화면에 오늘 할 것이 없음")
+            if "오늘 할 일" not in g.evaluate("(document.getElementById('hm-w')||{}).textContent||''"):X.add("첫 화면에 오늘 할 것이 없음")
             g.evaluate("()=>{dpStart()}");g.clock.run_for(900)
             if l:
                 for z in range(260):

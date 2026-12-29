@@ -30,21 +30,21 @@ with sync_playwright() as p:
     for n in n26:
         g=new(f"?go={n}");c=g.evaluate("n=>CR.find(c=>c.n===n)",n);ok(g.inner_text("#s-welcome h1")==c["p"] and g.inner_text("#b-free")=="1분 해 보기" and "go=" not in g.url,f"받은 고민 {n} · 첫 화면",g.inner_text("#s-welcome"))
         g.evaluate(MK);g.click("#b-free");H,T,x,m,e=walk(g);s=g.evaluate("[S.nw.n,S.pp&&S.pp.k,S.pp&&S.pp.i,document.querySelector('.screen.on').id]")
-        ok(e and T<100 and s==[1,c["k"],1,"s-home"] and m and "처음과 방금" in x and "undefined" not in x and "입을 크게" not in x,f"받은 고민 {n} · 끝까지 {T:.0f}초, 첫 칸",(s,H[-5:],T,m));ok(g.locator("#sh-h").is_visible() and g.locator("#h-start").is_visible(),"마친 뒤 ‘친구에게 보내기’");g.context.close()
-    g=new("?ask=2");q=g.evaluate("SHQ[2]");ok(g.inner_text("#s-welcome h1")==q,"받은 질문 · 첫 화면");g.evaluate(MK);g.click("#b-free");H,T,x,m,e=walk(g);ok(e and T<70 and m and "어느 쪽이 더 잘 들려요?" in x,f"받은 질문 · 끝까지 {T:.0f}초",(H,T,m));g.clock.run_for(500);ok(g.evaluate("[S.nw.n||0,document.querySelector('.screen.on').id]")==[0,"s-welcome"] and "진짜로" in g.inner_text("#s-welcome h1"),"질문을 마치면 내 고민을 고르는 첫 화면",g.inner_text("#s-welcome h1"));g.context.close()
-    g=new("?go=99&ask=77");ok(g.inner_text("#b-free").startswith("첫 연습 시작"),"없는 번호는 보통 첫 화면");g.context.close()
+        ok(e and T<100 and s==[1,c["k"],1,"s-home"] and m and "처음과 방금" in x and "undefined" not in x and "입을 크게" not in x,f"받은 고민 {n} · 끝까지 {T:.0f}초, 첫 칸",(s,H[-5:],T,m));ok(g.locator("#jl-b").is_visible() and not g.locator("#h-start").is_visible(),"마친 뒤 할 일은 ‘한마디 고르기’ 하나");g.context.close()
+    g=new("?ask=2");q=g.evaluate("SHQ[2]");ok(g.inner_text("#s-welcome h1")==q,"받은 질문 · 첫 화면");g.evaluate(MK);g.click("#b-free");H,T,x,m,e=walk(g);ok(e and T<70 and m and "어느 쪽이 더 잘 들려요?" in x,f"받은 질문 · 끝까지 {T:.0f}초",(H,T,m));g.clock.run_for(500);ok(g.evaluate("[S.nw.n||0,document.querySelector('.screen.on').id]")==[0,"s-welcome"] and "어려워요" in g.inner_text("#s-welcome h1"),"질문을 마치면 내 고민을 고르는 첫 화면",g.inner_text("#s-welcome h1"));g.context.close()
+    g=new("?go=99&ask=77");ok(g.inner_text("#b-free")=="다른 고민 찾기","없는 번호는 보통 첫 화면");g.context.close()
     g=new("?go=8",1);ok(g.locator("#sh-1").is_visible() and g.locator("#boot").count()==0,"쓰던 사람은 홈에서 받음");g.evaluate("closeSheet()");ok(g.evaluate("S.nw.n")==5,"기록 그대로")
     # 보내는 글과 주소
-    g.evaluate("()=>{S.nw.d=today();ppStart('tr_19');save();show('s-home');renderHome();window.SENT=[];Object.defineProperty(navigator,'share',{value:async d=>{SENT.push(d)},configurable:true});window.matchMedia=()=>({matches:true,addEventListener(){}})}");g.clock.run_for(600);g.click("#sh-h");g.clock.run_for(400);g.click("#sh-g");g.click("#sh-q");g.clock.run_for(200);L=g.evaluate("SENT")
+    g.evaluate("()=>{S.nw.d=today();ppStart('tr_19');jlN().i=7;save();show('s-home');renderHome();window.SENT=[];Object.defineProperty(navigator,'share',{value:async d=>{SENT.push(d)},configurable:true});window.matchMedia=()=>({matches:true,addEventListener(){}})}");g.clock.run_for(600);g.click("#sh-h");g.clock.run_for(400);g.click("#sh-g");g.click("#sh-q");g.clock.run_for(200);L=g.evaluate("SENT")
     ok(len(L)==2 and L[0]["url"]=="https://givercany.github.io/baeuda-speech/?go=19" and "거절" in L[0]["text"] and "?ask=" in L[1]["url"] and "하늘" not in json.dumps(L,ensure_ascii=False),"보내는 글과 주소 · 이름은 없음",L)
     g.evaluate("()=>{S.nw.d=addDays(today(),-1);save();renderHome()}");g.clock.run_for(500);ok(g.locator("#sh-h").count()==0 and g.locator("#h-start").is_visible(),"다음 날에는 시작 하나");g.context.close()
     for w,h in ((360,640),(320,568)):
         g=new("?go=22",0,None,w,h);ok(g.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight*(innerHeight<600?1.08:1.05)"),f"받은 첫 화면 {w}×{h}",g.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]"));g.evaluate("()=>{"+OLD+";S.nw.d=today();show('s-home');renderHome();shOpen()}");g.clock.run_for(500);ok(g.evaluate("[...document.querySelectorAll('#sh-h,#h-start,.sh-b')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth)"),f"보내기 단추 {w}×{h}");g.context.close()
     # 열리기 전에 누른 것 · 끊긴 채 열기 (진짜 시간)
-    c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.add_init_script("new MutationObserver((_,o)=>{const b=document.getElementById('bt-b');if(b){o.disconnect();window.BT0=b.textContent;b.click()}}).observe(document,{childList:true,subtree:true})");g.goto(U)
+    c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.add_init_script("new MutationObserver((_,o)=>{const b=document.querySelector('#bt-4 b:last-child');if(b&&document.getElementById('bt-1')){o.disconnect();b.click()}}).observe(document,{childList:true,subtree:true})");g.goto(U)
     try:g.wait_for_selector("#dp h2",timeout=20000);z=g.inner_text("#dp h2")
     except Exception:z=""
-    ok("어려워요" in z,"열리기 전에 눌러도 이어짐",z)
+    ok("싫은데 거절을 못 해요" in z,"열리기 전에 눌러도 이어짐",z)
     try:
         import time
         for _ in range(60):

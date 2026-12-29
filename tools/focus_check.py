@@ -29,11 +29,10 @@ with sync_playwright() as p:
     # 1. 첫날 · 두 번 누르면 내 고민부터
     for w in range(6):
         if not at(w):continue
-        g=new();g.evaluate("()=>document.getElementById('b-free').click()");H,T,x,end=walk(g,[w,0]);k=g.evaluate("S.pp&&S.pp.k");n=[h for h,_ in H]
-        ok(end and "무엇이 가장 힘들어요?" in n[:3] and k,f"첫날 {w+1}번째 상황 · 고민을 먼저 묻고 끝까지 감 {T:.0f}초",H[-6:])
-        q=next((t for h,t in H if h=="무엇이 가장 힘들어요?"),99);ok(q<=8,"고민을 묻기까지 8초 안",q);ok(g.evaluate("S.pp&&S.pp.i===1&&nwS().n===1"),"첫 칸이 채워짐",g.evaluate("JSON.stringify([S.pp,S.nw.n])"))
+        g=new();f=g.evaluate("w=>{if(w)nwS().w=['pt','iv','nw','cl','ph','gr'][w];nwWelcome();const b=document.querySelector('#wl-t [data-hk]');b.click();return CRI[b.dataset.hk].p}",w);H,T,x,end=walk(g,[]);k=g.evaluate("S.pp&&S.pp.k");n=[h for h,_ in H]
+        ok(end and n[0]==f and k,f"첫날 {w+1}번째 상황 · 고민을 한 번 누르면 바로 시작해 끝까지 감 {T:.0f}초",H[-6:]);ok(g.evaluate("S.pp&&S.pp.i===1&&nwS().n===1"),"첫 칸이 채워짐",g.evaluate("JSON.stringify([S.pp,S.nw.n])"))
         ok(not any(z in x for z in ("undefined","NaN","null")),"이상한 글 없음");g.close()
-    if at(6):g=new();g.evaluate("()=>document.getElementById('b-free').click()");H,T,x,end=walk(g,[6,4,4,4,4]);ok(end and g.evaluate("!S.pp||!S.pp.k||S.pp.i>=0"),"‘잘 모르겠어요’도 끝까지 감",H[-5:]);g.close()
+    if at(6):g=new();g.evaluate("()=>{document.getElementById('b-free').click();document.getElementById('hm-x').click()}");H,T,x,end=walk(g,[]);ok(end and g.evaluate("!S.pp||!S.pp.k||S.pp.i>=0"),"‘잘 모르겠어요’도 끝까지 감",H[-5:]);g.close()
     # 2. 고민마다 하루 · 처음부터 끝까지
     g=new("("+"()=>{"+ST+"D(3)})()");KS=g.evaluate("CR.map(c=>c.k)");ok(len(KS)==34,"고민 34개")
     r=g.evaluate("""()=>{const bad=[],D0=addDays(today(),-1);let c=0;for(const k of CR.map(c=>c.k))for(let i=0;i<7;i++)for(const n of [1,4,9,20,45]){S.nw.n=n;S.nw.d=D0;ppStart(k);S.pp.i=i;S.pp.c="s";try{const L=nwPlan(),id=nwId(),q=DP.ppq,a=crAmt(nwStg());c++;if(!L.length||L.some(x=>typeof x.run!=="function"))bad.push(k+i+"빈 계획");if(!/^나는 .+ 사람이다\\.$/.test(id))bad.push(k+" "+id);if(!q||q.length!==2)bad.push(k+" 써 볼 말");if(!(a[0]>=2&&a[0]<=15))bad.push(k+" "+a)}catch(e){bad.push(k+i+" "+e.message)}}return [c,bad.slice(0,8)]}""");ok(not r[1],f"계획 {r[0]}가지 모두 만들어짐",r[1])

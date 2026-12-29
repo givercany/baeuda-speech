@@ -58,7 +58,7 @@ with sync_playwright() as p:
     g=new(True);z=g.locator("#b-code")
     if z.count() and z.is_visible():
         z.click();g.clock.run_for(300);ok(g.locator("#wl-nc").is_visible(),"수강 코드 화면에서 나올 수 있음");g.click("#wl-nc");g.clock.run_for(800)
-    g.context.close();g=new();g.evaluate("()=>{S.nw={n:0,d:'',al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};save();renderHome()}");g.click("#h-start");g.clock.run_for(1200)
+    g.context.close();g=new();g.evaluate("()=>{S.nw={n:0,d:'',al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};save();renderHome();void dpStart()}");g.clock.run_for(1200)
     for i in range(120):
         g.evaluate(NX);g.clock.run_for(500)
         if g.evaluate("!!document.querySelector('#dp .fn-f')"):break
