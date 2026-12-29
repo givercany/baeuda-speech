@@ -7,7 +7,7 @@ def ok(c,n,x=""):
     print(("  ✓ " if c else "✗ ")+n,"" if c else str(x)[:400])
     if not c:bad.append(n)
 SL="()=>{window.requestAnimationFrame=f=>setTimeout(()=>f(performance.now()),150);window.cancelAnimationFrame=i=>clearTimeout(i)}"
-MK="()=>{dpMicOn=async()=>true;AS.st=2;dpHear=async(tk,o)=>{const q=o.q||'',N=(q.match(/[가-힣]/g)||[]).length,s=Array(N).fill(1);await dpWait(tk,700);return {db:-20,nf:-70,hf:-18,sg:[[0,1500]],a:900,b:2400,dur:1500,g:0,lim:1500,pt:1,off:0,from:0,loud:.05,TK:[[q||'네 좋아요',1,0]],A:q?{s,ok:N,n:N,last:N,bad:[],end:true,pass:true,at:s.map((_,i)=>i*100)}:null}};crSay=async(tk,t)=>dpWait(tk,500)}"
+MK="()=>{dpMicOn=async()=>true;AS.st=2;dpHear=async(tk,o)=>{if(typeof tmMark==='function')tmMark();const q=o.q||'',N=(q.match(/[가-힣]/g)||[]).length,s=Array(N).fill(1);await dpWait(tk,700);return {db:-20,nf:-70,hf:-18,sg:[[0,1500]],a:900,b:2400,dur:1500,g:0,lim:1500,pt:1,off:0,from:0,loud:.05,TK:[[q||'네 좋아요',1,0]],A:q?{s,ok:N,n:N,last:N,bad:[],end:true,pass:true,at:s.map((_,i)=>i*100)}:null}};crSay=async(tk,t)=>dpWait(tk,500)}"
 ST="S.name='하늘';S.track='A';S.onboarded=true;S.asrNo=today();const D=(n,w,t)=>{S.sessions=Array.from({length:n},(_,i)=>({date:addDays(today(),-i-1),mode:'full',day:n-i,track:'A'}));S.nw={w:w||'cl',n,d:addDays(today(),t?0:-1),al:'no',h:[[],[],[],[]],rl:[],sy1:6,sy:9*n,v0:addDays(today(),-n),pl:{c:{},b:{},star:9}};S.gw={v:4,s:4}};"
 C="S.ld.c={d:%s,w:'집에 들어갈 때',q:'다녀왔어. 오늘 어땠어?',f:%s,p:0,n:0};"
 with sync_playwright() as p:

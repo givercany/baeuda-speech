@@ -132,7 +132,7 @@ def finish(pg, name):
     r = pg.evaluate(FIN)
     if r is None: return False
     for x in r + (pg.evaluate(OVER) or []): err("끝 화면", f"{name} · {x}")
-    pg.evaluate("()=>{window.__fin=(window.__fin||0)+1;document.querySelectorAll('#dp .fn-f button')[1].click()}"); pg.clock.run_for(1300)
+    pg.evaluate("()=>{window.__fin=(window.__fin||0)+1;document.querySelectorAll('#dp .fn-f button')[1].click()}"); pg.clock.run_for(2400)
     if pg.evaluate("!!document.querySelector('#dp .fn-f')"): err("끝 화면", f"{name} · 한 번 눌러도 안 끝나요")
     return True
 def over(pg, name):
@@ -471,7 +471,7 @@ with sync_playwright() as p:
 if (PAGE == "new.html" or os.path.exists(os.path.join(ROOT, "new.html")) and _rd("new.html") == _rd("index.html")) and not [a for a in sys.argv[1:] if not a.startswith("--")] and "--static" not in sys.argv:
     import subprocess
     SI, SN = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
-    J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])], ["tools/focus_check.py", f"{SI}/{SN}"], ["tools/act_check.py", f"{SI}/{SN}"]] + ([["tools/op_check.py"], ["tools/go_check.py"]] if SI == 2 % SN else []) + ([["tools/home_check.py"], ["tools/share_check.py"]] if SI == 4 % SN else []) + ([["tools/step_check.py"]] if SI == 5 % SN else []) + ([["tools/mic_check.py"]] if SI == 3 % SN else []) + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/text_check.py", f"{SI}/5"]] if SI < 5 else []) + ([["tools/ear_check.py"]] if SI == 6 % SN else []) + ([["tools/core_check.py"], ["tools/fit_check.py"], ["tools/code_check.py"], ["tools/old_check.py"]] if SI == 0 else [])
+    J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])], ["tools/focus_check.py", f"{SI}/{SN}"], ["tools/act_check.py", f"{SI}/{SN}"]] + ([["tools/op_check.py"], ["tools/go_check.py"]] if SI == 2 % SN else []) + ([["tools/home_check.py"], ["tools/share_check.py"]] if SI == 4 % SN else []) + ([["tools/step_check.py"]] if SI == 5 % SN else []) + ([["tools/time_check.py"]] if SI == 6 % SN else []) + ([["tools/mic_check.py"]] if SI == 3 % SN else []) + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/text_check.py", f"{SI}/5"]] if SI < 5 else []) + ([["tools/ear_check.py"]] if SI == 6 % SN else []) + ([["tools/core_check.py"], ["tools/fit_check.py"], ["tools/code_check.py"], ["tools/old_check.py"]] if SI == 0 else [])
     if os.environ.get("NOEXTRA"): J = []  # 손으로 나눠 돌릴 때
     for c in J:
         r = subprocess.run([sys.executable, *c], cwd=ROOT, capture_output=True, text=True); print(r.stdout[-6000:])
