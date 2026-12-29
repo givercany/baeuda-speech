@@ -30,7 +30,7 @@ with sync_playwright() as p:
     for w in range(6):
         if not at(w):continue
         g=new();f=g.evaluate("w=>{if(w)nwS().w=['pt','iv','nw','cl','ph','gr'][w];nwWelcome();const b=document.querySelector('#wl-t [data-hk]');b.click();return CRI[b.dataset.hk].p}",w);H,T,x,end=walk(g,[]);k=g.evaluate("S.pp&&S.pp.k");n=[h for h,_ in H]
-        ok(end and n[0]==f and k,f"첫날 {w+1}번째 상황 · 고민을 한 번 누르면 바로 시작해 끝까지 감 {T:.0f}초",H[-6:]);ok(g.evaluate("S.pp&&S.pp.i===1&&nwS().n===1"),"첫 칸이 채워짐",g.evaluate("JSON.stringify([S.pp,S.nw.n])"))
+        ok(end and f in x and "나를 알아봤어요" in x and k,f"첫날 {w+1}번째 상황 · 고민을 한 번 누르면 바로 시작해 끝까지 감 {T:.0f}초",H[-6:]);ok(g.evaluate("S.pp&&S.pp.i===1&&nwS().n===1"),"첫 칸이 채워짐",g.evaluate("JSON.stringify([S.pp,S.nw.n])"))
         ok(not any(z in x for z in ("undefined","NaN","null")),"이상한 글 없음");g.close()
     if at(6):g=new();g.evaluate("()=>{document.getElementById('b-free').click();document.getElementById('hm-x').click()}");H,T,x,end=walk(g,[]);ok(end and g.evaluate("!S.pp||!S.pp.k||S.pp.i>=0"),"‘잘 모르겠어요’도 끝까지 감",H[-5:]);g.close()
     # 2. 고민마다 하루 · 처음부터 끝까지

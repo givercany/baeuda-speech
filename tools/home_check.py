@@ -17,7 +17,7 @@ with sync_playwright() as p:
     for W,HH,fz in((390,780,0),(320,568,0),(430,932,0),(360,740,2)):
         g=new("",W,HH,fz);v=g.evaluate(VIS);n=g.locator("#wl-t [data-hk]").count();ok(n==4 and v["over"]<=1 and "무엇이 가장 어려워요?" in v["t"],f"처음 화면 고민 넷 {W}",v);ok(g.evaluate("()=>[...document.querySelectorAll('#wl-t [data-hk]')].every(b=>b.getBoundingClientRect().bottom<=innerHeight)"),f"고민 넷이 한눈에 {W}")
         for i in range(4):
-            q=g.locator("#wl-t [data-hk]").nth(i).inner_text().replace("\n"," ").strip();g.locator("#wl-t [data-hk]").nth(i).click();g.clock.run_for(600);T=g.inner_text("#dp");ok(q in T.replace("\n"," ") and "할 일" in T and "달라지는 것" in T,f"누르면 바로 시작 · {q}",T[:90]);g.evaluate("()=>{DP.fb=null;dpClose();S.pp=null;S.nw=undefined;save();show('s-welcome');nwWelcome()}");g.clock.run_for(300)
+            q=g.locator("#wl-t [data-hk]").nth(i).inner_text().replace("\n"," ").strip();g.locator("#wl-t [data-hk]").nth(i).click();g.clock.run_for(600);T=g.inner_text("#dp");ok(q in T.replace("\n"," ") and g.locator("#dp .cr-l button").count()>=3,f"누르면 바로 알아보기 · {q}",T[:90]);g.evaluate("()=>{DP.fb=null;dpClose();S.pp=null;S.nw=undefined;save();show('s-welcome');nwWelcome()}");g.clock.run_for(300)
         g.context.close()
     g=new();g.click("#b-code");g.clock.run_for(300);ok(not g.locator("#wl-t").is_visible() and g.locator("#in-code").is_visible(),"수강 코드 넣을 때는 코드 칸만");g.click("#wl-nc");g.clock.run_for(300);ok(g.locator("#wl-t").is_visible() and g.locator("#b-free").is_visible(),"돌아오면 고민 넷");g.context.close()
     # 2. 다른 고민 찾기 · 내 말로 적어도

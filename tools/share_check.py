@@ -44,7 +44,7 @@ with sync_playwright() as p:
     c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.add_init_script("new MutationObserver((_,o)=>{const b=document.querySelector('#bt-4 b:last-child');if(b&&document.getElementById('bt-1')){o.disconnect();b.click()}}).observe(document,{childList:true,subtree:true})");g.goto(U)
     try:g.wait_for_selector("#dp h2",timeout=20000);z=g.inner_text("#dp h2")
     except Exception:z=""
-    ok("싫은데 거절을 못 해요" in z,"열리기 전에 눌러도 이어짐",z)
+    ok("누구 앞에서 가장 그래요?" in z,"열리기 전에 눌러도 이어짐",z)
     try:
         import time
         for _ in range(60):
