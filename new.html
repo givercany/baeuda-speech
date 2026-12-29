@@ -13375,12 +13375,13 @@ function tmDay(){const T=S.tl||(S.tl={});tmS.forEach(x=>{const h=tmH(x);T[h]=(T[
  /* 상대가 말하는 동안 · 폰 목소리가 있으면 그 길이대로, 없으면 읽는 시간대로 */
  crSay=async function(tk,t){let ok=0;try{ok=koVoices().length&&speak(t)}catch(_){ }tmOff++;try{await dpWait(tk,ok?1400+t.length*190:tmT(t,600),"다음")}finally{tmOff--}tmMark()}}
 
-/* ═════ 떠올려 말하기 ═════ 첫 번째는 보고, 두 번째는 첫 글자만 보고. 말한 글자는 바로 나타나요
-   열 번에 여덟, 아홉 번 해낼 만큼으로 보이는 글자를 저절로 바꿔요 */
-const rcS=()=>S.rc||(S.rc={v:1,h:[]}),rcOk=o=>{const q=o.q||"",n=tmN(q);return AS.st===2&&!QM&&!o.cue&&!o.hide&&!o.ng&&!o.ex&&n>=5&&n<=34&&(tmRC===2||DP.two===2&&nwNo()>=1&&!/^(마음|말|세레모니)/.test(String(o.tag||"")))};
-function rcShow(){const q=dq(".dp-q.say");if(!q)return;const I=[...q.querySelectorAll("i")];if(I.length<5)return;const v=rcS().v,T=q.textContent;let k=0,ws=0,ss=0;[...T].forEach((c,j)=>{if(/[가-힣]/.test(c)){const e=I[k++];if(e&&(v===2?ss<1:ws<(v?1:2)))e.classList.add("k");ws++;ss++}else if(/\s/.test(c))ws=0;else if(/[.!?]/.test(c))ss=0});q.classList.add("rc");
- let t=0;const iv=setInterval(()=>{if(!q.isConnected)return clearInterval(iv);const on=dq(".dp-s.on");if(on)t+=200;if(q.querySelector("i.y")||q.classList.contains("sh"))return clearInterval(iv);if(t>=3500){clearInterval(iv);q.classList.add("sh")}},200)}
-{const _r=dpRead;dpRead=async function(tk,o){if(!rcOk(o))return _r.apply(this,arguments);const f=tmRC===2;tmRC=1;let r;try{r=await _r(tk,{...o,t:f?o.t:"첫 글자만 보고 말해요"})}finally{tmRC=0}const s=rcS();if(r&&!r.man){s.h.push(r.ok?1:0);s.h=s.h.slice(-8);const a=s.h.reduce((x,y)=>x+y,0);if(s.h.length>=8){if(a===8&&s.v<2){s.v++;s.h=[]}else if(a<=5&&s.v>0){s.v--;s.h=[]}}save()}return r};
+/* ═════ 떠올려 말하기 ═════ 첫 번째는 다 보고, 두 번째는 빈칸을 채워요. 말한 글자는 바로 나타나요
+   0 낱말 하나만 가림 → 1 한 낱말 건너 하나씩 → 2 첫 글자만. 여덟 번 모두 해내면 하나 올라가고, 여섯 번 아래면 내려가요 */
+const rcS=()=>S.rc||(S.rc={v:0,h:[]}),rcOk=o=>{const q=o.q||"",n=tmN(q);return AS.st===2&&!QM&&!o.cue&&!o.hide&&!o.ng&&!o.ex&&n>=5&&n<=34&&(tmRC===2||DP.two===2&&nwNo()>=1&&!/^(마음|말|세레모니)/.test(String(o.tag||"")))};
+function rcShow(){const q=dq(".dp-q.say");if(!q)return;const I=[...q.querySelectorAll("i")];if(I.length<5)return;const v=rcS().v,W=[];let k=0,w=[];[...q.textContent].forEach(c=>{if(/[가-힣]/.test(c)){if(I[k])w.push(I[k++])}else if(w.length){W.push(w);w=[]}});if(w.length)W.push(w);
+ const C=W.filter(x=>x.length>1);if(!C.length)return;const one=C.reduce((a,x)=>x.length>=a.length&&x.length<=5?x:a,C[0]),H=v>1?C:v?C.filter((x,i)=>i%2===(C.length>1?1:0)):[one],hid=new Set(H.flatMap(x=>x.slice(1)));I.forEach(e=>{if(!hid.has(e))e.classList.add("k")});q.classList.add("rc");
+ let t=0;const iv=setInterval(()=>{if(!q.isConnected)return clearInterval(iv);const on=dq(".dp-s.on");if(on)t+=200;if(q.querySelector("i.y")||q.classList.contains("sh"))return clearInterval(iv);if(t>=2000){clearInterval(iv);q.classList.add("sh")}},200)}
+{const _r=dpRead;dpRead=async function(tk,o){if(!rcOk(o))return _r.apply(this,arguments);const f=tmRC===2;tmRC=1;let r;try{r=await _r(tk,{...o,t:f?o.t:rcS().v>1?"첫 글자만 보고 말해요":"빈칸을 채워 말해요"})}finally{tmRC=0}const s=rcS();if(r&&!r.man){s.h.push(r.ok?1:0);s.h=s.h.slice(-8);const a=s.h.reduce((x,y)=>x+y,0);if(s.h.length>=8){if(a===8&&s.v<2){s.v++;s.h=[]}else if(a<=6&&s.v>0){s.v--;s.h=[]}}save()}return r};
  const _u=dpUI;dpUI=function(){const r=_u.apply(this,arguments);if(tmRC===1){tmRC=3;rcShow()}return r}}
 
 /* ═════ 되살리기 ═════ 어제, 이틀, 나흘, 이레, 열나흘 뒤에 다시. 잊을 만할 때 떠올리면 오래 남아요 */

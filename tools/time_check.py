@@ -26,8 +26,10 @@ with sync_playwright() as p:
         g.context.close()
     # 되살리는 날 · 1, 2, 4, 7, 14일 · 틀리면 한 걸음 앞으로
     g=new();ok(g.evaluate("JSON.stringify(TM.rec)")=="[1,2,4,7,14]","되살리는 간격이 점점 넓어짐")
-    # 가린 글자는 3.5초 동안 말이 없으면 보여 줌 · 조용히 하기에서는 가리지 않음
-    g.evaluate("()=>{S.nw={n:5,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};dpHear=()=>new Promise(()=>0);const tk=dpOpen(null);tmRC=2;void dpRead(tk,{tag:'내 고민',t:'떠올려 봐요',q:'말씀 고맙습니다. 오늘은 어렵습니다.',once:1,soft:1,g:['mind',0,'q']}).catch(()=>0)}");g.clock.run_for(2600);a=g.evaluate("()=>{const q=document.querySelector('#dp .dp-q');return [q.classList.contains('rc'),q.classList.contains('sh')]}");g.clock.run_for(5000);z=g.evaluate("()=>document.querySelector('#dp .dp-q').classList.contains('sh')");ok(a==[True,False] and z,"떠오르지 않으면 3.5초 뒤 글자를 보여 줌",(a,z))
+    # 가린 글자는 2초 동안 말이 없으면 보여 줌 · 조용히 하기에서는 가리지 않음
+    g.evaluate("()=>{S.nw={n:5,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};dpHear=()=>new Promise(()=>0);const tk=dpOpen(null);tmRC=2;void dpRead(tk,{tag:'내 고민',t:'떠올려 봐요',q:'말씀 고맙습니다. 오늘은 어렵습니다.',once:1,soft:1,g:['mind',0,'q']}).catch(()=>0)}");g.clock.run_for(1400);a=g.evaluate("()=>{const q=document.querySelector('#dp .dp-q');return [q.classList.contains('rc'),q.classList.contains('sh')]}");g.clock.run_for(5000);z=g.evaluate("()=>document.querySelector('#dp .dp-q').classList.contains('sh')");ok(a==[True,False] and z,"떠오르지 않으면 2초 뒤 글자를 보여 줌",(a,z))
+    H=g.evaluate("""()=>{const o=[],T=['말씀 고맙습니다. 오늘은 어렵습니다.','네, 답해 드리겠습니다.','잠깐 쉬고 다시 이야기하자.','저는 좋아요. 시간이 맞거든요.'];for(const v of [0,1,2])for(const t of T){S.rc={v,h:[]};DP.fb=null;dpClose();dpOpen(null);dpUI('x','y','<p class="dp-q say">'+dpWords(t)+'</p>','');rcShow();const I=[...document.querySelectorAll('#dp .dp-q i')];o.push([v,I.length,I.filter(e=>!e.classList.contains('k')).length])}S.rc={v:0,h:[]};return o}""")
+    ok(all(1<=h<=4 for v,n,h in H if v==0) and all(h<n for v,n,h in H) and sum(h for v,n,h in H if v==0)<sum(h for v,n,h in H if v==1)<sum(h for v,n,h in H if v==2),"처음에는 낱말 하나만 가리고, 단계마다 조금씩 늘림",H)
     ok(g.evaluate("()=>{QM=1;const r=rcOk({q:'말씀 고맙습니다. 오늘은 어렵습니다.',tag:'x'});QM=0;return r}")==False,"조용히 하기에서는 가리지 않음")
     g.context.close();g=new();g.evaluate("()=>{S.nw={n:5,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0}};S.rc={v:1,h:[]};(async()=>{const tk=dpOpen(null);for(let i=0;i<8;i++){tmRC=2;await dpRead(tk,{tag:'내 고민',t:'떠올려 봐요',q:'말씀 고맙습니다. 오늘은 어렵습니다.',once:1,soft:1,g:['mind',0,'q']})}window.OK8=1})()}")
     for _ in range(200):
