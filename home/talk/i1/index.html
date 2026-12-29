@@ -67,7 +67,10 @@ input,textarea,button{font-family:inherit}
 .tr-ask{font-size:24px;font-weight:800;line-height:1.5;margin:2px 0 20px}
 .tr-st{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid var(--line)}.tr-st li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tr-st b{color:var(--point);font-weight:800}
 .tr-do .btn{width:100%;box-sizing:border-box}.tr-more{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.tr-more .tofind{padding:8px 10px;font-family:inherit;cursor:pointer;text-align:center;line-height:1.4}.fmap{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-top:20px;padding-top:12px;border-top:1px solid #E2D3C0}.fmap b{color:#241E1A;width:100%}.fmap a{color:#241E1A;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.fmap a:hover{color:#A94B27}
-#mybook{margin-top:16px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#mybook+.tr-more{margin-top:10px}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
+.cares{display:grid;gap:10px}.care{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:64px;padding:12px 20px;border:2px solid var(--ink);border-radius:14px;background:#FFFFFF;color:var(--ink);font-family:inherit;font-size:19px;font-weight:800;line-height:1.45;text-align:left;cursor:pointer}.care::after{content:"→";color:var(--point);font-size:20px}.care:hover{background:var(--ink);color:#FFFFFF}.care:hover::after{color:#FFFFFF}
+.how{list-style:none;margin:22px 0 4px;padding:0;border-top:1px solid var(--line)}.how li{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.55}.how b{color:var(--point);font-weight:800}
+#myplan{background:#F3ECE1;border-radius:14px;padding:18px 20px}#myplan b{display:block}#myplan p{margin:4px 0 12px}#myplan .tofind{width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer}
+#mybook{margin-top:10px;width:100%;box-sizing:border-box;font-family:inherit;cursor:pointer;border-color:var(--ink)}#ivlink{margin-top:10px;width:100%;box-sizing:border-box}
 /* 수업 고르기 */
 .pk{margin:0 0 40px;border-top:2px solid var(--ink)}.pk details{border-bottom:1px solid #D9CBB9}
 .pk summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;box-sizing:border-box;font-size:18px;font-weight:700;line-height:1.5}.pk summary::-webkit-details-marker{display:none}
@@ -162,7 +165,7 @@ section[id],#review{scroll-margin-top:50px!important}
 .mface img{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:center 20%}
 .mface b{display:block;line-height:1.5}.mface span{display:block;font-size:15px;line-height:1.5;color:var(--sub)}
 .promise{margin:20px 0 0}.herotry{margin:22px 0 0}
-.mg2{grid-template-columns:1fr 1fr!important;gap:10px!important}.mg2 button{padding:16px 14px!important;min-height:104px!important}.mg2 button div:last-child{font-size:16px!important}
+.mg2{grid-template-columns:1fr 1fr!important;gap:10px!important}
 .mg{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important}
 .ba-r{grid-template-columns:1fr;gap:0;padding:18px 0}.ba-w{grid-column:1}
 .swh{display:block;font-size:15px;color:var(--sub);margin:28px 0 0}
@@ -219,7 +222,7 @@ section[id],#review{scroll-margin-top:50px!important}
 <p class="dday">배우다스피치 · 2026년 12월 29일에 고침</p>
 <h2>오늘 해 볼 것</h2>
 <div class="tkday">오늘 내가 끝까지 해 본 일 하나를 적어 보세요. 그 일이 면접에서 말할 &quot;있었던 일&quot;이 됩니다.</div>
-<div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="i1">직접 대답해 보기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
+<div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="c:i">내가 막히는 곳 찾기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
 <h2>비슷한 상황</h2>
 <div class="rel"><a href="../i2/">1분 자기소개를 할 때<small>"자기소개 해 보세요."</small></a><a href="../i3/">면접에서 단점을 물을 때<small>"본인의 단점은 무엇인가요?"</small></a><a href="../i4/">지원한 까닭을 물을 때<small>"왜 우리 회사인가요?"</small></a><a href="../i5/">모르는 것을 물을 때<small>"이 법이 언제 바뀌었는지 아시나요?"</small></a></div>
 <p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="../../interview/" class="tofind">면접 준비 안내 보기</a><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
@@ -227,7 +230,7 @@ section[id],#review{scroll-margin-top:50px!important}
 </main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>
 </div>
-<script src="../../practice.js?v=9bdb7d49"></script>
+<script src="../../practice.js?v=66702262"></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-try]');if(b)openPractice(b.dataset.try)});</script>
 </body>
 </html>

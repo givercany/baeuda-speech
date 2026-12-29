@@ -76,6 +76,7 @@ def build(ver):
 <h2 class="h2">어디에서 막히나요?</h2>
 <p class="lead" style="margin-bottom:28px">가장 가까운 것을 누르세요. 첫마디가 나옵니다.</p>
 <div class="pk ipk">{''.join(stuck(n, *x) for n, x in enumerate(STUCK))}</div>
+<div style="background:#FFFFFF;border:2px solid #241E1A;border-radius:18px;padding:24px 22px;margin:32px 0 0"><p style="margin:0 0 16px"><b style="font-size:20px">같은 곳에서 자꾸 막히나요?</b><br>먼저 막히는 곳을 찾고, 7일 계획을 짜 드립니다.</p><button type="button" class="btn btn-try" data-try="c:i">내가 막히는 곳 찾기</button></div>
 </div></section>
 
 <section id="days" style="background:#F3ECE1"><div class="sec isec" style="max-width:820px">

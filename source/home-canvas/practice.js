@@ -47,12 +47,18 @@ var CSS = '#try{position:fixed;inset:0;z-index:100;background:#FBF8F3;color:#241
 + '#try .t-dot{display:flex;gap:12px}#try .t-dot i{width:16px;height:16px;border-radius:50%;border:2px solid #A94B27}#try .t-dot i.on{background:#A94B27}'
 + '#try .t-slot{border:2px dashed #CDBBA6;border-radius:14px;padding:6px 18px;margin-top:8px}#try .t-slot b:empty{display:none}#try .t-slot.ok{padding:10px 18px}#try .t-slot+.t-ar{display:none}#try .t-slot.ok+.t-ar{display:block}#try .t-ar+.t-slot.ok{margin-top:0}#try .t-pc{gap:10px}#try .t-pc .t-pick{font-size:17px;padding:11px 18px;min-height:52px}#try .t-slot.now{border-color:#A94B27;background:#FFF}#try .t-slot.ok{border:2px solid #A94B27;background:#FBF0E8}#try .t-slot span{display:block;font-size:15px;font-weight:700;color:#A94B27}#try .t-slot b{font-size:18px;font-weight:800;line-height:1.5}#try .t-ar{text-align:center;color:#A94B27;font-weight:800;line-height:1.5}'
 + '#try .t-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}#try .t-num{border-top:1px solid #D9CBB9;border-bottom:1px solid #D9CBB9;padding:14px 0;margin:0 0 20px}#try .t-num b{font-size:21px;font-weight:800}#try .t-num span{display:block;font-size:15px;color:#5F534A}'
++ '#try .t-five{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}#try .t-five .t-pick{text-align:center;padding:0;min-height:72px;font-size:26px;font-weight:800}#try .t-ends{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#5F534A;margin-top:8px}'
++ '#try .t-say .t-pk[hidden]{display:none}#try .t-ctx{margin:2px 0 0;padding:10px 18px;border-radius:14px;background:#F3ECE1;font-size:15px;color:#5F534A;line-height:1.5}#try .t-ctx b{display:block;font-size:17px;color:#241E1A}'
++ '#try .t-road{margin:8px 0 0}#try .t-step{border:2px solid #E0D2C0;border-radius:16px;background:#FFF;padding:12px 18px}#try .t-step span{display:block;font-size:15px;font-weight:700;color:#A94B27}#try .t-step b{font-size:19px;font-weight:800}#try .t-step p{margin:2px 0 0;line-height:1.6}#try .t-step.on{border-color:#A94B27;background:#FBF0E8}'
++ '#try .t-cnt{display:flex;align-items:center;justify-content:center;width:112px;height:112px;margin:10px auto;border-radius:50%;background:#A94B27;color:#FFF}#try .t-cnt b{font-size:46px;font-weight:800;line-height:1}#try .t-big{background:#2B2420;color:#FFF;border-radius:18px;padding:22px;margin:4px 0 18px;text-align:center}#try .t-big span{display:block;font-size:15px;font-weight:700;color:#F0B48F}#try .t-big b{font-size:44px;font-weight:800;line-height:1.3}'
++ '#try .t-days{list-style:none;margin:4px 0 0;padding:0;border-top:2px solid #241E1A}#try .t-days li{display:grid;grid-template-columns:30px 44px 1fr;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #E0D2C0;line-height:1.45}#try .t-days i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #CDBBA6;font-style:normal;font-size:15px;font-weight:800;color:#5F534A}#try .t-days span{font-size:15px;font-weight:700;color:#A94B27}#try .t-days b{font-size:17px;font-weight:700}#try .t-days .ok i{background:#A94B27;border-color:#A94B27;color:#FFF}#try .t-days .now{background:#FBF0E8;margin:0 -12px;padding:11px 12px;border-radius:12px}#try .t-days .now i{border-color:#A94B27;color:#A94B27}'
++ '#try .t-week{display:flex;gap:8px;margin:4px 0 18px}#try .t-week i{flex:1;height:14px;border-radius:7px;background:#E5DACB}#try .t-week i.on{background:#A94B27}'
 + '@media(max-width:340px){#try .t-top{gap:8px;padding:12px 14px}#try .t-seg{gap:4px}#try .t-pv,#try .t-x{padding:0 10px}#try .t-in{padding-left:16px;padding-right:16px}#try .t-grid{grid-template-columns:1fr}}@media(min-width:700px){#try .t-in{padding-top:36px}}@media(max-height:660px){#try .t-ball{height:205px}#try .t-br{min-height:230px;gap:4px}#try .t-far{height:112px}}@media(prefers-reduced-motion:reduce){#try .t-seg i,#try .t-lv i{transition:none}}';
 
 function fresh(p) { return { p: p, t: '', q: null, own: false, feel: '', rec: [null, null, null], on: [null, null, null], mode: null, better: '', last: false }; }
 var ST = fresh(0), prev = null, seq = 0, live = null;
 var stream = null, ctx = null, an = null, timers = [], raf = 0, step = 0, dead = false, prevFocus = d.activeElement, pushed = false, player = null;
-var root = d.createElement('div'); root.id = 'try'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '2분 말하기 체험');
+var root = d.createElement('div'); root.id = 'try'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', '말하기 연습');
 root.innerHTML = '<style>' + CSS + '</style><div class="t-top"><button type="button" class="t-pv" hidden>이전</button><div class="t-seg" role="img" aria-label="진행 정도">' + '<i></i>'.repeat(6) + '</div><button type="button" class="t-x">닫기</button></div><div class="t-body"><div class="t-in"></div></div>';
 d.body.appendChild(root);
 var box = root.querySelector('.t-in'), scr = root.querySelector('.t-body'), oldOv = d.documentElement.style.overflow; d.documentElement.style.overflow = 'hidden';
@@ -157,6 +163,8 @@ function show(n, html, back) {
 }
 function on(q, f) { var e = $(q); if (e) e.addEventListener('click', f); }
 
+/*PLAN*/
+
 /* 0 고민 고르기 */
 function pick() {
   show(0, '<h2>어떤 순간이 가장 어려우세요?</h2><p class="t-sub">하나를 누르면 바로 시작합니다. 2분이면 됩니다.</p><div class="t-list">' + (saved().length ? '<button type="button" class="t-pick" data-bk="1"><small>면접이나 발표 직전에</small>내가 쓴 대답 다시 보기</button>' : '') + D.map(function (x, i) { return '<button type="button" class="t-pick" data-i="' + i + '"><small>' + x.tag + '</small>' + x.name + '</button>'; }).join('') + '<button type="button" class="t-pick" data-my="1"><small>여기에 없나요?</small>내 상황 직접 쓰기</button>' + '</div>');
@@ -195,16 +203,16 @@ function first(msg) {
   var can = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   show(1, '<p class="t-k">' + X().name + '</p><h2>지금 그대로<br>한 번 대답해 보세요</h2><p class="t-sub">말이 안 나와도 괜찮습니다.' + (ST.p === 2 ? '<br>아이와 함께 해 보세요.' : '') + '</p>' + ask() + (msg ? '' : '<div class="t-ppl"></div>')
     + (msg ? '<div class="t-note" role="status">' + msg + '</div>' : '')
-    + '<div class="t-act">' + (can ? '<button type="button" class="b1 a">마이크 켜고 말하기</button><button type="button" class="b2 b">녹음 없이 해 보기</button><p class="t-sm" style="margin:4px 0 0">목소리는 이 기기 안에만 있고, 창을 닫으면 지워집니다.</p>' : '<button type="button" class="b1 b">소리 내어 말하기</button><p class="t-sm" style="margin:4px 0 0">지금 화면에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열면 내 목소리를 비교해 들을 수 있습니다.</p>') + '</div>', ST.q ? own : more);
+    + '<div class="t-act">' + (can ? '<button type="button" class="b1 a">마이크 켜고 말하기</button><button type="button" class="b2 b">녹음 없이 해 보기</button><p class="t-sm" style="margin:4px 0 0">목소리는 이 기기 안에만 있고, 창을 닫으면 지워집니다.</p>' : '<button type="button" class="b1 b">소리 내어 말하기</button><p class="t-sm" style="margin:4px 0 0">지금 화면에서는 녹음할 수 없습니다. 크롬이나 사파리에서 열면 내 목소리를 비교해 들을 수 있습니다.</p>') + '</div>', ST.plan ? plan : ST.q ? own : more);
   if (!msg) people(null);
   on('.a', function () { ST.mode = 'rec'; talk(0); });
   on('.b', function () { ST.mode = 'say'; talk(0); });
 }
 
 /* 3D 인물: 내가 말하면 듣는 사람이 고개를 끄덕인다. 그림 파일을 못 받으면 없이 진행한다 */
-function people(lev) {
+function people(lev, mk) {
   var base = window.BAEUDA_BASE, h = $('.t-ppl'), x = X(); if (!h || innerHeight < 660) return;
-  function go() { if (dead || !h.isConnected || !window.S3) return; try { S3.init(); if (!S3.ok) return; S3.rel(x.id[0]); S3.bg([.984, .973, .953]); h.classList.add('on'); S3.show(h, TS.live(TS.kind([x.id]), lev)); } catch (e) { h.classList.remove('on'); } }
+  function go() { if (dead || !h.isConnected || !window.S3) return; try { S3.init(); if (!S3.ok) return; S3.rel(x.id[0]); S3.bg([.984, .973, .953]); h.classList.add('on'); S3.show(h, mk ? mk() : TS.live(TS.kind([x.id]), lev)); } catch (e) { h.classList.remove('on'); } }
   if (window.S3) { go(); return; } if (!base) return;
   if (!window.BAEUDA_CAST) window.BAEUDA_CAST = new Promise(function (ok, no) { var c = d.createElement('script'); c.src = base + 'cast.js'; c.onload = ok; c.onerror = no; d.head.appendChild(c); });
   window.BAEUDA_CAST.then(go, function () {});
@@ -367,13 +375,14 @@ function cmp(e) {
 function result2() { try { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; if (ctx) ctx.close(); ctx = null; an = null; } catch (e) {} ST.last = true; log('nolook'); result(); }
 function result() {
   if (ST.t) { DONE[ST.t] = 1; save('baeuda-try', DONE); }
+  if (ST.plan && okPlan(PL) && PL.n === 3) tick1();
   var x = X(), last = ST.last, t = { '방금': '방금은 몸과 마음을 먼저 풀고, 순서를 정한 뒤 말했습니다.<br>수업에서는 이 순서를 내 실제 상황으로 연습합니다.', '비슷': '한 번으로 달라지지 않는 것은 자연스러운 일입니다.<br>몸·마음·말 중 어디에서 막히는지 찾는 것이 첫 상담에서 하는 일입니다.', '처음': '정해진 문장보다 내 말이 편한 분입니다.<br>수업에서는 내 말을 그대로 살리고 순서만 더합니다.' }[ST.better];
   show(6, '<h2>' + (last ? (ST.peek ? '한 번 더<br>해내셨습니다' : '문장을 보지 않고도<br>말해 보셨습니다') : '오늘 이렇게<br>써 보세요') + '</h2><div class="t-note" style="margin:4px 0 16px;font-size:18px">' + x.use + '</div><div class="t-say" style="margin:0 0 16px;padding:14px 20px"><em>내 대답</em>' + x.say.map(function (z) { return '<b style="font-size:18px;padding:3px 0">' + esc(z) + '</b>'; }).join('') + '</div>' + (last ? '' : '<p>' + t + '</p>') + '<div class="t-act">'
-    + (last ? (ST.rec[2] ? '<button type="button" class="b2 l">방금 목소리 듣기</button>' : '') : '<button type="button" class="b1 n">보지 않고 한 번 더</button>') + '<a href="#apply" class="b1 go a">상담 신청하기</a><div class="t-half"><button type="button" class="b2 c">내 대답 복사하기</button><button type="button" class="b2 b">다른 상황 하기</button></div><p class="t-sm" style="margin:4px 0 0">복사한 글을 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>', last ? null : compare);
+    + (last ? (ST.rec[2] ? '<button type="button" class="b2 l">방금 목소리 듣기</button>' : '') : '<button type="button" class="b1 n">보지 않고 한 번 더</button>') + '<a href="#apply" class="b1 go a">상담 신청하기</a><div class="t-half"><button type="button" class="b2 c">내 대답 복사하기</button><button type="button" class="b2 b">' + (ST.plan ? '내 계획 보기' : '다른 상황 하기') + '</button></div><p class="t-sm" style="margin:4px 0 0">복사한 글을 신청서에 붙여 넣으면 상담이 빨라집니다.</p></div>', last ? null : compare);
   on('.n', function () { talk(2); });
   on('.l', function () { var b = $('.l'); if (player) { player.pause(); player = null; b.textContent = '방금 목소리 듣기'; return; } player = new Audio(ST.rec[2]); b.textContent = '듣는 중 · 멈추기'; var end = function () { player = null; b.textContent = '방금 목소리 듣기'; }; player.onended = end; player.onerror = end; player.play().catch(end); });
   on('.a', function (e) { e.preventDefault(); log('apply'); close(false); if (pushed) { try { history.replaceState(null, '', '#apply'); } catch (z) {} } var s = d.getElementById('apply'); if (s) s.scrollIntoView(); else location.href = (window.BAEUDA_BASE || '') + 'index.html#apply'; });
-  on('.b', function () { ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); ST = fresh(ST.p); more(); });
+  on('.b', function () { var pl = ST.plan; ST.rec.forEach(function (u) { if (u) URL.revokeObjectURL(u); }); ST = fresh(ST.p); if (pl) done1(); else more(); });
   on('.c', function (e) {
     var txt = '[2분 말하기 체험]' + (ST.q ? '' : '\n고민 · ' + D[ST.p].name) + '\n상황 · ' + x.name + '\n들은 말 · ' + x.ask + '\n내 대답 · ' + x.say.join(' ') + (ST.feel ? '\n지금 마음 · ' + ST.feel : '') + (ST.better ? '\n더 편했던 쪽 · ' + ST.better : ''), b = e.target, ok = function () { b.textContent = '복사했습니다'; };
     var old = function () { var a = d.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0'; root.appendChild(a); a.select(); try { if (d.execCommand('copy')) ok(); } catch (z) {} a.remove(); };
@@ -382,5 +391,7 @@ function result() {
 }
 if (START === 'my') own();
 else if (START === 'book') book();
+else if (START === 'plan' || /^p:/.test(START)) openPlan(START);
+else if (/^c:/.test(START)) { if (care(START.slice(2))) startCare(START.slice(2)); else cares('wtki'.indexOf(START.slice(2)) < 0 ? undefined : 'wtki'.indexOf(START.slice(2))); }
 else if (typeof START === 'string') { ST.p = Math.max(0, TALK.G.map(function (g) { return g[0]; }).indexOf(START[0])); ST.t = START; first(); }
 else if (START >= 0) { ST.p = START; ST.t = dayOf(START); first(); } else pick();

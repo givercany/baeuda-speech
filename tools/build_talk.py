@@ -112,7 +112,7 @@ def build(ver):
 <ul class="tkl"><li><b>몸</b><span>{e(t[10])} 그리고 4초 들이쉬고 6초 내쉬기를 세 번 합니다.</span></li><li><b>마음</b><span>{e(MIND[g])}</span></li><li><b>말</b><span>세 문장을 소리 내어 세 번 말합니다. 마지막 한 번은 보지 않고 말합니다.</span></li></ul>
 {dh}<h2>오늘 해 볼 것</h2>
 <div class="tkday">{e(t[11])}</div>
-<div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="{i}">직접 대답해 보기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
+<div class="tkend"><p style="margin:0 0 8px"><b>혼자 하다 막히면 같이 풀어 드립니다.</b><br>첫 수업이 마음에 들지 않으면 전부 돌려드립니다.</p><button type="button" class="btn btn-try" data-try="c:{i[0]}">내가 막히는 곳 찾기</button><a href="../../#apply" class="btn btn-main">상담 신청하기</a></div>
 <h2>비슷한 상황</h2>
 <div class="rel">{''.join(link(r, '../') for r in rel)}</div>
 <p style="margin:20px 0 0;display:flex;flex-wrap:wrap;gap:10px"><a href="../../{GUIDE[g][0]}/" class="tofind">{GUIDE[g][1]}</a><a href="../" class="tofind">상황 40가지 모두 보기</a></p>
