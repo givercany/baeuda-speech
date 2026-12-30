@@ -1,3 +1,6 @@
+/* 이 프로그램이 지키는 믿음 여섯 (서원, 2026-12-30). 기능을 더하거나 고칠 때 먼저 봅니다. 자세히: 프로젝트 문서 '배우다스피치-핵심철학'
+   1 사람은 변화할 수 있다 → scale, ending / 2 모든 사람에게는 자기만의 이야기가 있다 → story / 3 실수할 수 있는 환경에서 새로운 시도가 가능해진다 → again
+   4 좋은 소통은 자신과 상대방을 함께 존중한다 → both / 5 말하기를 배우며 자신을 더 깊이 이해한다 → learned / 6 배운 것은 실제 삶에서 쓸 수 있어야 한다 → TODAY, MISSION */
 /* 내 고민 풀기 · practice.js 안에 들어갑니다 (build_home.py 가 넣어 줍니다)
    순서: 고민 고르기 → 몸·마음·말 가운데 먼저 막히는 곳 → 지금 어려운 정도 → 1분 훈련 → 다시 재기
          나아졌으면 7일 계획, 그대로면 푸는 곳을 바꿔서 다시. 7일째에 또 재고, 그대로면 순서를 바꿔 새 7일을 짭니다.
@@ -27,6 +30,17 @@ var MISSION = {
   i2: '친구에게 내 장점 이야기를 종이 없이 들려주세요. 순서 이름 세 개만 떠올리면 됩니다.',
   i3: '친구에게 내가 모를 만한 질문을 하나 부탁하고, "정확히는 알지 못합니다"로 시작해 대답해 보세요.',
   i4: '친구에게 지원한 까닭을 세 문장으로만 말하고, 무엇이 기억에 남는지 물어보세요.'
+};
+/* 첫날부터 실제 삶에서 써 본다. 없으면 상황의 '오늘 써 볼 것'을 쓴다 */
+var TODAY = { t4: '오늘 한 말 가운데 잘한 말 하나를 떠올리고, "나는 오늘 말을 꺼냈다"라고 말해 보세요.', k1: '오늘 인사할 때 아이와 함께 두 걸음 멀리까지 들리게 말해 보세요.', k4: '오늘 아이가 싫다고 말하면, 까닭을 묻기 전에 "말해 줘서 고마워"라고 먼저 해 주세요.' };
+/* 하루 끝에 나에 대해 알게 된 것 */
+var KNOW = {
+  몸: ['숨을 내쉬면 말이 조금 편해진다', '어깨나 목에 먼저 힘이 들어간다', '천천히 말해도 괜찮다', '몸을 움직이면 목소리도 달라진다'], 마음: ['감정을 말하면 조금 가벼워진다', '틀려도 이어 갈 수 있다', '나는 남의 눈을 많이 신경 쓴다', '나는 잘하고 싶은 마음이 크다'],
+  말: ['순서가 있으면 말하기 쉽다', '첫마디만 나오면 이어진다', '짧게 말해도 뜻이 전해진다', '나는 말을 길게 하는 편이다'], 실전: ['생각보다 말이 잘 나왔다', '질문을 들으면 마음이 급해진다', '내 이야기를 할 때 더 편하다']
+};
+var KNOWK = {
+  몸: ['숨을 내쉬면 말이 편해진다', '몸에 먼저 힘이 들어간다', '기다려 주면 말을 꺼낸다', '서서 말하면 목소리가 커진다'], 마음: ['감정을 말하면 가벼워진다', '틀려도 이어 갈 수 있다', '다른 사람의 눈을 신경 쓴다', '잘하고 싶은 마음이 크다'],
+  말: ['순서가 있으면 말하기 쉽다', '첫마디만 나오면 이어진다', '자기 이야기를 할 때 잘 말한다', '생각할 시간이 필요하다'], 실전: ['생각보다 말을 잘한다', '질문을 들으면 마음이 급해진다', '좋아하는 이야기에서 말이 많아진다']
 };
 var AT = ['몸', '마음', '말'];
 var ASK2 = [['몸이 먼저 굳어요', '숨이 차거나 어깨, 목, 손에 힘이 들어갑니다'], ['걱정이 먼저 들어요', '실수할까 봐, 이상하게 볼까 봐 신경이 쓰입니다'], ['할 말이 안 떠올라요', '첫마디를 못 찾거나 말의 순서가 엉킵니다']];
@@ -88,7 +102,7 @@ var OLD = load('baeuda-plans');
 function keepPlan() { save('baeuda-plan', PL); OLD[PL.w] = PL; save('baeuda-plans', OLD); }
 function kid() { return PL.w[0] === 'k'; }
 function today() { var n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); }
-function lines() { var c = care(PL.w), t = TALK.T.filter(function (z) { return z[0] === c[2]; })[0]; return { say: c[4] || [t[7], t[8], t[9]], part: c[5] || TALK.P[t[1]], t: t }; }
+function lines() { var c = care(PL.w), t = TALK.T.filter(function (z) { return z[0] === c[2]; })[0]; var m = PL.me && !c[4] && MINE[t[0]] || []; return { say: c[4] || [t[7], t[8], t[9]].map(function (z, i) { return m[i] ? esc(m[i]) : z; }), part: c[5] || TALK.P[t[1]], t: t, me: !!m.join('') }; }
 function fill(s) { var L = lines(), W = WORDS[PL.w[0]]; if (s === '{line}') return LINE[PL.w] || '셋을 이어서 말하세요'; var F = FEELS[PL.w]; return s.replace(/\{(\w+)\}/g, function (m, k) { return F && k === 'feel' ? F[0] : F && k === 'still' ? F[1] : k in W ? W[k] : /[abc]/.test(k) ? L.say['abc'.indexOf(k)] : '<b style="display:inline;font-size:inherit;padding:0">' + L.part[+k - 1] + '</b>'; }); }
 function trOf(at) { var k = care(PL.w)[3][at]; return TR[k + PL.w] || TR[k]; }
 
@@ -125,6 +139,8 @@ function train(at, tried, done, back) {
   function next() { i++; if (i < Q.length) cue(); else done(); }
   function before() { if (i) { i--; cue(); } else (back || found)(); }
   function head() { return '<p class="t-k">' + AT[at] + ' · ' + T[0] + '</p>'; }
+  /* 틀리는 것도 연습이다. 같은 문장에 머물고, 다시 한 것을 세어 준다 */
+  function again() { PL.f = (PL.f || 0) + 1; if (PL.s) keepPlan(); $('h2').innerHTML = '괜찮습니다.<br>다시 하면 됩니다'; $('.t-sub').textContent = '틀린 다음 이어 가는 것까지가 연습입니다.'; $('.z').textContent = '한 번 더 할게요'; }
   function cue() {
     var c = Q[i], born = performance.now(), tap = function () { if (performance.now() - born > 450) next(); };
     if (c[0] === 'b') {
@@ -138,7 +154,8 @@ function train(at, tried, done, back) {
       var s = c[2]; people(null, function () { return solo(c[4]); }); (function z() { $('.t-cnt b').textContent = s; if (s-- > 0) later(z, 1000); else next(); })();
     } else {
       var say = c[0] === 'n' ? '<em>' + (c[1] + 1) + '. 순서 이름만 보고</em><b>' + L.part[c[1]] + '</b><b class="t-pk" hidden style="font-size:18px;color:#5F534A">' + L.say[c[1]] + '</b>' : '<em>소리 내어 말할 문장</em><b>' + fill(c[1]) + '</b>';
-      show(4, head() + '<h2>' + (c[0] === 'n' ? '문장을 떠올려<br>말해 보세요' : '이렇게 말해 보세요') + '</h2><p class="t-sub">' + (c[0] === 'n' ? '똑같지 않아도 됩니다. 뜻이 같으면 됩니다.' : fill(c[2])) + '</p>' + (!care(PL.w)[4] && (c[0] === 'n' || /\{[abc]\}/.test(c[1])) ? '<p class="t-ctx">' + L.t[3] + '<b>"' + L.t[4] + '"</b></p>' : '') + '<div class="t-say live">' + say + '</div>' + (c[0] === 'n' ? '<button type="button" class="b2 h" style="min-height:48px">막히면 문장 보기</button>' : '') + '<div class="t-ppl"></div>' + dots() + '<div class="t-act"><button type="button" class="b1 a">말했어요</button></div>', before);
+      show(4, head() + '<h2>' + (c[0] === 'n' ? '문장을 떠올려<br>말해 보세요' : '이렇게 말해 보세요') + '</h2><p class="t-sub">' + (c[0] === 'n' ? '똑같지 않아도 됩니다. 뜻이 같으면 됩니다.' : fill(c[2])) + '</p>' + (!care(PL.w)[4] && !L.me && (c[0] === 'n' || /\{[abc]\}/.test(c[1])) ? '<p class="t-ctx">' + L.t[3] + '<b>"' + L.t[4] + '"</b></p>' : '') + '<div class="t-say live">' + say + '</div>' + (c[0] === 'n' ? '<button type="button" class="b2 h" style="min-height:48px">막히면 문장 보기</button>' : '') + '<div class="t-ppl"></div>' + dots() + '<div class="t-act"><button type="button" class="b1 a">말했어요</button>' + (care(PL.w)[3][at] === 'er' ? '' : '<button type="button" class="b2 z">틀렸어요. 다시 할게요</button>') + '</div>', before);
+      on('.z', again);
       people(null); on('.h', function () { $('.t-pk').hidden = false; $('.h').remove(); });
     }
     on('.a', tap);
@@ -160,7 +177,7 @@ function check1(at, tried) {
 function day1() { PL.n = Math.max(PL.n, 1); PL.d = today(); keepPlan(); log('plan'); }
 function finish1(n) {
   day1();
-  show(6, '<h2>해내셨습니다</h2><div class="t-big"><span>어려움</span><b>' + PL.s + ' → ' + n + '</b></div><p>' + (kid() ? '우리 아이에게는' : '지금 나에게는') + ' <b>' + AT[PL.o[0]] + '부터 푸는 방법</b>이 맞는 시작점으로 보입니다.<br>한 번에 다 바뀌지는 않습니다. 하루에 하나씩 7일 동안 이어 가면 진짜 그 순간에 쓰기 쉬워집니다.</p><div class="t-act"><button type="button" class="b1 a">내 7일 계획 보기</button></div>');
+  show(6, '<h2>해내셨습니다</h2><div class="t-big"><span>어려움</span><b>' + PL.s + ' → ' + n + '</b></div><p>' + (kid() ? '우리 아이에게는' : '지금 나에게는') + ' <b>' + AT[PL.o[0]] + '부터 푸는 방법</b>이 맞는 시작점으로 보입니다.</p><div class="t-note" style="margin:0"><b>오늘 여기서 써 보세요</b><br>' + (TODAY[PL.w] || lines().t[11]) + '</div><div class="t-act"><button type="button" class="b1 a">내 7일 계획 보기</button></div>');
   on('.a', plan);
 }
 /* 세 곳을 다 해도 그대로일 때: 있는 그대로 말한다 */
@@ -172,7 +189,7 @@ function hard() {
 /* 7일 계획 */
 function days() {
   var o = PL.o, L = lines();
-  return [[AT[o[0]], trOf(o[0])[0]], [AT[o[0]], '같은 훈련 한 번 더'], [AT[o[1]], trOf(o[1])[0]], ['실전', '"' + L.t[2] + '" 상황으로 말하기'], [AT[o[2]], trOf(o[2])[0]], ['사람', kid() ? '아이와 집에서 해 보기' : '진짜 사람에게 한 번 써 보기'], ['확인', '처음과 다시 견주기']];
+  return [[AT[o[0]], trOf(o[0])[0]], [AT[o[0]], care(PL.w)[4] ? '같은 훈련 한 번 더' : (kid() ? '아이 이야기로' : '내 이야기로') + ' 한 번 더'], [AT[o[1]], trOf(o[1])[0]], ['실전', '"' + L.t[2] + '" 상황으로 말하기'], [AT[o[2]], trOf(o[2])[0]], ['사람', kid() ? '아이와 집에서 해 보기' : '진짜 사람에게 한 번 써 보기'], ['확인', '처음과 다시 견주기']];
 }
 function plan() {
   var A = days(), n = PL.n, rest = PL.d === today() && n > 0, over = n >= 7;
@@ -185,19 +202,50 @@ function plan() {
 function tick1() { PL.n = Math.min(7, PL.n + 1); PL.d = today(); keepPlan(); log('day' + PL.n); }
 function day() {
   var n = PL.n, o = PL.o, L = lines(), fin = function () { tick1(); done1(); };
-  if (n === 0 || n === 1) train(o[0], 0, fin, plan); else if (n === 2) train(o[1], 0, fin, plan); else if (n === 4) train(o[2], 0, fin, plan);
+  if (n === 1 && !care(PL.w)[4]) story(function () { train(o[0], 0, fin, plan); }); else if (n === 0 || n === 1) train(o[0], 0, fin, plan); else if (n === 2) train(o[1], 0, fin, plan); else if (n === 4) train(o[2], 0, fin, plan);
   else if (n === 3) { ST = fresh('wtki'.indexOf(L.t[0][0])); ST.t = L.t[0]; ST.plan = true; first(); }
   else if (n === 5) {
     show(3, '<p class="t-k">6일째 · 사람</p><h2>오늘 한 번만<br>써 보세요</h2><div class="t-note" style="margin:0 0 16px;font-size:18px">' + MISSION[PL.w] + '</div><p class="t-sub">잘하지 않아도 됩니다. 해 본 것만으로 오늘은 끝입니다.</p><div class="t-act"><button type="button" class="b1 a">해 봤어요</button><button type="button" class="b2 b">아직이에요</button></div>', plan);
-    on('.a', fin); on('.b', plan);
+    on('.a', function () { if (PL.w === 't4') fin(); else both(); }); on('.b', plan);
   } else scale(true, function (k) { PL.l = k; tick1(); ending(); });
 }
-function done1() { show(6, '<h2>' + PL.n + '일째를<br>해내셨습니다</h2><div class="t-week" role="img" aria-label="7일 중 ' + PL.n + '일 했습니다">' + [1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i' + (k <= PL.n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p>' + ['', '', '같은 훈련을 두 번 해내셨습니다. 내일은 다른 곳을 풉니다.', '내일은 실제 상황으로 말해 봅니다.', '실제 상황에서도 말해 보셨습니다.', '내일은 진짜 사람에게 한 번 써 봅니다.', '가장 어려운 하루를 지났습니다. 내일은 처음과 견줘 봅니다.'][PL.n] + '</p><div class="t-act"><button type="button" class="b1 a">내 계획 보기</button></div>'); on('.a', plan); }
+/* 둘째 날: 예시를 내 이야기로 바꾼다. '내가 쓴 대답 모음'과 같은 곳에 저장한다 */
+function story(go) {
+  var L = lines(), key = L.t[0], m = MINE[key] || [];
+  show(3, '<p class="t-k">2일째 · ' + AT[PL.o[0]] + '</p><h2>' + (kid() ? '아이의 이야기로<br>바꿔 보세요' : '내 이야기로<br>바꿔 보세요') + '</h2><p class="t-sub">' + (kid() ? '아이가 말하고 부모님이 받아 적어도 좋습니다.' : '잘 쓰지 않아도 됩니다. 떠오르는 대로 한 줄씩 적으세요.') + '</p>'
+    + L.part.map(function (p, i) { return '<label>' + (i + 1) + '. ' + p + '<small>예 · ' + L.t[7 + i] + '</small><textarea rows="2" maxlength="90" data-i="' + i + '">' + esc(m[i] || '') + '</textarea></label>'; }).join('')
+    + '<p class="t-w" role="status" style="font-weight:700;color:#A94B27;margin:14px 0 0"></p><p class="t-sm" style="margin:0">비워 둔 칸에는 예시 문장을 넣어 드립니다. 쓴 글은 이 기기에만 저장됩니다.</p><div class="t-act"><button type="button" class="b1 a">이 말로 연습하기</button><button type="button" class="b2 b">예시 문장으로 하기</button></div>', plan);
+  var f = [].slice.call(box.querySelectorAll('textarea'));
+  function keep() { MINE[key] = f.map(function (t) { return t.value.trim().replace(/\s+/g, ' '); }); save('baeuda-mine', MINE); }
+  f.forEach(function (t) { t.addEventListener('input', keep); });
+  on('.a', function () { keep(); if (!MINE[key].join('')) { $('.t-w').textContent = '한 칸만이라도 적어 주세요.'; f[0].focus(); return; } PL.me = 1; keepPlan(); go(); });
+  on('.b', function () { PL.me = 0; keepPlan(); go(); });
+}
+/* 여섯째 날: 나와 상대를 함께 존중했는지 돌아본다 */
+function both() {
+  var A = kid() ? ['아이가 하고 싶은 말을 했어요', '아이 말을 끝까지 들어 주었어요'] : ['하고 싶은 말을 했어요', '상대 말을 끝까지 들었어요'], N = kid() ? ['아이가 하고 싶은 말을 꺼낼 시간을', '아이 말을 끝까지 듣는 것을'] : ['하고 싶은 말을 꺼내는 것을', '상대 말을 끝까지 듣는 것을'];
+  show(5, '<h2>말해 보니<br>어땠나요?</h2><p class="t-sub">해낸 것을 모두 누르세요.</p><div class="t-list">' + A.map(function (x, i) { return '<button type="button" class="t-pick" data-b="' + i + '" aria-pressed="false">' + x + '</button>'; }).join('') + '</div><div class="t-act"><button type="button" class="b1 a">다음으로</button></div>', day);
+  $('.t-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); b.classList.toggle('on', v); });
+  on('.a', function () {
+    var v = [].map.call(box.querySelectorAll('[data-b]'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }); tick1();
+    done2(v[0] && v[1] ? '나와 상대를 함께 존중한 대화였습니다.' : v[0] || v[1] ? '하나를 해내셨습니다. 다음에는 ' + N[v[0] ? 1 : 0] + ' 더해 보세요.' : '말을 꺼내 본 것만으로 오늘은 충분합니다.');
+  });
+}
+/* 둘째 날부터 다섯째 날: 나에 대해 알게 된 것 하나 */
+function done1() { if (PL.n >= 2 && PL.n <= 5 && !(PL.k || []).some(function (z) { return z[0] === PL.n; })) learned(); else done2(); }
+function learned() {
+  var n = PL.n, at = n === 4 ? '실전' : AT[PL.o[n === 2 ? 0 : n === 3 ? 1 : 2]], old = (PL.k || []).map(function (z) { return z[1]; });
+  show(5, '<h2>오늘 ' + (kid() ? '우리 아이' : '나') + '에 대해<br>알게 된 것은?</h2><p class="t-sub">가장 가까운 것 하나만 누르세요.</p><div class="t-list">' + (kid() ? KNOWK : KNOW)[at].filter(function (x) { return old.indexOf(x) < 0; }).slice(0, 3).map(function (x) { return '<button type="button" class="t-pick" data-k>' + x + '</button>'; }).join('') + '</div><label>직접 쓰기<textarea rows="2" maxlength="60"></textarea></label><div class="t-act"><button type="button" class="b1 a">남기기</button><button type="button" class="b2 b">아직 모르겠어요</button></div>', null);
+  var put = function (x) { PL.k = (PL.k || []).concat([[n, x]]); keepPlan(); done2(); };
+  [].forEach.call(box.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { put(b.textContent); }); });
+  on('.a', function () { var t = $('textarea').value.trim().replace(/\s+/g, ' '); if (t) put(t); else { $('.t-sub').textContent = '하나를 누르거나 직접 적어 주세요.'; $('textarea').focus(); } }); on('.b', function () { done2(); });
+}
+function done2(msg) { show(6, '<h2>' + PL.n + '일째를<br>해내셨습니다</h2><div class="t-week" role="img" aria-label="7일 중 ' + PL.n + '일 했습니다">' + [1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i' + (k <= PL.n ? ' class="on"' : '') + '></i>'; }).join('') + '</div><p>' + (msg ? msg + '<br>' : '') + ['', '', (PL.me ? (kid() ? '아이의' : '나의') + ' 이야기로 말해 보셨습니다.' : '같은 훈련을 두 번 해내셨습니다.') + ' 내일은 다른 곳을 풉니다.', '내일은 실제 상황으로 말해 봅니다.', '실제 상황에서도 말해 보셨습니다.', '내일은 진짜 사람에게 한 번 써 봅니다.', '내일은 처음과 지금을 견줘 봅니다.'][PL.n] + '</p><div class="t-act"><button type="button" class="b1 a">내 계획 보기</button></div>'); on('.a', plan); }
 /* 7일째: 나아졌으면 축하, 그대로면 순서를 바꿔 새로 짠다 */
 function ending() {
   var up = PL.l < PL.s, nx = AT[PL.o[1]];
-  show(6, '<h2>' + (up ? '7일을 끝까지<br>해내셨습니다' : '7일을 끝까지<br>오셨습니다') + '</h2><div class="t-big"><span>어려움</span><b>' + PL.s + ' → ' + PL.l + '</b></div><p>' + (up ? '스스로 바꾼 결과입니다. 이제 다른 고민도 같은 방법으로 풀 수 있습니다.' : '그대로여도 괜찮습니다. 이번 7일로 ' + AT[PL.o[0]] + '부터는 아니라는 것을 알았습니다. 다음은 <b>' + nx + '부터</b> 다시 짜 드리겠습니다.') + '</p><div class="t-act">' + (up ? '<button type="button" class="b1 w">다음 고민 고르기</button>' : '<button type="button" class="b1 r">' + nx + '부터 새 7일 시작하기</button>') + '<button type="button" class="b2 l">수업에서는 어떻게 하나요?</button></div>');
-  on('.w', function () { cares(); }); on('.l', lesson); on('.r', function () { PL.o = [PL.o[1], PL.o[2], PL.o[0]]; PL.s = PL.l; PL.n = 0; PL.d = ''; PL.r = (PL.r || 1) + 1; keepPlan(); plan(); });
+  show(6, '<h2>' + (up ? '7일을 끝까지<br>해내셨습니다' : '7일을 끝까지<br>오셨습니다') + '</h2><div class="t-big"><span>어려움</span><b>' + PL.s + ' → ' + PL.l + '</b></div><p>' + (up ? '스스로 바꾼 결과입니다. 이제 다른 고민도 같은 방법으로 풀 수 있습니다.' : '그대로여도 괜찮습니다. 이번 7일로 ' + AT[PL.o[0]] + '부터는 아니라는 것을 알았습니다. 다음은 <b>' + nx + '부터</b> 다시 짜 드리겠습니다.') + '</p>' + (PL.k && PL.k.length ? '<div class="t-know"><b>7일 동안 알게 된 ' + (kid() ? '우리 아이' : '나') + '</b>' + PL.k.map(function (z) { return '<p>' + esc(z[1]) + '</p>'; }).join('') + '</div>' : '') + (PL.f ? '<p>틀린 다음 다시 말한 횟수는 ' + PL.f + '번입니다. 멈추지 않고 이어 가셨습니다.</p>' : '') + '<div class="t-act">' + (up ? '<button type="button" class="b1 w">다음 고민 고르기</button>' : '<button type="button" class="b1 r">' + nx + '부터 새 7일 시작하기</button>') + '<button type="button" class="b2 l">수업에서는 어떻게 하나요?</button></div>');
+  on('.w', function () { cares(); }); on('.l', lesson); on('.r', function () { PL.o = [PL.o[1], PL.o[2], PL.o[0]]; PL.s = PL.l; PL.n = 0; PL.d = ''; PL.r = (PL.r || 1) + 1; PL.k = []; PL.f = 0; keepPlan(); plan(); });
 }
 /* 이 고민을 수업에서는 */
 function lesson() {
@@ -207,7 +255,7 @@ function lesson() {
 }
 /* 상담으로 가기: 진단을 복사해 두면 신청서에 붙여 넣을 수 있다 */
 function planText(full) {
-  var A = days(), s = '[배우다스피치 · 내 고민]\n고민 · ' + care(PL.w)[1] + '\n먼저 막히는 곳 · ' + AT[PL.o[0]] + '\n어려움 · 처음 ' + PL.s + ', 지금 ' + PL.l + ' (5가 가장 어려움)\n연습한 날 · ' + PL.n + '일';
+  var A = days(), s = '[배우다스피치 · 내 고민]\n고민 · ' + care(PL.w)[1] + '\n먼저 막히는 곳 · ' + AT[PL.o[0]] + '\n어려움 · 처음 ' + PL.s + ', 지금 ' + PL.l + ' (5가 가장 어려움)\n연습한 날 · ' + PL.n + '일' + (PL.k && PL.k.length ? '\n알게 된 것 · ' + PL.k.map(function (z) { return z[1]; }).join(', ') : '');
   return full ? s + '\n\n7일 계획\n' + A.map(function (a, i) { return (i + 1) + '일째 · ' + a[0] + ' · ' + a[1]; }).join('\n') : s;
 }
 function planUrl() { return 'https://givercany.github.io/baeuda-speech/home/?p=' + [PL.w, PL.o.join(''), PL.s, PL.l, PL.n].join('-'); }

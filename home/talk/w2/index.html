@@ -107,6 +107,10 @@ input,textarea,button{font-family:inherit}
 .swh{display:none}
 .rvw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 36px}
 .rvw .card{display:flex;flex-direction:column;gap:10px;padding:26px}
+/* 만든 이유 */
+.why-m{font-size:clamp(23px,3.4vw,36px);font-weight:700;line-height:1.65;color:var(--ink);margin:0 0 28px;word-break:keep-all}.why-m b{color:var(--point);font-weight:800}
+.why{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px}
+.why li{display:grid;grid-template-columns:36px 1fr;padding:24px 0;border-bottom:1px solid var(--line)}.why i{font-style:normal;font-size:20px;font-weight:800;color:var(--point);line-height:1.5}.why b{display:block;font-size:20px;font-weight:800;line-height:1.5;color:var(--ink);word-break:keep-all}.why p{margin:8px 0 0;font-size:17px;line-height:1.7;color:#5F534A;word-break:keep-all}
 /* 대표 소개 */
 .cred{list-style:none;margin:0;padding:0;border-top:1px solid #D9CBB9}.cred li{padding:11px 0;border-bottom:1px solid #D9CBB9;font-weight:700}
 /* 수강료 */
@@ -230,7 +234,7 @@ section[id],#review{scroll-margin-top:50px!important}
 </main>
 <footer style="max-width:1080px;margin:0 auto;padding:32px 24px;font-size:15px;color:#5F534A"><b style="color:#241E1A">배우다스피치</b><br>대표 서원<br>제주시 연삼로 379 지하 1층</footer>
 </div>
-<script src="../../practice.js?v=ec9fe8c7"></script>
+<script src="../../practice.js?v=1c299186"></script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest('[data-try]');if(b)openPractice(b.dataset.try)});</script>
 </body>
 </html>
