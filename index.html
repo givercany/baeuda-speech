@@ -527,6 +527,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--t1)}th,td{padding:8px 
 #s-practice .tb-g:has([data-g="vi"]) button small{display:none}
 #s-growth#s-growth#s-growth .u-h .g3,#s-growth#s-growth#s-growth .tb-1 .g3{height:clamp(110px,calc(100dvh - 604px),236px)!important}
 @media(max-height:680px){#dp .dx-g{gap:7px}#dp .dx-g button{padding:6px 6px 7px;gap:3px}#dp .dx-g img{height:54px}}
+@media(max-height:600px){#dp .cr-l.dx-r button{padding:3px 10px 3px 6px!important;min-height:48px!important}#dp .dx-r img{width:62px;height:42px}#dp .dp-in:has(.nw-v) .g3{max-height:26vh!important}}
 .fz-c{margin:10px 0 14px}.fz-c p{font-weight:700}.fz-r{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.fz-r button{min-height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;color:#2E1D14;padding:4px}.fz-r button:nth-child(1){font-size:var(--t2)}.fz-r button:nth-child(2){font-size:var(--t3)}.fz-r button:nth-child(3){font-size:var(--t4)}.fz-r .on{border-color:#B4532F;background:#FBE3D3}
 body{font-size:var(--t2)}h1,h2,h3,.btn,.dp-q,.tag{text-wrap:balance}p,.sub,small{text-wrap:pretty}.tabs button{font-size:var(--t0)!important;white-space:nowrap;padding:0 2px}
 .dp-x{min-width:44px;min-height:44px}.cc-chip,#b-code,.nw-sk,.nw-go2,#lb-n,#lb-m{min-height:46px!important}.dp-in[style*="zoom"]{--t1:16px;--t0:16px}
@@ -12858,7 +12859,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("s-home
 /* 그림을 줄여도 화면보다 길면 글도 조금 줄여요 · 모든 연습 */
 {const _f=dpFit;dpFit=function(){const m=dq(".dp-m"),i=dq(".dp-in");if(!m||!i||m.classList.contains("end"))return _f();if(i.style.zoom)i.style.zoom="";_f();for(const z of [.95,.9,.85,.8]){if(m.scrollHeight-m.clientHeight<=1)break;i.style.zoom=z}}}
 /* 나중에 글이 늘어나도 한 화면에 들어오게 다시 맞춰요 */
-{let w=0;new MutationObserver(()=>{if(w)return;w=1;requestAnimationFrame(()=>{w=0;const m=dq(".dp-m"),i=dq(".dp-in");if(m&&i&&i.classList.contains("dl-in")&&!m.classList.contains("end")&&m.scrollHeight-m.clientHeight>1&&i.style.zoom!=="0.8")dpFit()})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+{let w=0;new MutationObserver(()=>{if(w)return;w=1;requestAnimationFrame(()=>{w=0;const m=dq(".dp-m"),i=dq(".dp-in");if(m&&i&&(i.classList.contains("dl-in")||i.querySelector(".nw-v,.dp-q,.cr-l"))&&!i.querySelector("[class*=lb-]")&&!m.classList.contains("end")&&m.scrollHeight-m.clientHeight>1&&i.style.zoom!=="0.8")dpFit()})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 
 /* 마이크가 늦게 열려도 '다음'은 바로 넘어가요 · 여는 중인 마이크는 다음 화면이 이어받아요 (63.1) */
 const MOW={p:null,g:-1};
