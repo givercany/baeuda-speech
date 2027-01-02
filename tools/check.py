@@ -476,8 +476,8 @@ if (PAGE == "new.html" or os.path.exists(os.path.join(ROOT, "new.html")) and _rd
     SI, SN = next(([int(x) for x in a[8:].split("/")] for a in sys.argv[1:] if a.startswith("--shard=")), [0, 1])
     J = [["tools/solve_check.py", f"{SI}/{SN}", *(["360", "640"] if SI % 2 else ["320", "568"])], ["tools/focus_check.py", f"{SI}/{SN}"], ["tools/act_check.py", f"{SI}/{SN}"]] + ([["tools/op_check.py"], ["tools/go_check.py"]] if SI == 2 % SN else []) + ([["tools/home_check.py"], ["tools/share_check.py"]] if SI == 4 % SN else []) + ([["tools/step_check.py"]] if SI == 5 % SN else []) + ([["tools/time_check.py"]] if SI == 6 % SN else []) + ([["tools/mic_check.py"]] if SI == 3 % SN else []) + ([["tools/cust_check.py"]] if SI == SN - 1 else []) + ([["tools/dx_check.py"]] if SI == 1 % SN else []) + ([["tools/loop_check.py"]] if SI == SN - 1 else []) + ([["tools/why_check.py"]] if SI == 3 % SN else []) + ([["tools/text_check.py", f"{SI}/5"]] if SI < 5 else []) + ([["tools/ear_check.py"]] if SI == 6 % SN else []) + ([["tools/core_check.py"], ["tools/fit_check.py"], ["tools/code_check.py"], ["tools/old_check.py"]] if SI == 0 else [])
     if os.environ.get("NOEXTRA"): J = []  # 손으로 나눠 돌릴 때
-    for c in J:
-        r = subprocess.run([sys.executable, *c], cwd=ROOT, capture_output=True, text=True); print(r.stdout[-6000:])
+    for c in J:  # 모든 검사가 같은 앱을 봐요 · 시험 주소가 다르면 시험 주소를 (76.0)
+        r = subprocess.run([sys.executable, *c], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "PAGE": PAGE}); print(r.stdout[-6000:])
         if r.returncode:
             L = [x for x in r.stdout.split("\n") if x.startswith("✗")] or [r.stderr[-400:]]
             for x in L[:6]: err(c[0].split("/")[-1], x[:300])
