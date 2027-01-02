@@ -21,10 +21,13 @@ with sync_playwright() as p:
         g.context.close()
     g=new();g.click("#b-code");g.clock.run_for(300);ok(not g.locator("#wl-t").is_visible() and g.locator("#in-code").is_visible(),"수강 코드 넣을 때는 코드 칸만");g.click("#wl-nc");g.clock.run_for(300);ok(g.locator("#wl-t").is_visible() and g.locator("#b-free").is_visible(),"돌아오면 고민 넷");g.context.close()
     # 2. 다른 고민 찾기 · 내 말로 적어도
-    g=new(B+"D(3)"+H);g.click("#hm-o");g.clock.run_for(300);g.click("#hm-m");ok(g.locator("#hm-r [data-hk]").count()==34,"고민 34개를 모두 고를 수 있음",g.locator("#hm-r [data-hk]").count())
+    g=new(B+"D(3)"+H);g.click("#hm-o");g.clock.run_for(300);n4=g.locator("#hm-r [data-hg]").count();K=set()
+    for i in range(n4):
+        g.locator("#hm-r [data-hg]").nth(i).click();g.clock.run_for(100);K|=set(g.evaluate("[...document.querySelectorAll('#hm-r [data-hk]')].map(b=>b.dataset.hk)"));g.click("#hm-m");g.clock.run_for(100)
+    ok(n4==4 and len(K)==38,"그림 네 칸에서 고민 38개를 모두 고를 수 있음",(n4,len(K)))
     Q=json.load(open(os.path.join(R,"tools/worry.json")));Q=list(Q.items()) if isinstance(Q,dict) else Q
     r=g.evaluate("""Q=>{const q=$('hm-q'),o=[0,0,[]];for(const [t,a] of Q){const K=new Set((Array.isArray(a)?a:[a]).flatMap(k=>CRI[k]?[k]:CR.filter(c=>c.map.includes(k)).map(c=>c.k)));if(!K.size||wkHelp(t))continue;o[0]++;q.value=t;q.oninput();const L=[...document.querySelectorAll('#hm-r [data-hk]')].map(b=>b.dataset.hk);if(L.some(k=>K.has(k)))o[1]++;else o[2].push(t)}return o}""",Q);print(f"  내 말로 적은 {r[0]}개 가운데 {r[1]}개가 넷 안에");ok(r[1]>=r[0]*.8,"내 말로 적으면 고민이 나옴",r[2][:12])
-    g.fill("#hm-q","죽고 싶어요");g.clock.run_for(200);ok("109" in g.inner_text("#hm-r"),"위험한 말에는 전화할 곳 먼저");g.click("#hm-x");g.clock.run_for(900);ok(g.evaluate("!!DP.el&&!S.pp"),"잘 모르겠어도 바로 시작");g.context.close()
+    g.fill("#hm-q","죽고 싶어요");g.clock.run_for(200);ok("109" in g.inner_text("#hm-r"),"위험한 말에는 전화할 곳 먼저");g.click("#hm-x");g.clock.run_for(200);ok(g.locator("#hm-r [data-hp]").count()==3,"잘 모르겠으면 물음 하나 · 셋 가운데 고르기");g.locator("#hm-r [data-hp]").nth(1).click();g.clock.run_for(900);ok(g.evaluate("!!DP.el&&S.pp.k==='tr_14'"),"잘 모르겠어도 바로 시작");g.context.close()
     # 3. 언제 열어도 할 일은 하나
     C="jlN().c={d:today(),q:'말씀 고맙습니다. 오늘은 어렵습니다.',w:'부탁을 받았을 때',f:'화낼까 봐'};"
     ST={"연습 전":("D(8);ppStart('tr_19');S.pp.i=2;","오늘 연습 시작"),"한마디 고르기":("D(8);ppStart('tr_19');S.pp.i=3;S.nw.d=today();","한마디 고르기"),"말하고 오기":("D(8);ppStart('tr_19');S.pp.i=3;S.nw.d=today();"+C,"말하고 왔어요"),"다 함":("D(8);ppStart('tr_19');S.pp.i=3;jlN().i=7;S.nw.d=today();","친구에게 보내기")}
@@ -44,7 +47,7 @@ with sync_playwright() as p:
                 if t=="s-lib":
                     if a[0] in seen:r.append(f"같은 글 {a[0]} {k} {seen[a[0]]}")
                     seen[a[0]]=k
-    ok(not r,"고민 34개 · 네 탭이 같은 고민을 도움",r[:8]);g.context.close()
+    ok(not r,"고민 38개 · 네 탭이 같은 고민을 도움",r[:8]);g.context.close()
     # 5. 하루가 끝까지 이어짐 · 고르기 → 연습 → 한마디 → 말하고 왔어요 → 내일
     def walk(g):
         T=""
@@ -58,6 +61,6 @@ with sync_playwright() as p:
     if v["go"] and v["go"][0].startswith("한마디"):g.click("#jl-b");walk(g);v=g.evaluate(VIS)
     ok(v["go"]==["말하고 왔어요"],"고르면 ‘말하고 왔어요’",v["go"]);g.click("#jl-b");walk(g);v=g.evaluate(VIS);ok(g.evaluate("jlN().i")>=1 and "오늘 할 일을 다 했어요" in v["t"] and "내일 할 일" in v["t"],"말하고 오면 계단을 오르고, 내일 할 일이 보임",[g.evaluate("jlN().i"),v["t"][:200]])
     g.evaluate("()=>{const y=addDays(today(),-1);S.nw.d=y;S.nw.mi=null;S.pp.d=y;(S.nw.un||[]).forEach(u=>u.d=y);(S.ld.h||[]).forEach(x=>x.d=y);S.sessions.forEach(x=>x.date=y);save();show('s-home');renderHome()}");g.clock.run_for(500);v=g.evaluate(VIS);ok(len(v["go"])==1 and v["go"][0].startswith("오늘 연습 시작") and "싫은데 거절을 못 해요" in v["t"] and ("계단" in v["t"] or "번째" in v["t"]),"다음 날 같은 고민의 다음 칸",v["t"][:240])
-    g.click("#hm-b");g.clock.run_for(300);g.locator("#hm-r [data-hk]").nth(1).click();g.clock.run_for(600);ok(g.evaluate("!!DP.el&&S.pp.k!=='tr_19'"),"고민을 바꾸면 바로 새 고민으로");g.context.close()
+    g.click("#hm-b");g.clock.run_for(300);g.locator("#hm-r [data-hg]").nth(0).click();g.clock.run_for(100);g.locator("#hm-r [data-hk]").nth(1).click();g.clock.run_for(600);ok(g.evaluate("!!DP.el&&S.pp.k!=='tr_19'"),"고민을 바꾸면 바로 새 고민으로");g.context.close()
     ok(not E,"오류 없음",E[:4]);b.close()
 print("모두 통과" if not BAD else f"✗ {len(BAD)}건");sys.exit(bool(BAD))

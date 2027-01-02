@@ -47,7 +47,7 @@ with sync_playwright() as p:
     for i in range(80):
         g.evaluate(NX);g.clock.run_for(500)
         if g.evaluate("S.nw.mi?S.nw.mi.i:0")>=9:break
-    g.reload();g.clock.run_for(1800);ok("이어서 하기" in g.inner_text("#h-start"),"닫혔다 열면 ‘이어서 하기’",g.inner_text("#h-start"));g.click("#h-start");g.clock.run_for(3000);x=g.evaluate(TX);ok("훈련" in x and "두 팔을 넓게" not in x,"하던 묶음부터 시작");g.evaluate("()=>{S.nw.mi.t-=3*36e5;save();DP.fb=null;dpClose();show('s-home');renderHome()}");g.clock.run_for(300);ok("이어서" not in g.inner_text("#h-start"),"오래 지나면 처음부터");g.context.close()
+    g.reload();g.clock.run_for(1800);ok("이어서 하기" in g.inner_text("#h-start"),"닫혔다 열면 ‘이어서 하기’",g.inner_text("#h-start"));g.click("#h-start");g.clock.run_for(3000);x=g.evaluate(TX);ok("✓\n나만 그래?" in x and g.evaluate("document.querySelector('#dp .nw-st .n b').textContent")!="나만 그래?" and g.evaluate("(S.nw.mi||{}).i")>=5 and "두 팔을 넓게" not in x,"하던 묶음부터 시작",x[:120]);g.evaluate("()=>{S.nw.mi.t-=3*36e5;save();DP.fb=null;dpClose();show('s-home');renderHome()}");g.clock.run_for(300);ok("이어서" not in g.inner_text("#h-start"),"오래 지나면 처음부터");g.context.close()
     # 4. 쉬었다 온 날
     g=new();L=g.evaluate("()=>{const o=[];for(const [n,d] of [[12,1],[12,6],[12,30]]){S.nw.n=n;S.nw.d=addDays(today(),-d);delete S.nw.bk;o.push(nwStg())}return o}");ok(L==[5,1,0],"오래 쉬면 가볍게",L)
     A=[]

@@ -41,7 +41,7 @@ with sync_playwright() as p:
         r=g.evaluate("()=>CR.filter(c=>[0,1].some(n=>!DLI[ppDl({k:c.k},n)])).map(c=>c.k)");ok(not r,"고민마다 실전 대화가 있음",r)
         r=g.evaluate("""()=>{const B=[];for(let w=0;w<4;w++)for(let q=0;q<5;q++)dlMk({k:'m',w,g:q,q:'좀 도와줘.'}).T.forEach((T,i)=>{const x=dlInt(T,T.ex);if(!(x>=0&&T.I[x][1]===1))B.push([w,q,i])});return B}""");ok(not r,"내 진짜 상황의 말과 뜻이 맞음",r)
         ok("cv.offsetHeight-H" in open(os.path.join(R,PAGE),encoding="utf8").read(),"그림이 자리 크기에 스스로 맞춤");ok(not E,"첫 화면 오류 0",E[:2]);cx.close()
-    J=[("d",k,l) for k in range(14) for l in range(4)]+[("p",k,0) for k in range(1,27)]+[("y",k,l) for k in range(7) for l in (0,1)]
+    J=[("d",k,l) for k in range(14) for l in range(4)]+[("p",k,0) for k in range(1,39)]+[("y",k,l) for k in range(7) for l in (0,1)]
     for n,(ty,k,l) in enumerate(J):
         if n%m!=a:continue
         cx,g,E=new();X=set()
@@ -49,7 +49,7 @@ with sync_playwright() as p:
             nm=g.evaluate("([k,l])=>{const o=dlObj(TKL[k].k,Math.min(l,2));if(l===3)QM=1;else if(l)AS.st=2;uGo(o);return TKL[k].n}",[k,l])+f" {l+1}";g.clock.run_for(600);run(g,X,nm)
         elif ty=="y":  # 매일 연습 안에서 · 하루를 끝까지, 도중에 닫혔다 열어도 한 칸만
             nm=f"매일 연습 속 고민 풀기 {k}"+(" · 닫혔다 열기" if l else "");g.evaluate("k=>{S.nw.n=5;S.nw.d=addDays(today(),-1);ppStart(['tr_19','tr_08','tr_12','tr_23','tr_11','tr_04','tr_24'][k]);S.pp.i=k;if(typeof jlN==='function'&&k===6)jlN().i=7;S.pp.c='m';S.pp.f=0;S.pp.b={t:'s',sec:2};save();show('s-home');renderHome()}",k);g.clock.run_for(400)
-            if "오늘 할 일" not in g.evaluate("(document.getElementById('hm-w')||{}).textContent||''"):X.add("첫 화면에 오늘 할 것이 없음")
+            if "할 일" not in g.evaluate("(document.getElementById('hm-w')||{}).textContent||''"):X.add("첫 화면에 오늘 할 것이 없음")
             g.evaluate("()=>{dpStart()}");g.clock.run_for(900)
             if l:
                 for z in range(260):

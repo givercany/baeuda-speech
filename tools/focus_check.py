@@ -34,7 +34,7 @@ with sync_playwright() as p:
         ok(not any(z in x for z in ("undefined","NaN","null")),"이상한 글 없음");g.close()
     if at(6):g=new();g.evaluate("()=>{document.getElementById('b-free').click();document.getElementById('hm-x').click()}");H,T,x,end=walk(g,[]);ok(end and g.evaluate("!S.pp||!S.pp.k||S.pp.i>=0"),"‘잘 모르겠어요’도 끝까지 감",H[-5:]);g.close()
     # 2. 고민마다 하루 · 처음부터 끝까지
-    g=new("("+"()=>{"+ST+"D(3)})()");KS=g.evaluate("CR.map(c=>c.k)");ok(len(KS)==34,"고민 34개")
+    g=new("("+"()=>{"+ST+"D(3)})()");KS=g.evaluate("CR.map(c=>c.k)");ok(len(KS)==38,"고민 38개")
     r=g.evaluate("""()=>{const bad=[],D0=addDays(today(),-1);let c=0;for(const k of CR.map(c=>c.k))for(let i=0;i<7;i++)for(const n of [1,4,9,20,45]){S.nw.n=n;S.nw.d=D0;ppStart(k);S.pp.i=i;S.pp.c="s";try{const L=nwPlan(),id=nwId(),q=DP.ppq,a=crAmt(nwStg());c++;if(!L.length||L.some(x=>typeof x.run!=="function"))bad.push(k+i+"빈 계획");if(!/^나는 .+ 사람이다\\.$/.test(id))bad.push(k+" "+id);if(!q||q.length!==2)bad.push(k+" 써 볼 말");if(!(a[0]>=2&&a[0]<=15))bad.push(k+" "+a)}catch(e){bad.push(k+i+" "+e.message)}}return [c,bad.slice(0,8)]}""");ok(not r[1],f"계획 {r[0]}가지 모두 만들어짐",r[1])
     ok(g.evaluate("Object.values(FCM).every(f=>PLR[f[0]]&&PLR[f[1]]&&f[3].every(k=>[...EMO,...GRD].some(x=>x.k===k)))"),"고민마다 놀이와 마음 연습이 있음");g.close()
     for z,k in enumerate(KS):
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     for q in ("갑자기 말이 어눌해졌어요","한쪽 얼굴이 마비된 것 같아요"):ok(g.evaluate("q=>(wkHelp(q)||[])[1]",q)=="119",f"‘{q}’는 119")
     for W,HH in ((390,780),(360,640),(320,568)):
         g.set_viewport_size({"width":W,"height":HH});g.evaluate("()=>{ppStart('tr_13');show('s-home');renderHome()}");g.clock.run_for(900);z=g.evaluate("(()=>{const h=document.documentElement;return [h.scrollWidth-innerWidth,h.scrollHeight/innerHeight]})()");ok(z[0]<=0 and z[1]<(1.4 if HH<600 else 1.2 if HH<700 else 1.06),f"첫 화면 {W}×{HH}",z)
-        g.evaluate("()=>{show('s-practice');UPG='my';UPC='';UPS='';nwPrac()}");g.clock.run_for(500);ok(g.locator("#af-go").is_visible() and g.evaluate("document.documentElement.scrollWidth<=innerWidth"),f"고민 찾기 {W}×{HH} · 말하고 왔어요 단추",g.evaluate("document.documentElement.scrollHeight/innerHeight"))
+        g.evaluate("()=>{show('s-practice');UPG='my';UPC='';UPS='';nwPrac();$('my-mo').click()}");g.clock.run_for(500);ok(g.locator("#af-go").is_visible() and g.evaluate("document.documentElement.scrollWidth<=innerWidth"),f"고민 찾기 {W}×{HH} · 말하고 왔어요 단추",g.evaluate("document.documentElement.scrollHeight/innerHeight"))
     ok(not OV,"가로 넘침 없음",sorted(OV)[:6])
     ok(not E,"스크립트 오류 0",list(dict.fromkeys(E))[:4]);b.close()
 print();print("✓ 하루 전체가 내 고민 · 이상 없음" if not bad else f"✗ {len(bad)}건 "+" / ".join(bad[:5]));sys.exit(1 if bad else 0)

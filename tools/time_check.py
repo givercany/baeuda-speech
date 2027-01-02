@@ -6,13 +6,13 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PAGE=os.environ.ge
 def ok(c,t,x=""):print(("✓ " if c else "✗ ")+t+("" if c else f"  {x}"),flush=True);c or BAD.append(t)
 MK="""()=>{window.TMLOG=[];dpMicOn=async()=>true;AS.st=2;dpHear=async(tk,o)=>{tmMark();const q=o.q||'',N=(q.match(/[가-힣]/g)||[]).length,s=Array(N).fill(1),T=q?400+N*1000/4.5+(q.match(/[.,!?]/g)||[]).length*300:6000;window.RC=(window.RC||[]);RC.push([q,!!document.querySelector('#dp .dp-q.rc'),[...document.querySelectorAll('#dp .dp-q.rc i:not(.k)')].length]);await dpWait(tk,T);const x=q||'네 제 생각은 그래요 왜냐하면 도움이 되기 때문이에요';return {db:-20,nf:-70,hf:-18,sg:[[0,T]],a:400,b:T,dur:T,g:0,lim:T,pt:1,off:0,from:0,loud:.05,TK:[[x,1,0]],A:q?{s,ok:N,n:N,last:N,bad:[],end:true,pass:true,at:s.map((_,i)=>i*100)}:null}}}"""
 B="S.name='하늘';S.track='A';S.onboarded=true;S.asrNo=today();const D=n=>{S.sessions=Array.from({length:n},(_,i)=>({date:addDays(today(),-i-1),mode:'full',day:n-i,track:'A'}));S.nw={w:'iv',n,d:addDays(today(),-1),al:'no',h:[[],[],[],[]],rl:[],sy1:6,sy:9*n,pl:{c:{},b:{},star:9}};S.ppA=today()};"
-DAYS=[("첫날","S.nw={n:0,d:'',al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0},wa:1};ppStart('tr_08')",4),("이틀",B+"D(1);ppStart('tr_19');S.pp.i=1;S.pp.c='b';S.hb=3;S.rv=[{q:'말씀 고맙습니다. 오늘은 어렵습니다.',w:'부탁을 받았을 때',n:0,due:today()}]",0),("닷새",B+"D(4);ppStart('tr_11');S.pp.i=4;S.pp.c='s'",0),("열이틀",B+"D(11);ppStart('tr_04');S.pp.i=3;S.pp.c='m'",0)]
+DAYS=[("첫날","S.nw={n:0,d:'',al:'no',h:[[],[],[],[]],rl:[],pl:{c:{},b:{},star:0},wa:1};ppStart('tr_08')",4),("이틀",B+"D(1);ppStart('tr_19');S.pp.i=1;S.pp.c='b';S.hb=3;S.rv=[{q:'말씀 고맙습니다. 오늘은 어렵습니다.',w:'부탁을 받았을 때',n:0,due:today()},{q:'하나만 말씀드릴게요.',w:'말을 꺼낼 때',n:0,due:today()}]",0),("닷새",B+"D(4);ppStart('tr_11');S.pp.i=4;S.pp.c='s'",0),("열이틀",B+"D(11);ppStart('tr_04');S.pp.i=3;S.pp.c='m'",0)]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get("CHROME","/usr/bin/google-chrome") if os.path.exists("/usr/bin/google-chrome") else None,args=["--no-sandbox"]);E=[]
     def new():
         c=b.new_context(locale="ko-KR",viewport={"width":390,"height":780});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.clock.run_for(1500);g.evaluate(MK);return g
     for nm,js,_ in DAYS:
-        g=new();lab=g.evaluate("()=>{"+js+";save();return S.nw.n?crAmt(nwStg())[0]:4}");g.evaluate("()=>{void dpStart()}");t=0;H=[];st=0
+        g=new();lab=g.evaluate("()=>{"+js+";save();return S.nw.n||ppOn()?crAmt(nwStg())[0]:4}");g.evaluate("()=>{void dpStart()}");t=0;H=[];st=0
         while t<700:
             g.clock.run_for(200);t+=.2;r=g.evaluate("()=>{const e=document.getElementById('dp');return e?[((e.querySelector('h2')||e.querySelector('.nw-in')||{}).textContent||'').trim(),e.innerText]:null}")
             if r is None:break
@@ -22,7 +22,7 @@ with sync_playwright() as p:
         T=[h[0] for h in H];i=max([k for k,x in enumerate(T) if x=="해냈어요!"] or [-1]);ok(i>0 and len(T)-i-1<=3 and t-H[i][1]<=18,f"{nm} · ‘해냈어요’ 뒤에는 화면 셋, 18초 안",(T[i:],round(t-H[i][1],1)));ok(any("오늘 이 말을 하고 와요" in x for x in T[:i]) and "내일" in H[i][2],f"{nm} · 오늘의 한마디가 끝보다 먼저, 끝에는 내일 예고",T[-14:])
         ok(abs(t/60-lab)<=1.1,f"{nm} · 적힌 {lab}분, 잰 {t/60:.1f}분");rc=g.evaluate("RC");n=g.evaluate("S.nw.n");ok((any(x[1] for x in rc))==(n>1),f"{nm} · {'둘째 날부터 떠올려 말하기' if n>1 else '첫날은 모두 보고 말하기'}",rc[:6]);ok(all(x[2]>0 for x in rc if x[1]),f"{nm} · 가린 글자가 있음")
         if nm=="첫날":ok("내일은 언제 할까요?" in T and g.evaluate("S.hb")==0,"내일 언제 할지 한 번 물음",T[-4:]);ok(len(g.evaluate("S.rv"))==1 and g.evaluate("S.rv[0].due===addDays(today(),1)"),"오늘 한 말이 내일 되살리기로")
-        if nm=="이틀":ok("그 말, 기억나요?" in T and g.evaluate("S.rv[0].n===1&&S.rv[0].due===addDays(today(),2)"),"되살리면 다음은 이틀 뒤",g.evaluate("JSON.stringify(S.rv)"));ok("내일은 언제 할까요?" not in T,"정한 뒤에는 다시 묻지 않음")
+        if nm=="이틀":ok("그 말, 기억나요?" in T and g.evaluate("S.rv.length>1&&S.rv.slice(0,2).every(x=>x.n===1&&x.due===addDays(today(),2))"),"되살리면 다음은 이틀 뒤",g.evaluate("JSON.stringify(S.rv)"));ok("내일은 언제 할까요?" not in T,"정한 뒤에는 다시 묻지 않음")
         g.context.close()
     # 되살리는 날 · 1, 2, 4, 7, 14일 · 틀리면 한 걸음 앞으로
     g=new();ok(g.evaluate("JSON.stringify(TM.rec)")=="[1,2,4,7,14]","되살리는 간격이 점점 넓어짐")

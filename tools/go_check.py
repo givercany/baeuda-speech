@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 할 일, 달라지는 것, 이어 하기, 개인정보 안내, 수강권 검수 (67.0)
+# 할 일, 끝나면, 이어 하기, 개인정보 안내, 수강권 검수 (67.0)
 import os,re,sys
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PAGE=os.environ.get("PAGE","new.html");BAD=[]
@@ -12,7 +12,7 @@ with sync_playwright() as p:
         c=b.new_context(locale="ko-KR",viewport={"width":W,"height":H});c.add_init_script("try{const w=WebGL2RenderingContext.prototype;w.drawElements=w.drawArrays=()=>{}}catch(_){}");g=c.new_page();g.on("pageerror",lambda e:E.append(str(e)[:200]));g.clock.install();g.goto("file://"+os.path.join(R,PAGE));g.clock.run_for(1500);g.evaluate(ST,n);g.clock.run_for(400);return g
     # 시작 화면 전부
     for W,H in((320,568),(390,780)):
-        g=new(W,H);r=g.evaluate("""async()=>{const bad=[],K=[...PRAC.map(p=>p.k),...CR.map(c=>c.k),...ACX.map(x=>x.k),...TKL.map(d=>d.k)],O=[...K.map(k=>()=>CRI[k]?crObj(k,1):uPrac(k)),...EMO.map(o=>()=>o),...GRD.map(o=>()=>o),...PL.map(p=>()=>uPlay(p.id)),...[0,1,2,3].map(i=>()=>uTr(i)),...UWK.map(o=>()=>o),...Object.values(SNX).map(o=>()=>o)];let n=0;for(const f of O){const o=f();if(!o)continue;show('s-practice');uGo(o);const e=document.querySelector('#dp .u-w1');n++;if(!e){bad.push(o.k+' 칸 없음');DP.fb=null;dpClose();continue}const L=[...e.querySelectorAll('small')].map(x=>x.textContent),T=[...e.querySelectorAll('b')].map(x=>x.textContent);if(o.src!=='q'&&(!L.includes('할 일')||!L.includes('달라지는 것')))bad.push((o.k||o.n)+' '+L);if(T.some(t=>!t||t.length>62||/undefined|null/.test(t)))bad.push((o.k||o.n)+' 글 '+T);const m=dq('.dp-m');if(m.scrollWidth>m.clientWidth+1)bad.push((o.k||o.n)+' 가로');const b=dq('.nw-go2');if(!/약 \\d+분/.test(b.textContent))bad.push((o.k||o.n)+' 버튼 '+b.textContent);DP.fb=null;dpClose()}return [n,bad]}""");ok(r[0]>250 and not r[1],f"시작 화면 {r[0]}개에 할 일과 달라지는 것 {W}",r[1][:6]);g.context.close()
+        g=new(W,H);r=g.evaluate("""async()=>{const bad=[],K=[...PRAC.map(p=>p.k),...CR.map(c=>c.k),...ACX.map(x=>x.k),...TKL.map(d=>d.k)],O=[...K.map(k=>()=>CRI[k]?crObj(k,1):uPrac(k)),...EMO.map(o=>()=>o),...GRD.map(o=>()=>o),...PL.map(p=>()=>uPlay(p.id)),...[0,1,2,3].map(i=>()=>uTr(i)),...UWK.map(o=>()=>o),...Object.values(SNX).map(o=>()=>o)];let n=0;for(const f of O){const o=f();if(!o)continue;show('s-practice');uGo(o);const e=document.querySelector('#dp .u-w1');n++;if(!e){bad.push(o.k+' 칸 없음');DP.fb=null;dpClose();continue}const L=[...e.querySelectorAll('small')].map(x=>x.textContent),T=[...e.querySelectorAll('b')].map(x=>x.textContent);if(o.src!=='q'&&(!L.includes('할 일')||!L.includes('끝나면')))bad.push((o.k||o.n)+' '+L);if(T.some(t=>!t||t.length>62||/undefined|null/.test(t)))bad.push((o.k||o.n)+' 글 '+T);const m=dq('.dp-m');if(m.scrollWidth>m.clientWidth+1)bad.push((o.k||o.n)+' 가로');const b=dq('.nw-go2');if(!/약 \\d+분/.test(b.textContent))bad.push((o.k||o.n)+' 버튼 '+b.textContent);DP.fb=null;dpClose()}return [n,bad]}""");ok(r[0]>250 and not r[1],f"시작 화면 {r[0]}개에 할 일과 끝나면 {W}",r[1][:6]);g.context.close()
     # 탭마다 큰 버튼
     for n in(0,5,12):
         g=new(n=n);T={}
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     for W,H in((320,568),(390,780)):
         g.set_viewport_size({"width":W,"height":H})
         for k,v in(("tr_19","e"),("ac_hi","m"),("d_no","e"),("decline","h")):
-            g.evaluate("([k,v])=>{if(DP.el){DP.fb=null;dpClose()}S.nw.un=[];show('s-practice');ctGo(v,{k,src:CRI[k]?'r':ACI[k]?'a':DLI[k]?'d':'p'},'s-practice')}",[k,v]);g.clock.run_for(500);x=g.evaluate("()=>{const m=dq('.dp-m');return [m.scrollWidth-m.clientWidth,m.scrollHeight-m.clientHeight,DP.el.innerText,!!$('ct-go')]}");ok(x[3] and x[0]<2 and x[1]<9 and "달라지는 것" in x[2],f"이어 하기 {k} {v} {W}",x)
+            g.evaluate("([k,v])=>{if(DP.el){DP.fb=null;dpClose()}S.nw.un=[];show('s-practice');ctGo(v,{k,src:CRI[k]?'r':ACI[k]?'a':DLI[k]?'d':'p'},'s-practice')}",[k,v]);g.clock.run_for(500);x=g.evaluate("()=>{const m=dq('.dp-m');return [m.scrollWidth-m.clientWidth,m.scrollHeight-m.clientHeight,DP.el.innerText,!!$('ct-go')]}");ok(x[3] and x[0]<2 and x[1]<9 and "끝나면" in x[2],f"이어 하기 {k} {v} {W}",x)
     g.evaluate("()=>{DP.fb=null;dpClose();S.nw.un=[1,2,3].map(i=>({d:today(),k:'x'+i,src:'p'}));ctGo('m',{k:'tr_19',src:'r'},'s-practice')}");g.clock.run_for(400);ok("오늘은 충분히" in g.inner_text("#dp") and g.locator(".nw-go2").inner_text()=="오늘은 여기까지","세 개를 하면 쉬자고 함");g.click("#ct-no");g.clock.run_for(300);ok(not g.evaluate("!!DP.el"),"여기까지를 누르면 끝")
     g.evaluate("()=>{S.nw.un=[];ctGo('m',{k:'tr_19',src:'r'},'s-practice')}");g.clock.run_for(400);g.click("#ct-go");g.clock.run_for(9000);x=g.evaluate("[!!DP.el,(NWU||{}).ct,DP.sec]");ok(x[0] and x[1]==1 and x[2]==3,"이어 하기를 누르면 준비 운동 없이 바로",x);ok("분 남음" in g.inner_text("#dp .nw-lf"),"얼마나 남았는지 보임",g.inner_text("#dp .nw-lf"));g.context.close()
     # 고객 의견으로 배우기

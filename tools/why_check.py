@@ -21,7 +21,7 @@ with sync_playwright() as p:
         g.evaluate("()=>{"+ST+"D(5);show('s-home');renderHome()}");g.click('#tabs [data-tab="s-growth"]');g.clock.run_for(400);ok(g.evaluate("!!document.querySelector('.wh-g .wh-b')"),f"나의 성장에 단추 {W}");g.evaluate("document.querySelector('.wh-g .wh-b').click()");g.clock.run_for(400);ok(WHY in g.evaluate("$('ov-body').innerText"),f"나의 성장에서 열림 {W}");g.evaluate("closeSheet()");g.context.close()
     # 2. 변화 · 처음과 지금을 견줌 / 3. 실수 · 다시 할 길 / 4. 존중 / 6. 실제 삶
     g=new();x=g.evaluate("""()=>({cr:CR.length,own:CR.filter(c=>[...c.do,...(c.nx||[]),c.tr].some(z=>z&&/[or]/.test(z[0]))).length,life:CR.filter(c=>(FCL[c.n]||[]).length<2).map(c=>c.p),dl:Object.values(DLI).filter(d=>!/마음|의견|걱정|묻고|물어|괜찮|나는|모르면|받아서|확인|이유|멈추|고르기/.test(d.want)).map(d=>d.k),who:WHQ.length,opt:WHQ.every(q=>q[1].length===4&&q[1].every(a=>/^(저는|사람들은)/.test(a)&&a.length<=34))})""")
-    ok(x["cr"]==34 and not x["life"],"실제 삶 · 고민 34개 모두 오늘 써 볼 말이 있음",x["life"]);ok(not x["dl"],"존중 · 대화마다 상대 마음과 내 뜻이 함께 있음",x["dl"]);ok(x["who"]>=12 and x["opt"],"내 이야기 · 물음 열둘, 고를 말 넷씩",x)
+    ok(x["cr"]==38 and not x["life"],"실제 삶 · 고민 38개 모두 오늘 써 볼 말이 있음",x["life"]);ok(not x["dl"],"존중 · 대화마다 상대 마음과 내 뜻이 함께 있음",x["dl"]);ok(x["who"]>=12 and x["opt"],"내 이야기 · 물음 열둘, 고를 말 넷씩",x)
     s=re.sub(r"<script[^>]*application/json.*?</script>","",open(os.path.join(R,PAGE),encoding="utf8").read(),flags=re.S);h=[m for m in re.findall(r'dpPill\([^)]{0,160}(?:틀렸|실패|못했어요|부족)[^)]{0,40}\)',s) if "복사" not in m];ok(not h,"실수 · 연습 중에 창피를 주는 말이 없음",h[:3])
     g.evaluate("()=>{window.FAIL=1;S.name='하늘';S.track='A';S.onboarded=true;const tk=dpOpen({k:'x'});nwHead([{s:3,no:1,of:1},{s:4}],0);window.R=null;dpRead(tk,{tag:'훈련',t:'말해요',q:'저는 끝까지 말해요.',once:1}).then(r=>R=r)}")
     for _ in range(60):
